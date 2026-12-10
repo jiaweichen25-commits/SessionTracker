@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",
+  "title": "Design System: SessionTracker",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Viola Baseline",
+        "canonical": "#6750A4",
+        "tonalRamp": [
+          "#21005D",
+          "#381E72",
+          "#4F378B",
+          "#6750A4",
+          "#9A82DB",
+          "#D0BCFF",
+          "#EADDFF",
+          "#F6EDFF"
+        ]
+      },
+      "primary-container": {
+        "role": "primary",
+        "displayName": "Lavanda Contenitore",
+        "canonical": "#EADDFF",
+        "tonalRamp": [
+          "#21005D",
+          "#381E72",
+          "#4F378B",
+          "#6750A4",
+          "#9A82DB",
+          "#D0BCFF",
+          "#EADDFF",
+          "#F6EDFF"
+        ]
+      },
+      "secondary-container": {
+        "role": "secondary",
+        "displayName": "Malva Tonale",
+        "canonical": "#E8DEF8",
+        "tonalRamp": [
+          "#1D192B",
+          "#332D41",
+          "#4A4458",
+          "#625B71",
+          "#958DA5",
+          "#CCC2DC",
+          "#E8DEF8",
+          "#F6EDFF"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Ambra Scadenza",
+        "canonical": "#8A5100",
+        "tonalRamp": [
+          "#2E1500",
+          "#4A2800",
+          "#6A3C00",
+          "#8A5100",
+          "#C27612",
+          "#FFB869",
+          "#FFDCBE",
+          "#FFF1E6"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Rosso Errore",
+        "canonical": "#B3261E",
+        "tonalRamp": [
+          "#410E0B",
+          "#601410",
+          "#8C1D18",
+          "#B3261E",
+          "#DC362E",
+          "#F2B8B5",
+          "#F9DEDC",
+          "#FFFBF9"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Carta Lilla",
+        "canonical": "#FEF7FF",
+        "tonalRamp": [
+          "#1D1B20",
+          "#322F35",
+          "#49454F",
+          "#79747E",
+          "#CAC4D0",
+          "#E6E0E9",
+          "#F3EDF7",
+          "#FEF7FF"
+        ]
+      },
+      "on-surface": {
+        "role": "neutral",
+        "displayName": "Inchiostro",
+        "canonical": "#1D1B20",
+        "tonalRamp": [
+          "#1D1B20",
+          "#322F35",
+          "#49454F",
+          "#79747E",
+          "#CAC4D0",
+          "#E6E0E9",
+          "#F3EDF7",
+          "#FEF7FF"
+        ]
+      },
+      "on-surface-variant": {
+        "role": "neutral",
+        "displayName": "Inchiostro Tenue",
+        "canonical": "#49454F",
+        "tonalRamp": [
+          "#1D1B20",
+          "#322F35",
+          "#49454F",
+          "#79747E",
+          "#CAC4D0",
+          "#E6E0E9",
+          "#F3EDF7",
+          "#FEF7FF"
+        ]
+      },
+      "inverse-surface": {
+        "role": "neutral",
+        "displayName": "Inverso",
+        "canonical": "#322F35",
+        "tonalRamp": [
+          "#1D1B20",
+          "#322F35",
+          "#49454F",
+          "#79747E",
+          "#CAC4D0",
+          "#E6E0E9",
+          "#F3EDF7",
+          "#FEF7FF"
+        ]
+      },
+      "cat-1": {
+        "role": "category",
+        "displayName": "Verde Studio",
+        "canonical": "#2E7D32",
+        "darkValue": "#81C995",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#2E7D32",
+          "#2E7D32",
+          "#2E7D32",
+          "#81C995",
+          "#81C995",
+          "#81C995",
+          "#FAFAFA"
+        ]
+      },
+      "cat-2": {
+        "role": "category",
+        "displayName": "Blu Progetti",
+        "canonical": "#1A73E8",
+        "darkValue": "#8AB4F8",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#1A73E8",
+          "#1A73E8",
+          "#1A73E8",
+          "#8AB4F8",
+          "#8AB4F8",
+          "#8AB4F8",
+          "#FAFAFA"
+        ]
+      },
+      "cat-3": {
+        "role": "category",
+        "displayName": "Arancio Distrazioni",
+        "canonical": "#C75D00",
+        "darkValue": "#FCAD70",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#C75D00",
+          "#C75D00",
+          "#C75D00",
+          "#FCAD70",
+          "#FCAD70",
+          "#FCAD70",
+          "#FAFAFA"
+        ]
+      },
+      "cat-4": {
+        "role": "category",
+        "displayName": "Verde Acqua",
+        "canonical": "#00796B",
+        "darkValue": "#4DD0C4",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#00796B",
+          "#00796B",
+          "#00796B",
+          "#4DD0C4",
+          "#4DD0C4",
+          "#4DD0C4",
+          "#FAFAFA"
+        ]
+      },
+      "cat-5": {
+        "role": "category",
+        "displayName": "Magenta",
+        "canonical": "#C2185B",
+        "darkValue": "#F48FB1",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#C2185B",
+          "#C2185B",
+          "#C2185B",
+          "#F48FB1",
+          "#F48FB1",
+          "#F48FB1",
+          "#FAFAFA"
+        ]
+      },
+      "cat-6": {
+        "role": "category",
+        "displayName": "Senape",
+        "canonical": "#7B5800",
+        "darkValue": "#E2C36B",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#7B5800",
+          "#7B5800",
+          "#7B5800",
+          "#E2C36B",
+          "#E2C36B",
+          "#E2C36B",
+          "#FAFAFA"
+        ]
+      },
+      "cat-7": {
+        "role": "category",
+        "displayName": "Indaco",
+        "canonical": "#3F51B5",
+        "darkValue": "#9FA8DA",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#3F51B5",
+          "#3F51B5",
+          "#3F51B5",
+          "#9FA8DA",
+          "#9FA8DA",
+          "#9FA8DA",
+          "#FAFAFA"
+        ]
+      },
+      "cat-8": {
+        "role": "category",
+        "displayName": "Bruno",
+        "canonical": "#6D4C41",
+        "darkValue": "#BCAAA4",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#6D4C41",
+          "#6D4C41",
+          "#6D4C41",
+          "#BCAAA4",
+          "#BCAAA4",
+          "#BCAAA4",
+          "#FAFAFA"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline-large": {
+        "displayName": "Headline large",
+        "purpose": "Solo la data scelta nel selettore di data."
+      },
+      "title-large": {
+        "displayName": "Title large",
+        "purpose": "Titolo della barra in alto, del pannello dal basso e degli stati vuoti."
+      },
+      "body-large": {
+        "displayName": "Body large",
+        "purpose": "Titolo della task (max due righe), testo dei campi, azioni del pannello."
+      },
+      "body-medium": {
+        "displayName": "Body medium",
+        "purpose": "Riga di supporto, snackbar, testo degli stati vuoti."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Seconda riga nel menù (Ultimo backup)."
+      },
+      "label-large": {
+        "displayName": "Label large",
+        "purpose": "Tab, pulsanti, chip, voci del menù, intestazioni di sezione."
+      },
+      "label-medium": {
+        "displayName": "Label medium",
+        "purpose": "Conteggio nelle intestazioni di gruppo."
+      }
+    },
+    "shadows": [
+      {
+        "name": "level-3",
+        "value": "0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15)",
+        "purpose": "FAB a riposo."
+      },
+      {
+        "name": "level-4",
+        "value": "0 2px 3px rgba(0,0,0,.3), 0 6px 10px 4px rgba(0,0,0,.15)",
+        "purpose": "FAB al passaggio."
+      },
+      {
+        "name": "level-2",
+        "value": "0 2px 6px 2px rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.3)",
+        "purpose": "Snackbar; riga sollevata solo durante il riordino."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-emphasized-decelerate",
+        "value": "cubic-bezier(.05,.7,.1,1)",
+        "purpose": "Entrate: giorno nuovo, pannelli, menù, dialog, segno di spunta, riordino."
+      },
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(.2,0,0,1)",
+        "purpose": "Barratura del titolo, freccia di Completate, etichetta del campo, uscita del pannello."
+      },
+      {
+        "name": "ease-emphasized-accelerate",
+        "value": "cubic-bezier(.3,0,.8,.15)",
+        "purpose": "Uscite: Più avanti che si chiude."
+      },
+      {
+        "name": "state-layer",
+        "value": "150ms",
+        "purpose": "Strati di passaggio (8%) e pressione (12%)."
+      },
+      {
+        "name": "day-enter",
+        "value": "220ms",
+        "purpose": "Il giorno nuovo è già disegnato e scivola dentro di 32px; nessuna fase di uscita, così un'animazione rallentata non lascia mai a schermo il giorno vecchio."
+      },
+      {
+        "name": "strike",
+        "value": "220ms",
+        "purpose": "Barratura del titolo alla spunta."
+      },
+      {
+        "name": "check-mark",
+        "value": "250ms",
+        "purpose": "Segno di spunta che cresce nella casella."
+      },
+      {
+        "name": "reorder",
+        "value": "260ms",
+        "purpose": "Riga che scivola in Completate o nella nuova posizione."
+      },
+      {
+        "name": "tab-indicator",
+        "value": "300ms",
+        "purpose": "Indicatore della tab che scorre."
+      },
+      {
+        "name": "sheet-enter",
+        "value": "350ms",
+        "purpose": "Pannello dal basso che sale (esce in 250ms)."
+      },
+      {
+        "name": "drawer-enter",
+        "value": "300ms",
+        "purpose": "Menù laterale che entra (esce in 250ms)."
+      },
+      {
+        "name": "snackbar-timeout",
+        "value": "4500ms",
+        "purpose": "Durata della snackbar con Annulla."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "Con le animazioni ridotte tutti i cambi sono istantanei."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "0-599px",
+        "purpose": "Unico layout: telefono, una colonna."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Riga della task",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Lista a due righe M3: casella, titolo, riga di supporto con pallino di categoria, scadenza e riporto.",
+      "html": "<ul class=\"ds-list\"><li class=\"ds-row\"><button class=\"ds-check\" role=\"checkbox\" aria-checked=\"false\" aria-label=\"Segna come fatta\"><span class=\"ds-box\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z\"/></svg></span></button><div class=\"ds-main\"><div class=\"ds-head\">Esercizi di matematica p. 112</div><div class=\"ds-sup\"><span class=\"ds-meta\"><i class=\"ds-dot\" style=\"background:#2E7D32\"></i>Studio</span><span aria-hidden=\"true\">·</span><span class=\"ds-meta ds-warn\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z\"/></svg>Entro domani</span><span aria-hidden=\"true\">·</span><span class=\"ds-meta\">Da ieri</span></div></div></li><li class=\"ds-row ds-done\"><button class=\"ds-check\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Segna da fare\"><span class=\"ds-box\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z\"/></svg></span></button><div class=\"ds-main\"><div class=\"ds-head\"><s>Ripasso di inglese</s></div><div class=\"ds-sup\"><span class=\"ds-meta\"><i class=\"ds-dot\" style=\"background:#2E7D32\"></i>Studio</span></div></div></li></ul>",
+      "css": "font-family:Roboto,system-ui,sans-serif;.ds-list{list-style:none;margin:0;padding:0;width:360px;background:#FEF7FF} .ds-row{display:flex;align-items:center;min-height:56px} .ds-check{position:relative;flex:none;width:56px;height:56px;display:grid;place-items:center;background:none;border:0;cursor:pointer} .ds-check::before{content:'';position:absolute;width:40px;height:40px;border-radius:50%;background:#1D1B20;opacity:0;transition:opacity .15s} .ds-check:hover::before{opacity:.08} .ds-check:focus-visible{outline:3px solid #6750A4;outline-offset:-3px} .ds-box{width:18px;height:18px;border:2px solid #49454F;border-radius:2px;display:grid;place-items:center;color:#fff;transition:background-color .15s,border-color .15s} .ds-box svg{opacity:0;transform:scale(.3);transition:opacity .15s,transform .25s cubic-bezier(.05,.7,.1,1)} .ds-check[aria-checked=true] .ds-box{background:#6750A4;border-color:#6750A4} .ds-check[aria-checked=true] .ds-box svg{opacity:1;transform:none} .ds-main{flex:1;padding:8px 16px 8px 0} .ds-head{font:400 16px/24px Roboto,sans-serif;color:#1D1B20} .ds-done .ds-head{color:#49454F} .ds-sup{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;margin-top:2px;font:400 14px/20px Roboto,sans-serif;color:#49454F} .ds-meta{display:inline-flex;align-items:center;gap:4px} .ds-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:2px} .ds-warn{color:#8A5100}"
+    },
+    {
+      "name": "Pulsante pieno",
+      "kind": "button",
+      "refersTo": "button-filled",
+      "description": "Azione principale di un pannello (Salva).",
+      "html": "<button class=\"ds-btn-filled\">Salva</button>",
+      "css": "font-family:Roboto,system-ui,sans-serif;.ds-btn-filled{position:relative;overflow:hidden;height:40px;padding:0 24px;border:0;border-radius:20px;background:#6750A4;color:#fff;font:500 14px/20px Roboto,sans-serif;letter-spacing:.1px;cursor:pointer} .ds-btn-filled::before{content:'';position:absolute;inset:0;border-radius:20px;background:currentColor;opacity:0;transition:opacity .15s} .ds-btn-filled:hover::before{opacity:.08} .ds-btn-filled:active::before{opacity:.12} .ds-btn-filled:focus-visible{outline:3px solid #6750A4;outline-offset:2px}"
+    },
+    {
+      "name": "Pulsante testo",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Azioni secondarie di pannelli e dialog (Annulla, OK).",
+      "html": "<button class=\"ds-btn-text\">Annulla</button>",
+      "css": "font-family:Roboto,system-ui,sans-serif;.ds-btn-text{position:relative;overflow:hidden;height:40px;padding:0 12px;border:0;border-radius:20px;background:none;color:#6750A4;font:500 14px/20px Roboto,sans-serif;letter-spacing:.1px;cursor:pointer} .ds-btn-text::before{content:'';position:absolute;inset:0;border-radius:20px;background:currentColor;opacity:0;transition:opacity .15s} .ds-btn-text:hover::before{opacity:.08} .ds-btn-text:active::before{opacity:.12} .ds-btn-text:focus-visible{outline:3px solid #6750A4;outline-offset:2px}"
+    },
+    {
+      "name": "Pulsante tonale In oggi",
+      "kind": "button",
+      "refersTo": "button-tonal",
+      "description": "Azione diretta delle righe di Più avanti.",
+      "html": "<button class=\"ds-btn-tonal\">In oggi</button>",
+      "css": "font-family:Roboto,system-ui,sans-serif;.ds-btn-tonal{position:relative;overflow:hidden;height:40px;padding:0 16px;border:0;border-radius:20px;background:#E8DEF8;color:#4A4458;font:500 14px/20px Roboto,sans-serif;letter-spacing:.1px;cursor:pointer} .ds-btn-tonal::before{content:'';position:absolute;inset:0;border-radius:20px;background:currentColor;opacity:0;transition:opacity .15s} .ds-btn-tonal:hover::before{opacity:.08} .ds-btn-tonal:active::before{opacity:.12} .ds-btn-tonal:focus-visible{outline:3px solid #6750A4;outline-offset:2px}"
+    },
+    {
+      "name": "FAB",
+      "kind": "button",
+      "refersTo": "fab",
+      "description": "Nuova task, in basso a destra.",
+      "html": "<button class=\"ds-fab\" aria-label=\"Nuova task\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>",
+      "css": ".ds-fab{position:relative;overflow:hidden;width:56px;height:56px;border:0;border-radius:16px;display:grid;place-items:center;background:#EADDFF;color:#4F378B;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);transition:box-shadow .2s;cursor:pointer} .ds-fab:hover{box-shadow:0 2px 3px rgba(0,0,0,.3),0 6px 10px 4px rgba(0,0,0,.15)} .ds-fab::before{content:'';position:absolute;inset:0;border-radius:16px;background:currentColor;opacity:0;transition:opacity .15s} .ds-fab:hover::before{opacity:.08} .ds-fab:active::before{opacity:.12} .ds-fab:focus-visible{outline:3px solid #6750A4;outline-offset:2px}"
+    },
+    {
+      "name": "Chip filtro di categoria",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Selettore di categoria e scadenza nel pannello Nuova task.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\"><span class=\"ds-chk\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z\"/></svg></span><i class=\"ds-cdot\" style=\"background:#2E7D32\"></i>Studio</button><button class=\"ds-chip\" aria-pressed=\"false\"><i class=\"ds-cdot\" style=\"background:#1A73E8\"></i>Progetti</button></div>",
+      "css": "font-family:Roboto,system-ui,sans-serif;.ds-chips{display:flex;gap:8px} .ds-chip{position:relative;overflow:hidden;height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid #79747E;border-radius:8px;background:none;color:#49454F;font:500 14px/20px Roboto,sans-serif;cursor:pointer} .ds-chip[aria-pressed=true]{padding-left:8px;border-color:transparent;background:#E8DEF8;color:#4A4458} .ds-chk{display:none} .ds-chip[aria-pressed=true] .ds-chk{display:inline-flex} .ds-cdot{display:inline-block;width:8px;height:8px;border-radius:50%} .ds-chip::before{content:'';position:absolute;inset:0;border-radius:8px;background:currentColor;opacity:0;transition:opacity .15s} .ds-chip:hover::before{opacity:.08} .ds-chip:active::before{opacity:.12} .ds-chip:focus-visible{outline:3px solid #6750A4;outline-offset:2px}"
+    },
+    {
+      "name": "Campo con contorno",
+      "kind": "input",
+      "refersTo": "text-field-outlined",
+      "description": "Titolo della task nel pannello, con etichetta flottante.",
+      "html": "<label class=\"ds-field\"><input placeholder=\" \"><span>Titolo</span></label>",
+      "css": "font-family:Roboto,system-ui,sans-serif;.ds-field{position:relative;display:block;width:320px} .ds-field input{display:block;width:100%;box-sizing:border-box;height:56px;padding:15px 16px;border:1px solid #79747E;border-radius:4px;background:transparent;color:#1D1B20;font:400 16px/24px Roboto,sans-serif;outline:0} .ds-field input:hover{border-color:#1D1B20} .ds-field input:focus{border:2px solid #6750A4;padding:14px 15px} .ds-field span{position:absolute;left:12px;top:16px;padding:0 4px;background:#F7F2FA;color:#49454F;font:400 16px/24px Roboto,sans-serif;pointer-events:none;transform-origin:left top;transition:transform .15s cubic-bezier(.2,0,0,1),color .15s} .ds-field input:focus+span,.ds-field input:not(:placeholder-shown)+span{transform:translateY(-24px) scale(.75)} .ds-field input:focus+span{color:#6750A4}"
+    },
+    {
+      "name": "Tab primarie dei giorni",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Le ultime tre giornate, Oggi a destra.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Lun 7</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Mar 8</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\"><span>Oggi</span></button></div>",
+      "css": "font-family:Roboto,system-ui,sans-serif;.ds-tabs{display:grid;grid-template-columns:repeat(3,1fr);width:360px;height:48px;background:#FEF7FF;border-bottom:1px solid #CAC4D0} .ds-tab{position:relative;overflow:hidden;border:0;background:none;color:#49454F;font:500 14px/20px Roboto,sans-serif;letter-spacing:.1px;cursor:pointer} .ds-tab[aria-selected=true]{color:#6750A4;overflow:visible} .ds-tab[aria-selected=true] span{position:relative;display:inline-block;height:100%;line-height:48px} .ds-tab[aria-selected=true] span::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:#6750A4} .ds-tab::before{content:'';position:absolute;inset:0;border-radius:0;background:currentColor;opacity:0;transition:opacity .15s} .ds-tab:hover::before{opacity:.08} .ds-tab:active::before{opacity:.12} .ds-tab:focus-visible{outline:3px solid #6750A4;outline-offset:2px}"
+    },
+    {
+      "name": "Voce del menù laterale",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Voci pillola del menù modale; attiva su secondary-container, pallino rosso per le scadenze entro 7 giorni.",
+      "html": "<nav class=\"ds-drawer\"><button class=\"ds-nav ds-active\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z\"/></svg>Giornata</button><button class=\"ds-nav\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z\"/></svg>Più avanti<i class=\"ds-badge\"></i></button></nav>",
+      "css": "font-family:Roboto,system-ui,sans-serif;.ds-drawer{width:296px;padding:12px;background:#F7F2FA;border-radius:0 16px 16px 0} .ds-nav{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 24px 0 16px;border:0;border-radius:28px;background:none;color:#49454F;font:500 14px/20px Roboto,sans-serif;cursor:pointer} .ds-active{background:#E8DEF8;color:#4A4458} .ds-badge{margin-left:auto;width:6px;height:6px;border-radius:3px;background:#B3261E} .ds-nav::before{content:'';position:absolute;inset:0;border-radius:28px;background:currentColor;opacity:0;transition:opacity .15s} .ds-nav:hover::before{opacity:.08} .ds-nav:active::before{opacity:.12} .ds-nav:focus-visible{outline:3px solid #6750A4;outline-offset:2px}"
+    },
+    {
+      "name": "Snackbar con Annulla",
+      "kind": "custom",
+      "refersTo": "snackbar",
+      "description": "Conferma con annullamento dopo eliminazione o spostamento.",
+      "html": "<div class=\"ds-snack\" role=\"status\"><span>Task eliminata</span><button class=\"ds-snack-act\">Annulla</button></div>",
+      "css": "font-family:Roboto,system-ui,sans-serif;.ds-snack{display:flex;align-items:center;gap:8px;width:344px;min-height:48px;padding:6px 8px 6px 16px;border-radius:4px;background:#322F35;color:#F5EFF7;font:400 14px/20px Roboto,sans-serif;box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3)} .ds-snack-act{margin-left:auto;height:40px;padding:0 12px;border:0;border-radius:20px;background:none;color:#D0BCFF;font:500 14px/20px Roboto,sans-serif;cursor:pointer} .ds-snack-act:hover{background:rgba(208,188,255,.08)} .ds-snack-act:focus-visible{outline:3px solid #D0BCFF;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La giornata in due secondi",
+    "overview": "SessionTracker non ha un mondo visivo proprio, per scelta dell'utente: è Material 3 in purezza, al livello di cura di Microsoft To Do e Todoist. Ogni elemento è un componente che un utente Android riconosce al volo (barra in alto, tab primarie, liste a due righe, chip, FAB, menù laterale modale, pannello dal basso, snackbar, selettore di data). L'originalità non sta nella forma ma nella precisione: la giornata si legge in due secondi, si spunta col pollice, e niente sulla schermata chiede attenzione senza motivo.\n\nLa densità è quella di una lista Material: righe da almeno 56px, margine laterale di 16px, una sola colonna. La profondità è tonale (superfici `surface` e `surface-container`), le ombre esistono solo dove M3 le prevede. Il colore è scarso e funzionale: il primary viola baseline fa da riserva al colore dinamico di Android 12+, le categorie hanno una loro palette armonizzata di otto colori, le scadenze usano warn ed error solo quando servono. Tema chiaro e tema scuro sono di pari livello e seguono l'impostazione del telefono.\n\nRifiutati esplicitamente: interfaccia carica, effetti decorativi, controlli in stile iPhone, qualsiasi cosa che un utente Android non riconosca al volo.",
+    "keyCharacteristics": [
+      "Material 3 standard, senza stravaganze: componenti, ruoli colore e scala tipografica M3.",
+      "Superfici tonali al posto delle ombre; ombre solo su FAB, snackbar e riga sollevata durante il trascinamento.",
+      "Colore come informazione: primary per lo stato attivo, warn ed error per le scadenze, palette di categoria per il pallino.",
+      "Movimento breve e standard (150-350ms, easing enfatizzato in entrata), azzerato con le animazioni ridotte.",
+      "Aree da toccare di almeno 48px; contrasto del testo almeno 4.5:1."
+    ],
+    "rules": [
+      {
+        "name": "La Regola delle Tre Scadenze",
+        "body": "Una scadenza è neutra (`on-surface-variant`, icona `event`) oltre i 2 giorni; diventa `warn` (icona `schedule`) entro 2 giorni o se scade oggi; diventa `error` (icona `error`) quando è passata. Vale sia nella Giornata sia in Più avanti. La soglia dei 7 giorni non colora mai una riga: accende solo il pallino rosso sul pulsante menù e sulla voce \"Più avanti\" del menù.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regola del Pallino",
+        "body": "La categoria si mostra come pallino da 8px nel suo colore più il nome, dentro la riga di supporto. Mai chip colorati nelle righe, mai testo o sfondo nel colore di categoria. I chip di categoria esistono solo nel pannello \"Nuova task\" come selettore.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regola delle Categorie Fisse",
+        "body": "I colori di categoria non seguono il colore dinamico: sono custom e armonizzati, e cambiano solo tra tema chiaro e scuro.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regola della Scala M3",
+        "body": "Ogni testo usa uno dei sette ruoli sopra. Se serve un'enfasi, si cambia ruolo o colore, non si inventa una dimensione.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regola Tonale",
+        "body": "Barre, righe, menù, pannelli e dialog non hanno ombra: si separano col colore della superficie. Un'ombra su qualcos'altro è un errore.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usare i componenti Material 3 di serie (tramite la libreria scelta per Vue) e i ruoli colore M3, lasciando che il colore dinamico sostituisca il viola baseline.",
+      "**Do** colorare le scadenze con la Regola delle Tre Scadenze: neutra oltre 2 giorni, `warn` entro 2 giorni o oggi, `error` se passata.",
+      "**Do** mostrare la categoria come pallino da 8px più nome nella riga di supporto.",
+      "**Do** spostare le task fatte in \"Completate (N)\", aperta di default e richiudibile.",
+      "**Do** offrire \"Annulla\" nella snackbar dopo ogni eliminazione, spostamento o spunta che tocca altri giorni.",
+      "**Do** tenere ogni area da toccare ad almeno 48px e il testo ad almeno 4.5:1, in entrambi i temi.",
+      "**Do** rendere istantaneo ogni movimento quando il telefono ha le animazioni ridotte."
+    ],
+    "donts": [
+      "**Don't** aggiungere l'eliminazione scorrendo la riga: lo scorrimento orizzontale sul contenuto cambia già giorno, e due gesti orizzontali sulla stessa schermata litigano. Si elimina solo da \"Elimina\" nel pannello della task.",
+      "**Don't** usare la soglia dei 7 giorni per colorare righe: serve solo al pallino rosso del menù e della voce \"Più avanti\".",
+      "**Don't** mettere chip colorati, sfondi o testo nel colore di categoria dentro le righe.",
+      "**Don't** aggiungere ombre a barre, righe, menù, pannelli o dialog.",
+      "**Don't** usare dimensioni o pesi fuori dalla scala M3 di Roboto.",
+      "**Don't** introdurre controlli in stile iPhone, effetti decorativi o elementi che un utente Android non riconosca al volo."
+    ]
+  }
+}
