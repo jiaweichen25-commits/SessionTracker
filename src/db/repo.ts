@@ -1,7 +1,24 @@
-import { type DateKey, todayKey } from '../core/dates'
-import type { Category, ColorIndex, Entry, EntryView, SettingKey, Task, Undo } from '../core/model'
+import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
+import type { Category, ColorIndex, Entry, EntryView, Note, SettingKey, Task, Undo } from '../core/model'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
+
+export interface TrashItem {
+  kind: 'task' | 'note' | 'day'
+  /** The record id, or the date for a whole day. */
+  id: string
+  label: string
+  deletedAt: number
+}
+
+export type ArchiveAutoClean = 'off' | '1m' | '3m' | '1y'
+
+const DAY_MS = 86_400_000
+const TRASH_DAYS = 30
+const NOTE_LABEL_MAX = 40
+const AUTO_CLEAN_MONTHS: Record<ArchiveAutoClean, number> = { off: 0, '1m': 1, '3m': 3, '1y': 12 }
+
+const noteLabel = (text: string) => (text.length > NOTE_LABEL_MAX ? `${text.slice(0, NOTE_LABEL_MAX).trimEnd()}…` : text)
 
 export interface NewTask {
   title: string
@@ -54,6 +71,39 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         if (before.entries?.length) await db.entries.bulkPut(before.entries)
       })
     }
+  }
+
+  /** Deleted tasks and notes, and whole days sent away by the archive auto-clean; most recent first. */
+  async function trash(): Promise<TrashItem[]> {
+    const tasks: TrashItem[] = (await db.tasks.toArray())
+      .filter(t => t.deletedAt !== null)
+      .map(t => ({ kind: 'task', id: t.id, label: t.title, deletedAt: t.deletedAt as number }))
+    const notes: TrashItem[] = (await db.notes.toArray())
+      .filter(n => n.deletedAt !== null)
+      .map(n => ({ kind: 'note', id: n.id, label: noteLabel(n.text), deletedAt: n.deletedAt as number }))
+    const days = new Map<DateKey, number>()
+    for (const e of await db.entries.toArray()) {
+      if (e.trashedAsDay && e.deletedAt !== null) days.set(e.date, Math.max(days.get(e.date) ?? 0, e.deletedAt))
+    }
+    const dayItems: TrashItem[] = [...days].map(([date, deletedAt]) => ({ kind: 'day', id: date, label: `Giornata di ${longDate(date)}`, deletedAt }))
+    return [...tasks, ...notes, ...dayItems].sort((a, b) => b.deletedAt - a.deletedAt)
+  }
+
+  async function trashedDayEntries(date: DateKey): Promise<Entry[]> {
+    return (await db.entries.where('date').equals(date).toArray()).filter(e => e.trashedAsDay && e.deletedAt !== null)
+  }
+
+  async function deleteForever(item: TrashItem): Promise<void> {
+    await db.transaction('rw', db.tasks, db.entries, db.notes, async () => {
+      if (item.kind === 'task') {
+        await db.tasks.delete(item.id)
+        await db.entries.where('taskId').equals(item.id).delete()
+      } else if (item.kind === 'note') {
+        await db.notes.delete(item.id)
+      } else {
+        await db.entries.bulkDelete((await trashedDayEntries(item.id)).map(e => e.id))
+      }
+    })
   }
 
   return {
@@ -251,6 +301,82 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         await db.categories.update(id, { deletedAt: t, updatedAt: t })
         const tasks = await db.tasks.where('categoryId').equals(id).toArray()
         await db.tasks.bulkPut(tasks.map(task => ({ ...task, categoryId: null, updatedAt: t })))
+      })
+    },
+
+    /** Days older than the three tabs that still have something to show, most recent first. */
+    async archiveDays(): Promise<DateKey[]> {
+      const firstTab = addDays(todayKey(clock()), -2)
+      const entries = (await db.entries.where('date').below(firstTab).toArray()).filter(alive)
+      const liveTasks = new Set((await db.tasks.bulkGet([...new Set(entries.map(e => e.taskId))])).filter(alive).map(t => t.id))
+      return [...new Set(entries.filter(e => liveTasks.has(e.taskId)).map(e => e.date))].sort().reverse()
+    },
+
+    async notes(): Promise<Note[]> {
+      return (await db.notes.orderBy('createdAt').reverse().toArray()).filter(alive)
+    },
+
+    async addNote(text: string): Promise<Note> {
+      const note: Note = { ...stamp(), text }
+      await db.notes.add(note)
+      return note
+    },
+
+    async updateNote(id: string, text: string): Promise<void> {
+      await db.notes.update(id, { text, updatedAt: now() })
+    },
+
+    async deleteNote(id: string): Promise<Undo> {
+      const note = await db.notes.get(id)
+      if (!alive(note)) throw new Error(`Note ${id} not found`)
+      const t = now()
+      await db.notes.put({ ...note, deletedAt: t, updatedAt: t })
+      return async () => {
+        await db.notes.put(note)
+      }
+    },
+
+    trash,
+
+    async restore(item: TrashItem): Promise<void> {
+      await db.transaction('rw', db.tasks, db.entries, db.notes, async () => {
+        const t = now()
+        if (item.kind === 'task') {
+          await db.tasks.update(item.id, { deletedAt: null, updatedAt: t })
+          const sameAction = (await db.entries.where('taskId').equals(item.id).toArray()).filter(e => e.deletedAt === item.deletedAt)
+          await db.entries.bulkPut(sameAction.map(e => ({ ...e, deletedAt: null, updatedAt: t })))
+        } else if (item.kind === 'note') {
+          await db.notes.update(item.id, { deletedAt: null, updatedAt: t })
+        } else {
+          const entries = await trashedDayEntries(item.id)
+          await db.entries.bulkPut(entries.map(e => ({ ...e, deletedAt: null, trashedAsDay: false, updatedAt: t })))
+        }
+      })
+    },
+
+    deleteForever,
+
+    /** Removes for good what has been in the trash for more than 30 days, and the hidden leftovers of older actions. */
+    async purgeTrash(): Promise<number> {
+      const cutoff = now() - TRASH_DAYS * DAY_MS
+      const expired = (await trash()).filter(i => i.deletedAt < cutoff)
+      for (const item of expired) await deleteForever(item)
+      const leftovers = (await db.entries.toArray()).filter(e => e.deletedAt !== null && e.deletedAt < cutoff && !e.trashedAsDay)
+      await db.entries.bulkDelete(leftovers.map(e => e.id))
+      return expired.length
+    },
+
+    /** With the option on, archived days older than 1, 3 or 12 months go to the trash as whole days. */
+    async applyArchiveAutoClean(): Promise<number> {
+      const mode = await db.settings.get('archiveAutoClean')
+      const months = AUTO_CLEAN_MONTHS[(mode?.value as ArchiveAutoClean | undefined) ?? 'off']
+      if (!months) return 0
+      const cutoff = monthsBefore(todayKey(clock()), months)
+      return db.transaction('rw', db.entries, async () => {
+        const old = (await db.entries.where('date').below(cutoff).toArray()).filter(alive)
+        const t = now()
+        await db.entries.bulkPut(old.map(e => ({ ...e, deletedAt: t, updatedAt: t, trashedAsDay: true })))
+        return new Set(old.map(e => e.date)).size
       })
     },
 

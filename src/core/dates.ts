@@ -10,6 +10,7 @@ export interface DueInfo {
 const WEEKDAY_SHORT = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab']
 const WEEKDAY_LONG = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato']
 const MONTH_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic']
+const MONTH_LONG = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
 const DAY_MS = 86_400_000
 const WARN_DAYS = 2
 const SOON_DAYS = 7
@@ -87,6 +88,19 @@ export function carriedLabel(since: DateKey, day: DateKey): string | null {
   const n = daysBetween(since, day)
   if (n <= 0) return null
   return n === 1 ? 'Da ieri' : `Da ${n} giorni`
+}
+
+/** 'sabato 7 novembre'. */
+export function longDate(k: DateKey): string {
+  const d = fromKey(k)
+  return `${WEEKDAY_LONG[d.getDay()].toLowerCase()} ${d.getDate()} ${MONTH_LONG[d.getMonth()]}`
+}
+
+/** The same day n months earlier, clamped to the end of a shorter month (31 March − 1 month = 28/29 February). */
+export function monthsBefore(k: DateKey, n: number): DateKey {
+  const [y, m, d] = parts(k)
+  const lastDay = new Date(y, m - n, 0).getDate()
+  return toKey(new Date(y, m - 1 - n, Math.min(d, lastDay)))
 }
 
 export function nextMonday(today: DateKey): DateKey {

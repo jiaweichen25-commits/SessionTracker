@@ -32,6 +32,8 @@ export interface Entry extends Stamped {
   doneAt: number | null
   /** The first day this task appeared in a day list; carried copies keep it. */
   since: DateKey
+  /** Set when the archive auto-clean sent the whole day to the trash, so the trash can show and restore the day. */
+  trashedAsDay?: boolean
 }
 
 export interface Note extends Stamped {
