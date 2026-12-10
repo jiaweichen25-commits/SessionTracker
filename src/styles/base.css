@@ -11,7 +11,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 [hidden]{display:none!important}
 /* App shell */
 .app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--surface);color:var(--on-surface);overflow:hidden;font:400 14px/20px Roboto,system-ui,sans-serif}
-.app.scrolled{--bar-bg:var(--surface-c)}
+.app.scrolled,.screen.scrolled{--bar-bg:var(--surface-c)}
 .screens{position:relative;flex:1;min-height:0}
 .screen{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;background:var(--surface)}
 .drawer:focus,.dp:focus{outline:none}
@@ -85,6 +85,11 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .dragging .row{transition:transform .2s var(--ease-std)}
 .dragging .row.lifted{transition:none}
 .row.lifted{z-index:3;border-radius:4px;background:var(--surface-c-high);box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);cursor:grabbing}
+/* Reordering with the drag library: the lifted copy follows the finger, the row's place stays empty */
+.row.lifted{opacity:1!important}
+.row-ghost{opacity:0}
+/* A swipe that does not change day springs back */
+.day-pane{transition:transform .22s var(--ease-emph)}
 /* FAB and snackbar */
 .fab{position:absolute;right:16px;bottom:16px;z-index:5;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);transition:transform .25s var(--ease-emph),box-shadow .2s}
 .fab::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}

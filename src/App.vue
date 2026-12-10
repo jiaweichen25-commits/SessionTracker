@@ -2,24 +2,24 @@
 import { computed, onMounted, onUnmounted } from 'vue'
 import { backupLabel, fromKey, isSoon } from './core/dates'
 import { onBack } from './platform/backButton'
-import Fab from './ui/components/Fab.vue'
 import NavDrawer from './ui/components/NavDrawer.vue'
 import Snackbar from './ui/components/Snackbar.vue'
-import TopBar from './ui/components/TopBar.vue'
 import { type Destination, isDestination, useLayers } from './ui/layers'
 import { useRepo } from './ui/repo'
+import DayScreen from './ui/screens/DayScreen.vue'
 import { useSnackbar } from './ui/snackbar'
+import { useDayClock } from './ui/useDayClock'
 import { useLiveQuery } from './ui/useLiveQuery'
 
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
 
-const today = repo.today()
+const today = useDayClock()
 const laterDues = useLiveQuery(async () => (await repo.laterTasks()).map(t => t.due), [] as Array<string | null>)
 const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), null)
-const soon = computed(() => laterDues.value.some(due => isSoon(due, today)))
-const backup = computed(() => backupLabel(lastBackupAt.value, fromKey(today)))
+const soon = computed(() => laterDues.value.some(due => isSoon(due, today.value)))
+const backup = computed(() => backupLabel(lastBackupAt.value, fromKey(today.value)))
 
 /** The screen the menu shows as current: the topmost one opened from it, or the day. */
 const current = computed<Destination>(() => [...layers.stack.value].reverse().find(isDestination) ?? 'day')
@@ -50,10 +50,7 @@ onUnmounted(() => offBack?.())
 <template>
   <div class="app" :class="{ 'has-snack': snackbar.state.visible }">
     <div class="screens" :inert="overlayOpen">
-      <section class="screen" aria-label="Giornata">
-        <TopBar title="Oggi" :badge="soon" @nav="layers.open('drawer')" />
-        <Fab label="Nuova task" />
-      </section>
+      <DayScreen :key="today" :today="today" :badge="soon" />
     </div>
     <Snackbar />
     <div class="scrim" :class="{ show: scrimShown }" @click="layers.close()"></div>
