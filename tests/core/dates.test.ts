@@ -1,0 +1,41 @@
+import * as d from '../../src/core/dates'
+
+const T = '2026-12-09' // mercoledì
+
+test('scadenze', () => {
+  expect(d.dueInfo('2026-12-08', T)).toEqual({ text: 'Scaduta ieri', tone: 'late', icon: 'error' })
+  expect(d.dueInfo('2026-12-01', T)?.text).toBe('Scaduta 1 dic')
+  expect(d.dueInfo(T, T)).toEqual({ text: 'Scade oggi', tone: 'warn', icon: 'schedule' })
+  expect(d.dueInfo('2026-12-10', T)).toEqual({ text: 'Entro domani', tone: 'warn', icon: 'schedule' })
+  expect(d.dueInfo('2026-12-11', T)).toEqual({ text: 'Entro ven 11', tone: 'warn', icon: 'schedule' })
+  expect(d.dueInfo('2026-12-14', T)).toEqual({ text: 'Entro lun 14', tone: 'normal', icon: 'event' })
+  expect(d.dueInfo('2027-03-03', T)?.text).toBe('Entro 3 mar')
+  expect(d.dueInfo(null, T)).toBeNull()
+})
+
+test('giorni ed etichette', () => {
+  expect(d.lastThreeDays(T)).toEqual(['2026-12-07', '2026-12-08', T])
+  expect(d.tabLabel('2026-12-07', T)).toBe('Lun 7')
+  expect(d.tabLabel(T, T)).toBe('Oggi')
+  expect(d.dayTitle('2026-12-08', T)).toBe('Martedì 8')
+  expect(d.carriedLabel('2026-12-08', T)).toBe('Da ieri')
+  expect(d.carriedLabel('2026-12-06', T)).toBe('Da 3 giorni')
+  expect(d.carriedLabel(T, T)).toBeNull()
+  expect(d.nextMonday(T)).toBe('2026-12-14')
+  expect([d.isSoon('2026-12-16', T), d.isSoon('2026-12-17', T), d.isSoon('2026-12-01', T), d.isSoon(null, T)]).toEqual([true, false, true, false])
+})
+
+test('backup', () => {
+  const now = new Date(2026, 11, 9, 12)
+  expect(d.backupLabel(null, now)).toEqual({ text: 'Nessun backup ancora', stale: true })
+  expect(d.backupLabel(+new Date(2026, 11, 6, 20), now)).toEqual({ text: 'Ultimo backup: 3 giorni fa', stale: false })
+  expect(d.backupLabel(+new Date(2026, 11, 8, 9), now).text).toBe('Ultimo backup: ieri')
+  expect(d.backupLabel(+new Date(2026, 11, 9, 8), now).text).toBe('Ultimo backup: oggi')
+  expect(d.backupLabel(+new Date(2026, 10, 24), now).stale).toBe(true)
+})
+
+test('ora legale (Review Focus 1)', () => {
+  expect(d.daysBetween('2026-03-28', '2026-03-30')).toBe(2)
+  expect(d.toKey(new Date(2026, 2, 29, 0, 30))).toBe('2026-03-29')
+  expect(d.addDays('2026-03-28', 1)).toBe('2026-03-29')
+})
