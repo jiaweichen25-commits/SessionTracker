@@ -1,5 +1,6 @@
 import { type DateKey, todayKey } from '../core/dates'
 import type { Category, ColorIndex, EntryView, SettingKey, Task } from '../core/model'
+import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
 
 export interface NewTask {
@@ -88,6 +89,38 @@ export function createRepo(db: SessionDb, clock: () => Date) {
 
     async laterTasks(): Promise<Task[]> {
       return (await db.tasks.where('location').equals('later').toArray()).filter(alive)
+    },
+
+    /**
+     * Carries yesterday's open tasks into today, ahead of anything already added today.
+     * The "last day" is the latest recorded day before today, so a long absence lands straight on today.
+     */
+    async runRollover(): Promise<number> {
+      const today = todayKey(clock())
+      return db.transaction('rw', db.entries, db.tasks, db.settings, async () => {
+        const last = await db.settings.get('lastRolloverDate')
+        if (last?.value === today) return 0
+        const before = (await db.entries.where('date').below(today).toArray()).filter(alive)
+        let created = 0
+        if (before.length > 0) {
+          const lastDay = before.reduce((max, e) => (e.date > max ? e.date : max), before[0].date)
+          const lastDayEntries = before.filter(e => e.date === lastDay)
+          const todayEntries = (await db.entries.where('date').equals(today).toArray()).filter(alive)
+          const tasks = (await db.tasks.bulkGet([...new Set(lastDayEntries.map(e => e.taskId))])).filter(alive)
+          const live = new Set(tasks.filter(t => t.location === 'day').map(t => t.id))
+          const plan = planRollover(lastDayEntries, todayEntries, live)
+          if (plan.length > 0) {
+            const t = now()
+            await db.entries.bulkPut(todayEntries.map(e => ({ ...e, position: e.position + plan.length, updatedAt: t })))
+            await db.entries.bulkAdd(
+              plan.map((p, position) => ({ ...stamp(), taskId: p.taskId, date: today, position, done: false, doneAt: null, since: p.since })),
+            )
+            created = plan.length
+          }
+        }
+        await db.settings.put({ key: 'lastRolloverDate', value: today })
+        return created
+      })
     },
 
     async getSetting<T>(key: SettingKey, fallback: T): Promise<T> {
