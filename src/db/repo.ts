@@ -140,6 +140,11 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return task
     },
 
+    async getTask(id: string): Promise<Task | undefined> {
+      const task = await db.tasks.get(id)
+      return alive(task) ? task : undefined
+    },
+
     async updateTask(id: string, patch: Partial<Pick<Task, 'title' | 'categoryId' | 'due'>>): Promise<void> {
       await db.tasks.update(id, { ...patch, updatedAt: now() })
     },

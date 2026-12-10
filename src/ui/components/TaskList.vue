@@ -47,6 +47,14 @@ function onUpdate(e: { item: HTMLElement; newDraggableIndex?: number }): void {
   if (id && e.newDraggableIndex !== undefined) emit('reorder', id, e.newDraggableIndex)
 }
 
+/** A row that just arrived (saved, brought back, restored) comes into view and lights up for a moment. */
+function flash(el: HTMLElement): void {
+  el.scrollIntoView?.({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })
+  if (reducedMotion()) return
+  el.classList.add('flash')
+  setTimeout(() => el.classList.remove('flash'), 900)
+}
+
 /* Rows slide to their new place (260 ms) when the list changes, and new rows fade in (200 ms). Not on a change of day. */
 const root = ref<HTMLElement>()
 let before: Map<string, number> | null = null
@@ -67,8 +75,10 @@ onUpdated(() => {
   for (const el of root.value.querySelectorAll<HTMLElement>('[data-id]')) {
     const top = was.get(el.dataset.id!)
     const now = el.getBoundingClientRect().top
-    if (top === undefined) play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: STANDARD })
-    else if (Math.abs(top - now) > 1) play(el, [{ transform: `translateY(${top - now}px)` }, { transform: 'none' }], { duration: 260, easing: EMPHASIZED })
+    if (top === undefined) {
+      play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: STANDARD })
+      flash(el)
+    } else if (Math.abs(top - now) > 1) play(el, [{ transform: `translateY(${top - now}px)` }, { transform: 'none' }], { duration: 260, easing: EMPHASIZED })
   }
 })
 </script>

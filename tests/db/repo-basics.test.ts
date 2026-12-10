@@ -27,3 +27,10 @@ test('Più avanti non crea voci del giorno', async () => {
   expect((await repo.laterTasks()).map(x => x.id)).toEqual([t.id])
   expect(await repo.dayEntries('2026-12-09')).toEqual([])
 })
+
+test('getTask legge una task, non una eliminata', async () => {
+  const t = await repo.addTask({ title: 'Tesina', categoryId: null, due: null }, 'later')
+  expect((await repo.getTask(t.id))?.title).toBe('Tesina')
+  await repo.deleteTask(t.id, null)
+  expect(await repo.getTask(t.id)).toBeUndefined()
+})

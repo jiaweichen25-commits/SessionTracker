@@ -39,3 +39,9 @@ test('ora legale (Review Focus 1)', () => {
   expect(d.toKey(new Date(2026, 2, 29, 0, 30))).toBe('2026-03-29')
   expect(d.addDays('2026-03-28', 1)).toBe('2026-03-29')
 })
+
+test('nomi per il selettore di data', () => {
+  expect(d.monthTitle(2026, 11)).toBe('Dicembre 2026')
+  expect(d.monthTitle(2027, 0)).toBe('Gennaio 2027')
+  expect(d.mediumDate('2026-12-18')).toBe('Ven 18 dic')
+})

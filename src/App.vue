@@ -4,16 +4,19 @@ import { backupLabel, fromKey, isSoon } from './core/dates'
 import { onBack } from './platform/backButton'
 import NavDrawer from './ui/components/NavDrawer.vue'
 import Snackbar from './ui/components/Snackbar.vue'
+import TaskSheet from './ui/components/TaskSheet.vue'
 import { type Destination, isDestination, useLayers } from './ui/layers'
 import { useRepo } from './ui/repo'
 import DayScreen from './ui/screens/DayScreen.vue'
 import { useSnackbar } from './ui/snackbar'
+import { useTaskSheet } from './ui/taskSheet'
 import { useDayClock } from './ui/useDayClock'
 import { useLiveQuery } from './ui/useLiveQuery'
 
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
+const sheet = useTaskSheet()
 
 const today = useDayClock()
 const laterDues = useLiveQuery(async () => (await repo.laterTasks()).map(t => t.due), [] as Array<string | null>)
@@ -36,6 +39,10 @@ function go(dest: Destination): void {
   if (dest !== 'day') layers.open(dest)
 }
 
+function closeSheet(): void {
+  if (layers.stack.value.at(-1) === 'sheet') layers.close()
+}
+
 let offBack: (() => void) | undefined
 onMounted(() => {
   offBack = onBack(() => {
@@ -55,5 +62,16 @@ onUnmounted(() => offBack?.())
     <Snackbar />
     <div class="scrim" :class="{ show: scrimShown }" @click="layers.close()"></div>
     <NavDrawer :open="layers.isOpen('drawer')" :current="current" :soon="soon" :backup="backup" @go="go" />
+    <TaskSheet
+      v-if="sheet.request.value"
+      :key="sheet.request.value.id"
+      :mode="sheet.request.value.mode"
+      :dest="sheet.request.value.dest"
+      :date="sheet.request.value.date"
+      :task-id="sheet.request.value.taskId"
+      :today="today"
+      :open="layers.isOpen('sheet')"
+      @close="closeSheet"
+    />
   </div>
 </template>

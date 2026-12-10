@@ -96,6 +96,17 @@ export function longDate(k: DateKey): string {
   return `${WEEKDAY_LONG[d.getDay()].toLowerCase()} ${d.getDate()} ${MONTH_LONG[d.getMonth()]}`
 }
 
+/** 'Dicembre 2026'; `month` is 0-based, as in Date. */
+export function monthTitle(year: number, month: number): string {
+  return `${capitalize(MONTH_LONG[month])} ${year}`
+}
+
+/** 'Ven 18 dic'. */
+export function mediumDate(k: DateKey): string {
+  const d = fromKey(k)
+  return `${capitalize(WEEKDAY_SHORT[d.getDay()])} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`
+}
+
 /** The same day n months earlier, clamped to the end of a shorter month (31 March − 1 month = 28/29 February). */
 export function monthsBefore(k: DateKey, n: number): DateKey {
   const [y, m, d] = parts(k)

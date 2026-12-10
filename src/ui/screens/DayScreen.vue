@@ -11,6 +11,7 @@ import { useLayers } from '../layers'
 import { EMPHASIZED, play } from '../motion'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
+import { useTaskSheet } from '../taskSheet'
 import { useDaySwipe } from '../useDaySwipe'
 import { useLiveQuery } from '../useLiveQuery'
 
@@ -20,6 +21,7 @@ const props = defineProps<{ today: DateKey; badge: boolean }>()
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
+const sheet = useTaskSheet()
 
 const days = lastThreeDays(props.today)
 const selected = ref(2)
@@ -65,6 +67,14 @@ async function toggle(entry: EntryView): Promise<void> {
   if (touchesLaterDays) snackbar.show(`Fatta ${longDate(entry.date).split(' ')[0]}: tolta dai giorni dopo`, undo)
 }
 
+function newTask(): void {
+  sheet.open({ mode: 'new', dest: 'day', date: date.value, taskId: null })
+}
+
+function edit(entry: EntryView): void {
+  sheet.open({ mode: 'edit', dest: 'day', date: date.value, taskId: entry.taskId })
+}
+
 function reorder(entryId: string, toIndex: number): void {
   void repo.reorder(date.value, entryId, toIndex)
 }
@@ -89,10 +99,10 @@ function reorder(entryId: string, toIndex: number): void {
             title="Nessuna task in questa giornata"
             text="Se quel giorno hai fatto qualcosa senza segnarlo, aggiungilo con +."
           />
-          <TaskList v-else :entries="entries" :date="date" :today="today" @toggle="toggle" @reorder="reorder" />
+          <TaskList v-else :entries="entries" :date="date" :today="today" @toggle="toggle" @open="edit" @reorder="reorder" />
         </template>
       </div>
     </div>
-    <Fab :label="fabLabel" />
+    <Fab :label="fabLabel" @click="newTask" />
   </section>
 </template>
