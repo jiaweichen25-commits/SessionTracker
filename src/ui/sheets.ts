@@ -11,9 +11,12 @@ export interface SheetRequest {
   taskId: string | null
 }
 
-type Request = ({ kind: 'task' } & SheetRequest) | { kind: 'note'; noteId: string | null }
+type Request =
+  | ({ kind: 'task' } & SheetRequest)
+  | { kind: 'note'; noteId: string | null }
+  | { kind: 'category'; categoryId: string }
 
-/** The one bottom sheet of the app: a task or a note. Each opening gets a new id, so the form starts fresh. */
+/** The one bottom sheet of the app: a task, a note or a category. Each opening gets a new id, so the form starts fresh. */
 const request = shallowRef<(Request & { id: number }) | null>(null)
 let nextId = 1
 
@@ -32,5 +35,11 @@ export function useTaskSheet() {
 export function useNoteSheet() {
   return {
     open: (noteId: string | null): void => openSheet({ kind: 'note', noteId }),
+  }
+}
+
+export function useCategorySheet() {
+  return {
+    open: (categoryId: string): void => openSheet({ kind: 'category', categoryId }),
   }
 }

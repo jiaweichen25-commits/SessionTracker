@@ -55,3 +55,7 @@ test('date di note e archivio, con l\'anno solo se non è quello di oggi', () =>
   expect(d.doneCount(1, 0)).toBe('1 fatta')
   expect(d.doneCount(0, 2)).toBe('2 non fatte')
 })
+
+test('data di un backup: 9 dicembre 2026', () => {
+  expect(d.fullDate(+new Date(2026, 11, 9, 18, 30))).toBe('9 dicembre 2026')
+})

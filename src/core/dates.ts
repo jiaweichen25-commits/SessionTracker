@@ -121,6 +121,12 @@ export function archiveTitle(k: DateKey, today: DateKey): string {
   return d.getFullYear() === parts(today)[0] ? day : `${day} ${d.getFullYear()}`
 }
 
+/** '9 dicembre 2026', the date of a backup file. */
+export function fullDate(at: number): string {
+  const d = new Date(at)
+  return `${d.getDate()} ${MONTH_LONG[d.getMonth()]} ${d.getFullYear()}`
+}
+
 /** '3 fatte, 1 non fatta'. */
 export function doneCount(done: number, open: number): string {
   const word = (n: number) => (n === 1 ? 'fatta' : 'fatte')

@@ -9,11 +9,17 @@ export function flashRow(el: HTMLElement): void {
   setTimeout(() => el.classList.remove('flash'), 900)
 }
 
+export interface FlipOptions {
+  /** Called before each change: false skips the animation for that change (a change of day has its own motion). */
+  enabled?: () => boolean
+}
+
 /**
  * FLIP for the rows ([data-id]) inside `root`: when `source` changes, rows slide from their old place to the new one
- * (260 ms, emphasized) and new rows fade in (200 ms) and flash. `enabled` can skip a change, such as a change of day.
+ * (260 ms, emphasized) and new rows fade in (200 ms) and flash.
  */
-export function useFlip(root: Ref<HTMLElement | undefined>, source: WatchSource<unknown>, enabled: () => boolean = () => true): void {
+export function useFlip(root: Readonly<Ref<HTMLElement | null | undefined>>, source: WatchSource<unknown>, options: FlipOptions = {}): void {
+  const { enabled = () => true } = options
   let before: Map<string, number> | null = null
   watch(
     source,

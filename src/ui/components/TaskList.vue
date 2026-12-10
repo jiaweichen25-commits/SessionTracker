@@ -52,10 +52,12 @@ function onUpdate(e: { item: HTMLElement; newDraggableIndex?: number }): void {
 /* Rows slide to their new place and new rows fade in; not on a change of day, which has its own motion. */
 const root = ref<HTMLElement>()
 let shownDate = props.date
-useFlip(root, () => props.entries, () => {
-  const sameDay = shownDate === props.date
-  shownDate = props.date
-  return sameDay
+useFlip(root, () => props.entries, {
+  enabled: () => {
+    const sameDay = shownDate === props.date
+    shownDate = props.date
+    return sameDay
+  },
 })
 </script>
 

@@ -1,0 +1,90 @@
+<script setup lang="ts">
+import { computed, shallowRef, useTemplateRef } from 'vue'
+import { type DateKey, noteDate } from '../../core/dates'
+import type { TrashItem } from '../../db/repo'
+import EmptyState from '../components/EmptyState.vue'
+import TopBar from '../components/TopBar.vue'
+import { useConfirm } from '../confirm'
+import { useLayers } from '../layers'
+import { useRepo } from '../repo'
+import { useSnackbar } from '../snackbar'
+import { useFlip } from '../useFlip'
+import { useLiveQuery } from '../useLiveQuery'
+
+/** What was deleted, newest first: each item can be restored or deleted for good (after a confirmation). */
+const { today } = defineProps<{ today: DateKey }>()
+
+const KIND: Record<TrashItem['kind'], { icon: string; label: string }> = {
+  task: { icon: 'task_alt', label: 'Task' },
+  note: { icon: 'sticky_note_2', label: 'Nota' },
+  day: { icon: 'event', label: 'Giornata' },
+}
+
+const repo = useRepo()
+const layers = useLayers()
+const snackbar = useSnackbar()
+const confirm = useConfirm()
+const items = useLiveQuery(() => repo.trash(), null as TrashItem[] | null)
+const rows = computed(() =>
+  items.value?.map(item => ({
+    item,
+    key: `${item.kind}:${item.id}`,
+    icon: KIND[item.kind].icon,
+    kind: KIND[item.kind].label,
+    deleted: `eliminata ${noteDate(item.deletedAt, today)}`,
+  })) ?? null,
+)
+const scrolled = shallowRef(false)
+const pane = useTemplateRef<HTMLElement>('pane')
+useFlip(pane, rows)
+
+function onScroll(e: Event): void {
+  scrolled.value = (e.target as HTMLElement).scrollTop > 0
+}
+
+async function restore(item: TrashItem): Promise<void> {
+  await repo.restore(item)
+  snackbar.show('Ripristinata')
+}
+
+async function deleteForever(item: TrashItem): Promise<void> {
+  if (await confirm.ask('Eliminare per sempre? Non si può annullare.', 'Elimina')) await repo.deleteForever(item)
+}
+</script>
+
+<template>
+  <section class="screen" :class="{ scrolled }" aria-label="Cestino">
+    <TopBar title="Cestino" nav="back" @nav="layers.close()" />
+    <div class="content" @scroll="onScroll">
+      <div ref="pane" class="pane">
+        <template v-if="rows && rows.length > 0">
+          <p class="trash-note">Gli elementi vengono eliminati per sempre dopo 30 giorni.</p>
+          <ul class="list">
+            <li v-for="row in rows" :key="row.key" class="row trash-row" :data-id="row.key">
+              <div class="row-main">
+                <span class="headline"><span>{{ row.item.label }}</span></span>
+                <span class="supporting">
+                  <span class="meta"><span class="ms" aria-hidden="true">{{ row.icon }}</span>{{ row.kind }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="meta">{{ row.deleted }}</span>
+                </span>
+              </div>
+              <button class="btn tonal" @click="restore(row.item)">Ripristina</button>
+              <button class="icon-btn" :aria-label="`Elimina per sempre: ${row.item.label}`" @click="deleteForever(row.item)">
+                <span class="ms" aria-hidden="true">delete_forever</span>
+              </button>
+            </li>
+          </ul>
+        </template>
+        <EmptyState v-else-if="rows" icon="delete" title="Cestino vuoto" text="Quello che elimini resta qui per 30 giorni, poi sparisce per sempre." />
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.trash-note{margin:0;padding:8px 16px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.trash-row .row-main{padding-left:16px;cursor:default}
+.trash-row .btn.tonal{margin-right:0}
+.trash-row .icon-btn{margin-right:4px}
+</style>
