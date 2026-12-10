@@ -1,0 +1,27 @@
+/* Token di colore e movimento da DESIGN.md (portati dal mockup) */
+:root{
+  color-scheme:light;
+  --primary:#6750A4;--on-primary:#FFFFFF;--primary-container:#EADDFF;--on-primary-container:#4F378B;
+  --secondary-container:#E8DEF8;--on-secondary-container:#4A4458;
+  --error:#B3261E;--warn:#8A5100;
+  --surface:#FEF7FF;--on-surface:#1D1B20;--on-surface-variant:#49454F;
+  --surface-c-low:#F7F2FA;--surface-c:#F3EDF7;--surface-c-high:#ECE6F0;--surface-c-highest:#E6E0E9;
+  --outline:#79747E;--outline-variant:#CAC4D0;
+  --inverse-surface:#322F35;--inverse-on-surface:#F5EFF7;--inverse-primary:#D0BCFF;
+  --scrim:rgba(0,0,0,.32);
+  --cat-1:#2E7D32;--cat-2:#1A73E8;--cat-3:#C75D00;--cat-4:#00796B;--cat-5:#C2185B;--cat-6:#7B5800;--cat-7:#3F51B5;--cat-8:#6D4C41;
+  --ease-emph:cubic-bezier(.05,.7,.1,1);--ease-std:cubic-bezier(.2,0,0,1);
+  --nav-h:env(safe-area-inset-bottom, 0px);--bar-bg:var(--surface);
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --primary:#D0BCFF;--on-primary:#381E72;--primary-container:#4F378B;--on-primary-container:#EADDFF;
+  --secondary-container:#4A4458;--on-secondary-container:#E8DEF8;
+  --error:#F2B8B5;--warn:#FFB869;
+  --surface:#141218;--on-surface:#E6E0E9;--on-surface-variant:#CAC4D0;
+  --surface-c-low:#1D1B20;--surface-c:#211F26;--surface-c-high:#2B2930;--surface-c-highest:#36343B;
+  --outline:#938F99;--outline-variant:#49454F;
+  --inverse-surface:#E6E0E9;--inverse-on-surface:#322F35;--inverse-primary:#6750A4;
+  --scrim:rgba(0,0,0,.5);
+  --cat-1:#81C995;--cat-2:#8AB4F8;--cat-3:#FCAD70;--cat-4:#4DD0C4;--cat-5:#F48FB1;--cat-6:#E2C36B;--cat-7:#9FA8DA;--cat-8:#BCAAA4;
+}
