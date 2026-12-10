@@ -318,6 +318,22 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return [...new Set(entries.filter(e => liveTasks.has(e.taskId)).map(e => e.date))].sort().reverse()
     },
 
+    /** The archive list in one read: each day older than the tabs, with how many tasks were done and not done. */
+    async archiveSummary(): Promise<Array<{ date: DateKey; done: number; open: number }>> {
+      const firstTab = addDays(todayKey(clock()), -2)
+      const entries = (await db.entries.where('date').below(firstTab).toArray()).filter(alive)
+      const liveTasks = new Set((await db.tasks.bulkGet([...new Set(entries.map(e => e.taskId))])).filter(alive).map(t => t.id))
+      const days = new Map<DateKey, { done: number; open: number }>()
+      for (const e of entries) {
+        if (!liveTasks.has(e.taskId)) continue
+        const count = days.get(e.date) ?? { done: 0, open: 0 }
+        if (e.done) count.done++
+        else count.open++
+        days.set(e.date, count)
+      }
+      return [...days].sort(([a], [b]) => b.localeCompare(a)).map(([date, count]) => ({ date, ...count }))
+    },
+
     async notes(): Promise<Note[]> {
       return (await db.notes.orderBy('createdAt').reverse().toArray()).filter(alive)
     },

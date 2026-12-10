@@ -107,6 +107,26 @@ export function mediumDate(k: DateKey): string {
   return `${capitalize(WEEKDAY_SHORT[d.getDay()])} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`
 }
 
+/** A note's date, 'mer 9 dic'; with the year when it is not today's ('gio 20 nov 2025'). */
+export function noteDate(at: number, today: DateKey): string {
+  const d = new Date(at)
+  const day = `${WEEKDAY_SHORT[d.getDay()]} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`
+  return d.getFullYear() === parts(today)[0] ? day : `${day} ${d.getFullYear()}`
+}
+
+/** An archived day, 'Sabato 5 dicembre'; with the year when it is not today's. */
+export function archiveTitle(k: DateKey, today: DateKey): string {
+  const d = fromKey(k)
+  const day = `${WEEKDAY_LONG[d.getDay()]} ${d.getDate()} ${MONTH_LONG[d.getMonth()]}`
+  return d.getFullYear() === parts(today)[0] ? day : `${day} ${d.getFullYear()}`
+}
+
+/** '3 fatte, 1 non fatta'. */
+export function doneCount(done: number, open: number): string {
+  const word = (n: number) => (n === 1 ? 'fatta' : 'fatte')
+  return [done > 0 ? `${done} ${word(done)}` : '', open > 0 ? `${open} non ${word(open)}` : ''].filter(Boolean).join(', ')
+}
+
 /** The same day n months earlier, clamped to the end of a shorter month (31 March − 1 month = 28/29 February). */
 export function monthsBefore(k: DateKey, n: number): DateKey {
   const [y, m, d] = parts(k)

@@ -2,7 +2,7 @@ import { nextTick } from 'vue'
 import { enableAutoUnmount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
-import { useTaskSheet } from '../../src/ui/taskSheet'
+import { useTaskSheet } from '../../src/ui/sheets'
 import { mountApp, pressBack } from './helpers'
 
 enableAutoUnmount(afterEach)

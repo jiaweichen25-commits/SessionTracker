@@ -83,3 +83,19 @@ test('note: dalla più recente, modifica, elimina con annulla', async () => {
   await undo()
   expect((await repo.notes()).map(n => n.text)).toEqual(['Seconda', 'Prima, corretta'])
 })
+
+test('archivio: riepilogo dei giorni con fatte e non fatte, in una sola lettura', async () => {
+  const { db, repo } = await freshRepo()
+  const [A, B, C, D] = await Promise.all(['A', 'B', 'C', 'D'].map(t => putTask(db, t)))
+  const gone = await putTask(db, 'Eliminata', { deletedAt: 5 })
+  for (const t of [A, B, C]) await putEntry(db, t, '2026-12-05', { done: true, doneAt: 1 })
+  await putEntry(db, D, '2026-12-05')
+  await putEntry(db, gone, '2026-12-05')
+  await putEntry(db, A, '2026-12-01', { done: true, doneAt: 1 })
+  await putEntry(db, A, '2026-12-07')
+  expect(await repo.archiveSummary()).toEqual([
+    { date: '2026-12-05', done: 3, open: 1 },
+    { date: '2026-12-01', done: 1, open: 0 },
+  ])
+  expect((await repo.archiveSummary()).map(d => d.date)).toEqual(await repo.archiveDays())
+})

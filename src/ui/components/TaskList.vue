@@ -8,7 +8,8 @@ import { useFlip } from '../useFlip'
 import { LONG_PRESS_MS } from '../useDaySwipe'
 import TaskRow from './TaskRow.vue'
 
-const props = defineProps<{ entries: EntryView[]; date: DateKey; today: DateKey }>()
+/** `readonly`: an archived day — no ticking, editing or reordering. */
+const props = defineProps<{ entries: EntryView[]; date: DateKey; today: DateKey; readonly?: boolean }>()
 const emit = defineEmits<{ toggle: [entry: EntryView]; open: [entry: EntryView]; reorder: [entryId: string, toIndex: number] }>()
 
 /** The open rows, a local copy so the drag library can reorder it at once; the database answer then confirms it. */
@@ -73,6 +74,7 @@ useFlip(root, () => props.entries, () => {
       filter=".check"
       :prevent-on-filter="false"
       :force-fallback="true"
+      :disabled="readonly"
       fallback-class="lifted"
       ghost-class="row-ghost"
       @start="lifted"
@@ -84,6 +86,7 @@ useFlip(root, () => props.entries, () => {
         :entry="entry"
         :today="today"
         :completing="completing.has(entry.id)"
+        :readonly="readonly"
         @toggle="tick(entry)"
         @open="emit('open', entry)"
       />
@@ -94,7 +97,7 @@ useFlip(root, () => props.entries, () => {
         <span class="ms" aria-hidden="true">expand_more</span>Completate ({{ done.length }})
       </button>
       <ul :id="doneId" class="list done-list" :hidden="collapsed">
-        <TaskRow v-for="entry in done" :key="entry.id" :entry="entry" :today="today" @toggle="tick(entry)" @open="emit('open', entry)" />
+        <TaskRow v-for="entry in done" :key="entry.id" :entry="entry" :today="today" :readonly="readonly" @toggle="tick(entry)" @open="emit('open', entry)" />
       </ul>
     </template>
   </div>

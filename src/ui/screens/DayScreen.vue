@@ -11,7 +11,7 @@ import { useLayers } from '../layers'
 import { EMPHASIZED, play } from '../motion'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
-import { useTaskSheet } from '../taskSheet'
+import { useTaskSheet } from '../sheets'
 import { useDaySwipe } from '../useDaySwipe'
 import { useLiveQuery } from '../useLiveQuery'
 

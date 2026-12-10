@@ -9,7 +9,7 @@ import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
-import { useTaskSheet } from '../taskSheet'
+import { useTaskSheet } from '../sheets'
 import { useFlip } from '../useFlip'
 import { useLiveQuery } from '../useLiveQuery'
 

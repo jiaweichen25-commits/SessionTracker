@@ -45,3 +45,13 @@ test('nomi per il selettore di data', () => {
   expect(d.monthTitle(2027, 0)).toBe('Gennaio 2027')
   expect(d.mediumDate('2026-12-18')).toBe('Ven 18 dic')
 })
+
+test('date di note e archivio, con l\'anno solo se non è quello di oggi', () => {
+  expect(d.noteDate(+new Date(2026, 11, 9, 10), T)).toBe('mer 9 dic')
+  expect(d.noteDate(+new Date(2025, 10, 20, 8), T)).toBe('gio 20 nov 2025')
+  expect(d.archiveTitle('2026-12-05', T)).toBe('Sabato 5 dicembre')
+  expect(d.archiveTitle('2025-12-05', T)).toBe('Venerdì 5 dicembre 2025')
+  expect(d.doneCount(3, 1)).toBe('3 fatte, 1 non fatta')
+  expect(d.doneCount(1, 0)).toBe('1 fatta')
+  expect(d.doneCount(0, 2)).toBe('2 non fatte')
+})

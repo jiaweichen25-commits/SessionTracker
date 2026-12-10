@@ -2,7 +2,7 @@ import { readonly, ref } from 'vue'
 import { popBackEntries, pushBackEntry } from '../platform/backButton'
 
 /** Everything that opens above the day and closes with Back, topmost last. */
-export type LayerName = 'drawer' | 'sheet' | 'dialog' | 'later' | 'notes' | 'archive' | 'export' | 'settings' | 'trash'
+export type LayerName = 'drawer' | 'sheet' | 'dialog' | 'later' | 'notes' | 'archive' | 'archiveDay' | 'export' | 'settings' | 'trash'
 
 /** Where the menu leads: the day, or a full screen that opens above it. */
 export type Destination = 'day' | 'later' | 'notes' | 'archive' | 'export' | 'settings'

@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import { carriedLabel, type DateKey, dueInfo } from '../../core/dates'
 import type { EntryView } from '../../core/model'
 
-const props = defineProps<{ entry: EntryView; today: DateKey; completing?: boolean }>()
+/** `readonly`: an archived day, where nothing can be ticked or edited. */
+const props = defineProps<{ entry: EntryView; today: DateKey; completing?: boolean; readonly?: boolean }>()
 const emit = defineEmits<{ toggle: []; open: [] }>()
 
 const checked = computed(() => props.entry.done || props.completing)
@@ -29,11 +30,12 @@ const bits = computed(() => {
       role="checkbox"
       :aria-checked="checked"
       :aria-label="`${checked ? 'Segna da fare' : 'Segna come fatta'}: ${entry.task.title}`"
+      :disabled="readonly"
       @click="emit('toggle')"
     >
       <span class="box"><span class="ms" aria-hidden="true">check</span></span>
     </button>
-    <button class="row-main" @click="emit('open')">
+    <component :is="readonly ? 'div' : 'button'" class="row-main" @click="readonly || emit('open')">
       <span class="headline"><span>{{ entry.task.title }}</span></span>
       <span v-if="bits.length" class="supporting">
         <template v-for="(bit, i) in bits" :key="bit.key">
@@ -44,6 +46,6 @@ const bits = computed(() => {
           </span>
         </template>
       </span>
-    </button>
+    </component>
   </li>
 </template>
