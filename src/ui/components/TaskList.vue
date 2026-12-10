@@ -1,30 +1,31 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, reactive, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import type { DateKey } from '../../core/dates'
 import type { EntryView } from '../../core/model'
 import { reducedMotion } from '../motion'
-import { useFlip } from '../useFlip'
 import { LONG_PRESS_MS } from '../useDaySwipe'
+import { useFlip } from '../useFlip'
 import TaskRow from './TaskRow.vue'
 
 /** `readonly`: an archived day — no ticking, editing or reordering. */
-const props = defineProps<{ entries: EntryView[]; date: DateKey; today: DateKey; readonly?: boolean }>()
+const { entries, date, today, readonly = false } = defineProps<{ entries: EntryView[]; date: DateKey; today: DateKey; readonly?: boolean }>()
 const emit = defineEmits<{ toggle: [entry: EntryView]; open: [entry: EntryView]; reorder: [entryId: string, toIndex: number] }>()
 
 /** The open rows, a local copy so the drag library can reorder it at once; the database answer then confirms it. */
-const open = ref<EntryView[]>([])
-const done = computed(() => props.entries.filter(e => e.done))
-const collapsed = ref(false)
+const open = shallowRef<EntryView[]>([])
+const done = computed(() => entries.filter(e => e.done))
+const collapsed = shallowRef(false)
 const doneId = useId()
+const allDoneText = computed(() => (date === today ? 'Hai finito tutto per oggi.' : 'Tutto fatto in questa giornata.'))
 /** Rows ticked a moment ago: the box fills and the title strikes through before the row moves to "Completate". */
-const completing = ref(new Set<string>())
+const completing = reactive(new Set<string>())
 
 watch(
-  () => props.entries,
-  entries => {
-    open.value = entries.filter(e => !e.done)
-    for (const id of completing.value) if (!open.value.some(e => e.id === id)) completing.value.delete(id)
+  () => entries,
+  list => {
+    open.value = list.filter(e => !e.done)
+    for (const id of completing) if (!open.value.some(e => e.id === id)) completing.delete(id)
   },
   { immediate: true },
 )
@@ -34,8 +35,8 @@ function tick(entry: EntryView): void {
     emit('toggle', entry)
     return
   }
-  if (completing.value.has(entry.id)) return
-  completing.value.add(entry.id)
+  if (completing.has(entry.id)) return
+  completing.add(entry.id)
   setTimeout(() => emit('toggle', entry), reducedMotion() ? 0 : 240)
 }
 
@@ -50,12 +51,12 @@ function onUpdate(e: { item: HTMLElement; newDraggableIndex?: number }): void {
 }
 
 /* Rows slide to their new place and new rows fade in; not on a change of day, which has its own motion. */
-const root = ref<HTMLElement>()
-let shownDate = props.date
-useFlip(root, () => props.entries, {
+const root = useTemplateRef<HTMLElement>('root')
+let shownDate = date
+useFlip(root, () => entries, {
   enabled: () => {
-    const sameDay = shownDate === props.date
-    shownDate = props.date
+    const sameDay = shownDate === date
+    shownDate = date
     return sameDay
   },
 })
@@ -63,9 +64,7 @@ useFlip(root, () => props.entries, {
 
 <template>
   <div ref="root">
-    <p v-if="open.length === 0" class="all-done">
-      <span class="ms" aria-hidden="true">done_all</span>{{ date === today ? 'Hai finito tutto per oggi.' : 'Tutto fatto in questa giornata.' }}
-    </p>
+    <p v-if="open.length === 0" class="all-done"><span class="ms" aria-hidden="true">done_all</span>{{ allDoneText }}</p>
     <VueDraggable
       v-model="open"
       tag="ul"

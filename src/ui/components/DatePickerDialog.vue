@@ -1,45 +1,49 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { type DateKey, fromKey, longDate, mediumDate, monthTitle, toKey } from '../../core/dates'
 import { useLayers } from '../layers'
 
 /** The Material date picker for a deadline: weeks start on Monday, days before today cannot be chosen. */
 const model = defineModel<DateKey | null>({ required: true })
-const props = defineProps<{ today: DateKey; open: boolean }>()
+const { today, open } = defineProps<{ today: DateKey; open: boolean }>()
 
 const WEEK = ['L', 'M', 'M', 'G', 'V', 'S', 'D']
 const layers = useLayers()
 const supId = useId()
-const el = ref<HTMLElement>()
-const selected = ref<DateKey | null>(null)
-const month = ref(new Date())
+const dialog = useTemplateRef<HTMLElement>('dialog')
+const selected = shallowRef<DateKey | null>(null)
+/** The first day of the month on show. */
+const month = shallowRef(new Date())
 
+/* Each opening starts from the current deadline (if not past) and shows its month. */
 watch(
-  () => props.open,
-  async open => {
-    if (!open) return
-    selected.value = model.value && model.value >= props.today ? model.value : null
-    const shown = fromKey(selected.value ?? props.today)
+  () => open,
+  async isOpen => {
+    if (!isOpen) return
+    selected.value = model.value && model.value >= today ? model.value : null
+    const shown = fromKey(selected.value ?? today)
     month.value = new Date(shown.getFullYear(), shown.getMonth(), 1)
     await nextTick()
-    el.value?.focus({ preventScroll: true })
+    dialog.value?.focus({ preventScroll: true })
   },
   { immediate: true },
 )
 
 const year = computed(() => month.value.getFullYear())
 const monthIndex = computed(() => month.value.getMonth())
+const monthLabel = computed(() => monthTitle(year.value, monthIndex.value))
+const selectedLabel = computed(() => (selected.value ? mediumDate(selected.value) : 'Nessuna data'))
 /** Empty cells before the 1st, with Monday as the first column. */
 const leading = computed(() => (month.value.getDay() + 6) % 7)
 const days = computed(() => {
   const count = new Date(year.value, monthIndex.value + 1, 0).getDate()
   return Array.from({ length: count }, (_, i) => {
     const key = toKey(new Date(year.value, monthIndex.value, i + 1))
-    return { key, n: i + 1, label: longDate(key) }
+    return { key, n: i + 1, label: longDate(key), isToday: key === today, past: key < today, chosen: selected.value === key }
   })
 })
 const canGoBack = computed(() => {
-  const t = fromKey(props.today)
+  const t = fromKey(today)
   return year.value * 12 + monthIndex.value > t.getFullYear() * 12 + t.getMonth()
 })
 
@@ -56,13 +60,13 @@ function confirm(): void {
 
 <template>
   <div class="scrim dp-scrim" :class="{ show: open }" @click="layers.close()"></div>
-  <section ref="el" class="dp" :class="{ open }" role="dialog" aria-modal="true" :aria-labelledby="supId" tabindex="-1" :inert="!open">
+  <section ref="dialog" class="dp" :class="{ open }" role="dialog" aria-modal="true" :aria-labelledby="supId" tabindex="-1" :inert="!open">
     <div class="dp-top">
       <div :id="supId" class="dp-sup">Scegli la scadenza</div>
-      <div class="dp-sel">{{ selected ? mediumDate(selected) : 'Nessuna data' }}</div>
+      <div class="dp-sel">{{ selectedLabel }}</div>
     </div>
     <div class="dp-bar">
-      <span>{{ monthTitle(year, monthIndex) }}</span><span class="grow"></span>
+      <span>{{ monthLabel }}</span><span class="grow"></span>
       <button class="icon-btn" aria-label="Mese precedente" :disabled="!canGoBack" @click="shift(-1)">
         <span class="ms" aria-hidden="true">chevron_left</span>
       </button>
@@ -75,11 +79,11 @@ function confirm(): void {
         v-for="d in days"
         :key="d.key"
         class="dp-day"
-        :class="{ today: d.key === today }"
+        :class="{ today: d.isToday }"
         :data-k="d.key"
-        :aria-selected="selected === d.key"
+        :aria-selected="d.chosen"
         :aria-label="d.label"
-        :disabled="d.key < today"
+        :disabled="d.past"
         @click="selected = d.key"
       >
         {{ d.n }}

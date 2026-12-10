@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
+import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { type DateKey, dayTitle } from '../../core/dates'
 import type { Undo } from '../../core/model'
 import { useLayers } from '../layers'
@@ -12,7 +12,7 @@ import DatePickerDialog from './DatePickerDialog.vue'
 import DueChips from './DueChips.vue'
 
 /** New task or edit, for a day or for "Più avanti". The app keeps it mounted while it slides away. */
-const props = defineProps<{
+const { mode, dest, date, taskId, today, open } = defineProps<{
   mode: 'new' | 'edit'
   dest: 'day' | 'later'
   date: DateKey
@@ -29,23 +29,23 @@ const headingId = useId()
 const categoryLabelId = useId()
 const dueLabelId = useId()
 
-const title = ref('')
-const categoryId = ref<string | null>(null)
-const due = ref<DateKey | null>(null)
-const input = ref<HTMLInputElement>()
+const title = shallowRef('')
+const categoryId = shallowRef<string | null>(null)
+const due = shallowRef<DateKey | null>(null)
+const titleInput = useTemplateRef<HTMLInputElement>('titleInput')
 
 const heading = computed(() => {
-  if (props.mode === 'edit') return 'Modifica task'
-  if (props.dest === 'later') return 'Nuova task in Più avanti'
-  return props.date === props.today ? 'Nuova task' : `Nuova task per ${dayTitle(props.date, props.today).toLowerCase()}`
+  if (mode === 'edit') return 'Modifica task'
+  if (dest === 'later') return 'Nuova task in Più avanti'
+  return date === today ? 'Nuova task' : `Nuova task per ${dayTitle(date, today).toLowerCase()}`
 })
 const canSave = computed(() => title.value.trim().length > 0)
 
 /** The date picker is this sheet's dialog only while this sheet opened it. */
-const picking = ref(false)
+const picking = shallowRef(false)
 const pickerOpen = computed(() => picking.value && layers.isOpen('dialog'))
-watch(pickerOpen, open => {
-  if (!open) picking.value = false
+watch(pickerOpen, isOpen => {
+  if (!isOpen) picking.value = false
 })
 function pickDate(): void {
   picking.value = true
@@ -53,8 +53,8 @@ function pickDate(): void {
 }
 
 onMounted(async () => {
-  if (props.mode === 'edit' && props.taskId) {
-    const task = await repo.getTask(props.taskId)
+  if (mode === 'edit' && taskId) {
+    const task = await repo.getTask(taskId)
     if (!task) {
       emit('close')
       return
@@ -64,7 +64,7 @@ onMounted(async () => {
     due.value = task.due
   }
   await nextTick()
-  setTimeout(() => input.value?.focus({ preventScroll: true }), reducedMotion() ? 0 : 120)
+  setTimeout(() => titleInput.value?.focus({ preventScroll: true }), reducedMotion() ? 0 : 120)
 })
 
 async function save(): Promise<void> {
@@ -72,21 +72,20 @@ async function save(): Promise<void> {
   if (!t) return
   const data = { title: t, categoryId: categoryId.value, due: due.value }
   emit('close')
-  if (props.mode === 'edit' && props.taskId) await repo.updateTask(props.taskId, data)
-  else await repo.addTask(data, props.dest === 'later' ? 'later' : { day: props.date })
+  if (mode === 'edit' && taskId) await repo.updateTask(taskId, data)
+  else await repo.addTask(data, dest === 'later' ? 'later' : { day: date })
 }
 
 /** Actions on an existing task: each one closes the sheet and offers Annulla. */
 async function act(kind: 'later' | 'today' | 'delete'): Promise<void> {
-  const id = props.taskId
-  if (!id) return
+  if (!taskId) return
   emit('close')
   const [text, undo]: [string, Undo] =
     kind === 'later'
-      ? ['Spostata in Più avanti', await repo.moveToLater(id, props.date)]
+      ? ['Spostata in Più avanti', await repo.moveToLater(taskId, date)]
       : kind === 'today'
-        ? ['Portata in oggi', await repo.bringToday(id)]
-        : ['Task eliminata', await repo.deleteTask(id, props.dest === 'later' ? null : props.date)]
+        ? ['Portata in oggi', await repo.bringToday(taskId)]
+        : ['Task eliminata', await repo.deleteTask(taskId, dest === 'later' ? null : date)]
   snackbar.show(text, undo)
 }
 </script>
@@ -95,7 +94,7 @@ async function act(kind: 'later' | 'today' | 'delete'): Promise<void> {
   <BottomSheet :open="open" :covered="pickerOpen" :labelledby="headingId">
     <h2 :id="headingId">{{ heading }}</h2>
     <label class="field">
-      <input ref="input" v-model="title" placeholder=" " autocomplete="off" maxlength="120" @keydown.enter.prevent="save" /><span>Titolo</span>
+      <input ref="titleInput" v-model="title" placeholder=" " autocomplete="off" maxlength="120" @keydown.enter.prevent="save" /><span>Titolo</span>
     </label>
     <div :id="categoryLabelId" class="label">Categoria</div>
     <CategoryChips v-model="categoryId" :labelledby="categoryLabelId" />

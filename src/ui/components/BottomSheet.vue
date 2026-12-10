@@ -1,25 +1,26 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 
 /** A modal sheet from the bottom. `covered`: a dialog sits above it, so it takes no input. */
-const props = defineProps<{ open: boolean; covered?: boolean; labelledby: string }>()
+const { open, covered = false, labelledby } = defineProps<{ open: boolean; covered?: boolean; labelledby: string }>()
 
-const el = ref<HTMLElement>()
-const shown = ref(false)
+const sheet = useTemplateRef<HTMLElement>('sheet')
+/** Follows `open`, but starts false so the first opening slides up from the closed position. */
+const shown = shallowRef(false)
 watch(
-  () => props.open,
-  open => {
-    shown.value = open
+  () => open,
+  isOpen => {
+    shown.value = isOpen
   },
 )
 onMounted(() => {
-  void el.value?.offsetWidth // start from the closed position, so opening slides up
-  shown.value = props.open
+  void sheet.value?.offsetWidth
+  shown.value = open
 })
 </script>
 
 <template>
-  <section ref="el" class="sheet" :class="{ open: shown }" role="dialog" aria-modal="true" :aria-labelledby="labelledby" :inert="!shown || covered">
+  <section ref="sheet" class="sheet" :class="{ open: shown }" role="dialog" aria-modal="true" :aria-labelledby="labelledby" :inert="!shown || covered">
     <div class="handle" aria-hidden="true"></div>
     <slot />
   </section>

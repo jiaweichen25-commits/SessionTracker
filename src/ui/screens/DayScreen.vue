@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId } from 'vue'
+import { computed, nextTick, shallowRef, useId, useTemplateRef } from 'vue'
 import { type DateKey, dayTitle, lastThreeDays, longDate, tabLabel } from '../../core/dates'
 import type { EntryView } from '../../core/model'
 import DayTabs from '../components/DayTabs.vue'
@@ -10,33 +10,39 @@ import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
 import { EMPHASIZED, play } from '../motion'
 import { useRepo } from '../repo'
-import { useSnackbar } from '../snackbar'
 import { useTaskSheet } from '../sheets'
+import { useSnackbar } from '../snackbar'
 import { useDaySwipe } from '../useDaySwipe'
 import { useLiveQuery } from '../useLiveQuery'
 
 /** The app keys this screen by `today`, so at midnight it starts over on the new three days. */
-const props = defineProps<{ today: DateKey; badge: boolean }>()
+const { today, badge } = defineProps<{ today: DateKey; badge: boolean }>()
 
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
 const sheet = useTaskSheet()
 
-const days = lastThreeDays(props.today)
-const selected = ref(2)
+/* Read once: a new day mounts a new screen (see the key in App.vue). */
+const days = lastThreeDays(today)
+const tabLabels = days.map(d => tabLabel(d, today))
+const selected = shallowRef(2)
 const date = computed(() => days[selected.value])
-const isToday = computed(() => date.value === props.today)
-const title = computed(() => dayTitle(date.value, props.today))
+const isToday = computed(() => date.value === today)
+const title = computed(() => dayTitle(date.value, today))
 const fabLabel = computed(() => (isToday.value ? 'Nuova task' : `Nuova task per ${title.value.toLowerCase()}`))
 /** All three days are kept loaded, so a change of day draws at once. */
 const lists = useLiveQuery(() => Promise.all(days.map(d => repo.dayEntries(d))), null as EntryView[][] | null)
 const entries = computed(() => lists.value?.[selected.value] ?? null)
 const panelId = useId()
 
-const content = ref<HTMLElement>()
-const pane = ref<HTMLElement>()
-const scrolled = ref(false)
+const content = useTemplateRef<HTMLElement>('content')
+const pane = useTemplateRef<HTMLElement>('pane')
+const scrolled = shallowRef(false)
+
+function onScroll(): void {
+  scrolled.value = (content.value?.scrollTop ?? 0) > 0
+}
 
 /** The new day is drawn at once and then slides in; there is no exit phase to wait for. */
 function select(i: number): void {
@@ -83,8 +89,8 @@ function reorder(entryId: string, toIndex: number): void {
 <template>
   <section class="screen" :class="{ scrolled }" aria-label="Giornata">
     <TopBar :title="title" :badge="badge" @nav="layers.open('drawer')" />
-    <DayTabs :labels="days.map(d => tabLabel(d, today))" :selected="selected" :panel-id="panelId" @select="select" />
-    <div :id="panelId" ref="content" class="content" role="tabpanel" @scroll="scrolled = (content?.scrollTop ?? 0) > 0">
+    <DayTabs :labels="tabLabels" :selected="selected" :panel-id="panelId" @select="select" />
+    <div :id="panelId" ref="content" class="content" role="tabpanel" @scroll="onScroll">
       <div ref="pane" class="pane day-pane" :style="paneStyle">
         <template v-if="entries">
           <EmptyState

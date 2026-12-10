@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, shallowRef, useTemplateRef } from 'vue'
 import type { Category } from '../../core/model'
 import { useRepo } from '../repo'
 import { useLiveQuery } from '../useLiveQuery'
 
 /** The category of a task: one chip per category (a second tap clears it) and "Nuova" to add one on the spot. */
 const model = defineModel<string | null>({ required: true })
-defineProps<{ labelledby: string }>()
+const { labelledby } = defineProps<{ labelledby: string }>()
 
 const repo = useRepo()
 const categories = useLiveQuery(() => repo.categories(), [] as Category[])
-const adding = ref(false)
-const name = ref('')
-const nameInput = ref<HTMLInputElement>()
+const chips = computed(() =>
+  categories.value.map(c => ({ id: c.id, name: c.name, pressed: model.value === c.id, dotStyle: { '--c': `var(--cat-${c.colorIndex})` } })),
+)
+const adding = shallowRef(false)
+const name = shallowRef('')
+const nameInput = useTemplateRef<HTMLInputElement>('nameInput')
 
 async function startAdding(): Promise<void> {
   name.value = ''
@@ -35,8 +38,8 @@ function toggle(id: string): void {
 
 <template>
   <div class="chips" role="group" :aria-labelledby="labelledby">
-    <button v-for="c in categories" :key="c.id" class="chip" :aria-pressed="model === c.id" @click="toggle(c.id)">
-      <span class="ms chk" aria-hidden="true">check</span><i class="dot" :style="{ '--c': `var(--cat-${c.colorIndex})` }"></i>{{ c.name }}
+    <button v-for="c in chips" :key="c.id" class="chip" :aria-pressed="c.pressed" @click="toggle(c.id)">
+      <span class="ms chk" aria-hidden="true">check</span><i class="dot" :style="c.dotStyle"></i>{{ c.name }}
     </button>
     <span v-if="adding" class="newcat">
       <input

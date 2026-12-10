@@ -4,16 +4,22 @@ import { carriedLabel, type DateKey, dueInfo } from '../../core/dates'
 import type { EntryView } from '../../core/model'
 
 /** `readonly`: an archived day, where nothing can be ticked or edited. */
-const props = defineProps<{ entry: EntryView; today: DateKey; completing?: boolean; readonly?: boolean }>()
+const { entry, today, completing = false, readonly = false } = defineProps<{
+  entry: EntryView
+  today: DateKey
+  completing?: boolean
+  readonly?: boolean
+}>()
 const emit = defineEmits<{ toggle: []; open: [] }>()
 
-const checked = computed(() => props.entry.done || props.completing)
+const checked = computed(() => entry.done || completing)
+const checkLabel = computed(() => `${checked.value ? 'Segna da fare' : 'Segna come fatta'}: ${entry.task.title}`)
+const rowClass = computed(() => ({ 'done-row': entry.done, completing }))
 
 /** The supporting line: category, deadline and carry-over; a done task keeps only its category. */
 const bits = computed(() => {
-  const { entry, today } = props
-  const out: Array<{ key: string; text: string; color?: number; icon?: string; tone?: string }> = []
-  if (entry.category) out.push({ key: 'cat', text: entry.category.name, color: entry.category.colorIndex })
+  const out: Array<{ key: string; text: string; dotStyle?: Record<string, string>; icon?: string; tone?: string }> = []
+  if (entry.category) out.push({ key: 'cat', text: entry.category.name, dotStyle: { '--c': `var(--cat-${entry.category.colorIndex})` } })
   if (entry.done) return out
   const due = dueInfo(entry.task.due, today)
   if (due) out.push({ key: 'due', text: due.text, icon: due.icon, tone: due.tone === 'normal' ? undefined : due.tone })
@@ -21,27 +27,24 @@ const bits = computed(() => {
   if (carried) out.push({ key: 'carried', text: carried })
   return out
 })
+
+function open(): void {
+  if (!readonly) emit('open')
+}
 </script>
 
 <template>
-  <li class="row" :class="{ 'done-row': entry.done, completing }" :data-id="entry.id">
-    <button
-      class="check"
-      role="checkbox"
-      :aria-checked="checked"
-      :aria-label="`${checked ? 'Segna da fare' : 'Segna come fatta'}: ${entry.task.title}`"
-      :disabled="readonly"
-      @click="emit('toggle')"
-    >
+  <li class="row" :class="rowClass" :data-id="entry.id">
+    <button class="check" role="checkbox" :aria-checked="checked" :aria-label="checkLabel" :disabled="readonly" @click="emit('toggle')">
       <span class="box"><span class="ms" aria-hidden="true">check</span></span>
     </button>
-    <component :is="readonly ? 'div' : 'button'" class="row-main" @click="readonly || emit('open')">
+    <component :is="readonly ? 'div' : 'button'" class="row-main" @click="open">
       <span class="headline"><span>{{ entry.task.title }}</span></span>
       <span v-if="bits.length" class="supporting">
         <template v-for="(bit, i) in bits" :key="bit.key">
           <span v-if="i > 0" aria-hidden="true">·</span>
           <span class="meta" :class="bit.tone">
-            <i v-if="bit.color" class="dot" :style="{ '--c': `var(--cat-${bit.color})` }"></i>
+            <i v-if="bit.dotStyle" class="dot" :style="bit.dotStyle"></i>
             <span v-if="bit.icon" class="ms" aria-hidden="true">{{ bit.icon }}</span>{{ bit.text }}
           </span>
         </template>

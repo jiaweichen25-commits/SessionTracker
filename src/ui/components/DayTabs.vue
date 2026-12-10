@@ -1,32 +1,38 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 
-const props = defineProps<{ labels: string[]; selected: number; panelId: string }>()
+const { labels, selected, panelId } = defineProps<{ labels: string[]; selected: number; panelId: string }>()
 const emit = defineEmits<{ select: [index: number] }>()
 
+/* Elements of the tabs and of their labels, filled by function refs (v-for refs carry no order guarantee). */
 const tabEls: HTMLElement[] = []
 const labelEls: HTMLElement[] = []
-const indicator = ref({ left: 0, width: 0 })
-const indicatorEl = ref<HTMLElement>()
+const indicatorEl = useTemplateRef<HTMLElement>('indicator')
+const indicator = shallowRef({ left: 0, width: 0 })
 /** The indicator slides between tabs, but its first placement is instant. */
-const placed = ref(false)
+const placed = shallowRef(false)
+const indicatorStyle = computed(() => ({
+  left: `${indicator.value.left}px`,
+  width: `${indicator.value.width}px`,
+  transition: placed.value ? undefined : 'none',
+}))
 
 /** The indicator is as wide as the selected label, under it. */
 function measure(): void {
-  const tab = tabEls[props.selected]
-  const label = labelEls[props.selected]
+  const tab = tabEls[selected]
+  const label = labelEls[selected]
   if (tab && label) indicator.value = { left: tab.offsetLeft + label.offsetLeft, width: label.offsetWidth }
 }
 
 function onKey(e: KeyboardEvent): void {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-  const i = Math.max(0, Math.min(props.labels.length - 1, props.selected + (e.key === 'ArrowRight' ? 1 : -1)))
+  const i = Math.max(0, Math.min(labels.length - 1, selected + (e.key === 'ArrowRight' ? 1 : -1)))
   emit('select', i)
   void nextTick(() => tabEls[i]?.focus())
 }
 
 watch(
-  () => props.selected,
+  () => selected,
   () => nextTick(measure),
 )
 onMounted(async () => {
@@ -55,11 +61,6 @@ onUnmounted(() => removeEventListener('resize', measure))
     >
       <span :ref="el => (labelEls[i] = el as HTMLElement)">{{ label }}</span>
     </button>
-    <span
-      ref="indicatorEl"
-      class="tab-ind"
-      aria-hidden="true"
-      :style="{ left: `${indicator.left}px`, width: `${indicator.width}px`, transition: placed ? undefined : 'none' }"
-    ></span>
+    <span ref="indicator" class="tab-ind" aria-hidden="true" :style="indicatorStyle"></span>
   </div>
 </template>

@@ -1,4 +1,4 @@
-import { onMounted, onScopeDispose, ref, type Ref } from 'vue'
+import { onMounted, onScopeDispose, readonly, type Ref, shallowRef } from 'vue'
 
 const SWIPE_PX = 56
 const DECIDE_PX = 8
@@ -10,8 +10,8 @@ export const LONG_PRESS_MS = 450
  * A gesture counts as horizontal when |dx| > 1.2·|dy|, and switches day past 56 px. `offset` follows the finger
  * while swiping, so the page can move with it; the click that ends a swipe is swallowed.
  */
-export function useDaySwipe(el: Ref<HTMLElement | undefined>, onSwipe: (dir: 1 | -1) => void) {
-  const offset = ref(0)
+export function useDaySwipe(el: Readonly<Ref<HTMLElement | null | undefined>>, onSwipe: (dir: 1 | -1) => void) {
+  const offset = shallowRef(0)
   let gesture: { id: number; x: number; y: number; t: number; mode: 'swipe' | 'other' | null } | null = null
   let swallowClick = false
 
@@ -58,7 +58,7 @@ export function useDaySwipe(el: Ref<HTMLElement | undefined>, onSwipe: (dir: 1 |
     e.preventDefault()
   }
 
-  let node: HTMLElement | undefined
+  let node: HTMLElement | null | undefined
   onMounted(() => {
     node = el.value
     if (!node) return
@@ -77,5 +77,5 @@ export function useDaySwipe(el: Ref<HTMLElement | undefined>, onSwipe: (dir: 1 |
     node.removeEventListener('click', click, true)
   })
 
-  return { offset }
+  return { offset: readonly(offset) }
 }
