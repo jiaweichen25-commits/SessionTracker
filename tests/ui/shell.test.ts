@@ -1,0 +1,152 @@
+import { defineComponent, h, nextTick } from 'vue'
+import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils'
+import Snackbar from '../../src/ui/components/Snackbar.vue'
+import { useLayers } from '../../src/ui/layers'
+import { useSnackbar } from '../../src/ui/snackbar'
+import { useLiveQuery } from '../../src/ui/useLiveQuery'
+import { freshRepo } from '../db/helpers'
+import { mountApp, pressBack, settle } from './helpers'
+
+enableAutoUnmount(afterEach)
+afterEach(() => {
+  useLayers().closeAll()
+  useSnackbar().hide()
+  vi.useRealTimers()
+})
+
+const menuButton = (w: VueWrapper) => w.get('[aria-label^="Apri il menù"]')
+const drawerOpen = (w: VueWrapper) => w.get('nav.drawer').classes().includes('open')
+/** The label of a menu item, without what sits under it ("Ultimo backup: …"). */
+const navLabel = (item: { get(s: string): { element: Element } }) => item.get('.nav-label').element.firstChild?.textContent?.trim()
+const navItem = (w: VueWrapper, label: string) => w.findAll('.nav-item').find(i => navLabel(i) === label)!
+
+test('il menù si apre col pulsante e si chiude col velo grigio e con Indietro', async () => {
+  const { wrapper } = await mountApp()
+  expect(drawerOpen(wrapper)).toBe(false)
+  await menuButton(wrapper).trigger('click')
+  expect(drawerOpen(wrapper)).toBe(true)
+  expect(wrapper.get('.scrim').classes()).toContain('show')
+  await wrapper.get('.scrim').trigger('click')
+  expect(drawerOpen(wrapper)).toBe(false)
+  expect(wrapper.get('.scrim').classes()).not.toContain('show')
+  await menuButton(wrapper).trigger('click')
+  pressBack()
+  await nextTick()
+  expect(drawerOpen(wrapper)).toBe(false)
+})
+
+test('voci del menù in ordine, con la data dell\'ultimo backup sotto Esporta', async () => {
+  const { wrapper } = await mountApp()
+  expect(wrapper.findAll('.nav-item').map(navLabel)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Esporta', 'Impostazioni'])
+  const backup = () => navItem(wrapper, 'Esporta').get('small')
+  await vi.waitFor(() => expect(backup().text()).toBe('Ultimo backup: 3 giorni fa'))
+  expect(backup().classes()).not.toContain('stale')
+})
+
+test('senza backup la scritta è evidenziata, e si aggiorna dopo un backup', async () => {
+  const { wrapper, repo } = await mountApp(async () => {})
+  const backup = () => navItem(wrapper, 'Esporta').get('small')
+  expect(backup().text()).toBe('Nessun backup ancora')
+  expect(backup().classes()).toContain('stale')
+  await repo.markBackup()
+  await vi.waitFor(() => expect(backup().text()).toBe('Ultimo backup: oggi'))
+  expect(backup().classes()).not.toContain('stale')
+})
+
+test('le voci del menù aprono la loro schermata e Giornata torna alla giornata', async () => {
+  const { wrapper } = await mountApp()
+  const layers = useLayers()
+  await menuButton(wrapper).trigger('click')
+  expect(navItem(wrapper, 'Giornata').attributes('aria-current')).toBe('page')
+  await navItem(wrapper, 'Giornata').trigger('click')
+  expect(layers.stack.value).toEqual([])
+  await menuButton(wrapper).trigger('click')
+  await navItem(wrapper, 'Note').trigger('click')
+  expect(layers.stack.value).toEqual(['notes'])
+  layers.open('drawer')
+  await nextTick()
+  expect(navItem(wrapper, 'Note').classes()).toContain('active')
+  await navItem(wrapper, 'Archivio').trigger('click')
+  expect(layers.stack.value).toEqual(['archive'])
+  layers.open('drawer')
+  await nextTick()
+  await navItem(wrapper, 'Giornata').trigger('click')
+  expect(layers.stack.value).toEqual([])
+})
+
+test('con menù e pannello aperti, Indietro chiude solo il pannello', async () => {
+  const { wrapper } = await mountApp()
+  const layers = useLayers()
+  layers.open('drawer')
+  layers.open('sheet')
+  await nextTick()
+  pressBack()
+  await nextTick()
+  expect(layers.stack.value).toEqual(['drawer'])
+  expect(drawerOpen(wrapper)).toBe(true)
+  pressBack()
+  await nextTick()
+  expect(layers.stack.value).toEqual([])
+  expect(drawerOpen(wrapper)).toBe(false)
+})
+
+test('il pallino segue le scadenze di Più avanti entro 7 giorni', async () => {
+  const { wrapper, repo } = await mountApp()
+  // nel campione "Iscrizione all'esame di inglese" scade il 13 dicembre, tra 4 giorni
+  await vi.waitFor(() => expect(wrapper.find('.topbar .badge-dot').exists()).toBe(true))
+  expect(navItem(wrapper, 'Più avanti').find('.badge-dot').exists()).toBe(true)
+  expect(menuButton(wrapper).attributes('aria-label')).toBe('Apri il menù, una scadenza in Più avanti entro 7 giorni')
+  const near = (await repo.laterTasks()).find(t => t.title === "Iscrizione all'esame di inglese")!
+  await repo.updateTask(near.id, { due: '2026-12-17' }) // tra 8 giorni
+  await vi.waitFor(() => expect(wrapper.findAll('.badge-dot')).toHaveLength(0))
+  expect(menuButton(wrapper).attributes('aria-label')).toBe('Apri il menù')
+})
+
+test('snackbar: mostra il testo, Annulla chiama undo e la chiude; intanto il FAB sale', async () => {
+  const { wrapper } = await mountApp()
+  const undo = vi.fn(async () => {})
+  useSnackbar().show('Task eliminata', undo)
+  await nextTick()
+  const bar = wrapper.get('.snackbar')
+  expect(bar.classes()).toContain('show')
+  expect(bar.text()).toContain('Task eliminata')
+  expect(wrapper.classes()).toContain('has-snack')
+  await bar.get('.snack-action').trigger('click')
+  expect(undo).toHaveBeenCalledOnce()
+  expect(bar.classes()).not.toContain('show')
+  expect(wrapper.classes()).not.toContain('has-snack')
+})
+
+test('snackbar senza undo: niente Annulla, sparisce dopo 4500 ms', async () => {
+  vi.useFakeTimers()
+  const bar = mount(Snackbar)
+  useSnackbar().show('Spostata in Più avanti')
+  await nextTick()
+  expect(bar.classes()).toContain('show')
+  expect(bar.find('.snack-action').exists()).toBe(false)
+  vi.advanceTimersByTime(4499)
+  await nextTick()
+  expect(bar.classes()).toContain('show')
+  vi.advanceTimersByTime(1)
+  await nextTick()
+  expect(bar.classes()).not.toContain('show')
+})
+
+test('useLiveQuery segue il database e smette all\'unmount', async () => {
+  const { repo } = await freshRepo()
+  const query = vi.fn(() => repo.laterTasks())
+  const Titles = defineComponent({
+    setup() {
+      const tasks = useLiveQuery(query, [])
+      return () => h('p', tasks.value.map(t => t.title).join(','))
+    },
+  })
+  const wrapper = mount(Titles)
+  await repo.addTask({ title: 'A', categoryId: null, due: null }, 'later')
+  await vi.waitFor(() => expect(wrapper.text()).toBe('A'))
+  wrapper.unmount()
+  const calls = query.mock.calls.length
+  await repo.addTask({ title: 'B', categoryId: null, due: null }, 'later')
+  await settle()
+  expect(query).toHaveBeenCalledTimes(calls)
+})
