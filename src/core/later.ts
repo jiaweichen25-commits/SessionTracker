@@ -6,8 +6,9 @@ export interface LaterGroup {
   tasks: Task[]
 }
 
-/** Nearest deadline first; tasks without a deadline last. */
-const byDue = (a: Task, b: Task) => (a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : 0)
+/** Nearest deadline first; tasks without a deadline last; ties in the order they were created. */
+const byDue = (a: Task, b: Task) =>
+  (a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : 0) || a.createdAt - b.createdAt
 
 /** "Più avanti" grouped by category in category order; tasks whose category is gone or unset come last. */
 export function groupLater(tasks: Task[], cats: Category[]): LaterGroup[] {

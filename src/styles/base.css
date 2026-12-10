@@ -14,6 +14,10 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .app.scrolled,.screen.scrolled{--bar-bg:var(--surface-c)}
 .screens{position:relative;flex:1;min-height:0}
 .screen{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;background:var(--surface)}
+/* Screens opened from the menu enter from the right (260 ms, emphasized) and leave in 150 ms, accelerated */
+.screen-enter-from,.screen-leave-to{opacity:0;transform:translateX(32px)}
+.screen-enter-active{transition:opacity .26s var(--ease-emph),transform .26s var(--ease-emph)}
+.screen-leave-active{transition:opacity .15s cubic-bezier(.3,0,.8,.15),transform .15s cubic-bezier(.3,0,.8,.15)}
 .drawer:focus,.dp:focus{outline:none}
 .topbar{flex:none;height:64px;display:flex;align-items:center;gap:4px;padding:0 4px;background:var(--bar-bg);transition:background-color .2s}
 .title{margin:0 0 0 4px;font:400 22px/28px Roboto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

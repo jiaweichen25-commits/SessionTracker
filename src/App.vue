@@ -5,9 +5,10 @@ import { onBack } from './platform/backButton'
 import NavDrawer from './ui/components/NavDrawer.vue'
 import Snackbar from './ui/components/Snackbar.vue'
 import TaskSheet from './ui/components/TaskSheet.vue'
-import { type Destination, isDestination, useLayers } from './ui/layers'
+import { type Destination, isDestination, isScreen, type ScreenLayer, useLayers } from './ui/layers'
 import { useRepo } from './ui/repo'
 import DayScreen from './ui/screens/DayScreen.vue'
+import LaterScreen from './ui/screens/LaterScreen.vue'
 import { useSnackbar } from './ui/snackbar'
 import { useTaskSheet } from './ui/taskSheet'
 import { useDayClock } from './ui/useDayClock'
@@ -26,6 +27,8 @@ const backup = computed(() => backupLabel(lastBackupAt.value, fromKey(today.valu
 
 /** The screen the menu shows as current: the topmost one opened from it, or the day. */
 const current = computed<Destination>(() => [...layers.stack.value].reverse().find(isDestination) ?? 'day')
+/** The full screen on top: only that one takes input. */
+const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].reverse().find(isScreen) ?? 'day')
 const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet'))
 const overlayOpen = computed(() => scrimShown.value || layers.isOpen('dialog'))
 
@@ -57,7 +60,10 @@ onUnmounted(() => offBack?.())
 <template>
   <div class="app" :class="{ 'has-snack': snackbar.state.visible }">
     <div class="screens" :inert="overlayOpen">
-      <DayScreen :key="today" :today="today" :badge="soon" />
+      <DayScreen :key="today" :today="today" :badge="soon" :inert="topScreen !== 'day'" />
+      <Transition name="screen">
+        <LaterScreen v-if="layers.isOpen('later')" :today="today" :inert="topScreen !== 'later'" />
+      </Transition>
     </div>
     <Snackbar />
     <div class="scrim" :class="{ show: scrimShown }" @click="layers.close()"></div>

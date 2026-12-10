@@ -10,6 +10,10 @@ export type Destination = 'day' | 'later' | 'notes' | 'archive' | 'export' | 'se
 const DESTINATIONS: readonly LayerName[] = ['later', 'notes', 'archive', 'export', 'settings']
 export const isDestination = (n: LayerName): n is Exclude<Destination, 'day'> => DESTINATIONS.includes(n)
 
+/** Full screens that open above the day (the trash opens from the settings). */
+export type ScreenLayer = Exclude<Destination, 'day'> | 'trash'
+export const isScreen = (n: LayerName): n is ScreenLayer => isDestination(n) || n === 'trash'
+
 const stack = ref<LayerName[]>([])
 
 function open(n: LayerName): void {

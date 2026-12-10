@@ -16,3 +16,9 @@ test('gruppi in ordine di categoria, scadenza più vicina in alto, "Senza catego
     ['Senza categoria', ['z', 'o']],
   ])
 })
+
+test('a pari scadenza, o senza, l\'ordine è quello di creazione', () => {
+  const made = (title: string, createdAt: number, due: string | null = null) => ({ ...task(title, 's', due), createdAt })
+  const [group] = groupLater([made('c', 3), made('a', 1), made('x', 9, '2027-01-01'), made('b', 2), made('y', 5, '2027-01-01')], [cat('s', 'Studio', 0)])
+  expect(group.tasks.map(t => t.title)).toEqual(['y', 'x', 'a', 'b', 'c'])
+})

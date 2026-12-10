@@ -52,12 +52,12 @@ export const SAMPLE_LAST_BACKUP = +new Date(2026, 11, 6, 20)
 export async function loadSample(db: SessionDb): Promise<void> {
   const categoryId = new Map((await db.categories.toArray()).map(c => [c.name, c.id]))
   const taskId = new Map<Key, string>()
-  const tasks: Task[] = (Object.keys(TASKS) as Key[]).map(key => {
+  const tasks: Task[] = (Object.keys(TASKS) as Key[]).map((key, i) => {
     const t = TASKS[key]
     const id = crypto.randomUUID()
     taskId.set(key, id)
     return {
-      id, createdAt: 0, updatedAt: 0, deletedAt: null,
+      id, createdAt: i, updatedAt: i, deletedAt: null,
       title: t.title, categoryId: categoryId.get(t.cat) ?? null, due: t.due, location: key.startsWith('l') ? 'later' : 'day',
     }
   })

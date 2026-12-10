@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onUpdated, ref, useId, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import type { DateKey } from '../../core/dates'
 import type { EntryView } from '../../core/model'
-import { EMPHASIZED, play, reducedMotion, STANDARD } from '../motion'
+import { reducedMotion } from '../motion'
+import { useFlip } from '../useFlip'
 import { LONG_PRESS_MS } from '../useDaySwipe'
 import TaskRow from './TaskRow.vue'
 
@@ -47,39 +48,13 @@ function onUpdate(e: { item: HTMLElement; newDraggableIndex?: number }): void {
   if (id && e.newDraggableIndex !== undefined) emit('reorder', id, e.newDraggableIndex)
 }
 
-/** A row that just arrived (saved, brought back, restored) comes into view and lights up for a moment. */
-function flash(el: HTMLElement): void {
-  el.scrollIntoView?.({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })
-  if (reducedMotion()) return
-  el.classList.add('flash')
-  setTimeout(() => el.classList.remove('flash'), 900)
-}
-
-/* Rows slide to their new place (260 ms) when the list changes, and new rows fade in (200 ms). Not on a change of day. */
+/* Rows slide to their new place and new rows fade in; not on a change of day, which has its own motion. */
 const root = ref<HTMLElement>()
-let before: Map<string, number> | null = null
 let shownDate = props.date
-watch(
-  () => props.entries,
-  () => {
-    const sameDay = shownDate === props.date
-    shownDate = props.date
-    before = sameDay && root.value ? new Map([...root.value.querySelectorAll<HTMLElement>('[data-id]')].map(el => [el.dataset.id!, el.getBoundingClientRect().top])) : null
-  },
-  { flush: 'pre' },
-)
-onUpdated(() => {
-  const was = before
-  before = null
-  if (!was || !root.value) return
-  for (const el of root.value.querySelectorAll<HTMLElement>('[data-id]')) {
-    const top = was.get(el.dataset.id!)
-    const now = el.getBoundingClientRect().top
-    if (top === undefined) {
-      play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: STANDARD })
-      flash(el)
-    } else if (Math.abs(top - now) > 1) play(el, [{ transform: `translateY(${top - now}px)` }, { transform: 'none' }], { duration: 260, easing: EMPHASIZED })
-  }
+useFlip(root, () => props.entries, () => {
+  const sameDay = shownDate === props.date
+  shownDate = props.date
+  return sameDay
 })
 </script>
 
