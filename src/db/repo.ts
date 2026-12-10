@@ -1,4 +1,5 @@
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
+import { type BackupData, SCHEMA_VERSION } from '../core/export/backup'
 import type { Category, ColorIndex, Entry, EntryView, Note, SettingKey, Task, Undo } from '../core/model'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
@@ -378,6 +379,36 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         await db.entries.bulkPut(old.map(e => ({ ...e, deletedAt: t, updatedAt: t, trashedAsDay: true })))
         return new Set(old.map(e => e.date)).size
       })
+    },
+
+    /** Everything, deleted records included, so a restore is exact. */
+    async exportData(): Promise<BackupData> {
+      return {
+        app: 'SessionTracker',
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: now(),
+        categories: await db.categories.toArray(),
+        tasks: await db.tasks.toArray(),
+        entries: await db.entries.toArray(),
+        notes: await db.notes.toArray(),
+        settings: await db.settings.toArray(),
+      }
+    },
+
+    /** Replaces all data with the backup's, in one transaction: either everything changes or nothing does. */
+    async importData(data: BackupData): Promise<void> {
+      await db.transaction('rw', [db.categories, db.tasks, db.entries, db.notes, db.settings], async () => {
+        await Promise.all([db.categories.clear(), db.tasks.clear(), db.entries.clear(), db.notes.clear(), db.settings.clear()])
+        await db.categories.bulkAdd(data.categories)
+        await db.tasks.bulkAdd(data.tasks)
+        await db.entries.bulkAdd(data.entries)
+        await db.notes.bulkAdd(data.notes)
+        await db.settings.bulkAdd(data.settings)
+      })
+    },
+
+    async markBackup(): Promise<void> {
+      await db.settings.put({ key: 'lastBackupAt', value: now() })
     },
 
     async getSetting<T>(key: SettingKey, fallback: T): Promise<T> {
