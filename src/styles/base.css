@@ -143,6 +143,8 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 /* Livelli sopra le schermate: velo scuro, menù, pannello (con campi, chip e pulsanti) e dialog della data */
 .scrim{position:absolute;inset:0;z-index:20;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
 .scrim.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+/* Il velo del pannello della categoria sta sopra il pannello della task o della nota (stesso z-index, viene dopo nella pagina) */
+.cat-scrim{z-index:21}
 .dp-scrim{z-index:30}
 .drawer{position:absolute;top:0;bottom:0;left:0;z-index:21;width:320px;max-width:calc(100% - 56px);display:flex;flex-direction:column;padding:calc(var(--status-h) + 12px) 12px calc(var(--nav-h) + 12px);background:var(--surface-c-low);border-radius:0 16px 16px 0;transform:translateX(-100%);visibility:hidden;transition:transform .25s var(--ease-emph),visibility 0s linear .25s}
 .drawer.open{transform:none;visibility:visible;transition:transform .3s var(--ease-emph),visibility 0s}

@@ -56,7 +56,7 @@ const current = computed<Destination>(() => [...layers.stack.value].reverse().fi
 const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].reverse().find(isScreen) ?? 'day')
 // Il velo scuro sta sotto menù e pannello e un tocco chiude il livello in cima (i dialog hanno il loro velo).
 // Con un livello aperto sopra, le schermate sotto diventano inert.
-const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet') || layers.isOpen('categorySheet'))
+const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet'))
 const overlayOpen = computed(() => scrimShown.value || layers.isOpen('dialog'))
 
 /** Le destinazioni del menù si sostituiscono: il menù si chiude e la nuova schermata si apre sopra la giornata. Scegliere quella già aperta chiude solo il menù. */
@@ -157,6 +157,8 @@ onUnmounted(() => offBack?.())
       :open="layers.isOpen('sheet')"
       @close="closeSheet"
     />
+    <!-- Il velo tra il pannello della task o della nota e quello della categoria: un tocco chiude solo il pannello della categoria. -->
+    <div class="scrim cat-scrim" :class="{ show: layers.isOpen('categorySheet') }" @click="layers.close()"></div>
     <CategorySheet
       v-if="categoryRequest"
       :key="categoryRequest.id"

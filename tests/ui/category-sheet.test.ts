@@ -122,3 +122,15 @@ test('la riga di aiuto sotto i chip', async () => {
   await vi.waitFor(() => expect(sheet(wrapper).find('.chips-hint').exists()).toBe(true))
   expect(sheet(wrapper).get('.chips-hint').text()).toBe('Tieni premuta una categoria per modificarla.')
 })
+
+test('tra il pannello della task e quello della categoria c\'è un velo; toccarlo chiude solo il pannello della categoria', async () => {
+  const { wrapper } = await mountApp()
+  await openNew(wrapper)
+  await vi.waitFor(() => expect(chip(wrapper, 'Nuova')).toBeTruthy())
+  expect(wrapper.get('.cat-scrim').classes()).not.toContain('show')
+  await chip(wrapper, 'Nuova').trigger('click')
+  expect(wrapper.get('.cat-scrim').classes()).toContain('show')
+  await wrapper.get('.cat-scrim').trigger('click')
+  expect(stack()).toEqual(['sheet'])
+})
+
