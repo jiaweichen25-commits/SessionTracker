@@ -1,0 +1,55 @@
+/**
+ * Le note riservate: impronta o PIN del telefono per aprirle, e schermo protetto (niente screenshot, anteprima
+ * coperta tra le app recenti) mentre sono aperte. Su Android passa dal plugin Java DeviceLock
+ * (android/.../DeviceLockPlugin.java). Nel browser l'impronta non esiste: la nota si apre senza richiesta.
+ * Lo usano il pannello e la schermata Note e la schermata Esporta (backup con note riservate).
+ */
+import { Capacitor, registerPlugin } from '@capacitor/core'
+
+/** Il plugin Java. */
+interface DeviceLockPlugin {
+  /** available: il telefono ha un blocco schermo (impronta, volto, PIN, sequenza o password). */
+  isAvailable(): Promise<{ available: boolean }>
+  /** La richiesta di sistema di Android, con `reason` come titolo; ok: riconosciuto. */
+  authenticate(options: { reason: string }): Promise<{ ok: boolean }>
+  /** Attiva o toglie FLAG_SECURE sulla finestra dell'app. */
+  setSecure(options: { on: boolean }): Promise<void>
+}
+
+const DeviceLock = registerPlugin<DeviceLockPlugin>('DeviceLock')
+
+/** Vero se il telefono ha un blocco schermo; nel browser sempre vero. Se il plugin non risponde, falso: niente note riservate nuove. */
+export async function lockAvailable(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return true
+  try {
+    return (await DeviceLock.isAvailable()).available
+  } catch (err) {
+    console.error(err)
+    return false
+  }
+}
+
+/**
+ * Chiede impronta o PIN; vero se riconosciuti. Nel browser sempre vero. Senza blocco schermo (tolto dopo aver reso
+ * riservata una nota) vero senza richiesta: non c'è niente da chiedere. Se il plugin non risponde, falso: la nota resta chiusa.
+ */
+export async function unlock(reason: string): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return true
+  try {
+    if (!(await DeviceLock.isAvailable()).available) return true
+    return (await DeviceLock.authenticate({ reason })).ok
+  } catch (err) {
+    console.error(err)
+    return false
+  }
+}
+
+/** Schermo protetto acceso o spento; nel browser non fa niente. Un errore si scrive nella console e non ferma l'app. */
+export async function setSecureScreen(on: boolean): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return
+  try {
+    await DeviceLock.setSecure({ on })
+  } catch (err) {
+    console.error(err)
+  }
+}

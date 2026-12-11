@@ -9,3 +9,5 @@ Provano `src/platform/` sia come nel browser sia come su Android. Per Android, `
 | `dynamicColor.test.ts` | I colori dallo sfondo del telefono su Android 12+, nei due temi; i colori di riserva nel browser, su Android più vecchi e se il plugin non risponde. |
 | `systemBars.test.ts` | Le icone delle barre di sistema di Android: scure con il tema chiaro, chiare con il tema scuro; niente nel browser. |
 | `files.test.ts` | Il download sul web e, su Android, il file scritto nella cache e passato al menù Condividi. |
+| `deviceLock.test.ts` | Impronta o PIN e schermo protetto: niente richiesta nel browser, il plugin su Android, sblocco senza richiesta se il telefono non ha più un blocco schermo, nota chiusa se il plugin dà errore. |
+| `appLifecycle.test.ts` | Pausa e ripresa dell'app: `visibilitychange` nel browser, `pause`/`resume` su Android, e la funzione che toglie l'ascolto. |

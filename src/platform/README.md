@@ -9,4 +9,6 @@ Qui sta solo ciò che cambia tra l'app Android (Capacitor) e il browser del PC. 
 | `textZoom.ts` | Su Android il testo segue la dimensione del carattere scelta nelle impostazioni del telefono. |
 | `systemBars.ts` | Su Android le icone della barra di stato e della barra dei gesti seguono il tema dell'app (anche quello scelto con il pulsante), non quello del telefono. |
 | `dynamicColor.ts` | Su Android 12 e successivi i colori seguono lo sfondo del telefono (il plugin Java `DynamicColor` dà il colore di base), sia nel tema chiaro sia in quello scuro. Altrove restano i colori di riserva di `tokens.css`. |
+| `deviceLock.ts` | Le note riservate: su Android chiede impronta o PIN (plugin Java `DeviceLock`) e protegge lo schermo mentre una nota riservata è aperta; nel browser la nota si apre senza richiesta. |
+| `appLifecycle.ts` | Quando l'app va in secondo piano e quando torna (eventi `pause`/`resume` su Android, `visibilitychange` nel browser): serve a richiudere una nota riservata dopo un minuto fuori dall'app. |
 | `storage.ts` | Chiede al telefono di non cancellare i dati dell'app quando lo spazio scarseggia (archiviazione persistente). |
