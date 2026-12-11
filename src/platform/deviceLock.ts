@@ -16,13 +16,15 @@ interface DeviceLockPlugin {
   setSecure(options: { on: boolean }): Promise<void>
 }
 
-const DeviceLock = registerPlugin<DeviceLockPlugin>('DeviceLock')
+/** Il plugin si registra al primo uso, non quando il modulo si carica: chi importa il pannello della nota (anche nei test) non ne ha bisogno. */
+let plugin: DeviceLockPlugin | undefined
+const deviceLock = (): DeviceLockPlugin => (plugin ??= registerPlugin<DeviceLockPlugin>('DeviceLock'))
 
 /** Vero se il telefono ha un blocco schermo; nel browser sempre vero. Se il plugin non risponde, falso: niente note riservate nuove. */
 export async function lockAvailable(): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return true
   try {
-    return (await DeviceLock.isAvailable()).available
+    return (await deviceLock().isAvailable()).available
   } catch (err) {
     console.error(err)
     return false
@@ -36,8 +38,8 @@ export async function lockAvailable(): Promise<boolean> {
 export async function unlock(reason: string): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return true
   try {
-    if (!(await DeviceLock.isAvailable()).available) return true
-    return (await DeviceLock.authenticate({ reason })).ok
+    if (!(await deviceLock().isAvailable()).available) return true
+    return (await deviceLock().authenticate({ reason })).ok
   } catch (err) {
     console.error(err)
     return false
@@ -48,7 +50,7 @@ export async function unlock(reason: string): Promise<boolean> {
 export async function setSecureScreen(on: boolean): Promise<void> {
   if (!Capacitor.isNativePlatform()) return
   try {
-    await DeviceLock.setSecure({ on })
+    await deviceLock().setSecure({ on })
   } catch (err) {
     console.error(err)
   }

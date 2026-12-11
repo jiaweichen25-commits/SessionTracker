@@ -227,3 +227,11 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .dp-foot{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px 12px}
 /* Con "riduci animazioni" attivo sul telefono, niente transizioni né animazioni */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
+/* Interruttore di Material 3 (la riga intera è il pulsante role="switch", così l'area da toccare è alta 56px): usato da «Riservata» */
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;padding:0 4px;margin-bottom:8px;font:400 16px/24px Roboto;color:var(--on-surface);text-align:left}
+.switch{position:relative;width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--surface-c-highest);flex:none;transition:background-color .15s,border-color .15s}
+.switch .thumb{position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:50%;background:var(--outline);transform:translateY(-50%);transition:left .15s,width .15s,height .15s,background-color .15s}
+.switch-row[aria-checked=true] .switch{background:var(--primary);border-color:var(--primary)}
+.switch-row[aria-checked=true] .thumb{left:22px;width:24px;height:24px;background:var(--on-primary)}
+/* Il messaggio sotto un campo che manca (es. il titolo di una nota riservata) */
+.field-help{margin:-12px 16px 16px;font:400 12px/16px Roboto;color:var(--error)}

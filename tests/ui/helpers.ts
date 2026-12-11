@@ -80,3 +80,12 @@ export async function longPress(el: DOMWrapper<Element>): Promise<void> {
   await el.trigger('click')
   await nextTick()
 }
+
+/** Apre la schermata Note dal menù. */
+export const openNotes = (w: VueWrapper) => openFromMenu(w, 'Note')
+
+/** La schermata Note. */
+export const notesScreen = (w: VueWrapper) => screen(w, 'Note')
+
+/** Le righe della schermata Note, dalla più recente. */
+export const rows = (w: VueWrapper) => notesScreen(w).findAll('.row')

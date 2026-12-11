@@ -1,33 +1,47 @@
 <!--
   Il pannello di una nota: scriverne una nuova, oppure modificare o eliminare una esistente.
-  Si apre dalla schermata Note (useNoteSheet) e lo monta App.vue.
+  Titolo (facoltativo), testo, categoria delle note e «Riservata» (si legge solo con impronta o PIN; spec note-categorie-icone §7.5).
+  Si apre dalla schermata Note (useNoteSheet) e lo monta App.vue. Una nota riservata arriva qui solo dopo impronta o PIN.
 -->
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
+import { computed, onMounted, onUnmounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import type { Note } from '../../core/model'
+import { lockAvailable, setSecureScreen } from '../../platform/deviceLock'
+import { useLayers } from '../layers'
 import { reducedMotion } from '../motion'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
 import BottomSheet from './BottomSheet.vue'
+import CategoryChips from './CategoryChips.vue'
 
 /**
  * Una nota nuova, o una esistente da modificare o eliminare.
- * `noteId`: la nota da modificare, null per una nuova; `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo.
+ * `noteId`: la nota da modificare, null per una nuova; `categoryId`: la categoria di partenza di una nota nuova (il filtro
+ * della schermata Note); `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo.
  */
-const { noteId, open } = defineProps<{ noteId: string | null; open: boolean }>()
+const { noteId, categoryId = null, open } = defineProps<{ noteId: string | null; categoryId?: string | null; open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const repo = useRepo()
+const layers = useLayers()
 const snackbar = useSnackbar()
 const headingId = useId()
+const categoryLabelId = useId()
+const title = shallowRef('')
 const text = shallowRef('')
-/** La nota com'era caricata: salvando una nota esistente si riscrivono i suoi campi, con il testo nuovo. */
+const noteCategory = shallowRef<string | null>(categoryId)
+const reserved = shallowRef(false)
+/** La nota com'era caricata; null per una nota nuova. */
 const loaded = shallowRef<Note | null>(null)
 const field = useTemplateRef<HTMLTextAreaElement>('field')
 const heading = computed(() => (noteId ? 'Modifica nota' : 'Nuova nota'))
-const canSave = computed(() => text.value.trim().length > 0)
+/** Una nota riservata senza titolo: «Salva» resta spento e sotto il titolo compare il motivo. */
+const needsTitle = computed(() => reserved.value && title.value.trim().length === 0)
+const canSave = computed(() => text.value.trim().length > 0 && !needsTitle.value)
+/** Con sopra il pannello della categoria, questo pannello non accetta input. */
+const covered = computed(() => layers.isOpen('categorySheet'))
 
-/* Carica il testo della nota da modificare (se è sparita, il pannello si chiude), poi porta il fuoco nel campo. */
+/* Carica la nota da modificare (se è sparita, il pannello si chiude), poi porta il fuoco nel campo giusto. */
 onMounted(async () => {
   if (noteId) {
     const note = await repo.getNote(noteId)
@@ -36,19 +50,41 @@ onMounted(async () => {
       return
     }
     loaded.value = note
+    title.value = note.title
     text.value = note.text
+    noteCategory.value = note.categoryId
+    reserved.value = note.reserved
   }
-  // Il fuoco aspetta che il pannello sia comparso (prima è inert e non lo accetta); con le animazioni, un attimo dopo l'inizio della salita.
+  // Il fuoco va al testo, come nella v1: il titolo è facoltativo e un pensiero veloce non ne ha bisogno.
+  // Aspetta che il pannello sia comparso (prima è inert e non lo accetta); con le animazioni, un attimo dopo l'inizio della salita.
   setTimeout(() => field.value?.focus({ preventScroll: true }), reducedMotion() ? 0 : 120)
 })
 
-/** Il pannello si chiude subito, poi si scrive: una nota nuova o il testo aggiornato. */
+// Schermo protetto (niente screenshot, anteprima coperta tra le app recenti) mentre il pannello è aperto con «Riservata» accesa.
+const secure = computed(() => open && reserved.value)
+watch(secure, on => void setSecureScreen(on))
+onUnmounted(() => {
+  if (secure.value) void setSecureScreen(false)
+})
+
+/** Accendere «Riservata» vuole un blocco schermo sul telefono (impronta o PIN servono ad aprirla); spegnerla si può sempre. */
+async function toggleReserved(): Promise<void> {
+  if (reserved.value) {
+    reserved.value = false
+    return
+  }
+  if (!(await lockAvailable())) {
+    snackbar.show('Imposta un blocco schermo per usare le note riservate')
+    return
+  }
+  reserved.value = true
+}
+
+/** Il pannello si chiude subito, poi si scrive: una nota nuova o quella aggiornata. */
 async function save(): Promise<void> {
-  const t = text.value.trim()
-  if (!t) return
+  if (!canSave.value) return
+  const input = { title: title.value.trim(), text: text.value.trim(), categoryId: noteCategory.value, reserved: reserved.value }
   emit('close')
-  const base = loaded.value ?? { title: '', categoryId: null, reserved: false }
-  const input = { title: base.title, text: t, categoryId: base.categoryId, reserved: base.reserved }
   if (noteId) await repo.updateNote(noteId, input)
   else await repo.addNote(input)
 }
@@ -62,11 +98,20 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <BottomSheet :open="open" :labelledby="headingId">
+  <BottomSheet :open="open" :covered="covered" :labelledby="headingId">
     <h2 :id="headingId">{{ heading }}</h2>
+    <label class="field">
+      <input v-model="title" placeholder=" " autocomplete="off" maxlength="80" /><span>Titolo</span>
+    </label>
+    <p v-if="needsTitle" class="field-help">Serve un titolo per le note riservate</p>
     <label class="field">
       <textarea ref="field" v-model="text" placeholder=" " rows="4" maxlength="2000"></textarea><span>Nota</span>
     </label>
+    <div :id="categoryLabelId" class="label">Categoria</div>
+    <CategoryChips v-model="noteCategory" kind="note" :labelledby="categoryLabelId" />
+    <button class="switch-row" role="switch" :aria-checked="reserved" @click="toggleReserved">
+      Riservata<span class="switch" aria-hidden="true"><span class="thumb"></span></span>
+    </button>
     <div v-if="noteId" class="sheet-acts">
       <button class="act danger" @click="remove"><span class="ms" aria-hidden="true">delete</span>Elimina</button>
     </div>

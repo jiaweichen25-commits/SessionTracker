@@ -19,3 +19,4 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `notes-archive.test.ts` | Note e Archivio. |
 | `settings-export.test.ts` | Impostazioni, Cestino ed Esporta. |
 | `marks.test.ts` | Il segno della categoria (forma e colore) al posto del pallino, e le icone di Giornata e Più avanti nel menù. |
+| `note-sheet.test.ts` | Il pannello della nota: titolo, categorie delle note, «Riservata» con il titolo obbligatorio, lo schermo protetto e il telefono senza blocco schermo. |

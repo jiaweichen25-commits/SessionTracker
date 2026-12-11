@@ -22,7 +22,7 @@ export interface SheetRequest {
 }
 
 /** Una richiesta per il pannello, di uno dei due tipi; per la nota, null vuol dire una nota nuova. */
-type Request = ({ kind: 'task' } & SheetRequest) | { kind: 'note'; noteId: string | null }
+type Request = ({ kind: 'task' } & SheetRequest) | { kind: 'note'; noteId: string | null; categoryId: string | null }
 
 /**
  * Il pannello dal basso dell'app: una task o una nota. Ogni apertura ha un id nuovo, così i campi ripartono da zero.
@@ -45,10 +45,11 @@ export function useTaskSheet() {
   }
 }
 
-/** Il pannello di una nota (dalla schermata Note); null apre una nota nuova. */
+/** Il pannello di una nota (dalla schermata Note); null apre una nota nuova, che parte nella categoria `opts.categoryId` (il filtro attivo). */
 export function useNoteSheet() {
   return {
-    open: (noteId: string | null): void => openSheet({ kind: 'note', noteId }),
+    open: (noteId: string | null, opts: { categoryId?: string | null } = {}): void =>
+      openSheet({ kind: 'note', noteId, categoryId: opts.categoryId ?? null }),
   }
 }
 

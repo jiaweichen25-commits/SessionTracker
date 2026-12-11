@@ -149,7 +149,14 @@ onUnmounted(() => offBack?.())
       :open="layers.isOpen('sheet')"
       @close="closeSheet"
     />
-    <NoteSheet v-if="noteRequest" :key="noteRequest.id" :note-id="noteRequest.noteId" :open="layers.isOpen('sheet')" @close="closeSheet" />
+    <NoteSheet
+      v-if="noteRequest"
+      :key="noteRequest.id"
+      :note-id="noteRequest.noteId"
+      :category-id="noteRequest.categoryId"
+      :open="layers.isOpen('sheet')"
+      @close="closeSheet"
+    />
     <CategorySheet
       v-if="categoryRequest"
       :key="categoryRequest.id"

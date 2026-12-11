@@ -57,7 +57,7 @@ describe('Note', () => {
     expect(fab.attributes('aria-label')).toBe('Nuova nota')
     await fab.trigger('click')
     expect(wrapper.get('.sheet h2').text()).toBe('Nuova nota')
-    expect(wrapper.get('.sheet .field span').text()).toBe('Nota')
+    expect(wrapper.findAll('.sheet .field span').map(x => x.text())).toContain('Nota')
     const save = wrapper.findAll('.sheet button').find(b => b.text() === 'Salva')!
     expect(save.attributes('disabled')).toBeDefined()
     await wrapper.get('.sheet .field textarea').setValue('Chiedere al prof la data della verifica')
