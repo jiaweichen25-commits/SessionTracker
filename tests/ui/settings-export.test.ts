@@ -171,7 +171,7 @@ describe('Cestino', () => {
     const { wrapper, repo } = await mountApp(async db => {
       await putTask(db, 'Relazione vecchia', { deletedAt: +new Date(2026, 11, 8, 9) })
     })
-    const note = await repo.addNote('Idea scartata')
+    const note = await repo.addNote({ title: '', text: 'Idea scartata', categoryId: null, reserved: false })
     await repo.deleteNote(note.id)
     await openFromMenu(wrapper, 'Impostazioni')
     await byText(screen(wrapper, 'Impostazioni'), '.set-row', 'Cestino').trigger('click')

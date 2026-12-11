@@ -5,7 +5,7 @@
  */
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
 import { type BackupData, SCHEMA_VERSION } from '../core/export/backup'
-import type { Category, CategoryKind, ColorIndex, Entry, EntryView, Note, SettingKey, Shape, Task, Undo } from '../core/model'
+import type { Category, CategoryKind, ColorIndex, Entry, EntryView, Note, NoteSummary, SettingKey, Shape, Task, Undo } from '../core/model'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
 
@@ -30,6 +30,20 @@ const AUTO_CLEAN_MONTHS: Record<ArchiveAutoClean, number> = { off: 0, '1m': 1, '
 
 /** Il testo di una nota nel Cestino, tagliato a 40 caratteri. */
 const noteLabel = (text: string) => (text.length > NOTE_LABEL_MAX ? `${text.slice(0, NOTE_LABEL_MAX).trimEnd()}…` : text)
+
+/** Il nome di una nota riservata senza titolo (arriva solo da dati incoerenti): il testo non si mostra mai. */
+const RESERVED_LABEL = 'Nota riservata'
+
+/** L'etichetta di una nota nel Cestino: il titolo se c'è; altrimenti l'inizio del testo, ma mai per una riservata. */
+const noteTrashLabel = (n: Note) => n.title || (n.reserved ? RESERVED_LABEL : noteLabel(n.text))
+
+/** Una nota come la compila il pannello: titolo ('' se manca), testo, categoria e riservata; titolo e testo senza spazi in testa e in coda. */
+export interface NewNote {
+  title: string
+  text: string
+  categoryId: string | null
+  reserved: boolean
+}
 
 /** Una nuova task come la compila il pannello. */
 export interface NewTask {
@@ -125,7 +139,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       .map(t => ({ kind: 'task', id: t.id, label: t.title, deletedAt: t.deletedAt as number }))
     const notes: TrashItem[] = (await db.notes.toArray())
       .filter(n => n.deletedAt !== null)
-      .map(n => ({ kind: 'note', id: n.id, label: noteLabel(n.text), deletedAt: n.deletedAt as number }))
+      .map(n => ({ kind: 'note', id: n.id, label: noteTrashLabel(n), deletedAt: n.deletedAt as number }))
     // Una giornata compare una volta sola, con l'eliminazione più recente tra le sue voci.
     const days = new Map<DateKey, number>()
     for (const e of await db.entries.toArray()) {
@@ -406,19 +420,25 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return [...days].sort(([a], [b]) => b.localeCompare(a)).map(([date, count]) => ({ date, ...count }))
     },
 
-    /** Le note non eliminate, dalla più recente. */
-    async notes(): Promise<Note[]> {
-      return (await db.notes.orderBy('createdAt').reverse().toArray()).filter(alive)
+    /** Le note non eliminate, dalla più recente, pronte per l'elenco: il testo di una nota riservata non esce da qui. */
+    async notes(): Promise<NoteSummary[]> {
+      return (await db.notes.orderBy('createdAt').reverse().toArray()).filter(alive).map(({ text, ...rest }) => ({ ...rest, preview: rest.reserved ? '' : text }))
     },
 
-    async addNote(text: string): Promise<Note> {
-      const note: Note = { ...stamp(), title: '', text, categoryId: null, reserved: false }
+    /** Una nota intera, se non è eliminata. Per una nota riservata l'interfaccia la chiede solo dopo impronta o PIN. */
+    async getNote(id: string): Promise<Note | undefined> {
+      const note = await db.notes.get(id)
+      return alive(note) ? note : undefined
+    },
+
+    async addNote(input: NewNote): Promise<Note> {
+      const note: Note = { ...stamp(), ...input }
       await db.notes.add(note)
       return note
     },
 
-    async updateNote(id: string, text: string): Promise<void> {
-      await db.notes.update(id, { text, updatedAt: now() })
+    async updateNote(id: string, input: NewNote): Promise<void> {
+      await db.notes.update(id, { ...input, updatedAt: now() })
     },
 
     /** Manda la nota nel Cestino; l'Undo la rimette com'era. */

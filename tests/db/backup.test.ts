@@ -14,7 +14,7 @@ test('backup: andata e ritorno, sostituendo i dati che c\'erano', async () => {
   const { db, repo: repoA } = await freshRepo()
   await putEntry(db, await putTask(db, 'A'), '2026-12-08', { done: true, doneAt: 5 })
   await repoA.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03' }, 'later')
-  await repoA.addNote('Una nota')
+  await repoA.addNote({ title: '', text: 'Una nota', categoryId: null, reserved: false })
   await repoA.setSetting('archiveAutoClean', '3m')
   // database B con una task che l'import deve cancellare
   const { repo: repoB } = await freshRepo()

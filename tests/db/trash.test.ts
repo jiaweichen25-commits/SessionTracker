@@ -24,7 +24,7 @@ test('cestino: task e note eliminate dalla più recente; il ripristino rimette a
   const { db, repo } = await freshRepo(() => new Date(clock.now))
   const A = await putTask(db, 'Relazione di laboratorio')
   await putEntry(db, A, '2026-12-09')
-  const note = await repo.addNote('Ricordarsi di chiedere al prof la data della verifica di storia')
+  const note = await repo.addNote({ title: '', text: 'Ricordarsi di chiedere al prof la data della verifica di storia', categoryId: null, reserved: false })
   // la task è eliminata due ore prima di NOW, la nota un'ora prima: la nota è la più recente
   await repo.deleteTask(A.id, '2026-12-09')
   clock.now = NOW - 3_600_000
@@ -94,15 +94,29 @@ test('note: dalla più recente, modifica, elimina con annulla', async () => {
   // la prima nota nasce un minuto prima della seconda
   const clock = { now: NOW - 60_000 }
   const { repo } = await freshRepo(() => new Date(clock.now))
-  const first = await repo.addNote('Prima')
+  const first = await repo.addNote({ title: '', text: 'Prima', categoryId: null, reserved: false })
   clock.now = NOW
-  await repo.addNote('Seconda')
-  await repo.updateNote(first.id, 'Prima, corretta')
-  expect((await repo.notes()).map(n => n.text)).toEqual(['Seconda', 'Prima, corretta'])
+  await repo.addNote({ title: '', text: 'Seconda', categoryId: null, reserved: false })
+  await repo.updateNote(first.id, { title: '', text: 'Prima, corretta', categoryId: null, reserved: false })
+  expect((await repo.notes()).map(n => n.preview)).toEqual(['Seconda', 'Prima, corretta'])
   const undo = await repo.deleteNote(first.id)
-  expect((await repo.notes()).map(n => n.text)).toEqual(['Seconda'])
+  expect((await repo.notes()).map(n => n.preview)).toEqual(['Seconda'])
   await undo()
-  expect((await repo.notes()).map(n => n.text)).toEqual(['Seconda', 'Prima, corretta'])
+  expect((await repo.notes()).map(n => n.preview)).toEqual(['Seconda', 'Prima, corretta'])
+})
+
+test('Cestino: etichetta delle note con titolo, senza titolo e riservate (Review Focus 5)', async () => {
+  const { repo } = await freshRepo()
+  const notes = [
+    await repo.addNote({ title: 'Idea', text: 'Un testo qualsiasi', categoryId: null, reserved: false }),
+    await repo.addNote({ title: '', text: 'x'.repeat(50), categoryId: null, reserved: false }),
+    await repo.addNote({ title: 'Wi-Fi casa', text: 'password123', categoryId: null, reserved: true }),
+    // riservata senza titolo: può arrivare solo da dati incoerenti (un backup modificato a mano)
+    await repo.addNote({ title: '', text: 'pin 4321', categoryId: null, reserved: true }),
+  ]
+  for (const n of notes) await repo.deleteNote(n.id)
+  const labels = (await repo.trash()).map(i => i.label).sort()
+  expect(labels).toEqual(['Idea', 'Nota riservata', 'Wi-Fi casa', `${'x'.repeat(40)}…`].sort())
 })
 
 test('archivio: riepilogo dei giorni con fatte e non fatte, in una sola lettura', async () => {

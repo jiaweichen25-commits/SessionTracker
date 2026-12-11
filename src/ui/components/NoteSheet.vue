@@ -4,6 +4,7 @@
 -->
 <script setup lang="ts">
 import { computed, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
+import type { Note } from '../../core/model'
 import { reducedMotion } from '../motion'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
@@ -20,6 +21,8 @@ const repo = useRepo()
 const snackbar = useSnackbar()
 const headingId = useId()
 const text = shallowRef('')
+/** La nota com'era caricata: salvando una nota esistente si riscrivono i suoi campi, con il testo nuovo. */
+const loaded = shallowRef<Note | null>(null)
 const field = useTemplateRef<HTMLTextAreaElement>('field')
 const heading = computed(() => (noteId ? 'Modifica nota' : 'Nuova nota'))
 const canSave = computed(() => text.value.trim().length > 0)
@@ -27,11 +30,12 @@ const canSave = computed(() => text.value.trim().length > 0)
 /* Carica il testo della nota da modificare (se è sparita, il pannello si chiude), poi porta il fuoco nel campo. */
 onMounted(async () => {
   if (noteId) {
-    const note = (await repo.notes()).find(n => n.id === noteId)
+    const note = await repo.getNote(noteId)
     if (!note) {
       emit('close')
       return
     }
+    loaded.value = note
     text.value = note.text
   }
   // Il fuoco aspetta che il pannello sia comparso (prima è inert e non lo accetta); con le animazioni, un attimo dopo l'inizio della salita.
@@ -43,8 +47,10 @@ async function save(): Promise<void> {
   const t = text.value.trim()
   if (!t) return
   emit('close')
-  if (noteId) await repo.updateNote(noteId, t)
-  else await repo.addNote(t)
+  const base = loaded.value ?? { title: '', categoryId: null, reserved: false }
+  const input = { title: base.title, text: t, categoryId: base.categoryId, reserved: base.reserved }
+  if (noteId) await repo.updateNote(noteId, input)
+  else await repo.addNote(input)
 }
 
 /** Elimina senza chiedere: la nota va nel Cestino e la snackbar offre "Annulla". */

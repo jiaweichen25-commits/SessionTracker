@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
-import type { Note } from '../../core/model'
+import type { NoteSummary } from '../../core/model'
 import EmptyState from '../components/EmptyState.vue'
 import Fab from '../components/Fab.vue'
 import TopBar from '../components/TopBar.vue'
@@ -25,9 +25,9 @@ const layers = useLayers()
 // Il pannello della nota: open(id) apre una nota esistente, open(null) una nuova (dal FAB).
 const noteSheet = useNoteSheet()
 // Le note; null finché il database non risponde (intanto niente stato vuoto).
-const notes = useLiveQuery(() => repo.notes(), null as Note[] | null)
+const notes = useLiveQuery(() => repo.notes(), null as NoteSummary[] | null)
 // Le righe da disegnare: id, testo e data ("mer 9 dic").
-const rows = computed(() => notes.value?.map(note => ({ id: note.id, text: note.text, date: noteDate(note.createdAt, today) })) ?? null)
+const rows = computed(() => notes.value?.map(note => ({ id: note.id, text: note.preview, date: noteDate(note.createdAt, today) })) ?? null)
 // Vero quando la lista è scorsa in giù: la barra in alto cambia sfondo (classe `scrolled`).
 const scrolled = shallowRef(false)
 const pane = useTemplateRef<HTMLElement>('pane')
