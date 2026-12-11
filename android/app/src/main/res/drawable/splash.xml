@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  La schermata di avvio (sfondo del tema AppTheme.NoActionBarLaunch in values/styles.xml): lo sfondo viola scuro e,
+  al centro, lo stesso disegno dell'icona dell'app. Sostituisce le immagini splash.png predefinite di Capacitor.
+  Su Android 12 e successivi il sistema mostra comunque l'icona dell'app, quindi l'avvio è lo stesso ovunque.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item
+        android:width="216dp"
+        android:height="216dp"
+        android:drawable="@drawable/ic_launcher_foreground"
+        android:gravity="center" />
+</layer-list>
