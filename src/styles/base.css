@@ -143,6 +143,10 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 /* Livelli sopra le schermate: velo scuro, menù, pannello (con campi, chip e pulsanti) e dialog della data */
 .scrim{position:absolute;inset:0;z-index:20;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
 .scrim.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+/* Mentre sfuma il velo non prende i tocchi: arrivano al pannello che resta sotto */
+.scrim:not(.show){pointer-events:none}
+/* Il motivo sotto l'interruttore «Riservata» */
+.switch-help{margin-top:-4px}
 /* Il velo del pannello della categoria sta sopra il pannello della task o della nota (stesso z-index, viene dopo nella pagina) */
 .cat-scrim{z-index:21}
 .dp-scrim{z-index:30}

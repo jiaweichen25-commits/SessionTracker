@@ -134,3 +134,31 @@ test('tra il pannello della task e quello della categoria c\'è un velo; toccarl
   expect(stack()).toEqual(['sheet'])
 })
 
+test('un tocco sul velo mentre il pannello della categoria sta scendendo non chiude il pannello della task', async () => {
+  const { wrapper } = await mountApp()
+  await openNew(wrapper)
+  await sheet(wrapper).get('.field input').setValue('Allenamento')
+  await vi.waitFor(() => expect(chip(wrapper, 'Nuova')).toBeTruthy())
+  await chip(wrapper, 'Nuova').trigger('click')
+  await button(categorySheet(wrapper), 'Annulla').trigger('click')
+  expect(stack()).toEqual(['sheet'])
+  // il velo sta ancora sfumando: un tocco lì non deve chiudere il pannello della task (e quello che c'è scritto)
+  await wrapper.get('.cat-scrim').trigger('click')
+  expect(stack()).toEqual(['sheet'])
+})
+
+test('doppio tocco su Salva di una categoria nuova: una sola categoria', async () => {
+  const { wrapper, repo } = await mountApp()
+  await openNew(wrapper)
+  await vi.waitFor(() => expect(chip(wrapper, 'Nuova')).toBeTruthy())
+  await chip(wrapper, 'Nuova').trigger('click')
+  const cat = categorySheet(wrapper)
+  await cat.get('.field input').setValue('Sport')
+  await cat.get('.swatch[data-color="6"]').trigger('click')
+  const save = button(cat, 'Salva')
+  await Promise.all([save.trigger('click'), save.trigger('click')])
+  await vi.waitFor(() => expect(stack()).toEqual(['sheet']))
+  await new Promise(resolve => setTimeout(resolve, 50))
+  expect((await repo.categories('task')).filter(c => c.name === 'Sport')).toHaveLength(1)
+})
+

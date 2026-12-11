@@ -18,10 +18,11 @@ import CategoryChips from './CategoryChips.vue'
 /**
  * Una nota nuova, o una esistente da modificare o eliminare.
  * `noteId`: la nota da modificare, null per una nuova; `categoryId`: la categoria di partenza di una nota nuova (il filtro
- * della schermata Note); `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo.
+ * della schermata Note); `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo; con `force` App.vue
+ * chiude anche i livelli sopra (pannello della categoria, conferma), come serve alla regola del minuto.
  */
 const { noteId, categoryId = null, open } = defineProps<{ noteId: string | null; categoryId?: string | null; open: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: [force?: boolean] }>()
 
 /** Una nota riservata aperta si richiude se si torna nell'app dopo più di un minuto (spec note-categorie-icone §7.5). */
 const RELOCK_MS = 60_000
@@ -35,6 +36,8 @@ const title = shallowRef('')
 const text = shallowRef('')
 const noteCategory = shallowRef<string | null>(categoryId)
 const reserved = shallowRef(false)
+/** Vero dopo un tentativo di accendere «Riservata» su un telefono senza blocco schermo: il motivo compare sotto l'interruttore. */
+const noLock = shallowRef(false)
 /** La nota com'era caricata; null per una nota nuova. */
 const loaded = shallowRef<Note | null>(null)
 const field = useTemplateRef<HTMLTextAreaElement>('field')
@@ -83,8 +86,8 @@ const offVisible = onAppVisible(() => {
   const away = Date.now() - hiddenAt
   hiddenAt = null
   if (!open || !reserved.value || away <= RELOCK_MS) return
-  if (canSave.value) void save()
-  else emit('close')
+  if (canSave.value) void save(true)
+  else emit('close', true)
 })
 onUnmounted(() => {
   offHidden()
@@ -97,18 +100,15 @@ async function toggleReserved(): Promise<void> {
     reserved.value = false
     return
   }
-  if (!(await lockAvailable())) {
-    snackbar.show('Imposta un blocco schermo per usare le note riservate')
-    return
-  }
-  reserved.value = true
+  noLock.value = !(await lockAvailable())
+  if (!noLock.value) reserved.value = true
 }
 
-/** Il pannello si chiude subito, poi si scrive: una nota nuova o quella aggiornata. */
-async function save(): Promise<void> {
+/** Il pannello si chiude subito, poi si scrive: una nota nuova o quella aggiornata. `force`: chiude anche i livelli sopra. */
+async function save(force = false): Promise<void> {
   if (!canSave.value) return
   const input = { title: title.value.trim(), text: text.value.trim(), categoryId: noteCategory.value, reserved: reserved.value }
-  emit('close')
+  emit('close', force)
   if (noteId) await repo.updateNote(noteId, input)
   else await repo.addNote(input)
 }
@@ -136,12 +136,13 @@ async function remove(): Promise<void> {
     <button class="switch-row" role="switch" :aria-checked="reserved" @click="toggleReserved">
       Riservata<span class="switch" aria-hidden="true"><span class="thumb"></span></span>
     </button>
+    <p v-if="noLock" class="field-help switch-help">Imposta un blocco schermo per usare le note riservate</p>
     <div v-if="noteId" class="sheet-acts">
       <button class="act danger" @click="remove"><span class="ms" aria-hidden="true">delete</span>Elimina</button>
     </div>
     <div class="sheet-foot">
       <button class="btn text" @click="emit('close')">Annulla</button>
-      <button class="btn filled" :disabled="!canSave" @click="save">Salva</button>
+      <button class="btn filled" :disabled="!canSave" @click="save()">Salva</button>
     </div>
   </BottomSheet>
 </template>

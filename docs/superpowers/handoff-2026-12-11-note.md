@@ -84,6 +84,25 @@ Per ognuna: la decisione, il motivo e quanto costa se è sbagliata.
 - **Velo tra i pannelli:** dalla prova nel Browser, il pannello della categoria si confondeva con quello sotto. Ora c'è un velo tra i due (`.cat-scrim`).
 - **Aiuti dei test:** quelli nuovi stanno in `tests/ui/helpers.ts`. I file vecchi tengono le loro copie locali.
 
+## Revisione finale
+
+Un revisore con il contesto pulito ha letto tutto il branch: nessun problema critico.
+
+**Corretti,** ognuno con un test che prima falliva:
+1. **Regola del minuto:** con il pannello della categoria aperto sopra una nota riservata, la nota non si richiudeva. Ora si chiude tutto e la nota si salva.
+2. **Messaggio senza blocco schermo:** «Imposta un blocco schermo…» era una snackbar che finiva sotto il pannello. Ora compare sotto l'interruttore.
+3. **Velo che sfuma:** un tocco sul velo mentre sfumava chiudeva il pannello sotto, e si perdeva quello che c'era scritto. Ora il velo non prende tocchi mentre sfuma (`.scrim:not(.show)`) e chiude qualcosa solo se è mostrato.
+4. **Doppio tocco su «Salva»** di una categoria nuova: creava due categorie.
+
+**Rimandati** (minori, da valutare con l'utente):
+- **Plugin `DeviceLock`:**
+  - nessun try/catch nel codice che gira sul thread dell'interfaccia;
+  - se la richiesta parte mentre l'app va in secondo piano, la risposta può non arrivare mai, e la nota resta chiusa finché non si riapre la schermata Note.
+- **`FLAG_SECURE`:** ha piccoli buchi, all'apertura (prima che arrivi il testo) e alla chiusura (durante la discesa del pannello).
+- **Protezioni e interruttore:** spegnere «Riservata» senza salvare toglie subito lo schermo protetto e la regola del minuto.
+- **Menù contestuale:** dopo un `contextmenu` senza clic successivo, il primo attivo da tastiera o dallo screen reader su un chip viene ignorato.
+- **Tastiera:** sui campi di una nota riservata si potrebbero spegnere correttore e suggerimenti (`spellcheck`, `autocorrect`), da provare sul telefono.
+
 ## Limiti noti
 
 - La nota riservata è un lucchetto sull'interfaccia, non una cifratura: dentro il telefono i dati restano in chiaro. Nel browser del PC si apre senza richiesta.

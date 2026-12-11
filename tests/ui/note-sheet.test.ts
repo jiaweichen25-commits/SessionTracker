@@ -88,7 +88,8 @@ test("senza blocco schermo l'interruttore resta spento", async () => {
   await openNotes(wrapper)
   await notesScreen(wrapper).get('.fab').trigger('click')
   await sheet(wrapper).get('[role="switch"]').trigger('click')
-  await vi.waitFor(() => expect(useSnackbar().state.text).toBe('Imposta un blocco schermo per usare le note riservate'))
+  // il messaggio sta nel pannello, sotto l'interruttore: una snackbar finirebbe sotto il pannello e non si vedrebbe
+  await vi.waitFor(() => expect(sheet(wrapper).text()).toContain('Imposta un blocco schermo per usare le note riservate'))
   expect(sheet(wrapper).get('[role="switch"]').attributes('aria-checked')).toBe('false')
   expect(lock.setSecureScreen).not.toHaveBeenCalledWith(true)
 })
@@ -160,3 +161,24 @@ test("una nota non riservata non si chiude uscendo dall'app", async () => {
   await settle()
   expect(stack()).toEqual(['notes', 'sheet'])
 })
+
+test("riservata con sopra il pannello della categoria: oltre un minuto fuori dall'app si chiude tutto, e la nota si salva", async () => {
+  const { wrapper, repo } = await mountApp(async db => putNoteRow(db, { title: 'Wi-Fi casa', text: 'vecchia', reserved: true, createdAt: 1 }))
+  await openNotes(wrapper)
+  await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))
+  await rows(wrapper)[0].get('.row-main').trigger('click')
+  await vi.waitFor(() => expect((sheet(wrapper).get('.field textarea').element as HTMLTextAreaElement).value).toBe('vecchia'))
+  await sheet(wrapper).get('.field textarea').setValue('nuova')
+  await chip(wrapper, 'Nuova').trigger('click')
+  expect(stack()).toEqual(['notes', 'sheet', 'categorySheet'])
+  const now = vi.spyOn(Date, 'now')
+  try {
+    leaveApp(now, 1_000, 70_000)
+  } finally {
+    now.mockRestore()
+  }
+  await vi.waitFor(() => expect(stack()).toEqual(['notes']))
+  const [n] = await repo.notes()
+  await vi.waitFor(async () => expect((await repo.getNote(n.id))?.text).toBe('nuova'))
+})
+

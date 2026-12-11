@@ -43,7 +43,9 @@ const saved = shallowRef<{ name: string; color: ColorIndex; shape: Shape } | nul
 
 const editing = request.mode === 'edit'
 const heading = editing ? 'Modifica categoria' : 'Nuova categoria'
-const canSave = computed(() => name.value.trim().length > 0 && color.value !== null)
+/** Vero mentre una categoria nuova si sta scrivendo: un secondo tocco su Salva non ne crea un'altra. */
+const saving = shallowRef(false)
+const canSave = computed(() => name.value.trim().length > 0 && color.value !== null && !saving.value)
 /** Vero mentre sopra il pannello c'è il dialog di conferma. */
 const covered = computed(() => layers.isOpen('dialog'))
 const swatches = computed(() =>
@@ -74,8 +76,9 @@ onMounted(async () => {
 /** Una nuova si crea e poi il pannello si chiude, con il suo id; in modifica il pannello si chiude subito e si scrive solo quello che è cambiato. */
 async function save(): Promise<void> {
   const n = name.value.trim()
-  if (!n || color.value === null) return
+  if (!n || color.value === null || saving.value) return
   if (request.mode === 'new') {
+    saving.value = true
     const created = await repo.addCategory({ name: n, kind: kind.value, colorIndex: color.value, shape: shape.value })
     emit('done', created.id)
     return

@@ -95,8 +95,15 @@ watch(
   },
 )
 
-/** Chiude il pannello solo se è ancora il livello in cima, per non chiudere per sbaglio il livello sotto. */
-function closeSheet(): void {
+/**
+ * Chiude il pannello solo se è ancora il livello in cima, per non chiudere per sbaglio il livello sotto.
+ * Con `force` chiude anche quello che c'è sopra (pannello della categoria, conferma): lo chiede la regola del minuto delle note riservate.
+ */
+function closeSheet(force = false): void {
+  if (force) {
+    while (layers.isOpen('sheet')) layers.close()
+    return
+  }
   if (layers.stack.value.at(-1) === 'sheet') layers.close()
 }
 
@@ -136,7 +143,8 @@ onUnmounted(() => offBack?.())
       </Transition>
     </div>
     <Snackbar />
-    <div class="scrim" :class="{ show: scrimShown }" @click="layers.close()"></div>
+    <!-- Un tocco sul velo chiude il livello in cima, ma solo mentre il velo è mostrato: mentre sfuma non chiude niente. -->
+    <div class="scrim" :class="{ show: scrimShown }" @click="scrimShown && layers.close()"></div>
     <NavDrawer :open="layers.isOpen('drawer')" :current="current" :soon="soon" :backup="backup" @go="go" />
     <TaskSheet
       v-if="taskRequest"
@@ -158,7 +166,7 @@ onUnmounted(() => offBack?.())
       @close="closeSheet"
     />
     <!-- Il velo tra il pannello della task o della nota e quello della categoria: un tocco chiude solo il pannello della categoria. -->
-    <div class="scrim cat-scrim" :class="{ show: layers.isOpen('categorySheet') }" @click="layers.close()"></div>
+    <div class="scrim cat-scrim" :class="{ show: layers.isOpen('categorySheet') }" @click="layers.isOpen('categorySheet') && layers.close()"></div>
     <CategorySheet
       v-if="categoryRequest"
       :key="categoryRequest.id"
