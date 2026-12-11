@@ -4,3 +4,13 @@ node_modules/
 dist/
 .superpowers/
 *.log
+
+# Segreti e chiavi, per sicurezza anche se oggi l'app non ne usa: variabili d'ambiente,
+# chiavi per firmare l'APK di release, impostazioni locali di Claude Code.
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+keystore.properties
+.claude/settings.local.json

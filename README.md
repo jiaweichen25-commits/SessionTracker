@@ -2,9 +2,47 @@
 
 App personale per Android per segnare le task della giornata. Le task non finite passano da sole al giorno dopo, quelle a lungo termine stanno in **Più avanti**. Funziona tutta offline: i dati restano sul telefono e ne escono solo quando li esporti tu.
 
-Ogni cartella ha un `README.md` che spiega a cosa serve, e ogni file si apre con un commento che dice cosa fa.
+Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 
-## Comandi
+## Cosa fa
+
+- **Giornata a tre tab:** gli ultimi tre giorni, oggi compreso. Si cambia giorno toccando la tab o scorrendo di lato.
+- **Riporto automatico:** le task non fatte compaiono il giorno dopo, con "Da ieri" o "Da N giorni". Nessun processo in background: il riporto avviene quando l'app si apre o torna in primo piano.
+- **Priorità come ordine:** si riordina tenendo premuto e trascinando.
+- **Scadenze:** colorate se scadono entro 2 giorni o sono passate; pallino sul menù se una task di Più avanti scade entro 7 giorni.
+- **Più avanti:** le cose a lungo termine, divise per categoria; "In oggi" le porta nella giornata.
+- **Categorie:** due elenchi separati, per le task e per le note. Ognuna ha un colore e una forma (stella, cerchio, quadrato, triangolo, esagono) scelti da te. Si creano con "Nuova" e si modificano o eliminano tenendo premuto il loro chip.
+- **Note:** titolo facoltativo, categoria e filtro per categoria.
+- **Note riservate:** il testo resta coperto e si apre solo con l'impronta o il PIN del telefono. Mentre sono aperte non si possono fare screenshot, e si richiudono dopo un minuto fuori dall'app. Non finiscono nel PDF.
+- **Archivio e Cestino:** i giorni passati in sola lettura; ciò che elimini resta 30 giorni nel Cestino, con "Annulla" subito dopo.
+- **Esporta:** PDF da leggere, CSV per Excel e Fogli Google, JSON come backup completo, da condividere con il menù di Android. "Importa backup" ripristina tutto.
+- **Tema chiaro e scuro, colore dinamico** di Android 12+.
+
+## Privacy
+
+- Nessun server, nessun account, nessuna chiamata di rete mentre l'app gira: caratteri e icone sono inclusi nell'APK.
+- Il backup automatico di Android su Google Drive è spento (`android:allowBackup="false"`).
+- I dati escono dal telefono solo con l'export, che fai tu. Il backup JSON contiene tutto in chiaro, note riservate comprese, e per crearlo l'app chiede l'impronta se ce ne sono.
+- La nota riservata è un lucchetto sull'interfaccia, non una cifratura: dentro il telefono i dati restano in IndexedDB.
+
+## Installare l'app
+
+Non è sul Play Store: l'APK si compila e si installa dal PC con il debug USB.
+
+Servono Node.js, Android Studio (per il JDK e l'Android SDK) e un telefono con Android 8.0 o più recente.
+
+```bash
+npm install
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug        # crea app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Gradle vuole il JDK di Android Studio: `JAVA_HOME` deve puntare alla sua cartella `jbr` e `ANDROID_HOME` all'Android SDK. I dettagli sono in [`android/README.md`](android/README.md).
+
+## Sviluppo
 
 | Comando | Cosa fa |
 |---|---|
@@ -13,18 +51,24 @@ Ogni cartella ha un `README.md` che spiega a cosa serve, e ogni file si apre con
 | `npm test` | Esegue tutti i test automatici (Vitest). |
 | `npx vue-tsc --noEmit` | Controlla i tipi TypeScript, anche nei file `.vue`. |
 | `npm run build` | Controlla i tipi e crea la versione finale in `dist/`. |
-| `npx cap sync android` | Copia `dist/` e i plugin nel progetto Android; poi `android/gradlew assembleDebug` crea l'APK (vedi `android/README.md`). |
+| `npx cap sync android` | Copia `dist/` e i plugin nel progetto Android. |
+
+Nel browser le funzioni del telefono hanno una versione di ripiego: i file si scaricano invece di passare dal menù Condividi, e le note riservate si aprono senza impronta.
+
+Ogni cartella ha un `README.md` che spiega a cosa serve, e ogni file si apre con un commento che dice cosa fa.
 
 ## Come è fatta
 
 L'app è divisa in quattro livelli. Ognuno usa solo quelli sotto di sé.
 
-1. **`src/core/`**: la logica pura, in TypeScript senza Vue: date in italiano, riporto, gruppi di Più avanti, export.
+1. **`src/core/`**: la logica pura, in TypeScript senza Vue: date in italiano, riporto, gruppi di Più avanti, export, aggiornamento dei dati vecchi.
 2. **`src/db/`**: il database sul telefono (IndexedDB, tramite Dexie). Ogni modifica passa dal "repository" `repo.ts`, che per le azioni annullabili restituisce anche la funzione "Annulla".
-3. **`src/platform/`**: ciò che cambia tra telefono e browser: tasto Indietro, salvataggio e condivisione dei file, archiviazione persistente.
+3. **`src/platform/`**: ciò che cambia tra telefono e browser: tasto Indietro, file e condivisione, colore dinamico, barre di sistema, impronta o PIN, pausa e ripresa dell'app.
 4. **`src/ui/`**: l'interfaccia in Vue: schermate, componenti e piccoli "store" condivisi (livelli aperti, snackbar, pannelli, conferme).
 
 All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, pulizia del Cestino, riporto). Poi monta `src/App.vue`, che mostra la giornata e apre sopra di essa le altre schermate, il menù e i pannelli.
+
+Due plugin Android sono scritti a mano, in `android/app/src/main/java/com/sessiontracker/app/`: `DynamicColorPlugin` (il colore dello sfondo del telefono) e `DeviceLockPlugin` (impronta o PIN, schermo protetto).
 
 ## Cartelle
 
@@ -32,9 +76,9 @@ All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, 
 |---|---|
 | `src/` | Il codice dell'app. |
 | `tests/` | I test automatici. |
-| `docs/` | Spec, brief, piano di lavoro e passaggio di consegne. |
+| `docs/` | Spec, brief, piani di lavoro e passaggi di consegne. |
 | `android/` | Il progetto Android generato da Capacitor, da cui nasce l'APK. |
-| `mockup/` | Il mockup HTML approvato: riferimento per aspetto, testi e comportamento. |
+| `mockup/` | Il mockup HTML cliccabile: riferimento per aspetto, testi e comportamento. |
 | `.impeccable/` | I token di design in JSON e le note dello strumento di design. |
 | `dist/`, `node_modules/` | Generate da `npm run build` e da `npm install`; non sono nel repository. |
 
@@ -46,10 +90,11 @@ All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, 
 - `capacitor.config.ts`: nome e identificativo dell'app Android, e la cartella del sito da impacchettare.
 - `tsconfig.json`: regole di TypeScript.
 - `index.html`: la pagina che carica l'app.
-- `PRODUCT.md` e `DESIGN.md`: descrizione del prodotto e sistema di design (colori, caratteri, movimento).
+- `PRODUCT.md` e `DESIGN.md`: descrizione del prodotto e sistema di design (colori, caratteri, forme, movimento).
 - `.gitignore`: cosa git non deve salvare.
 
 ## Librerie
 
-- **App:** `vue` (interfaccia); `dexie` (database IndexedDB); `@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/filesystem`, `@capacitor/share` e `@capacitor/text-zoom` (l'app Android e le sue funzioni: tasto Indietro, file, menù Condividi, dimensione del testo); `vue-draggable-plus` (riordino tenendo premuto); `jspdf` e `jspdf-autotable` (export in PDF); `@fontsource/roboto` e `material-symbols` (carattere e icone, inclusi nell'app: nessun download da internet).
+- **App:** `vue` (interfaccia); `dexie` (database IndexedDB); `@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/filesystem`, `@capacitor/share` e `@capacitor/text-zoom` (l'app Android e le sue funzioni: tasto Indietro, pausa e ripresa, file, menù Condividi, dimensione del testo); `@material/material-color-utilities` (colore dinamico); `vue-draggable-plus` (riordino tenendo premuto); `jspdf` e `jspdf-autotable` (export in PDF); `@fontsource/roboto` e `material-symbols` (carattere e icone, inclusi nell'app: nessun download da internet).
+- **Android:** `androidx.biometric` (la richiesta di sistema per impronta o PIN).
 - **Sviluppo:** `vite` e `@vitejs/plugin-vue` (build); `typescript` e `vue-tsc` (tipi); `vitest`, `@vue/test-utils`, `happy-dom` e `fake-indexeddb` (test senza browser né telefono); `@capacitor/cli` (comandi `npx cap`); `@types/node`.
