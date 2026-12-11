@@ -58,7 +58,8 @@ test('senza backup la scritta è evidenziata, e si aggiorna dopo un backup', asy
   // Nessun dato di esempio, quindi nessun backup.
   const { wrapper, repo } = await mountApp(async () => {})
   const backup = () => navItem(wrapper, 'Esporta').get('small')
-  expect(backup().text()).toBe('Nessun backup ancora')
+  // la risposta del database arriva dopo il montaggio: si aspetta la scritta vera
+  await vi.waitFor(() => expect(backup().text()).toBe('Nessun backup ancora'))
   expect(backup().classes()).toContain('stale')
   // Un backup adesso: la scritta si aggiorna da sola.
   await repo.markBackup()
@@ -169,4 +170,12 @@ test('useLiveQuery segue il database e smette all\'unmount', async () => {
   // Non c'è nulla da aspettare: si lascia solo a Dexie il tempo di rispondere, se lo facesse.
   await settle()
   expect(query).toHaveBeenCalledTimes(calls)
+})
+
+test('nel menù, finché la data del backup non arriva, non compare "Nessun backup ancora"', async () => {
+  const { wrapper } = await mountApp()
+  const backup = () => navItem(wrapper, 'Esporta').get('small')
+  expect(backup().text()).toBe('')
+  expect(backup().classes()).not.toContain('stale')
+  await vi.waitFor(() => expect(backup().text()).toBe('Ultimo backup: 3 giorni fa'))
 })

@@ -3,7 +3,7 @@
   Si apre dal menù laterale, voce "Impostazioni"; da qui si apre anche il Cestino.
 -->
 <script setup lang="ts">
-import { computed, shallowRef, useId } from 'vue'
+import { computed, shallowRef, useId, useTemplateRef } from 'vue'
 import { fullDate } from '../../core/dates'
 import { BackupError, parseBackup } from '../../core/export/backup'
 import type { Category } from '../../core/model'
@@ -38,7 +38,8 @@ const cleanLabelId = useId()
 // Le categorie, lette dal database: come le altre useLiveQuery, si aggiornano da sole quando i dati cambiano.
 const categories = useLiveQuery(() => repo.categories(), [] as Category[])
 // Quanti elementi ci sono nel Cestino, per la scritta sotto "Apri il Cestino".
-const trashCount = useLiveQuery(async () => (await repo.trash()).length, 0)
+// null finché il database non risponde: intanto la scritta resta vuota, invece di un "Vuoto" provvisorio.
+const trashCount = useLiveQuery(async () => (await repo.trash()).length, null as number | null)
 // La scelta salvata per la pulizia automatica; 'off' (Mai) se non è mai stata fatta.
 const autoClean = useLiveQuery(() => repo.getSetting<ArchiveAutoClean>('archiveAutoClean', 'off'), 'off' as ArchiveAutoClean)
 // Vero quando la pagina è scorsa in giù: la barra in alto cambia sfondo (classe `scrolled`).
@@ -46,7 +47,12 @@ const scrolled = shallowRef(false)
 
 // Per ogni categoria: id, nome e colore del pallino.
 const categoryRows = computed(() => categories.value.map(c => ({ id: c.id, name: c.name, dotStyle: { '--c': `var(--cat-${c.colorIndex})` } })))
-const trashLabel = computed(() => (trashCount.value === 0 ? 'Vuoto' : trashCount.value === 1 ? '1 elemento' : `${trashCount.value} elementi`))
+const trashLabel = computed(() => {
+  const n = trashCount.value
+  return n === null ? '' : n === 0 ? 'Vuoto' : n === 1 ? '1 elemento' : `${n} elementi`
+})
+// Il campo file è nascosto: la riga è un pulsante (raggiungibile anche da tastiera) che lo apre.
+const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 // Ogni scelta sa se è quella salvata; nel template un tocco la salva subito con repo.setSetting.
 const cleanOptions = computed(() => CLEAN_OPTIONS.map(([value, label]) => ({ value, label, checked: autoClean.value === value })))
 
@@ -103,11 +109,11 @@ async function importFile(e: Event): Promise<void> {
         </button>
 
         <h2 class="subhead">Importa backup</h2>
-        <label class="set-row">
+        <button class="set-row" @click="fileInput?.click()">
           <span class="ms" aria-hidden="true">upload_file</span>
           <span class="set-text">Scegli un file JSON<small>Sostituisce tutti i dati di questo telefono</small></span>
-          <input type="file" accept="application/json" hidden @change="importFile" />
-        </label>
+        </button>
+        <input ref="fileInput" type="file" accept="application/json" hidden @change="importFile" />
 
         <h2 :id="cleanLabelId" class="subhead">Pulizia automatica dell'Archivio</h2>
         <p class="set-note">Le giornate archiviate più vecchie del periodo scelto vanno nel Cestino.</p>

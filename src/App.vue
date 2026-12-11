@@ -42,10 +42,13 @@ const question = computed(() => confirm.question.value)
 const today = useDayClock()
 // Per il menù: il pallino delle scadenze vicine in "Più avanti" e la scritta dell'ultimo backup.
 const laterDues = useLiveQuery(async () => (await repo.laterTasks()).map(t => t.due), [] as Array<string | null>)
-const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), null)
+// undefined finché il database non risponde: intanto la scritta resta vuota, invece di un "Nessun backup ancora" provvisorio.
+const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), undefined as number | null | undefined)
 const soon = computed(() => laterDues.value.some(due => isSoon(due, today.value)))
 // fromKey(today) al posto di new Date(): così la scritta si aggiorna anche quando cambia il giorno.
-const backup = computed(() => backupLabel(lastBackupAt.value, fromKey(today.value)))
+const backup = computed(() =>
+  lastBackupAt.value === undefined ? { text: '', stale: false } : backupLabel(lastBackupAt.value, fromKey(today.value)),
+)
 
 /** La schermata che il menù segna come attuale: l'ultima aperta dal menù, oppure la giornata. */
 const current = computed<Destination>(() => [...layers.stack.value].reverse().find(isDestination) ?? 'day')

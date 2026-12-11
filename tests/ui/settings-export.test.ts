@@ -235,3 +235,31 @@ describe('Esporta', () => {
     expect(await repo.getSetting('lastBackupAt', null)).toBeNull()
   })
 })
+
+test('la riga "Scegli un file JSON" è un pulsante, raggiungibile anche da tastiera, che apre la scelta del file', async () => {
+  const { wrapper } = await mountApp()
+  await openFromMenu(wrapper, 'Impostazioni')
+  const row = byText(screen(wrapper, 'Impostazioni'), '.set-row', 'Scegli un file JSON')
+  expect(row.element.tagName).toBe('BUTTON')
+  // il clic sul campo file nascosto aprirebbe la finestra di sistema: qui si controlla solo che parta
+  const pick = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+  await row.trigger('click')
+  expect(pick).toHaveBeenCalledOnce()
+  pick.mockRestore()
+})
+
+test('finché i dati non arrivano, sotto Cestino e Backup non compare un testo provvisorio', async () => {
+  const { wrapper } = await mountApp()
+  await openFromMenu(wrapper, 'Impostazioni')
+  // appena aperta: il conteggio del Cestino non c'è ancora, quindi niente "Vuoto" provvisorio
+  const trashRow = () => byText(screen(wrapper, 'Impostazioni'), '.set-row', 'Apri il Cestino')
+  expect(trashRow().get('small').text()).toBe('')
+  await vi.waitFor(() => expect(trashRow().get('small').text()).toBe('Vuoto'))
+  pressBack()
+  await nextTick()
+  await openFromMenu(wrapper, 'Esporta')
+  const json = () => screen(wrapper, 'Esporta').findAll('.set-row')[2].get('small')
+  expect(json().text()).toBe('')
+  expect(json().classes()).not.toContain('stale')
+  await vi.waitFor(() => expect(json().text()).toBe('Ultimo backup: 3 giorni fa'))
+})

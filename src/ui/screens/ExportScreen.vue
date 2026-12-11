@@ -23,9 +23,10 @@ const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
 // Quando è stato fatto l'ultimo backup JSON (in ms), o null se mai; si aggiorna da solo dopo markBackup().
-const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), null)
+// undefined finché il database non risponde: intanto la scritta resta vuota, senza un testo provvisorio.
+const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), undefined as number | null | undefined)
 // La scritta sotto "Backup completo" ("Ultimo backup: oggi") e se va evidenziata (stale: oltre 14 giorni, o nessun backup).
-const backup = computed(() => backupLabel(lastBackupAt.value, fromKey(today)))
+const backup = computed(() => (lastBackupAt.value === undefined ? { text: '', stale: false } : backupLabel(lastBackupAt.value, fromKey(today))))
 /** Un'esportazione alla volta: creare un PDF richiede qualche istante. */
 const busy = shallowRef(false)
 
