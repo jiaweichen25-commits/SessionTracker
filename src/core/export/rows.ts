@@ -1,5 +1,5 @@
 /**
- * Le righe di testo comuni a CSV e PDF: giornate, "Più avanti" e note, senza i dati eliminati.
+ * Le righe di testo comuni a CSV e PDF: giornate, "Più avanti" e note (solo nel PDF, senza le riservate), senza i dati eliminati.
  * Le usano csv.ts e pdf.ts.
  */
 import { toKey } from '../dates'
@@ -37,10 +37,11 @@ export function laterRows(data: BackupData): string[][] {
   return [...tasks.values()].filter(t => t.location === 'later').map(t => [t.title, categoryName(t), italianDate(t.due)])
 }
 
-/** [Data, Nota], dalla più recente. */
+/** [Data, Titolo, Categoria, Nota], dalla più recente; niente note eliminate né riservate (il loro testo non esce dall'app, se non nel backup). */
 export function noteRows(data: BackupData): string[][] {
+  const categories = new Map(data.categories.filter(alive).map(c => [c.id, c.name]))
   return data.notes
-    .filter(alive)
+    .filter(n => alive(n) && !n.reserved)
     .sort((a, b) => b.createdAt - a.createdAt)
-    .map(n => [italianDate(toKey(new Date(n.createdAt))), n.text])
+    .map(n => [italianDate(toKey(new Date(n.createdAt))), n.title, (n.categoryId && categories.get(n.categoryId)) || '', n.text])
 }

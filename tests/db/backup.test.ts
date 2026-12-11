@@ -35,7 +35,7 @@ test('file sbagliati rifiutati, dati intatti (Review Focus 3)', async () => {
   expect(() => parseBackup('{')).toThrow('Il file è danneggiato.')
   expect(() => parseBackup('{"app":"Altro"}')).toThrow('Questo file non è un backup di SessionTracker.')
   expect(() => parseBackup('42')).toThrow('Questo file non è un backup di SessionTracker.')
-  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 2 }))).toThrow('più nuova')
+  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 3 }))).toThrow("Questo backup viene da una versione più nuova dell'app.")
   expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 1, tasks: [] }))).toThrow('Il file è danneggiato.')
   // il database non è cambiato
   expect((await repo.exportData()).tasks.length).toBe(before)
@@ -56,4 +56,26 @@ test('un backup che passa i controlli ma non si può scrivere non cambia nulla',
   const broken = { ...before, tasks: [...before.tasks, ...before.tasks] }
   await expect(repo.importData(parseBackup(toJson(broken)))).rejects.toThrow()
   expect({ ...(await repo.exportData()), exportedAt: 0 }).toEqual({ ...before, exportedAt: 0 })
+})
+
+test('un backup della v1 si importa: note e categorie, anche nel Cestino, prendono i valori nuovi (Review Focus 4)', async () => {
+  const { repo } = await freshRepo()
+  const v1 = {
+    app: 'SessionTracker', schemaVersion: 1, exportedAt: 1,
+    categories: [
+      { id: 'c1', name: 'Studio', colorIndex: 1, order: 0, createdAt: 1, updatedAt: 1, deletedAt: null },
+      { id: 'c2', name: 'Vecchia', colorIndex: 4, order: 1, createdAt: 1, updatedAt: 2, deletedAt: 2 },
+    ],
+    tasks: [], entries: [], settings: [],
+    notes: [{ id: 'n1', text: 'Nel Cestino', createdAt: 1, updatedAt: 2, deletedAt: new Date(2026, 11, 8).getTime() }],
+  }
+  const data = parseBackup(JSON.stringify(v1))
+  expect(data.schemaVersion).toBe(2)
+  expect(data.categories[1]).toMatchObject({ kind: 'task', shape: 'star', deletedAt: 2 })
+  await repo.importData(data)
+  expect((await repo.categories('task')).map(c => [c.name, c.kind, c.shape])).toEqual([['Studio', 'task', 'star']])
+  const [item] = await repo.trash()
+  expect(item).toMatchObject({ kind: 'note', label: 'Nel Cestino' })
+  await repo.restore(item)
+  expect((await repo.notes())[0]).toMatchObject({ title: '', categoryId: null, reserved: false, preview: 'Nel Cestino' })
 })

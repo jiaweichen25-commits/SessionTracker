@@ -49,6 +49,6 @@ export async function buildPdf(data: BackupData, today: DateKey): Promise<Blob> 
 
   section('Giornate', ['Giorno', 'Task', 'Categoria', 'Scadenza', 'Stato'], dayRows(data))
   section('Più avanti', ['Task', 'Categoria', 'Scadenza'], laterRows(data))
-  section('Note', ['Data', 'Nota'], noteRows(data))
+  section('Note', ['Data', 'Titolo', 'Categoria', 'Nota'], noteRows(data))
   return doc.output('blob')
 }

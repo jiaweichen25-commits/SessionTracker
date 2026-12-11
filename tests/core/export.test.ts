@@ -3,9 +3,10 @@
  * Il CSV ha intestazione, BOM e righe CRLF, elenca le giornate dalla più recente, poi Più avanti, e salta ciò che è eliminato.
  * Con titoli pieni di ";", virgolette, a capo ed emoji il CSV resta corretto e il PDF si crea lo stesso (Review Focus 4).
  */
-import { type BackupData } from '../../src/core/export/backup'
+import { type BackupData, hasReservedNotes, SCHEMA_VERSION } from '../../src/core/export/backup'
 import { toCsv } from '../../src/core/export/csv'
 import { buildPdf } from '../../src/core/export/pdf'
+import { noteRows } from '../../src/core/export/rows'
 import type { Category, Entry, Note, Task } from '../../src/core/model'
 
 // campi comuni a ogni record; deletedAt null vuol dire "non eliminato"
@@ -22,7 +23,7 @@ function withTitle(title: string): BackupData {
   const note: Note = { id: 'n1', title: '', text: 'Nota di prova', categoryId: null, reserved: false, ...stamp, createdAt: 5 }
   return {
     app: 'SessionTracker',
-    schemaVersion: 1,
+    schemaVersion: SCHEMA_VERSION,
     exportedAt: 0,
     categories: [studio],
     tasks: [
@@ -68,4 +69,30 @@ test('PDF valido anche con emoji', async () => {
   // Review Focus 4, lato PDF: i font del PDF non hanno le emoji (diventano "?"), ma il file deve crearsi e iniziare con "%PDF"
   const blob = await buildPdf(withTitle('Gioco 🎮'), '2026-12-09')
   expect(new TextDecoder().decode(new Uint8Array(await blob.arrayBuffer()).slice(0, 4))).toBe('%PDF')
+})
+
+/** Un backup vuoto, a cui `over` sostituisce le tabelle che servono. */
+const backupWith = (over: Partial<BackupData>): BackupData => ({
+  app: 'SessionTracker', schemaVersion: SCHEMA_VERSION, exportedAt: 0, categories: [], tasks: [], entries: [], notes: [], settings: [], ...over,
+})
+
+test('righe delle note: titolo e categoria, senza riservate né eliminate', () => {
+  const pensieri: Category = { ...studio, id: 'c9', name: 'Pensieri', kind: 'note' }
+  const data = backupWith({
+    categories: [studio, pensieri],
+    notes: [
+      { ...stamp, id: 'n1', createdAt: +new Date(2026, 11, 9, 9), title: 'Idea', text: 'Le fonti', categoryId: 'c9', reserved: false },
+      { ...stamp, id: 'n2', createdAt: +new Date(2026, 11, 8, 9), title: 'Wi-Fi', text: 'password123', categoryId: null, reserved: true },
+      { ...stamp, id: 'n3', createdAt: +new Date(2026, 11, 7, 9), title: '', text: 'Senza titolo', categoryId: null, reserved: false },
+      { ...stamp, id: 'n4', createdAt: +new Date(2026, 11, 6, 9), deletedAt: 5, title: '', text: 'Eliminata', categoryId: null, reserved: false },
+    ],
+  })
+  expect(noteRows(data)).toEqual([['09/12/2026', 'Idea', 'Pensieri', 'Le fonti'], ['07/12/2026', '', '', 'Senza titolo']])
+  expect(hasReservedNotes(data)).toBe(true)
+})
+
+test('note riservate nel backup: contano anche quelle nel Cestino', () => {
+  const plain = { ...stamp, id: 'n1', title: '', text: 'a', categoryId: null, reserved: false }
+  expect(hasReservedNotes(backupWith({ notes: [plain] }))).toBe(false)
+  expect(hasReservedNotes(backupWith({ notes: [plain, { ...plain, id: 'n2', reserved: true, deletedAt: 3 }] }))).toBe(true)
 })
