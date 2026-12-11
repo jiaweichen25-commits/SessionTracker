@@ -7,9 +7,10 @@ import { computed, nextTick, shallowRef, useTemplateRef } from 'vue'
 import type { Category } from '../../core/model'
 import { useRepo } from '../repo'
 import { useLiveQuery } from '../useLiveQuery'
+import CategoryMark from './CategoryMark.vue'
 
 /**
- * La categoria di una task: un chip per categoria (un secondo tocco la toglie) e "Nuova" per aggiungerne una sul momento.
+ * La categoria di una task: un chip per categoria, con la sua forma colorata (un secondo tocco la toglie), e "Nuova" per aggiungerne una sul momento.
  * v-model: l'id della categoria scelta, o null; `labelledby`: id dell'etichetta "Categoria" che dà il nome al gruppo.
  */
 const model = defineModel<string | null>({ required: true })
@@ -17,9 +18,9 @@ const { labelledby } = defineProps<{ labelledby: string }>()
 
 const repo = useRepo()
 const categories = useLiveQuery(() => repo.categories('task'), [] as Category[])
-/** I chip pronti da disegnare: nome, se è scelto e il colore del pallino. */
+/** I chip pronti da disegnare: nome, se è scelto, forma e colore del segno. */
 const chips = computed(() =>
-  categories.value.map(c => ({ id: c.id, name: c.name, pressed: model.value === c.id, dotStyle: { '--c': `var(--cat-${c.colorIndex})` } })),
+  categories.value.map(c => ({ id: c.id, name: c.name, pressed: model.value === c.id, shape: c.shape, colorIndex: c.colorIndex })),
 )
 /**
  * Vero mentre si scrive il nome di una categoria nuova: il campo prende il posto di "Nuova".
@@ -55,7 +56,7 @@ function toggle(id: string): void {
 <template>
   <div class="chips" role="group" :aria-labelledby="labelledby">
     <button v-for="c in chips" :key="c.id" class="chip" :aria-pressed="c.pressed" @click="toggle(c.id)">
-      <span class="ms chk" aria-hidden="true">check</span><i class="dot" :style="c.dotStyle"></i>{{ c.name }}
+      <span class="ms chk" aria-hidden="true">check</span><CategoryMark :shape="c.shape" :color-index="c.colorIndex" />{{ c.name }}
     </button>
     <span v-if="adding" class="newcat">
       <input

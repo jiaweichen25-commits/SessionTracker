@@ -46,6 +46,8 @@ test('gruppi per categoria con il conteggio, scadenza più vicina in alto e "Sen
   expect(later(wrapper).findAll('.subhead').map(h => `${h.element.firstChild?.nextSibling?.textContent} ${h.get('.count').text()}`)).toEqual([
     'Studio 3', 'Progetti 2', 'Distrazioni 2',
   ])
+  // davanti al nome, la forma della categoria (la stella, all'inizio) al posto del pallino
+  expect(later(wrapper).get('.subhead').find('.mark[data-shape="star"]').exists()).toBe(true)
   expect(laterTitles(wrapper)).toEqual([
     "Iscrizione all'esame di inglese", 'Tesina di fine anno', 'Ripasso per Basi di dati',
     'ProgettoArcieri2: versione 1.0', 'Portfolio su GitHub',
@@ -119,6 +121,8 @@ test('stato vuoto', async () => {
   await openLater(wrapper)
   await vi.waitFor(() => expect(later(wrapper).find('.empty h2').exists()).toBe(true))
   expect(later(wrapper).get('.empty h2').text()).toBe('Niente in programma')
+  // l'icona di Più avanti: il cerchio con la spunta e la freccia
+  expect(later(wrapper).find('.empty .later-icon').exists()).toBe(true)
   expect(later(wrapper).get('.empty p').text()).toBe(
     'Qui stanno le cose da fare più avanti, divise per categoria. Quando è il momento, le porti in oggi.',
   )

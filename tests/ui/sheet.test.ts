@@ -68,9 +68,9 @@ test('salvare con Progetti e Domani crea la task con quella categoria e scadenza
   const { wrapper, repo } = await mountApp()
   await loaded(wrapper)
   await openNew(wrapper)
-  // Il testo delle chip, senza il nome dell'icona davanti.
+  // Il testo delle chip, senza i nomi delle icone davanti (la spunta, la forma della categoria, add, calendar_month).
   await vi.waitFor(() =>
-    expect(sheet(wrapper).findAll('.chip').map(c => c.text().replace(/^check|^add|^calendar_month/, ''))).toEqual([
+    expect(sheet(wrapper).findAll('.chip').map(c => c.text().replace(/^check(?:star|circle|square|change_history|hexagon)?|^add|^calendar_month/, ''))).toEqual([
       'Studio', 'Progetti', 'Distrazioni', 'Nuova', 'Domani', 'Lun 14', 'Scegli data',
     ]),
   )
@@ -157,6 +157,8 @@ test('modifica: il titolo cambia; Elimina mostra Task eliminata e Annulla la rip
   // Il pannello carica la task dal database.
   await vi.waitFor(() => expect((sheet(wrapper).get('.field input').element as HTMLInputElement).value).toBe('Slide di storia, cap. 4'))
   expect(actions(wrapper)).toEqual(['Rimanda a Più avanti', 'Elimina'])
+  // Rimanda a Più avanti ha l'icona di Più avanti (spunta con la freccia)
+  expect(sheet(wrapper).findAll('.act')[0].find('.later-icon').exists()).toBe(true)
   await sheet(wrapper).get('.field input').setValue('Slide di storia, cap. 5')
   await button(sheet(wrapper), 'Salva').trigger('click')
   await vi.waitFor(() => expect(titles(wrapper)).toContain('Slide di storia, cap. 5'))
@@ -191,6 +193,8 @@ test('da Più avanti: Porta in oggi ed Elimina; Porta in oggi mostra Portata in 
   // Apre Modifica task per una task di Più avanti, come farebbe un tocco sulla sua riga.
   useTaskSheet().open({ mode: 'edit', dest: 'later', date: '2026-12-09', taskId: tesina.id })
   await vi.waitFor(() => expect(actions(wrapper)).toEqual(['Porta in oggi', 'Elimina']))
+  // Porta in oggi ha l'icona di Giornata (cerchio con la spunta)
+  expect(sheet(wrapper).findAll('.act')[0].get('.ms').text()).toBe('task_alt')
   await sheet(wrapper).findAll('.act')[0].trigger('click')
   await vi.waitFor(() => expect(wrapper.get('.snackbar').text()).toContain('Portata in oggi'))
   await vi.waitFor(() => expect(titles(wrapper, 'open').at(-1)).toBe('Tesina di fine anno'))

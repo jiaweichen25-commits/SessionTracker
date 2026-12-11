@@ -14,6 +14,7 @@ import BottomSheet from './BottomSheet.vue'
 import CategoryChips from './CategoryChips.vue'
 import DatePickerDialog from './DatePickerDialog.vue'
 import DueChips from './DueChips.vue'
+import LaterIcon from './LaterIcon.vue'
 
 /**
  * Task nuova o modifica, per un giorno o per "Più avanti". App.vue tiene montato il pannello mentre scende.
@@ -112,8 +113,8 @@ async function act(kind: 'later' | 'today' | 'delete'): Promise<void> {
     <div :id="dueLabelId" class="label">Scadenza</div>
     <DueChips v-model="due" :today="today" :labelledby="dueLabelId" @pick="pickDate" />
     <div v-if="mode === 'edit'" class="sheet-acts">
-      <button v-if="dest === 'later'" class="act" @click="act('today')"><span class="ms" aria-hidden="true">today</span>Porta in oggi</button>
-      <button v-else class="act" @click="act('later')"><span class="ms" aria-hidden="true">event_upcoming</span>Rimanda a Più avanti</button>
+      <button v-if="dest === 'later'" class="act" @click="act('today')"><span class="ms" aria-hidden="true">task_alt</span>Porta in oggi</button>
+      <button v-else class="act" @click="act('later')"><LaterIcon />Rimanda a Più avanti</button>
       <button class="act danger" @click="act('delete')"><span class="ms" aria-hidden="true">delete</span>Elimina</button>
     </div>
     <div class="sheet-foot">

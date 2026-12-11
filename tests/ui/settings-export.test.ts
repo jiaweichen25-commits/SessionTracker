@@ -85,7 +85,7 @@ describe('Impostazioni', () => {
     await nextTick()
     await wrapper.get('section[aria-label="Giornata"] .fab').trigger('click')
     await vi.waitFor(() => expect(byText(wrapper.get('.sheet'), '.chip', 'Scuola')).toBeTruthy())
-    expect(byText(wrapper.get('.sheet'), '.chip', 'Scuola').get('.dot').attributes('style')).toContain('var(--cat-5)')
+    expect(byText(wrapper.get('.sheet'), '.chip', 'Scuola').get('.mark').attributes('style')).toContain('var(--cat-5)')
   })
 
   test('eliminare una categoria chiede conferma, poi le sue task restano senza categoria', async () => {

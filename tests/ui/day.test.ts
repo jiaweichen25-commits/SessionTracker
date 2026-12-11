@@ -87,8 +87,8 @@ test('righe: categoria, scadenze colorate solo entro 2 giorni, riporto', async (
   expect(slide.text()).toContain('Entro lun 14')
   expect(slide.find('.warn').exists()).toBe(false)
   expect(rowOf(wrapper, 'Elden Ring: boss del castello').get('.meta.carried').text()).toBe('Da 3 giorni')
-  // fatta: niente scadenza né riporto
-  expect(rowOf(wrapper, 'Ripasso di inglese').find('.meta .ms').exists()).toBe(false)
+  // fatta: niente scadenza né riporto (resta solo il segno della categoria, .mark)
+  expect(rowOf(wrapper, 'Ripasso di inglese').find('.meta .ms:not(.mark)').exists()).toBe(false)
 })
 
 test('spunta: la riga passa in Completate (3), barrata; togliendo la spunta torna in fondo alle da fare', async () => {

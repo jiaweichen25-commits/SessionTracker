@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import type { Destination } from '../layers'
+import LaterIcon from './LaterIcon.vue'
 
 const { open, current, soon, backup } = defineProps<{
   /** Il menù è aperto. */
@@ -19,10 +20,10 @@ const { open, current, soon, backup } = defineProps<{
 /** `go`: l'utente ha toccato una voce. */
 const emit = defineEmits<{ go: [dest: Destination] }>()
 
-/** Le voci principali; Esporta e Impostazioni sono a parte nel template, perché hanno un aspetto diverso. */
+/** Le voci principali; Esporta e Impostazioni sono a parte nel template, perché hanno un aspetto diverso. L'icona 'later' è LaterIcon (spunta con freccia). */
 const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
-  { dest: 'day', icon: 'today', label: 'Giornata' },
-  { dest: 'later', icon: 'event_upcoming', label: 'Più avanti' },
+  { dest: 'day', icon: 'task_alt', label: 'Giornata' },
+  { dest: 'later', icon: 'later', label: 'Più avanti' },
   { dest: 'notes', icon: 'sticky_note_2', label: 'Note' },
   { dest: 'archive', icon: 'inventory_2', label: 'Archivio' },
 ]
@@ -60,7 +61,7 @@ watch(
       :aria-current="item.active ? 'page' : undefined"
       @click="emit('go', item.dest)"
     >
-      <span class="ms" aria-hidden="true">{{ item.icon }}</span><span class="nav-label">{{ item.label }}</span
+      <LaterIcon v-if="item.icon === 'later'" /><span v-else class="ms" aria-hidden="true">{{ item.icon }}</span><span class="nav-label">{{ item.label }}</span
       ><span v-if="item.badge" class="badge-dot"></span>
     </button>
     <div class="divider" role="separator"></div>

@@ -21,4 +21,6 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `NoteSheet.vue` | Il pannello per scrivere, modificare o eliminare una nota. |
 | `CategorySheet.vue` | Il pannello per rinominare una categoria, cambiarne il colore o eliminarla. |
 | `ConfirmDialog.vue` | La finestra di conferma per le azioni che non si possono annullare. |
+| `CategoryMark.vue` | Il segno di una categoria: la sua forma piena nel suo colore, al posto del pallino. |
+| `LaterIcon.vue` | L'icona di Più avanti: il cerchio con la spunta e una piccola freccia in basso a destra. |
 | `ArchiveDay.vue` | Una giornata dell'Archivio in sola lettura. |

@@ -8,8 +8,10 @@ import { computed, shallowRef, useTemplateRef } from 'vue'
 import { type DateKey, dueInfo } from '../../core/dates'
 import { groupLater } from '../../core/later'
 import type { Category, Task } from '../../core/model'
+import CategoryMark from '../components/CategoryMark.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Fab from '../components/Fab.vue'
+import LaterIcon from '../components/LaterIcon.vue'
 import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
 import { useRepo } from '../repo'
@@ -32,7 +34,7 @@ const data = useLiveQuery(
   async () => ({ tasks: await repo.laterTasks(), categories: await repo.categories('task') }),
   null as { tasks: Task[]; categories: Category[] } | null,
 )
-/** Gruppi pronti da disegnare: il colore del pallino nell'intestazione e, per ogni riga, il testo e il tono della scadenza. */
+/** Gruppi pronti da disegnare: la categoria (per il segno nell'intestazione; nessuna per "Senza categoria") e, per ogni riga, il testo e il tono della scadenza. */
 const groups = computed(() =>
   data.value
     ? groupLater(data.value.tasks, data.value.categories).map(g => ({
@@ -40,7 +42,7 @@ const groups = computed(() =>
         key: g.category?.id ?? 'none',
         label: g.label,
         count: g.tasks.length,
-        dotStyle: g.category ? { '--c': `var(--cat-${g.category.colorIndex})` } : undefined,
+        category: g.category,
         rows: g.tasks.map(task => {
           const due = dueInfo(task.due, today)
           // Il tono diventa una classe CSS solo se è 'warn' (entro 2 giorni) o 'late' (scaduta).
@@ -82,7 +84,7 @@ function add(): void {
       <div ref="pane" class="pane">
         <template v-if="groups && groups.length > 0">
           <template v-for="g in groups" :key="g.key">
-            <h2 class="subhead"><i class="dot" :style="g.dotStyle"></i>{{ g.label }}<span class="count">{{ g.count }}</span></h2>
+            <h2 class="subhead"><CategoryMark v-if="g.category" :shape="g.category.shape" :color-index="g.category.colorIndex" />{{ g.label }}<span class="count">{{ g.count }}</span></h2>
             <ul class="list">
               <li v-for="{ task, due, tone } in g.rows" :key="task.id" class="row later-row" :data-id="task.id">
                 <button class="row-main" @click="edit(task)">
@@ -99,10 +101,12 @@ function add(): void {
         </template>
         <EmptyState
           v-else-if="groups"
-          icon="event_upcoming"
+          icon="task_alt"
           title="Niente in programma"
           text="Qui stanno le cose da fare più avanti, divise per categoria. Quando è il momento, le porti in oggi."
-        />
+        >
+          <template #icon><LaterIcon :size="40" /></template>
+        </EmptyState>
       </div>
     </div>
     <Fab label="Nuova task in Più avanti" @click="add" />

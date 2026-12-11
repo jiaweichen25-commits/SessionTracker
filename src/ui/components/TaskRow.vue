@@ -5,7 +5,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { carriedLabel, type DateKey, dueInfo } from '../../core/dates'
-import type { EntryView } from '../../core/model'
+import type { Category, EntryView } from '../../core/model'
+import CategoryMark from './CategoryMark.vue'
 
 /**
  * `readonly`: un giorno archiviato, dove non si può spuntare né modificare niente.
@@ -28,8 +29,8 @@ const rowClass = computed(() => ({ 'done-row': entry.done, completing }))
 
 /** La riga di supporto: categoria, scadenza e riporto; una task fatta tiene solo la categoria. */
 const bits = computed(() => {
-  const out: Array<{ key: string; text: string; dotStyle?: Record<string, string>; icon?: string; tone?: string }> = []
-  if (entry.category) out.push({ key: 'cat', text: entry.category.name, dotStyle: { '--c': `var(--cat-${entry.category.colorIndex})` } })
+  const out: Array<{ key: string; text: string; category?: Category; icon?: string; tone?: string }> = []
+  if (entry.category) out.push({ key: 'cat', text: entry.category.name, category: entry.category })
   if (entry.done) return out
   const due = dueInfo(entry.task.due, today)
   if (due) out.push({ key: 'due', text: due.text, icon: due.icon, tone: due.tone === 'normal' ? undefined : due.tone })
@@ -57,7 +58,7 @@ function open(): void {
         <template v-for="(bit, i) in bits" :key="bit.key">
           <span v-if="i > 0" aria-hidden="true">·</span>
           <span class="meta" :class="bit.tone">
-            <i v-if="bit.dotStyle" class="dot" :style="bit.dotStyle"></i>
+            <CategoryMark v-if="bit.category" :shape="bit.category.shape" :color-index="bit.category.colorIndex" />
             <span v-if="bit.icon" class="ms" aria-hidden="true">{{ bit.icon }}</span>{{ bit.text }}
           </span>
         </template>

@@ -80,6 +80,12 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 /* --c: il colore della categoria, passato dal componente come var(--cat-N) */
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--outline));flex:none}
 .meta .dot{margin-right:2px}
+/* Il segno della categoria (CategoryMark): forma piena nel colore della categoria, al posto del pallino */
+.mark{line-height:1}
+.meta .mark{margin-right:2px}
+/* Lo sfondo del dischetto sotto la freccia di LaterIcon: lo stesso del pannello e del menù in cui sta */
+.drawer,.sheet{--later-icon-bg:var(--surface-c-low)}
+.nav-item.active{--later-icon-bg:var(--secondary-container)}
 .warn{color:var(--warn)}
 .late{color:var(--error)}
 /* L'etichetta del riporto ("Da ieri", "Riportata"): viola, perché portare avanti le task è il lavoro dell'app */
