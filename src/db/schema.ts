@@ -4,6 +4,7 @@
  */
 import Dexie, { type Table } from 'dexie'
 import type { Category, Entry, Note, Setting, Task } from '../core/model'
+import { upgradeCategory, upgradeNote } from '../core/upgrade'
 
 /** Il database: categorie, task, voci del giorno, note e impostazioni. */
 export class SessionDb extends Dexie {
@@ -26,5 +27,17 @@ export class SessionDb extends Dexie {
       notes: 'id, createdAt',
       settings: 'key',
     })
+    // Versione 2: le categorie hanno un tipo (task o nota) e una forma; le note un titolo, una categoria e "riservata".
+    // L'aggiornamento dà ai dati già salvati i valori di partenza (core/upgrade.ts); le altre tabelle non cambiano.
+    this.version(2)
+      .stores({ categories: 'id, order, kind', notes: 'id, createdAt, categoryId' })
+      .upgrade(async tx => {
+        await tx.table('categories').toCollection().modify((c: Record<string, unknown>) => {
+          Object.assign(c, upgradeCategory(c))
+        })
+        await tx.table('notes').toCollection().modify((n: Record<string, unknown>) => {
+          Object.assign(n, upgradeNote(n))
+        })
+      })
   }
 }

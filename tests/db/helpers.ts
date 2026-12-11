@@ -1,9 +1,9 @@
 /**
  * Strumenti per i test del database (tests/db) e dell'interfaccia (tests/ui).
  * freshRepo prepara un database vuoto con l'orologio fermo a mercoledì 9 dicembre 2026, ore 10;
- * putTask e putEntry scrivono righe direttamente, per situazioni che l'app non crea in un passo solo.
+ * putTask, putEntry e putNoteRow scrivono righe direttamente, per situazioni che l'app non crea in un passo solo.
  */
-import type { Entry, Task } from '../../src/core/model'
+import type { Entry, Note, Task } from '../../src/core/model'
 import { createRepo } from '../../src/db/repo'
 import { SessionDb } from '../../src/db/schema'
 
@@ -35,4 +35,14 @@ export async function putEntry(db: SessionDb, task: Task, date: string, over: Pa
   const entry: Entry = { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, taskId: task.id, date, position: 0, done: false, doneAt: null, since: date, ...over }
   await db.entries.add(entry)
   return entry
+}
+
+/**
+ * Scrive direttamente una nota. Di base è senza titolo, con il testo 'Nota', senza categoria e non riservata,
+ * creata al tempo 0; `over` cambia i campi che servono (per esempio una nota riservata o una data di creazione).
+ */
+export async function putNoteRow(db: SessionDb, over: Partial<Note> = {}): Promise<Note> {
+  const note: Note = { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, title: '', text: 'Nota', categoryId: null, reserved: false, ...over }
+  await db.notes.add(note)
+  return note
 }

@@ -165,7 +165,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       await db.transaction('rw', db.categories, async () => {
         if ((await db.categories.count()) > 0) return
         await db.categories.bulkAdd(
-          DEFAULT_CATEGORIES.map(([name, colorIndex], order) => ({ ...stamp(), name, colorIndex, order })),
+          DEFAULT_CATEGORIES.map(([name, colorIndex], order) => ({ ...stamp(), kind: 'task' as const, name, colorIndex, shape: 'star' as const, order })),
         )
       })
     },
@@ -351,7 +351,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         const free = COLOR_INDEXES.find(c => !used.has(c))
         const colorIndex = free ?? (((cats.length % 8) + 1) as ColorIndex)
         const order = cats.reduce((max, c) => Math.max(max, c.order), -1) + 1
-        const category: Category = { ...stamp(), name, colorIndex, order }
+        const category: Category = { ...stamp(), kind: 'task', name, colorIndex, shape: 'star', order }
         await db.categories.add(category)
         return category
       })
@@ -405,7 +405,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     },
 
     async addNote(text: string): Promise<Note> {
-      const note: Note = { ...stamp(), text }
+      const note: Note = { ...stamp(), title: '', text, categoryId: null, reserved: false }
       await db.notes.add(note)
       return note
     },

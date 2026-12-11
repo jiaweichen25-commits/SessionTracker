@@ -7,7 +7,7 @@ import { groupLater } from '../../src/core/later'
 import type { Category, Task } from '../../src/core/model'
 
 // una categoria: id, nome e posto nell'ordine delle categorie
-const cat = (id: string, name: string, order: number) => ({ id, name, order, colorIndex: 1, createdAt: 0, updatedAt: 0, deletedAt: null }) as Category
+const cat = (id: string, name: string, order: number) => ({ id, kind: 'task', name, order, colorIndex: 1, shape: 'star', createdAt: 0, updatedAt: 0, deletedAt: null }) as Category
 // una task di Più avanti; il titolo fa anche da id
 const task = (title: string, categoryId: string | null, due: string | null) =>
   ({ id: title, title, categoryId, due, location: 'later', createdAt: 0, updatedAt: 0, deletedAt: null }) as Task

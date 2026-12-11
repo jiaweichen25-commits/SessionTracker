@@ -7,6 +7,12 @@ import type { DateKey } from './dates'
 /** Uno degli otto colori delle categorie: --cat-1 … --cat-8 in styles/tokens.css. */
 export type ColorIndex = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
+/** Di cosa è una categoria: delle task o delle note. I due elenchi sono separati. */
+export type CategoryKind = 'task' | 'note'
+
+/** La forma del segno di una categoria, che prende il posto del pallino (i glifi sono in ui/shapes.ts). */
+export type Shape = 'star' | 'circle' | 'square' | 'triangle' | 'hexagon'
+
 /** Ogni record ha un id locale e le date di creazione e modifica, così una futura sincronizzazione potrà unirli; l'eliminazione è morbida: si imposta deletedAt e la riga resta. */
 interface Stamped {
   id: string
@@ -15,10 +21,13 @@ interface Stamped {
   deletedAt: number | null
 }
 
-/** Una categoria (Studio, Progetti…): nome, colore e posto nell'elenco. */
+/** Una categoria (Studio, Progetti…): di cosa è, nome, colore, forma e posto nel suo elenco. */
 export interface Category extends Stamped {
+  kind: CategoryKind
   name: string
   colorIndex: ColorIndex
+  shape: Shape
+  /** Il posto nell'elenco del suo tipo, 0 in cima. */
   order: number
 }
 
@@ -47,10 +56,19 @@ export interface Entry extends Stamped {
   keptFromAutoClean?: boolean
 }
 
-/** Una nota breve della schermata Note. */
+/** Una nota della schermata Note. */
 export interface Note extends Stamped {
+  /** Il titolo; '' vuol dire senza titolo. Una nota riservata lo vuole. */
+  title: string
   text: string
+  /** Una categoria delle note, o null. */
+  categoryId: string | null
+  /** Riservata: il testo si legge solo dopo impronta o PIN del telefono, e non va nel PDF. */
+  reserved: boolean
 }
+
+/** Una nota pronta per l'elenco: senza il testo intero. `preview` è il testo, oppure '' per una nota riservata. */
+export type NoteSummary = Omit<Note, 'text'> & { preview: string }
 
 /** Le impostazioni salvate: giorno dell'ultimo riporto, ora dell'ultimo backup JSON, pulizia automatica dell'Archivio. */
 export type SettingKey = 'lastRolloverDate' | 'lastBackupAt' | 'archiveAutoClean'

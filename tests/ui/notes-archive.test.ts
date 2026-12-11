@@ -33,7 +33,7 @@ async function openFromMenu(w: VueWrapper, label: string) {
 
 /** Scrive una nota direttamente nel database, con la data di creazione scelta (in ms). */
 async function putNote(db: SessionDb, text: string, createdAt: number) {
-  await db.notes.add({ id: crypto.randomUUID(), text, createdAt, updatedAt: createdAt, deletedAt: null })
+  await db.notes.add({ id: crypto.randomUUID(), title: '', text, categoryId: null, reserved: false, createdAt, updatedAt: createdAt, deletedAt: null })
 }
 
 describe('Note', () => {

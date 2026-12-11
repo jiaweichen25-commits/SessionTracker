@@ -10,7 +10,7 @@ import type { Category, Entry, Note, Task } from '../../src/core/model'
 
 // campi comuni a ogni record; deletedAt null vuol dire "non eliminato"
 const stamp = { createdAt: 0, updatedAt: 0, deletedAt: null }
-const studio: Category = { id: 'c1', name: 'Studio', colorIndex: 1, order: 0, ...stamp }
+const studio: Category = { id: 'c1', kind: 'task', name: 'Studio', colorIndex: 1, shape: 'star', order: 0, ...stamp }
 // una task della giornata, senza categoria né scadenza; `over` cambia i campi che servono
 const task = (id: string, title: string, over: Partial<Task> = {}): Task => ({ id, title, categoryId: null, due: null, location: 'day', ...stamp, ...over })
 // una voce del giorno da fare, comparsa quel giorno stesso (since = date)
@@ -19,7 +19,7 @@ const entry = (id: string, taskId: string, date: string, over: Partial<Entry> = 
 
 /** Una task da fare oggi (con il titolo da provare), una fatta ieri, una in Più avanti, una eliminata e una nota. Oggi è il 2026-12-09. */
 function withTitle(title: string): BackupData {
-  const note: Note = { id: 'n1', text: 'Nota di prova', ...stamp, createdAt: 5 }
+  const note: Note = { id: 'n1', title: '', text: 'Nota di prova', categoryId: null, reserved: false, ...stamp, createdAt: 5 }
   return {
     app: 'SessionTracker',
     schemaVersion: 1,
