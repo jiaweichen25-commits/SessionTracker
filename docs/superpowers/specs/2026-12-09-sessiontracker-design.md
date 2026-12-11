@@ -2,6 +2,7 @@
 
 - Data: 2026-12-09 (aggiornato il 2026-12-10 con le risposte alla revisione)
 - Stato: **approvata** dall'utente il 2026-12-10, comprese le scelte segnate [proposta]
+- Aggiornamento del 2026-12-11: note con titolo, categoria e «riservate»; categorie con forma e colore scelti dall'utente; icone di Giornata e Più avanti; nuova icona dell'app. Il dettaglio è in `2026-12-11-note-categorie-icone-design.md`, che vale dove i due documenti non concordano.
 - Legenda: **[utente]** = deciso dall'utente · **[proposta]** = scelta del progettista, da confermare · **[builder]** = lasciato a chi costruisce
 
 ## 1. Intento
@@ -147,9 +148,10 @@ Schizzo indicativo (l'aspetto vero si decide nella fase mockup):
 ### 7.5 Categorie
 
 - Predefinite: Studio, Distrazioni [utente; "Triviale" rifiutato], Progetti [proposta].
-- L'utente può aggiungerne altre. [utente] Si creano anche al volo, mentre si sceglie l'etichetta di una task. [proposta]
-- Si rinominano e si eliminano dalle Impostazioni; eliminando una categoria le sue task restano, senza categoria. [proposta]
-- Ogni categoria ha un colore per l'etichetta. [proposta; palette nel mockup]
+- L'utente può aggiungerne altre. [utente] Si creano dal chip «Nuova» del pannello della task. [proposta]
+- Due elenchi separati: categorie delle task e categorie delle note (§7.7). [utente, 2026-12-11]
+- Ogni categoria ha un colore (8) e una forma (stella, cerchio, quadrato, triangolo, esagono), scelti dall'utente quando la crea; il segno colorato prende il posto del pallino. [utente, 2026-12-11]
+- Si modificano e si eliminano tenendo premuto il loro chip nel pannello; eliminando una categoria le sue task restano, senza categoria. Le Impostazioni non hanno più la sezione Categorie. [utente, 2026-12-11]
 
 ### 7.6 Menù laterale
 
@@ -171,8 +173,10 @@ Schizzo indicativo (l'aspetto vero si decide nella fase mockup):
 
 ### 7.7 Note
 
-- Spazio per brevi osservazioni. [utente]
+- Spazio per brevi osservazioni e pensieri, ma anche per password e credenziali. [utente]
 - Forma: elenco di note brevi, la più recente in alto, ognuna con la sua data; si creano, modificano ed eliminano (→ Cestino). [proposta]
+- Ogni nota ha un titolo facoltativo e una categoria facoltativa, tra le categorie delle note; in alto, chip per filtrare per categoria. [utente, 2026-12-11]
+- Una nota può essere «riservata»: testo coperto nell'elenco, si apre con impronta o PIN del telefono, fuori da PDF e CSV. [utente, 2026-12-11]
 
 ### 7.8 Avvisi delle scadenze: rimandati alla v1.1 [utente]
 
@@ -191,7 +195,7 @@ Nella v1 le scadenze si vedono solo dentro l'app: colori nella giornata (§7.2) 
 
 ### 7.10 Cestino [proposta]
 
-- Raccoglie ciò che l'utente elimina (task, note). Si può ripristinare o eliminare per sempre.
+- Raccoglie ciò che l'utente elimina (task, note). Si può ripristinare o eliminare per sempre. Di una nota riservata mostra solo il titolo. [2026-12-11]
 - Si svuota da solo: ciò che vi resta più di 30 giorni viene eliminato per sempre.
 - Si raggiunge dalle Impostazioni.
 - Opzione "Pulizia automatica dell'Archivio", spenta di default: i giorni archiviati più vecchi di un periodo scelto (1 mese, 3 mesi, 1 anno) vanno nel Cestino. Recupera l'idea iniziale dell'utente (pulizia settimanale + eliminazione dopo un mese); resta spenta perché lo spazio non è un problema (un anno di dati pesa pochi MB) e cancellare toglie lo storico.
@@ -200,7 +204,7 @@ Nella v1 le scadenze si vedono solo dentro l'app: colori nella giornata (§7.2) 
 
 - Pulsante "Esporta" nel menù, con formati leggibili sia sul telefono sia sul portatile. [utente]
 - Formati [proposta]:
-  - **PDF**, da leggere: giorni con le loro task, Più avanti, note;
+  - **PDF**, da leggere: giorni con le loro task, Più avanti, note (senza le riservate, 2026-12-11);
   - **CSV**, per Excel e Fogli Google: deve aprirsi correttamente anche in Excel italiano (separatore ";", UTF-8 con BOM);
   - **JSON**, backup completo di tutti i dati.
 - L'export contiene tutti i dati; nessun filtro per periodo nella v1. [proposta]
@@ -211,7 +215,6 @@ Nella v1 le scadenze si vedono solo dentro l'app: colori nella giornata (§7.2) 
 
 ### 7.12 Impostazioni [proposta]
 
-- Categorie: rinomina, colore, elimina.
 - Cestino.
 - Importa backup.
 - Pulizia automatica dell'Archivio.
@@ -221,10 +224,10 @@ Nella v1 le scadenze si vedono solo dentro l'app: colori nella giornata (§7.2) 
 
 Entità concettuali (lo schema esatto è del builder):
 
-- **Categoria:** nome, colore, ordine.
+- **Categoria:** tipo (task o nota), nome, colore, forma, ordine.
 - **Task:** titolo, categoria (facoltativa), scadenza (facoltativa), dove sta (giornata o Più avanti), stato.
 - **Voce del giorno:** la presenza di una task in un giorno, con posizione nella lista, fatta / non fatta, e da quando è riportata.
-- **Nota:** testo, data.
+- **Nota:** titolo (facoltativo), testo, categoria (facoltativa), riservata sì/no, data.
 - **Impostazioni**, compresa la data dell'ultimo export JSON.
 
 Per la sincronizzazione futura e per il Cestino, ogni record ha:
