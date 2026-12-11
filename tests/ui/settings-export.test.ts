@@ -100,7 +100,7 @@ describe('Impostazioni', () => {
     expect(dialog(wrapper).get('p').text()).toBe('Eliminare la categoria «Progetti»? Le sue task restano, senza categoria.')
     await byText(dialog(wrapper), 'button', 'Annulla').trigger('click')
     expect(stack()).toEqual(['settings', 'sheet'])
-    expect((await repo.categories()).map(c => c.name)).toContain('Progetti')
+    expect((await repo.categories('task')).map(c => c.name)).toContain('Progetti')
 
     // Seconda volta: Elimina. "Portfolio su GitHub", che era in Progetti, resta senza categoria.
     await wrapper.get('.sheet .act.danger').trigger('click')

@@ -5,7 +5,7 @@
  */
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
 import { type BackupData, SCHEMA_VERSION } from '../core/export/backup'
-import type { Category, ColorIndex, Entry, EntryView, Note, SettingKey, Task, Undo } from '../core/model'
+import type { Category, CategoryKind, ColorIndex, Entry, EntryView, Note, SettingKey, Shape, Task, Undo } from '../core/model'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
 
@@ -38,6 +38,14 @@ export interface NewTask {
   due: DateKey | null
 }
 
+/** Una nuova categoria come la compila il pannello della categoria: tipo, nome, colore e forma. */
+export interface NewCategory {
+  name: string
+  kind: CategoryKind
+  colorIndex: ColorIndex
+  shape: Shape
+}
+
 /** Dove va una nuova task: in un giorno o in "Più avanti". */
 export type Where = { day: DateKey } | 'later'
 
@@ -47,8 +55,6 @@ const DEFAULT_CATEGORIES: ReadonlyArray<[string, ColorIndex]> = [
   ['Progetti', 2],
   ['Distrazioni', 3],
 ]
-
-const COLOR_INDEXES: readonly ColorIndex[] = [1, 2, 3, 4, 5, 6, 7, 8]
 
 /** Vero se il record c'è e non è eliminato; per TypeScript esclude anche undefined. */
 const alive = <T extends { deletedAt: number | null }>(r: T | undefined): r is T => !!r && r.deletedAt === null
@@ -170,9 +176,9 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** Le categorie non eliminate, in ordine. */
-    async categories(): Promise<Category[]> {
-      return (await db.categories.orderBy('order').toArray()).filter(alive)
+    /** Le categorie non eliminate di un tipo (delle task o delle note), in ordine. */
+    async categories(kind: CategoryKind): Promise<Category[]> {
+      return (await db.categories.where('kind').equals(kind).sortBy('order')).filter(alive)
     },
 
     /** Crea una task: in un giorno, in fondo alle da fare, oppure in "Più avanti". */
@@ -343,35 +349,36 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** Una nuova categoria prende il primo colore libero; quando sono tutti usati, gli otto colori ricominciano da capo. */
-    async addCategory(name: string): Promise<Category> {
+    /** Una nuova categoria, in fondo all'elenco del suo tipo; colore e forma li sceglie l'utente. */
+    async addCategory(input: NewCategory): Promise<Category> {
       return db.transaction('rw', db.categories, async () => {
-        const cats = (await db.categories.toArray()).filter(alive)
-        const used = new Set(cats.map(c => c.colorIndex))
-        const free = COLOR_INDEXES.find(c => !used.has(c))
-        const colorIndex = free ?? (((cats.length % 8) + 1) as ColorIndex)
-        const order = cats.reduce((max, c) => Math.max(max, c.order), -1) + 1
-        const category: Category = { ...stamp(), kind: 'task', name, colorIndex, shape: 'star', order }
+        const same = (await db.categories.where('kind').equals(input.kind).toArray()).filter(alive)
+        const order = same.reduce((max, c) => Math.max(max, c.order), -1) + 1
+        const category: Category = { ...stamp(), ...input, order }
         await db.categories.add(category)
         return category
       })
     },
 
-    async renameCategory(id: string, name: string): Promise<void> {
-      await db.categories.update(id, { name, updatedAt: now() })
+    /** Cambia nome, colore o forma di una categoria. */
+    async updateCategory(id: string, patch: Partial<Pick<Category, 'name' | 'colorIndex' | 'shape'>>): Promise<void> {
+      await db.categories.update(id, { ...patch, updatedAt: now() })
     },
 
-    async setCategoryColor(id: string, colorIndex: ColorIndex): Promise<void> {
-      await db.categories.update(id, { colorIndex, updatedAt: now() })
-    },
-
-    /** La categoria se ne va; le sue task restano, senza categoria. */
+    /** La categoria se ne va; le sue task, o le sue note se è una categoria delle note, restano, senza categoria. */
     async deleteCategory(id: string): Promise<void> {
-      await db.transaction('rw', db.categories, db.tasks, async () => {
+      await db.transaction('rw', db.categories, db.tasks, db.notes, async () => {
+        const category = await db.categories.get(id)
+        if (!category) return
         const t = now()
         await db.categories.update(id, { deletedAt: t, updatedAt: t })
-        const tasks = await db.tasks.where('categoryId').equals(id).toArray()
-        await db.tasks.bulkPut(tasks.map(task => ({ ...task, categoryId: null, updatedAt: t })))
+        if (category.kind === 'note') {
+          const notes = await db.notes.where('categoryId').equals(id).toArray()
+          await db.notes.bulkPut(notes.map(note => ({ ...note, categoryId: null, updatedAt: t })))
+        } else {
+          const tasks = await db.tasks.where('categoryId').equals(id).toArray()
+          await db.tasks.bulkPut(tasks.map(task => ({ ...task, categoryId: null, updatedAt: t })))
+        }
       })
     },
 

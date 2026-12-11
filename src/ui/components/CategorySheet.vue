@@ -41,7 +41,7 @@ const swatches = computed(() =>
 
 /* All'apertura carica la categoria; se nel frattempo è sparita, il pannello si chiude. */
 onMounted(async () => {
-  const category = (await repo.categories()).find(c => c.id === categoryId)
+  const category = (await repo.categories('task')).find(c => c.id === categoryId)
   if (!category) {
     emit('close')
     return
@@ -56,8 +56,10 @@ async function save(): Promise<void> {
   const n = name.value.trim()
   if (!n || !saved.value) return
   emit('close')
-  if (n !== saved.value.name) await repo.renameCategory(categoryId, n)
-  if (color.value !== saved.value.color) await repo.setCategoryColor(categoryId, color.value)
+  const patch: { name?: string; colorIndex?: ColorIndex } = {}
+  if (n !== saved.value.name) patch.name = n
+  if (color.value !== saved.value.color) patch.colorIndex = color.value
+  if (Object.keys(patch).length > 0) await repo.updateCategory(categoryId, patch)
 }
 
 /** Chiede conferma prima, perché eliminare una categoria non si può annullare (non passa dal Cestino). */

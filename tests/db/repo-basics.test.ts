@@ -16,7 +16,7 @@ beforeEach(async () => {
 test('categorie predefinite, una volta sola', async () => {
   // beforeEach l'ha già chiamata: la seconda volta non deve aggiungere nulla
   await repo.ensureDefaults()
-  expect((await repo.categories()).map(c => [c.name, c.colorIndex])).toEqual([['Studio', 1], ['Progetti', 2], ['Distrazioni', 3]])
+  expect((await repo.categories('task')).map(c => [c.name, c.colorIndex])).toEqual([['Studio', 1], ['Progetti', 2], ['Distrazioni', 3]])
 })
 
 test('nuove task in fondo alle non fatte del giorno', async () => {

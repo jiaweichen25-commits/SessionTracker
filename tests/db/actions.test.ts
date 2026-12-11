@@ -1,11 +1,11 @@
 /**
  * Controlla le azioni sulle task, ognuna con il suo Annulla: spunta e tolta spunta, riordino,
- * Rimanda a Più avanti, Porta in oggi ed Elimina. Poi le categorie: colore di una categoria nuova, rinomina e cambio colore,
+ * Rimanda a Più avanti, Porta in oggi ed Elimina. Poi le categorie: elenchi separati per task e note, modifica di nome, colore e forma,
  * ed eliminazione di una categoria in uso, le cui task restano senza categoria (Review Focus 5).
  */
 import { groupLater } from '../../src/core/later'
 import type { Repo } from '../../src/db/repo'
-import { freshRepo, putEntry, putTask } from './helpers'
+import { freshRepo, putEntry, putNoteRow, putTask } from './helpers'
 
 // l'ora dell'orologio di freshRepo (9 dicembre 2026, 10:00) in millisecondi: le azioni la scrivono in doneAt e deletedAt
 const NOW = new Date(2026, 11, 9, 10).getTime()
@@ -163,32 +163,43 @@ test('elimina e annulla', async () => {
   expect(await titles(repo, '2026-12-09')).toEqual(['A'])
 })
 
-test('nuova categoria: primo colore libero, poi a ciclo', async () => {
+test('categorie delle task e delle note: elenchi separati, ognuna in fondo al suo', async () => {
   const { repo } = await freshRepo()
-  // le predefinite usano i colori 1, 2 e 3: il primo libero è il 4
-  expect((await repo.addCategory('Sport')).colorIndex).toBe(4)
-  // con C5…C8 tutti gli 8 colori sono usati: la nona categoria riparte dal ciclo, con il colore 1
-  for (const name of ['C5', 'C6', 'C7', 'C8']) await repo.addCategory(name)
-  expect((await repo.addCategory('Nona')).colorIndex).toBe(1)
+  const pensieri = await repo.addCategory({ name: 'Pensieri', kind: 'note', colorIndex: 5, shape: 'star' })
+  const sport = await repo.addCategory({ name: 'Sport', kind: 'task', colorIndex: 7, shape: 'triangle' })
+  expect((await repo.categories('task')).map(c => c.name)).toEqual(['Studio', 'Progetti', 'Distrazioni', 'Sport'])
+  expect((await repo.categories('note')).map(c => c.name)).toEqual(['Pensieri'])
+  // l'ordine conta dentro ogni tipo: la prima categoria delle note è in cima al suo elenco
+  expect(pensieri.order).toBe(0)
+  // colore e forma sono quelli scelti, non decisi dal repository
+  expect(sport).toMatchObject({ order: 3, colorIndex: 7, shape: 'triangle', kind: 'task' })
 })
 
-test('rinomina e cambia colore', async () => {
+test('modifica di nome, colore e forma', async () => {
   const { repo } = await freshRepo()
-  const [studio] = await repo.categories()
-  await repo.renameCategory(studio.id, 'Scuola')
-  await repo.setCategoryColor(studio.id, 5)
-  expect((await repo.categories())[0]).toMatchObject({ name: 'Scuola', colorIndex: 5 })
+  const [studio] = await repo.categories('task')
+  await repo.updateCategory(studio.id, { name: 'Scuola', colorIndex: 5, shape: 'hexagon' })
+  expect((await repo.categories('task'))[0]).toMatchObject({ name: 'Scuola', colorIndex: 5, shape: 'hexagon' })
+})
+
+test('eliminare una categoria delle note lascia le note, senza categoria', async () => {
+  const { db, repo } = await freshRepo()
+  const pwd = await repo.addCategory({ name: 'Password', kind: 'note', colorIndex: 7, shape: 'square' })
+  const note = await putNoteRow(db, { text: 'Wi-Fi', categoryId: pwd.id })
+  await repo.deleteCategory(pwd.id)
+  expect((await db.notes.get(note.id))?.categoryId).toBeNull()
+  expect(await repo.categories('note')).toEqual([])
 })
 
 test('eliminare una categoria in uso (Review Focus 5)', async () => {
   const { repo } = await freshRepo()
-  const [studio] = await repo.categories()
+  const [studio] = await repo.categories('task')
   await repo.addTask({ title: 'Tesina', categoryId: studio.id, due: '2027-03-03' }, 'later')
   await repo.deleteCategory(studio.id)
   // la task resta, senza categoria
   const t = (await repo.laterTasks()).find(x => x.title === 'Tesina')!
   expect(t.categoryId).toBeNull()
-  expect((await repo.categories()).map(c => c.name)).toEqual(['Progetti', 'Distrazioni'])
+  expect((await repo.categories('task')).map(c => c.name)).toEqual(['Progetti', 'Distrazioni'])
   // in Più avanti finisce nell'ultimo gruppo, "Senza categoria"
-  expect(groupLater(await repo.laterTasks(), await repo.categories()).at(-1)!.label).toBe('Senza categoria')
+  expect(groupLater(await repo.laterTasks(), await repo.categories('task')).at(-1)!.label).toBe('Senza categoria')
 })

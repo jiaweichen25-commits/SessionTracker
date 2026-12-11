@@ -29,7 +29,7 @@ const sheet = useTaskSheet()
 
 // Le task di Più avanti e le categorie, lette insieme; null finché il database non risponde (intanto niente stato vuoto).
 const data = useLiveQuery(
-  async () => ({ tasks: await repo.laterTasks(), categories: await repo.categories() }),
+  async () => ({ tasks: await repo.laterTasks(), categories: await repo.categories('task') }),
   null as { tasks: Task[]; categories: Category[] } | null,
 )
 /** Gruppi pronti da disegnare: il colore del pallino nell'intestazione e, per ogni riga, il testo e il tono della scadenza. */

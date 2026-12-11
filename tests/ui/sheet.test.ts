@@ -80,7 +80,7 @@ test('salvare con Progetti e Domani crea la task con quella categoria e scadenza
   expect(chip(wrapper, 'Progetti').attributes('aria-pressed')).toBe('true')
   expect(chip(wrapper, 'Domani').attributes('aria-pressed')).toBe('true')
   await button(sheet(wrapper), 'Salva').trigger('click')
-  const progetti = (await repo.categories()).find(c => c.name === 'Progetti')!
+  const progetti = (await repo.categories('task')).find(c => c.name === 'Progetti')!
   // Il salvataggio è asincrono: si controlla nel database finché la task non c'è.
   await vi.waitFor(async () => {
     const [view] = (await repo.dayEntries('2026-12-09')).filter(v => v.task.title === 'Commit del sito')
@@ -88,7 +88,7 @@ test('salvare con Progetti e Domani crea la task con quella categoria e scadenza
   })
 })
 
-test('Nuova → Sport → Aggiungi crea la categoria col colore 4 e la seleziona', async () => {
+test('Nuova → Sport → Aggiungi crea la categoria delle task e la seleziona', async () => {
   const { wrapper, repo } = await mountApp()
   await loaded(wrapper)
   await openNew(wrapper)
@@ -98,8 +98,7 @@ test('Nuova → Sport → Aggiungi crea la categoria col colore 4 e la seleziona
   await name.setValue('Sport')
   await button(sheet(wrapper), 'Aggiungi').trigger('click')
   await vi.waitFor(() => expect(chip(wrapper, 'Sport')?.attributes('aria-pressed')).toBe('true'))
-  // Una categoria nuova prende il primo colore libero: 1, 2 e 3 sono già usati.
-  expect((await repo.categories()).find(c => c.name === 'Sport')?.colorIndex).toBe(4)
+  expect((await repo.categories('task')).find(c => c.name === 'Sport')?.kind).toBe('task')
 })
 
 test('selettore di data: settimana da lunedì, giorni passati disabilitati, OK solo dopo una scelta', async () => {

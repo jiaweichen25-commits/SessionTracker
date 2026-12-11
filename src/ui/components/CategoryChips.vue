@@ -16,7 +16,7 @@ const model = defineModel<string | null>({ required: true })
 const { labelledby } = defineProps<{ labelledby: string }>()
 
 const repo = useRepo()
-const categories = useLiveQuery(() => repo.categories(), [] as Category[])
+const categories = useLiveQuery(() => repo.categories('task'), [] as Category[])
 /** I chip pronti da disegnare: nome, se è scelto e il colore del pallino. */
 const chips = computed(() =>
   categories.value.map(c => ({ id: c.id, name: c.name, pressed: model.value === c.id, dotStyle: { '--c': `var(--cat-${c.colorIndex})` } })),
@@ -42,7 +42,8 @@ async function add(): Promise<void> {
   const n = name.value.trim()
   adding.value = false
   if (!n) return
-  model.value = (await repo.addCategory(n)).id
+  // Provvisorio fino al Task 7 del piano (pannello della categoria con colore e forma scelti dall'utente).
+  model.value = (await repo.addCategory({ name: n, kind: 'task', colorIndex: 1, shape: 'star' })).id
 }
 
 /** Un tocco sceglie la categoria, un secondo tocco la toglie. */

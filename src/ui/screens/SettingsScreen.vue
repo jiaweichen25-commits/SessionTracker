@@ -36,7 +36,7 @@ const cleanName = useId()
 const cleanLabelId = useId()
 
 // Le categorie, lette dal database: come le altre useLiveQuery, si aggiornano da sole quando i dati cambiano.
-const categories = useLiveQuery(() => repo.categories(), [] as Category[])
+const categories = useLiveQuery(() => repo.categories('task'), [] as Category[])
 // Quanti elementi ci sono nel Cestino, per la scritta sotto "Apri il Cestino".
 // null finché il database non risponde: intanto la scritta resta vuota, invece di un "Vuoto" provvisorio.
 const trashCount = useLiveQuery(async () => (await repo.trash()).length, null as number | null)
