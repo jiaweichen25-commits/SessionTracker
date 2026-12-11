@@ -1,5 +1,5 @@
 /**
- * Il punto di partenza dell'app, caricato da index.html: font, icone e stili, tema chiaro o scuro,
+ * Il punto di partenza dell'app, caricato da index.html: font, icone e stili, tema chiaro o scuro, colore dinamico,
  * il repository dei dati, le pulizie di avvio e il montaggio di App.vue.
  */
 import '@fontsource/roboto/400.css'
@@ -11,6 +11,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import { createRepo } from './db/repo'
 import { SessionDb } from './db/schema'
+import { applyDynamicColor } from './platform/dynamicColor'
 import { requestPersistence } from './platform/storage'
 import { applySystemTextZoom } from './platform/textZoom'
 import { bootstrap } from './ui/bootstrap'
@@ -27,8 +28,9 @@ const repo = createRepo(new SessionDb(), () => new Date())
 async function start(): Promise<void> {
   // L'avvio non aspetta la risposta sull'archiviazione persistente.
   void requestPersistence()
-  // Su Android il testo segue la dimensione del carattere del telefono (platform/textZoom.ts).
-  await applySystemTextZoom()
+  // Su Android il testo segue la dimensione del carattere del telefono (platform/textZoom.ts)
+  // e, da Android 12, i colori seguono lo sfondo del telefono (platform/dynamicColor.ts).
+  await Promise.all([applySystemTextZoom(), applyDynamicColor()])
   // Prima dell'interfaccia: categorie predefinite, Cestino scaduto, pulizia dell'Archivio e riporto (ui/bootstrap.ts).
   // Se qualcosa va storto l'app si apre lo stesso: meglio vedere i dati che una pagina bianca.
   try {

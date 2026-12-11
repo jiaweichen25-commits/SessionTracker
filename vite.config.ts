@@ -20,5 +20,8 @@ export default defineConfig({
     environment: 'happy-dom',
     setupFiles: ['tests/setup.ts'],
     globals: true,
+    // @material/material-color-utilities 0.4 importa i propri file senza ".js": Node li rifiuta, Vite no.
+    // Così nei test passa da Vite, come già succede nella build.
+    server: { deps: { inline: ['@material/material-color-utilities'] } },
   },
 })

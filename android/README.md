@@ -6,6 +6,7 @@ Il progetto Android Studio che contiene l'app. L'ha generato Capacitor (`npx cap
 |---|---|
 | `app/src/main/AndroidManifest.xml` | Le regole dell'app per Android. L'unica modifica a mano è `android:allowBackup="false"`: niente backup automatico su Google Drive, i dati escono dal telefono solo con l'export. |
 | `app/src/main/assets/public/` | La copia del sito, scritta da `npx cap sync`; git la ignora. |
+| `app/src/main/java/com/sessiontracker/app/` | `MainActivity.java`, la schermata dell'app, e `DynamicColorPlugin.java`, il plugin che dà all'app il colore dello sfondo del telefono (Android 12 e successivi). Sono gli unici file Java scritti a mano. |
 | `variables.gradle` | Versioni di Android: minima 8.0 (`minSdkVersion 26`), compilazione e target 37. |
 | `gradlew`, `gradle/` | Gradle, che compila l'APK. |
 
