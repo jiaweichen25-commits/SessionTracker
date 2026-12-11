@@ -7,11 +7,31 @@
 import { enableAutoUnmount } from '@vue/test-utils'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
-import { button, chip, mountApp, notesScreen, openNotes, sheet } from './helpers'
+import { putNoteRow } from '../db/helpers'
+import { button, chip, mountApp, notesScreen, openNotes, rows, settle, sheet, stack } from './helpers'
 
 // Il modulo dell'impronta finto; vi.hoisted perché vi.mock sale in cima al file.
 const lock = vi.hoisted(() => ({ lockAvailable: vi.fn(), unlock: vi.fn(), setSecureScreen: vi.fn() }))
 vi.mock('../../src/platform/deviceLock', () => lock)
+// Pausa e ripresa finte: il test chiama da sé le funzioni che il pannello ha registrato (uscita dall'app e ritorno).
+const life = vi.hoisted(() => ({ hidden: [] as Array<() => void>, visible: [] as Array<() => void> }))
+vi.mock('../../src/platform/appLifecycle', () => ({
+  onAppHidden: (cb: () => void) => {
+    life.hidden.push(cb)
+    return () => (life.hidden = life.hidden.filter(f => f !== cb))
+  },
+  onAppVisible: (cb: () => void) => {
+    life.visible.push(cb)
+    return () => (life.visible = life.visible.filter(f => f !== cb))
+  },
+}))
+/** Esce dall'app al tempo `from` (ms) e ci torna al tempo `to`. */
+function leaveApp(now: { mockReturnValue(v: number): unknown }, from: number, to: number): void {
+  now.mockReturnValue(from)
+  life.hidden.forEach(f => f())
+  now.mockReturnValue(to)
+  life.visible.forEach(f => f())
+}
 
 enableAutoUnmount(afterEach)
 beforeEach(() => {
@@ -83,4 +103,60 @@ test('spegnere Riservata toglie la protezione dello schermo', async () => {
   await toggle.trigger('click')
   await vi.waitFor(() => expect(toggle.attributes('aria-checked')).toBe('false'))
   expect(lock.setSecureScreen).toHaveBeenLastCalledWith(false)
+})
+
+test("riservata aperta: entro un minuto fuori dall'app resta aperta; oltre, si salva e si chiude", async () => {
+  const { wrapper, repo } = await mountApp(async db => putNoteRow(db, { title: 'Wi-Fi casa', text: 'vecchia', reserved: true, createdAt: 1 }))
+  await openNotes(wrapper)
+  await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))
+  await rows(wrapper)[0].get('.row-main').trigger('click')
+  await vi.waitFor(() => expect((sheet(wrapper).get('.field textarea').element as HTMLTextAreaElement).value).toBe('vecchia'))
+  await sheet(wrapper).get('.field textarea').setValue('nuova')
+  // Date.now finto solo da qui: prima serviva l'orologio vero (database, animazioni).
+  const now = vi.spyOn(Date, 'now')
+  try {
+    leaveApp(now, 1_000, 50_000)
+    await settle()
+    expect(stack()).toEqual(['notes', 'sheet'])
+    leaveApp(now, 100_000, 170_000)
+  } finally {
+    now.mockRestore()
+  }
+  await vi.waitFor(() => expect(stack()).toEqual(['notes']))
+  const [n] = await repo.notes()
+  await vi.waitFor(async () => expect((await repo.getNote(n.id))?.text).toBe('nuova'))
+})
+
+test("riservata aperta e non salvabile (testo vuoto): oltre un minuto fuori dall'app si chiude senza salvare", async () => {
+  const { wrapper, repo } = await mountApp(async db => putNoteRow(db, { title: 'Wi-Fi casa', text: 'vecchia', reserved: true, createdAt: 1 }))
+  await openNotes(wrapper)
+  await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))
+  await rows(wrapper)[0].get('.row-main').trigger('click')
+  await vi.waitFor(() => expect((sheet(wrapper).get('.field textarea').element as HTMLTextAreaElement).value).toBe('vecchia'))
+  await sheet(wrapper).get('.field textarea').setValue('')
+  const now = vi.spyOn(Date, 'now')
+  try {
+    leaveApp(now, 1_000, 70_000)
+  } finally {
+    now.mockRestore()
+  }
+  await vi.waitFor(() => expect(stack()).toEqual(['notes']))
+  const [n] = await repo.notes()
+  expect((await repo.getNote(n.id))?.text).toBe('vecchia')
+})
+
+test("una nota non riservata non si chiude uscendo dall'app", async () => {
+  const { wrapper } = await mountApp(async db => putNoteRow(db, { title: '', text: 'Comprare il latte', createdAt: 1 }))
+  await openNotes(wrapper)
+  await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))
+  await rows(wrapper)[0].get('.row-main').trigger('click')
+  await vi.waitFor(() => expect(stack()).toEqual(['notes', 'sheet']))
+  const now = vi.spyOn(Date, 'now')
+  try {
+    leaveApp(now, 1_000, 500_000)
+  } finally {
+    now.mockRestore()
+  }
+  await settle()
+  expect(stack()).toEqual(['notes', 'sheet'])
 })

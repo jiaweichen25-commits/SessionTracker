@@ -11,10 +11,14 @@ import { saveAndShare } from '../../src/platform/files'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
 import { freshRepo, putTask } from '../db/helpers'
+import { SAMPLE_LAST_BACKUP } from '../fixtures/sample'
 import { mountApp, pressBack } from './helpers'
 
 // saveAndShare finto: nessun file viene salvato o condiviso davvero, si controlla solo con quali argomenti viene chiamato.
 vi.mock('../../src/platform/files', () => ({ saveAndShare: vi.fn(async () => {}) }))
+// Impronta e PIN finti: di base riconosciuti. vi.hoisted perché vi.mock sale in cima al file.
+const lock = vi.hoisted(() => ({ lockAvailable: vi.fn(async () => true), unlock: vi.fn(async () => true), setSecureScreen: vi.fn(async () => {}) }))
+vi.mock('../../src/platform/deviceLock', () => lock)
 
 // Dopo ogni test: smonta l'app, chiude livelli e snackbar (condivisi tra i test) e azzera le chiamate registrate dai finti.
 enableAutoUnmount(afterEach)
@@ -187,6 +191,33 @@ describe('Esporta', () => {
     // Lascia tempo a un eventuale markBackup, che non deve arrivare.
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(await repo.getSetting('lastBackupAt', null)).toBeNull()
+  })
+
+  test('backup JSON con note riservate: chiede impronta o PIN; annullando non si fa', async () => {
+    const { wrapper, repo } = await mountApp()
+    await repo.addNote({ title: 'Wi-Fi casa', text: 'p', categoryId: null, reserved: true })
+    await openFromMenu(wrapper, 'Esporta')
+    lock.unlock.mockResolvedValueOnce(false)
+    await byText(screen(wrapper, 'Esporta'), '.set-row', 'Backup completo (JSON)').trigger('click')
+    await vi.waitFor(() => expect(lock.unlock).toHaveBeenCalledWith('Crea il backup con le note riservate'))
+    // Lascia tempo a un eventuale file o markBackup, che non devono arrivare.
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(saveAndShare).not.toHaveBeenCalled()
+    expect(await repo.getSetting('lastBackupAt', null)).toBe(SAMPLE_LAST_BACKUP)
+    expect(useSnackbar().state.visible).toBe(false)
+    // Riconosciuti: il backup si fa.
+    await byText(screen(wrapper, 'Esporta'), '.set-row', 'Backup completo (JSON)').trigger('click')
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.json', 'application/json', expect.any(String)))
+  })
+
+  test('backup JSON senza note riservate, PDF e CSV: nessuna richiesta', async () => {
+    const { wrapper } = await mountApp()
+    await openFromMenu(wrapper, 'Esporta')
+    await byText(screen(wrapper, 'Esporta'), '.set-row', 'Backup completo (JSON)').trigger('click')
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledTimes(1))
+    await byText(screen(wrapper, 'Esporta'), '.set-row', 'CSV').trigger('click')
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledTimes(2))
+    expect(lock.unlock).not.toHaveBeenCalled()
   })
 })
 

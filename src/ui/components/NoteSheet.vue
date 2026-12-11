@@ -6,6 +6,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import type { Note } from '../../core/model'
+import { onAppHidden, onAppVisible } from '../../platform/appLifecycle'
 import { lockAvailable, setSecureScreen } from '../../platform/deviceLock'
 import { useLayers } from '../layers'
 import { reducedMotion } from '../motion'
@@ -21,6 +22,9 @@ import CategoryChips from './CategoryChips.vue'
  */
 const { noteId, categoryId = null, open } = defineProps<{ noteId: string | null; categoryId?: string | null; open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
+
+/** Una nota riservata aperta si richiude se si torna nell'app dopo più di un minuto (spec note-categorie-icone §7.5). */
+const RELOCK_MS = 60_000
 
 const repo = useRepo()
 const layers = useLayers()
@@ -65,6 +69,26 @@ const secure = computed(() => open && reserved.value)
 watch(secure, on => void setSecureScreen(on))
 onUnmounted(() => {
   if (secure.value) void setSecureScreen(false)
+})
+
+// La regola del minuto: con «Riservata» accesa si ricorda quando l'app va in secondo piano. Al ritorno, entro un minuto
+// non succede niente (es. si è incollata una password in un'altra app); dopo, la nota si salva come con «Salva», se si può,
+// e il pannello si chiude. Se non si può salvare (testo vuoto, titolo mancante) si chiude e basta.
+let hiddenAt: number | null = null
+const offHidden = onAppHidden(() => {
+  if (reserved.value) hiddenAt = Date.now()
+})
+const offVisible = onAppVisible(() => {
+  if (hiddenAt === null) return
+  const away = Date.now() - hiddenAt
+  hiddenAt = null
+  if (!open || !reserved.value || away <= RELOCK_MS) return
+  if (canSave.value) void save()
+  else emit('close')
+})
+onUnmounted(() => {
+  offHidden()
+  offVisible()
 })
 
 /** Accendere «Riservata» vuole un blocco schermo sul telefono (impronta o PIN servono ad aprirla); spegnerla si può sempre. */
