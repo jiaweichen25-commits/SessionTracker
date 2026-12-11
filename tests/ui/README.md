@@ -11,6 +11,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `bootstrap.test.ts` | I passi dell'avvio in ordine e la richiesta di archiviazione persistente. |
 | `day.test.ts` | La giornata: tab, scorrimento, righe, spunta, giorni passati, stati vuoti, "Completate". |
 | `dayClock.test.ts` | Il cambio di giorno a mezzanotte, al ritorno nell'app e quando Android riprende l'app. |
+| `flip.test.ts` | L'animazione delle righe: al primo caricamento nessuna riga lampeggia, dopo solo quelle nuove. |
 | `motion.test.ts` | Le animazioni spente con "riduci animazioni". |
 | `sheet.test.ts` | Il pannello della task, le chip e il selettore di data. |
 | `later.test.ts` | Più avanti. |

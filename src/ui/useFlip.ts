@@ -31,8 +31,10 @@ export function useFlip(root: Readonly<Ref<HTMLElement | null | undefined>>, sou
   // flush 'pre': si misura prima che Vue aggiorni il DOM, quando le righe sono ancora al vecchio posto.
   watch(
     source,
-    () => {
-      before = enabled() && root.value
+    (_now, previous) => {
+      // Il primo risultato (prima c'era null, i dati non erano ancora arrivati) non ha righe "nuove": niente lampi né salti.
+      const ok = enabled()
+      before = ok && previous != null && root.value
         ? new Map([...root.value.querySelectorAll<HTMLElement>('[data-id]')].map(el => [el.dataset.id!, el.getBoundingClientRect().top]))
         : null
     },

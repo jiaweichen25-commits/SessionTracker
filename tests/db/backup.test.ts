@@ -47,3 +47,13 @@ test('segna la data dell\'ultimo backup', async () => {
   await repo.markBackup()
   expect(await repo.getSetting<number | null>('lastBackupAt', null)).toBe(NOW)
 })
+
+test('un backup che passa i controlli ma non si può scrivere non cambia nulla', async () => {
+  const { repo } = await freshRepo()
+  await repo.addTask({ title: 'Tesina', categoryId: null, due: null }, 'later')
+  const before = await repo.exportData()
+  // due task con lo stesso id: parseBackup non guarda i record, la scrittura invece fallisce
+  const broken = { ...before, tasks: [...before.tasks, ...before.tasks] }
+  await expect(repo.importData(parseBackup(toJson(broken)))).rejects.toThrow()
+  expect({ ...(await repo.exportData()), exportedAt: 0 }).toEqual({ ...before, exportedAt: 0 })
+})

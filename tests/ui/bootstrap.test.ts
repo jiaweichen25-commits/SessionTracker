@@ -27,7 +27,7 @@ test('all\'avvio prepara i dati in ordine, un passo dopo l\'altro', async () => 
   }
   await bootstrap(repo as unknown as Repo)
   expect(log).toEqual(
-    ['ensureDefaults', 'purgeTrash', 'applyArchiveAutoClean', 'runRollover'].flatMap(n => [`${n}:inizio`, `${n}:fine`]),
+    ['ensureDefaults', 'purgeTrash', 'runRollover', 'applyArchiveAutoClean'].flatMap(n => [`${n}:inizio`, `${n}:fine`]),
   )
 })
 

@@ -137,6 +137,22 @@ describe('Impostazioni', () => {
     expect(await repo.laterTasks()).toEqual([])
   })
 
+  test('se la scrittura del backup fallisce lo dice, e i dati restano quelli di prima', async () => {
+    const other = await freshRepo()
+    await other.repo.addTask({ title: 'Dal backup', categoryId: null, due: null }, 'later')
+    const data = await other.repo.exportData()
+    // due task con lo stesso id: il file passa i controlli, ma il database rifiuta la scrittura
+    const backup = toJson({ ...data, tasks: [...data.tasks, ...data.tasks] })
+    const { wrapper, repo } = await mountApp()
+    const before = (await repo.exportData()).tasks.length
+    await openFromMenu(wrapper, 'Impostazioni')
+    await chooseFile(wrapper, backup)
+    await vi.waitFor(() => expect(stack()).toEqual(['settings', 'dialog']))
+    await byText(dialog(wrapper), 'button', 'Sostituisci').trigger('click')
+    await vi.waitFor(() => expect(wrapper.get('.snackbar').text()).toContain('Import non riuscito: i dati non sono cambiati.'))
+    expect((await repo.exportData()).tasks.length).toBe(before)
+  })
+
   test('un file rotto mostra "Il file è danneggiato." e non cambia nulla', async () => {
     const { wrapper, repo } = await mountApp()
     const before = (await repo.exportData()).tasks.length

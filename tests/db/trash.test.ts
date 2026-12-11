@@ -124,3 +124,53 @@ test('archivio: riepilogo dei giorni con fatte e non fatte, in una sola lettura'
   // le stesse giornate, nello stesso ordine, di archiveDays
   expect((await repo.archiveSummary()).map(d => d.date)).toEqual(await repo.archiveDays())
 })
+
+test('una giornata ripristinata dal Cestino non ci torna al riavvio successivo', async () => {
+  const { db, repo } = await freshRepo()
+  await repo.setSetting('archiveAutoClean', '1m')
+  await putEntry(db, await putTask(db, 'Vecchia'), '2026-10-01', { done: true, doneAt: 1 })
+  expect(await repo.applyArchiveAutoClean()).toBe(1)
+  const [day] = await repo.trash()
+  await repo.restore(day)
+  // il prossimo avvio rifà la pulizia: la giornata ripristinata deve restare fuori dal Cestino
+  expect(await repo.applyArchiveAutoClean()).toBe(0)
+  expect(await repo.trash()).toEqual([])
+  expect(await repo.archiveDays()).toEqual(['2026-10-01'])
+})
+
+test('eliminando per sempre una giornata spariscono anche le task rimaste senza voci', async () => {
+  const { db, repo } = await freshRepo()
+  await repo.setSetting('archiveAutoClean', '1m')
+  const only = await putTask(db, 'Solo quel giorno')
+  const later = await putTask(db, 'Anche oggi')
+  await putEntry(db, only, '2026-10-01', { done: true, doneAt: 1 })
+  await putEntry(db, later, '2026-10-01')
+  await putEntry(db, later, '2026-12-09', { since: '2026-10-01' })
+  await repo.applyArchiveAutoClean()
+  await repo.deleteForever((await repo.trash())[0])
+  const titles = (await db.tasks.toArray()).map(t => t.title)
+  expect(titles).toEqual(['Anche oggi'])
+})
+
+test('una task eliminata in un giorno passato, se ripristinata, torna anche in oggi', async () => {
+  const { db, repo } = await freshRepo()
+  const task = await putTask(db, 'Relazione')
+  await putEntry(db, task, '2026-12-07')
+  await repo.addTask({ title: 'Già oggi', categoryId: null, due: null }, { day: '2026-12-09' })
+  await repo.deleteTask(task.id, '2026-12-07')
+  await repo.restore((await repo.trash())[0])
+  const today = await repo.dayEntries('2026-12-09')
+  expect(today.map(v => v.task.title)).toEqual(['Già oggi', 'Relazione'])
+  expect(today[1]).toMatchObject({ done: false, since: '2026-12-07' })
+  // ripristinarla non crea doppioni se oggi c'è già
+  expect((await repo.dayEntries('2026-12-07')).map(v => v.task.title)).toEqual(['Relazione'])
+})
+
+test('dopo una lunga assenza, con la pulizia accesa, le task non finite arrivano lo stesso a oggi', async () => {
+  const { db, repo } = await freshRepo()
+  await repo.setSetting('archiveAutoClean', '1m')
+  await putEntry(db, await putTask(db, 'Non finita'), '2026-10-01')
+  const { bootstrap } = await import('../../src/ui/bootstrap')
+  await bootstrap(repo)
+  expect((await repo.dayEntries('2026-12-09')).map(v => v.task.title)).toEqual(['Non finita'])
+})

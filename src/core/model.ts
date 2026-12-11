@@ -43,6 +43,8 @@ export interface Entry extends Stamped {
   since: DateKey
   /** Vero quando la pulizia automatica dell'Archivio ha mandato l'intera giornata nel Cestino, così il Cestino può mostrarla e ripristinarla come giornata. */
   trashedAsDay?: boolean
+  /** Vero quando l'utente ha ripristinato la giornata dal Cestino: la pulizia automatica non la rimanda più nel Cestino. */
+  keptFromAutoClean?: boolean
 }
 
 /** Una nota breve della schermata Note. */

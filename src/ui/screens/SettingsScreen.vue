@@ -72,8 +72,15 @@ async function importFile(e: Event): Promise<void> {
   // " del 9 dicembre 2026", se il backup porta la sua data.
   const when = typeof data.exportedAt === 'number' ? ` del ${fullDate(data.exportedAt)}` : ''
   if (!(await confirm.ask(`Sostituire tutti i dati con quelli del backup${when}?`, 'Sostituisci'))) return
-  await repo.importData(data)
-  // I dati del backup possono essere vecchi: si rifanno i passi dell'avvio (categorie, Cestino scaduto, pulizia dell'Archivio, riporto).
+  try {
+    // L'import è una sola transazione: se la scrittura fallisce (per esempio record doppi), non cambia niente.
+    await repo.importData(data)
+  } catch (err) {
+    console.error(err)
+    snackbar.show('Import non riuscito: i dati non sono cambiati.')
+    return
+  }
+  // I dati del backup possono essere vecchi: si rifanno i passi dell'avvio (categorie, Cestino scaduto, riporto, pulizia dell'Archivio).
   await bootstrap(repo)
   snackbar.show('Backup importato')
 }

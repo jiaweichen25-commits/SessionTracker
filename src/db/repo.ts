@@ -122,7 +122,15 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       } else if (item.kind === 'note') {
         await db.notes.delete(item.id)
       } else {
-        await db.entries.bulkDelete((await trashedDayEntries(item.id)).map(e => e.id))
+        const entries = await trashedDayEntries(item.id)
+        await db.entries.bulkDelete(entries.map(e => e.id))
+        // Le task che vivevano solo in quella giornata resterebbero nel database senza comparire da nessuna parte: vanno via anche loro.
+        // Quelle nel Cestino come task restano: le gestisce la loro voce del Cestino.
+        for (const taskId of new Set(entries.map(e => e.taskId))) {
+          const task = await db.tasks.get(taskId)
+          const left = await db.entries.where('taskId').equals(taskId).count()
+          if (alive(task) && task.location === 'day' && left === 0) await db.tasks.delete(taskId)
+        }
       }
     })
   }
@@ -400,11 +408,22 @@ export function createRepo(db: SessionDb, clock: () => Date) {
           await db.tasks.update(item.id, { deletedAt: null, updatedAt: t })
           const sameAction = (await db.entries.where('taskId').equals(item.id).toArray()).filter(e => e.deletedAt === item.deletedAt)
           await db.entries.bulkPut(sameAction.map(e => ({ ...e, deletedAt: null, updatedAt: t })))
+          // Eliminata in un giorno passato, la task tornerebbe solo lì e il riporto (che guarda solo l'ultimo giorno) non la porterebbe avanti.
+          // Se la sua voce più recente è ancora da fare e non è già in oggi, torna anche in fondo alle da fare di oggi.
+          const task = await db.tasks.get(item.id)
+          const today = todayKey(clock())
+          const latest = (await db.entries.where('taskId').equals(item.id).toArray())
+            .filter(alive)
+            .sort((a, b) => b.date.localeCompare(a.date))[0]
+          if (task?.location === 'day' && latest && !latest.done && latest.date < today) {
+            const position = await nextOpenPosition(today)
+            await db.entries.add({ ...stamp(), taskId: item.id, date: today, position, done: false, doneAt: null, since: latest.since })
+          }
         } else if (item.kind === 'note') {
           await db.notes.update(item.id, { deletedAt: null, updatedAt: t })
         } else {
           const entries = await trashedDayEntries(item.id)
-          await db.entries.bulkPut(entries.map(e => ({ ...e, deletedAt: null, trashedAsDay: false, updatedAt: t })))
+          await db.entries.bulkPut(entries.map(e => ({ ...e, deletedAt: null, trashedAsDay: false, keptFromAutoClean: true, updatedAt: t })))
         }
       })
     },
@@ -429,7 +448,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       if (!months) return 0
       const cutoff = monthsBefore(todayKey(clock()), months)
       return db.transaction('rw', db.entries, async () => {
-        const old = (await db.entries.where('date').below(cutoff).toArray()).filter(alive)
+        // Le giornate che l'utente ha ripristinato dal Cestino restano: le ha volute tenere.
+        const old = (await db.entries.where('date').below(cutoff).toArray()).filter(e => alive(e) && !e.keptFromAutoClean)
         const t = now()
         await db.entries.bulkPut(old.map(e => ({ ...e, deletedAt: t, updatedAt: t, trashedAsDay: true })))
         return new Set(old.map(e => e.date)).size

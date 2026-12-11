@@ -55,6 +55,8 @@ test('ora legale (Review Focus 1)', () => {
   // Le 00:30 del 29 marzo (mese 2 = marzo) in Italia sono ancora il 28 in UTC: la data deve essere quella locale.
   expect(d.toKey(new Date(2026, 2, 29, 0, 30))).toBe('2026-03-29')
   expect(d.addDays('2026-03-28', 1)).toBe('2026-03-29')
+  // all'indietro sul cambio d'ora: "24 ore fa" darebbe il 28, il giorno prima del 30 è il 29
+  expect(d.addDays('2026-03-30', -1)).toBe('2026-03-29')
 })
 
 test('nomi per il selettore di data', () => {
