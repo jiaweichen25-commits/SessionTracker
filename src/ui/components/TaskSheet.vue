@@ -57,6 +57,8 @@ const pickerOpen = computed(() => picking.value && layers.isOpen('dialog'))
 watch(pickerOpen, isOpen => {
   if (!isOpen) picking.value = false
 })
+/** Con sopra il selettore di data o il pannello della categoria, questo pannello non accetta input. */
+const covered = computed(() => pickerOpen.value || layers.isOpen('categorySheet'))
 function pickDate(): void {
   picking.value = true
   layers.open('dialog')
@@ -103,13 +105,13 @@ async function act(kind: 'later' | 'today' | 'delete'): Promise<void> {
 </script>
 
 <template>
-  <BottomSheet :open="open" :covered="pickerOpen" :labelledby="headingId">
+  <BottomSheet :open="open" :covered="covered" :labelledby="headingId">
     <h2 :id="headingId">{{ heading }}</h2>
     <label class="field">
       <input ref="titleInput" v-model="title" placeholder=" " autocomplete="off" maxlength="120" @keydown.enter.prevent="save" /><span>Titolo</span>
     </label>
     <div :id="categoryLabelId" class="label">Categoria</div>
-    <CategoryChips v-model="categoryId" :labelledby="categoryLabelId" />
+    <CategoryChips v-model="categoryId" kind="task" :labelledby="categoryLabelId" />
     <div :id="dueLabelId" class="label">Scadenza</div>
     <DueChips v-model="due" :today="today" :labelledby="dueLabelId" @pick="pickDate" />
     <div v-if="mode === 'edit'" class="sheet-acts">

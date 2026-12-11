@@ -1,6 +1,6 @@
 /**
  * Pannello della task e selettore di data (Task 10 del piano; spec §7.2 e §7.5).
- * Nuova task con titolo, categoria e scadenza, nuova categoria al volo, selettore di data, Indietro, titoli del pannello
+ * Nuova task con titolo, categoria e scadenza, selettore di data, Indietro, titoli del pannello
  * e azioni in modifica (Rimanda a Più avanti, Porta in oggi, Elimina), ognuna con la snackbar e Annulla.
  */
 
@@ -86,19 +86,6 @@ test('salvare con Progetti e Domani crea la task con quella categoria e scadenza
     const [view] = (await repo.dayEntries('2026-12-09')).filter(v => v.task.title === 'Commit del sito')
     expect(view.task).toMatchObject({ categoryId: progetti.id, due: '2026-12-10', location: 'day' })
   })
-})
-
-test('Nuova → Sport → Aggiungi crea la categoria delle task e la seleziona', async () => {
-  const { wrapper, repo } = await mountApp()
-  await loaded(wrapper)
-  await openNew(wrapper)
-  await chip(wrapper, 'Nuova').trigger('click')
-  const name = sheet(wrapper).get('.newcat input')
-  expect(name.attributes('placeholder')).toBe('Nome della categoria')
-  await name.setValue('Sport')
-  await button(sheet(wrapper), 'Aggiungi').trigger('click')
-  await vi.waitFor(() => expect(chip(wrapper, 'Sport')?.attributes('aria-pressed')).toBe('true'))
-  expect((await repo.categories('task')).find(c => c.name === 'Sport')?.kind).toBe('task')
 })
 
 test('selettore di data: settimana da lunedì, giorni passati disabilitati, OK solo dopo una scelta', async () => {

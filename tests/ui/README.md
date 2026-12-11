@@ -4,7 +4,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 
 | File | Cosa controlla |
 |---|---|
-| `helpers.ts` | `mountApp` (monta l'app su un database nuovo), `pressBack` (Indietro sul web, cioè Esc), `settle` (una breve attesa). |
+| `helpers.ts` | `mountApp` (monta l'app su un database nuovo), `pressBack` (Indietro sul web, cioè Esc), `settle` (una breve attesa), i selettori comuni (pannelli, chip, pulsanti, dialog, schermate) e `longPress` (una pressione lunga con l'orologio finto). |
 | `app.test.ts` | La data di oggi come titolo, all'apertura. |
 | `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata; le barre di sistema di Android lo seguono. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
@@ -14,6 +14,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `flip.test.ts` | L'animazione delle righe: al primo caricamento nessuna riga lampeggia, dopo solo quelle nuove. |
 | `motion.test.ts` | Le animazioni spente con "riduci animazioni". |
 | `sheet.test.ts` | Il pannello della task, le chip e il selettore di data. |
+| `category-sheet.test.ts` | Il pannello della categoria sopra quello della task: Nuova con colore obbligatorio e forma, pressione lunga per modificare ed eliminare, Indietro in ordine. |
 | `later.test.ts` | Più avanti. |
 | `notes-archive.test.ts` | Note e Archivio. |
 | `settings-export.test.ts` | Impostazioni, Cestino ed Esporta. |

@@ -15,11 +15,11 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `Snackbar.vue` | Il messaggio in basso con "Annulla". |
 | `BottomSheet.vue` | Il contenitore dei pannelli che salgono dal basso. |
 | `TaskSheet.vue` | Il pannello per creare o modificare una task, con Rimanda, Porta in oggi ed Elimina. |
-| `CategoryChips.vue` | Le chip della categoria nel pannello della task, con "Nuova" per crearne una al volo. |
+| `CategoryChips.vue` | Le chip della categoria nei pannelli della task e della nota: un tocco sceglie, la pressione lunga modifica o elimina, "Nuova" crea. |
 | `DueChips.vue` | Le chip della scadenza: Domani, il prossimo lunedì, Scegli data. |
 | `DatePickerDialog.vue` | Il calendario per scegliere la scadenza (settimana da lunedì, giorni passati disattivati). |
 | `NoteSheet.vue` | Il pannello per scrivere, modificare o eliminare una nota. |
-| `CategorySheet.vue` | Il pannello per rinominare una categoria, cambiarne il colore o eliminarla. |
+| `CategorySheet.vue` | Il pannello della categoria, sopra quello della task o della nota: crearne una (nome, colore, forma) o modificarla ed eliminarla. |
 | `ConfirmDialog.vue` | La finestra di conferma per le azioni che non si possono annullare. |
 | `CategoryMark.vue` | Il segno di una categoria: la sua forma piena nel suo colore, al posto del pallino. |
 | `LaterIcon.vue` | L'icona di Più avanti: il cerchio con la spunta e una piccola freccia in basso a destra. |

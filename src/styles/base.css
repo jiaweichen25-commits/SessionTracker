@@ -78,8 +78,6 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .meta{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .meta .ms{font-size:16px}
 /* --c: il colore della categoria, passato dal componente come var(--cat-N) */
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--outline));flex:none}
-.meta .dot{margin-right:2px}
 /* Il segno della categoria (CategoryMark): forma piena nel colore della categoria, al posto del pallino */
 .mark{line-height:1}
 .meta .mark{margin-right:2px}

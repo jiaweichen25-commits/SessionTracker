@@ -7,8 +7,8 @@
 import { readonly, ref } from 'vue'
 import { popBackEntries, pushBackEntry } from '../platform/backButton'
 
-/** Tutto ciò che si apre sopra la giornata e si chiude con Indietro; nella pila, quello in cima è l'ultimo. */
-export type LayerName = 'drawer' | 'sheet' | 'dialog' | 'later' | 'notes' | 'archive' | 'archiveDay' | 'export' | 'settings' | 'trash'
+/** Tutto ciò che si apre sopra la giornata e si chiude con Indietro; nella pila, quello in cima è l'ultimo. 'categorySheet' è il pannello della categoria, che si apre sopra quello della task o della nota. */
+export type LayerName = 'drawer' | 'sheet' | 'categorySheet' | 'dialog' | 'later' | 'notes' | 'archive' | 'archiveDay' | 'export' | 'settings' | 'trash'
 
 /** Dove porta il menù: la giornata, o una schermata intera che si apre sopra di lei. */
 export type Destination = 'day' | 'later' | 'notes' | 'archive' | 'export' | 'settings'

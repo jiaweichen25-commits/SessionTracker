@@ -1,6 +1,6 @@
 /**
  * Schermate Impostazioni, Cestino ed Esporta (Task 13 del piano; spec §7.5 e §7.10–7.12).
- * Impostazioni: categorie (rinomina, colore, elimina con conferma), pulizia automatica dell'Archivio, import di un backup valido o rotto.
+ * Impostazioni: sezioni (le categorie si gestiscono dai chip dei pannelli), pulizia automatica dell'Archivio, import di un backup valido o rotto.
  * Cestino: ripristina ed elimina per sempre. Esporta: PDF, CSV e JSON, con "Ultimo backup" aggiornato solo se il file è stato consegnato.
  */
 
@@ -51,64 +51,17 @@ async function chooseFile(w: VueWrapper, content: string) {
 }
 
 describe('Impostazioni', () => {
-  test('sezioni e categorie in ordine', async () => {
+  test('sezioni in ordine, senza le categorie (si gestiscono dai chip dei pannelli)', async () => {
     const { wrapper } = await mountApp()
     await openFromMenu(wrapper, 'Impostazioni')
     expect(stack()).toEqual(['settings'])
     const settings = screen(wrapper, 'Impostazioni')
     expect(settings.findAll('.subhead').map(h => h.text())).toEqual([
-      'Categorie', 'Cestino', 'Importa backup', "Pulizia automatica dell'Archivio", 'Informazioni',
+      'Cestino', 'Importa backup', "Pulizia automatica dell'Archivio", 'Informazioni',
     ])
-    // Le categorie arrivano dal database: vi.waitFor ripete il controllo finché passa.
-    await vi.waitFor(() => expect(settings.findAll('.cat-row').map(r => r.text())).toEqual(['Studio', 'Progetti', 'Distrazioni']))
+    expect(settings.find('.cat-row').exists()).toBe(false)
     // La versione è quella di package.json.
     expect(settings.text()).toContain('Versione 0.1.0')
-  })
-
-  test('rinominare e cambiare colore si vede subito nelle chip del pannello', async () => {
-    const { wrapper } = await mountApp()
-    await openFromMenu(wrapper, 'Impostazioni')
-    await vi.waitFor(() => expect(screen(wrapper, 'Impostazioni').findAll('.cat-row')).toHaveLength(3))
-    await byText(screen(wrapper, 'Impostazioni'), '.cat-row', 'Studio').trigger('click')
-    expect(wrapper.get('.sheet h2').text()).toBe('Modifica categoria')
-    const name = wrapper.get('.sheet .field input')
-    // Il pannello carica il nome della categoria dal database.
-    await vi.waitFor(() => expect((name.element as HTMLInputElement).value).toBe('Studio'))
-    await name.setValue('Scuola')
-    expect(wrapper.findAll('.sheet .swatch')).toHaveLength(8)
-    await wrapper.get('.sheet .swatch[data-color="5"]').trigger('click')
-    await byText(wrapper.get('.sheet'), 'button', 'Salva').trigger('click')
-    await vi.waitFor(() => expect(screen(wrapper, 'Impostazioni').findAll('.cat-row').map(r => r.text())).toContain('Scuola'))
-
-    // Torna alla Giornata e apre Nuova task: la chip ha già il nome e il colore nuovi.
-    pressBack()
-    await nextTick()
-    await wrapper.get('section[aria-label="Giornata"] .fab').trigger('click')
-    await vi.waitFor(() => expect(byText(wrapper.get('.sheet'), '.chip', 'Scuola')).toBeTruthy())
-    expect(byText(wrapper.get('.sheet'), '.chip', 'Scuola').get('.mark').attributes('style')).toContain('var(--cat-5)')
-  })
-
-  test('eliminare una categoria chiede conferma, poi le sue task restano senza categoria', async () => {
-    const { wrapper, repo } = await mountApp()
-    await openFromMenu(wrapper, 'Impostazioni')
-    await vi.waitFor(() => expect(screen(wrapper, 'Impostazioni').findAll('.cat-row')).toHaveLength(3))
-    await byText(screen(wrapper, 'Impostazioni'), '.cat-row', 'Progetti').trigger('click')
-    await vi.waitFor(() => expect((wrapper.get('.sheet .field input').element as HTMLInputElement).value).toBe('Progetti'))
-    // Prima volta: Annulla, e la categoria resta.
-    await wrapper.get('.sheet .act.danger').trigger('click')
-    expect(stack()).toEqual(['settings', 'sheet', 'dialog'])
-    expect(dialog(wrapper).get('p').text()).toBe('Eliminare la categoria «Progetti»? Le sue task restano, senza categoria.')
-    await byText(dialog(wrapper), 'button', 'Annulla').trigger('click')
-    expect(stack()).toEqual(['settings', 'sheet'])
-    expect((await repo.categories('task')).map(c => c.name)).toContain('Progetti')
-
-    // Seconda volta: Elimina. "Portfolio su GitHub", che era in Progetti, resta senza categoria.
-    await wrapper.get('.sheet .act.danger').trigger('click')
-    await byText(dialog(wrapper), 'button', 'Elimina').trigger('click')
-    await vi.waitFor(() => expect(screen(wrapper, 'Impostazioni').findAll('.cat-row').map(r => r.text())).toEqual(['Studio', 'Distrazioni']))
-    expect(stack()).toEqual(['settings'])
-    const portfolio = (await repo.laterTasks()).find(t => t.title === 'Portfolio su GitHub')!
-    expect(portfolio.categoryId).toBeNull()
   })
 
   test('pulizia automatica dell\'Archivio: Mai di predefinito, poi la scelta resta salvata', async () => {

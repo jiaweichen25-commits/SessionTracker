@@ -4,7 +4,7 @@
   Solo il livello in cima riceve l'input (gli altri sono inert) e Indietro chiude il livello in cima.
 -->
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { backupLabel, fromKey, isSoon } from './core/dates'
 import { onBack } from './platform/backButton'
 import CategorySheet from './ui/components/CategorySheet.vue'
@@ -24,7 +24,7 @@ import SettingsScreen from './ui/screens/SettingsScreen.vue'
 import TrashScreen from './ui/screens/TrashScreen.vue'
 import { useConfirm } from './ui/confirm'
 import { useSnackbar } from './ui/snackbar'
-import { useTaskSheet } from './ui/sheets'
+import { useCategorySheet, useTaskSheet } from './ui/sheets'
 import { useDayClock } from './ui/useDayClock'
 import { useLiveQuery } from './ui/useLiveQuery'
 
@@ -56,7 +56,7 @@ const current = computed<Destination>(() => [...layers.stack.value].reverse().fi
 const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].reverse().find(isScreen) ?? 'day')
 // Il velo scuro sta sotto menù e pannello e un tocco chiude il livello in cima (i dialog hanno il loro velo).
 // Con un livello aperto sopra, le schermate sotto diventano inert.
-const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet'))
+const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet') || layers.isOpen('categorySheet'))
 const overlayOpen = computed(() => scrimShown.value || layers.isOpen('dialog'))
 
 /** Le destinazioni del menù si sostituiscono: il menù si chiude e la nuova schermata si apre sopra la giornata. Scegliere quella già aperta chiude solo il menù. */
@@ -79,10 +79,21 @@ const noteRequest = computed(() => {
   const r = sheetRequest.value
   return r?.kind === 'note' ? r : null
 })
-const categoryRequest = computed(() => {
-  const r = sheetRequest.value
-  return r?.kind === 'category' ? r : null
-})
+// Il pannello della categoria ha la sua richiesta: si apre sopra quello della task o della nota.
+const categorySheet = useCategorySheet()
+const categoryRequest = computed(() => categorySheet.request.value)
+/** Il pannello della categoria ha finito: il chip che l'ha aperto riceve l'id della categoria creata (o null) e il pannello si chiude. */
+function onCategoryDone(createdId: string | null): void {
+  categorySheet.done(createdId)
+  if (layers.stack.value.at(-1) === 'categorySheet') layers.close()
+}
+// Chiuso in un altro modo (Indietro, tocco sul velo): chi aspettava riceve null.
+watch(
+  () => layers.isOpen('categorySheet'),
+  isOpen => {
+    if (!isOpen) categorySheet.done(null)
+  },
+)
 
 /** Chiude il pannello solo se è ancora il livello in cima, per non chiudere per sbaglio il livello sotto. */
 function closeSheet(): void {
@@ -142,9 +153,9 @@ onUnmounted(() => offBack?.())
     <CategorySheet
       v-if="categoryRequest"
       :key="categoryRequest.id"
-      :category-id="categoryRequest.categoryId"
-      :open="layers.isOpen('sheet')"
-      @close="closeSheet"
+      :request="categoryRequest"
+      :open="layers.isOpen('categorySheet')"
+      @done="onCategoryDone"
     />
     <ConfirmDialog
       v-if="question"

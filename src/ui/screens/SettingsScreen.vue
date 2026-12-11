@@ -1,23 +1,22 @@
 <!--
-  Schermata Impostazioni: categorie (nome, colore, eliminazione), Cestino, importazione di un backup, pulizia automatica dell'Archivio e versione dell'app.
+  Schermata Impostazioni: Cestino, importazione di un backup, pulizia automatica dell'Archivio e versione dell'app.
+  Le categorie non stanno qui: si creano, modificano ed eliminano dai chip dei pannelli della task e della nota.
   Si apre dal menù laterale, voce "Impostazioni"; da qui si apre anche il Cestino.
 -->
 <script setup lang="ts">
 import { computed, shallowRef, useId, useTemplateRef } from 'vue'
 import { fullDate } from '../../core/dates'
 import { BackupError, parseBackup } from '../../core/export/backup'
-import type { Category } from '../../core/model'
 import type { ArchiveAutoClean } from '../../db/repo'
 import { bootstrap } from '../bootstrap'
 import TopBar from '../components/TopBar.vue'
 import { useConfirm } from '../confirm'
 import { useLayers } from '../layers'
 import { useRepo } from '../repo'
-import { useCategorySheet } from '../sheets'
 import { useSnackbar } from '../snackbar'
 import { useLiveQuery } from '../useLiveQuery'
 
-/** Categorie, Cestino, importazione di un backup, pulizia automatica dell'Archivio e versione dell'app. */
+/** Cestino, importazione di un backup, pulizia automatica dell'Archivio e versione dell'app. */
 // Le scelte della pulizia automatica: [valore salvato nelle impostazioni, etichetta mostrata].
 const CLEAN_OPTIONS: ReadonlyArray<[ArchiveAutoClean, string]> = [
   ['off', 'Mai'], ['1m', 'Dopo 1 mese'], ['3m', 'Dopo 3 mesi'], ['1y', 'Dopo 1 anno'],
@@ -29,14 +28,10 @@ const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
 const confirm = useConfirm()
-// Un tocco su una categoria apre il suo pannello (nome, colore, Elimina).
-const categorySheet = useCategorySheet()
 // Id unici per i pulsanti radio: il nome comune del gruppo e l'id del titolo che lo descrive (aria-labelledby).
 const cleanName = useId()
 const cleanLabelId = useId()
 
-// Le categorie, lette dal database: come le altre useLiveQuery, si aggiornano da sole quando i dati cambiano.
-const categories = useLiveQuery(() => repo.categories('task'), [] as Category[])
 // Quanti elementi ci sono nel Cestino, per la scritta sotto "Apri il Cestino".
 // null finché il database non risponde: intanto la scritta resta vuota, invece di un "Vuoto" provvisorio.
 const trashCount = useLiveQuery(async () => (await repo.trash()).length, null as number | null)
@@ -45,8 +40,6 @@ const autoClean = useLiveQuery(() => repo.getSetting<ArchiveAutoClean>('archiveA
 // Vero quando la pagina è scorsa in giù: la barra in alto cambia sfondo (classe `scrolled`).
 const scrolled = shallowRef(false)
 
-// Per ogni categoria: id, nome e colore del pallino.
-const categoryRows = computed(() => categories.value.map(c => ({ id: c.id, name: c.name, dotStyle: { '--c': `var(--cat-${c.colorIndex})` } })))
 const trashLabel = computed(() => {
   const n = trashCount.value
   return n === null ? '' : n === 0 ? 'Vuoto' : n === 1 ? '1 elemento' : `${n} elementi`
@@ -97,11 +90,6 @@ async function importFile(e: Event): Promise<void> {
     <TopBar title="Impostazioni" nav="back" @nav="layers.close()" />
     <div class="content" @scroll="onScroll">
       <div class="pane">
-        <h2 class="subhead">Categorie</h2>
-        <button v-for="c in categoryRows" :key="c.id" class="set-row cat-row" @click="categorySheet.open(c.id)">
-          <i class="dot" :style="c.dotStyle"></i><span class="set-text">{{ c.name }}</span>
-        </button>
-
         <h2 class="subhead">Cestino</h2>
         <button class="set-row" @click="layers.open('trash')">
           <span class="ms" aria-hidden="true">delete</span>
@@ -134,8 +122,6 @@ async function importFile(e: Event): Promise<void> {
 </template>
 
 <style scoped>
-/* Pallino del colore accanto al nome della categoria */
-.cat-row .dot{width:12px;height:12px;margin:0 6px}
 /* La riga Informazioni non si tocca: niente cursore a mano né velo al tocco */
 .set-info{cursor:default}
 .set-info::before{display:none}

@@ -1,10 +1,12 @@
 /**
- * Apre il pannello dal basso con il contenuto richiesto: una task, una nota o una categoria.
- * Le schermate lo aprono con useTaskSheet, useNoteSheet o useCategorySheet; App.vue legge la richiesta e monta il pannello giusto.
+ * Apre il pannello dal basso con il contenuto richiesto: una task o una nota (useTaskSheet, useNoteSheet).
+ * Il pannello della categoria (useCategorySheet) è a parte: si apre sopra quello della task o della nota, dai chip.
+ * App.vue legge le richieste e monta i pannelli giusti.
  */
 
 import { readonly, shallowRef } from 'vue'
 import type { DateKey } from '../core/dates'
+import type { CategoryKind } from '../core/model'
 import { useLayers } from './layers'
 
 /** La richiesta per il pannello della task. */
@@ -19,14 +21,11 @@ export interface SheetRequest {
   taskId: string | null
 }
 
-/** Una richiesta per il pannello, di uno dei tre tipi; per la nota, null vuol dire una nota nuova. */
-type Request =
-  | ({ kind: 'task' } & SheetRequest)
-  | { kind: 'note'; noteId: string | null }
-  | { kind: 'category'; categoryId: string }
+/** Una richiesta per il pannello, di uno dei due tipi; per la nota, null vuol dire una nota nuova. */
+type Request = ({ kind: 'task' } & SheetRequest) | { kind: 'note'; noteId: string | null }
 
 /**
- * L'unico pannello dal basso dell'app: una task, una nota o una categoria. Ogni apertura ha un id nuovo, così i campi ripartono da zero.
+ * Il pannello dal basso dell'app: una task o una nota. Ogni apertura ha un id nuovo, così i campi ripartono da zero.
  * La richiesta resta impostata anche dopo la chiusura, così il pannello può scendere con la sua animazione.
  */
 const request = shallowRef<(Request & { id: number }) | null>(null)
@@ -53,9 +52,36 @@ export function useNoteSheet() {
   }
 }
 
-/** Il pannello di modifica di una categoria (dalle Impostazioni). */
+/** Il pannello della categoria: una nuova, di un tipo ("Nuova" nei chip), o la modifica di una esistente (pressione lunga sul chip). */
+export type CategoryRequest = { mode: 'new'; kind: CategoryKind } | { mode: 'edit'; categoryId: string }
+
+/** La richiesta del pannello della categoria; resta impostata dopo la chiusura, così il pannello scende con la sua animazione. */
+const categoryRequest = shallowRef<(CategoryRequest & { id: number }) | null>(null)
+/** Chi aspetta la chiusura del pannello della categoria (il chip che l'ha aperto). */
+let categoryWaiter: ((createdId: string | null) => void) | null = null
+
+/** Chiude l'attesa del pannello della categoria: con l'id della categoria creata, o null. Una seconda chiamata non fa niente. */
+function categoryDone(createdId: string | null): void {
+  const waiter = categoryWaiter
+  categoryWaiter = null
+  waiter?.(createdId)
+}
+
+/**
+ * Il pannello della categoria, sopra quello della task o della nota. `open` si risolve quando il pannello si chiude:
+ * con l'id della categoria appena creata (solo "Nuova" seguita da Salva), altrimenti con null. `done` lo chiama App.vue.
+ */
 export function useCategorySheet() {
   return {
-    open: (categoryId: string): void => openSheet({ kind: 'category', categoryId }),
+    request: readonly(categoryRequest),
+    open(r: CategoryRequest): Promise<string | null> {
+      categoryDone(null)
+      categoryRequest.value = { ...r, id: nextId++ }
+      useLayers().open('categorySheet')
+      return new Promise(resolve => {
+        categoryWaiter = resolve
+      })
+    },
+    done: categoryDone,
   }
 }

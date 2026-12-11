@@ -8,9 +8,9 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `components/` | I pezzi riusati dalle schermate: righe, liste, tab, menù, pannelli, dialog, snackbar. |
 | `bootstrap.ts` | I passi dell'avvio, uno dopo l'altro: categorie predefinite, pulizia del Cestino, riporto, pulizia dell'Archivio (il riporto prima, così le task non finite non finiscono nel Cestino). |
 | `repo.ts` | Rende il repository del database disponibile a tutti i componenti (`useRepo()`). |
-| `layers.ts` | La pila dei livelli aperti (menù, pannello, dialog, schermate): Indietro chiude sempre quello in cima. |
+| `layers.ts` | La pila dei livelli aperti (menù, pannello, pannello della categoria, dialog, schermate): Indietro chiude sempre quello in cima. |
 | `snackbar.ts` | Il messaggio in basso ("Task eliminata"), con "Annulla", che sparisce dopo 4,5 secondi. |
-| `sheets.ts` | Quale pannello dal basso è aperto: task, nota o categoria. |
+| `sheets.ts` | Quale pannello dal basso è aperto (task o nota) e il pannello della categoria, che si apre sopra e restituisce l'id della categoria creata. |
 | `confirm.ts` | Le richieste di conferma (`await ask(...)`), mostrate dal dialog in `App.vue`. |
 | `useLiveQuery.ts` | Legge dal database e si aggiorna da solo quando i dati cambiano. |
 | `useDayClock.ts` | Il giorno di oggi: cambia a mezzanotte e quando riapri l'app, e fa partire il riporto. |
