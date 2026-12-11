@@ -68,6 +68,27 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     return open.reduce((max, e) => Math.max(max, e.position), -1) + 1
   }
 
+  /**
+   * Riporta in oggi una task rimasta da fare in un giorno passato: succede quando si toglie la spunta o si aggiunge
+   * una task in una tab di ieri dopo il riporto del giorno, o quando si ripristina dal Cestino. Il riporto gira una
+   * volta al giorno e guarda solo l'ultimo giorno, quindi da solo non la porterebbe più avanti.
+   * Se la task è della giornata e la sua voce più recente è da fare e prima di oggi, entra in fondo alle da fare di oggi,
+   * con lo stesso `since`. Restituisce l'id della voce creata, o null se non serviva. Va chiamata dentro una transazione
+   * su tasks ed entries.
+   */
+  async function carryToToday(taskId: string): Promise<string | null> {
+    const task = await db.tasks.get(taskId)
+    const today = todayKey(clock())
+    const latest = (await db.entries.where('taskId').equals(taskId).toArray())
+      .filter(alive)
+      .sort((a, b) => b.date.localeCompare(a.date))[0]
+    if (!alive(task) || task.location !== 'day' || !latest || latest.done || latest.date >= today) return null
+    const position = await nextOpenPosition(today)
+    const entry: Entry = { ...stamp(), taskId, date: today, position, done: false, doneAt: null, since: latest.since }
+    await db.entries.add(entry)
+    return entry.id
+  }
+
   /** La task, se esiste e non è eliminata; altrimenti un errore. */
   async function liveTask(taskId: string): Promise<Task> {
     const task = await db.tasks.get(taskId)
@@ -168,6 +189,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         if (where === 'later') return
         const position = await nextOpenPosition(where.day)
         await db.entries.add({ ...stamp(), taskId: task.id, date: where.day, position, done: false, doneAt: null, since: where.day })
+        // Aggiunta da fare in un giorno passato (tab di ieri, o pannello rimasto aperto oltre la mezzanotte): arriva anche in oggi.
+        await carryToToday(task.id)
       })
       return task
     },
@@ -246,14 +269,16 @@ export function createRepo(db: SessionDb, clock: () => Date) {
      * riportate nei giorni dopo, perché la task è stata fatta davvero quel giorno. Togliere la spunta la manda in fondo alle da fare.
      */
     async setDone(entryId: string, done: boolean): Promise<Undo> {
-      return db.transaction('rw', db.entries, async () => {
+      return db.transaction('rw', db.tasks, db.entries, async () => {
         const entry = await db.entries.get(entryId)
         if (!alive(entry)) throw new Error(`Entry ${entryId} not found`)
         const t = now()
         if (!done) {
           const position = await nextOpenPosition(entry.date)
           await db.entries.put({ ...entry, done: false, doneAt: null, position, updatedAt: t })
-          return undoFor({ entries: [entry] })
+          // Tolta la spunta in un giorno passato, la task torna anche in oggi; Annulla toglie anche quella copia.
+          const created = await carryToToday(entry.taskId)
+          return undoFor({ entries: [entry], createdEntryIds: created ? [created] : [] })
         }
         const laterCopies = (await db.entries.where('taskId').equals(entry.taskId).toArray()).filter(
           e => alive(e) && !e.done && e.date > entry.date,
@@ -296,6 +321,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       const today = todayKey(clock())
       return db.transaction('rw', db.tasks, db.entries, async () => {
         const task = await liveTask(taskId)
+        // Un secondo tocco (doppio tocco su "In oggi") trova la task già fuori da Più avanti: non fa niente.
+        if (task.location !== 'later') return async () => {}
         const position = await nextOpenPosition(today)
         const entry: Entry = { ...stamp(), taskId, date: today, position, done: false, doneAt: null, since: today }
         await db.tasks.put({ ...task, location: 'day', updatedAt: now() })
@@ -408,17 +435,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
           await db.tasks.update(item.id, { deletedAt: null, updatedAt: t })
           const sameAction = (await db.entries.where('taskId').equals(item.id).toArray()).filter(e => e.deletedAt === item.deletedAt)
           await db.entries.bulkPut(sameAction.map(e => ({ ...e, deletedAt: null, updatedAt: t })))
-          // Eliminata in un giorno passato, la task tornerebbe solo lì e il riporto (che guarda solo l'ultimo giorno) non la porterebbe avanti.
-          // Se la sua voce più recente è ancora da fare e non è già in oggi, torna anche in fondo alle da fare di oggi.
-          const task = await db.tasks.get(item.id)
-          const today = todayKey(clock())
-          const latest = (await db.entries.where('taskId').equals(item.id).toArray())
-            .filter(alive)
-            .sort((a, b) => b.date.localeCompare(a.date))[0]
-          if (task?.location === 'day' && latest && !latest.done && latest.date < today) {
-            const position = await nextOpenPosition(today)
-            await db.entries.add({ ...stamp(), taskId: item.id, date: today, position, done: false, doneAt: null, since: latest.since })
-          }
+          // Eliminata in un giorno passato, la task tornerebbe solo lì: torna anche in oggi, se era ancora da fare.
+          await carryToToday(item.id)
         } else if (item.kind === 'note') {
           await db.notes.update(item.id, { deletedAt: null, updatedAt: t })
         } else {

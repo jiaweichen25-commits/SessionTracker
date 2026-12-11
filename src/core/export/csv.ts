@@ -8,8 +8,15 @@ import { dayRows, laterRows } from './rows'
 
 const HEADER = ['Giorno', 'Task', 'Categoria', 'Scadenza', 'Stato']
 
-/** Mette tra virgolette un campo che contiene il separatore, una virgoletta o un a capo, raddoppiando le virgolette interne. */
-const cell = (v: string) => (/[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+/**
+ * Un campo del CSV. Se inizia con = + - @ (o tab, a capo) Excel e Fogli lo leggerebbero come formula ("- comprare latte"
+ * diventa #NOME?): un apostrofo davanti lo tiene come testo. Poi va tra virgolette se contiene il separatore,
+ * una virgoletta o un a capo, con le virgolette interne raddoppiate.
+ */
+const cell = (raw: string) => {
+  const v = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
+  return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+}
 
 /** Separato da punto e virgola, UTF-8 con BOM e righe CRLF, così Excel in italiano lo apre come tabella. `_today` per ora non serve. */
 export function toCsv(data: BackupData, _today: DateKey): string {

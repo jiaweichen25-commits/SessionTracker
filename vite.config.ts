@@ -17,6 +17,8 @@ export default defineConfig({
   // Test: happy-dom fa da browser finto; tests/setup.ts aggiunge un IndexedDB finto e il fuso orario di Roma;
   // con globals, test, expect e vi si usano senza import.
   test: {
+    // Solo i test di questo progetto: non quelli delle copie di lavoro in .claude/worktrees/.
+    include: ['tests/**/*.test.ts'],
     environment: 'happy-dom',
     setupFiles: ['tests/setup.ts'],
     globals: true,

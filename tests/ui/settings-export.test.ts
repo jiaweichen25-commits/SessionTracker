@@ -208,7 +208,8 @@ describe('Esporta', () => {
     await items[1].trigger('click')
     await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.csv', 'text/csv', expect.stringContaining('Giorno;Task')))
     await items[0].trigger('click')
-    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.pdf', 'application/pdf', expect.any(Blob)))
+    // il PDF carica jsPDF e si costruisce: con il computer carico può volerci più del secondo di vi.waitFor
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.pdf', 'application/pdf', expect.any(Blob)), { timeout: 5000 })
 
     // Backup JSON: dopo, "Ultimo backup: oggi" compare qui e nel menù.
     await items[2].trigger('click')

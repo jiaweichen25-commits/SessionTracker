@@ -55,6 +55,15 @@ test('CSV con caratteri difficili (Review Focus 4)', () => {
   expect(csv).toContain('"Relazione; ""finale""\nparte 2 🎯"')
 })
 
+test('CSV: un titolo che inizia con = + - @ resta testo in Excel, non diventa una formula', () => {
+  // "- comprare latte" aperto in Excel darebbe #NOME?; con l'apostrofo davanti Excel lo tiene come testo
+  expect(toCsv(withTitle('- comprare latte'), '2026-12-09')).toContain(";'- comprare latte;")
+  expect(toCsv(withTitle('+39 chiamare'), '2026-12-09')).toContain(";'+39 chiamare;")
+  expect(toCsv(withTitle('@mario'), '2026-12-09')).toContain(";'@mario;")
+  // con il separatore dentro: prima l'apostrofo, poi le virgolette
+  expect(toCsv(withTitle('=SOMMA(1;2)'), '2026-12-09')).toContain(';"\'=SOMMA(1;2)";')
+})
+
 test('PDF valido anche con emoji', async () => {
   // Review Focus 4, lato PDF: i font del PDF non hanno le emoji (diventano "?"), ma il file deve crearsi e iniziare con "%PDF"
   const blob = await buildPdf(withTitle('Gioco 🎮'), '2026-12-09')

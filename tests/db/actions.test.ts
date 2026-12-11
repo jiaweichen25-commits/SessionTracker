@@ -97,6 +97,59 @@ test('porta in oggi: in fondo alle non fatte, da oggi; annulla', async () => {
   expect((await repo.laterTasks()).map(t => t.title)).toEqual(['Tesina'])
 })
 
+test('Porta in oggi toccato due volte (doppio tocco) mette la task in oggi una volta sola', async () => {
+  const { repo } = await freshRepo()
+  const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: null }, 'later')
+  const undoFirst = await repo.bringToday(T.id)
+  const undoSecond = await repo.bringToday(T.id)
+  expect(await titles(repo, '2026-12-09')).toEqual(['Tesina'])
+  // il secondo tocco non ha fatto niente, quindi neanche il suo Annulla
+  await undoSecond()
+  expect(await titles(repo, '2026-12-09')).toEqual(['Tesina'])
+  await undoFirst()
+  expect(await titles(repo, '2026-12-09')).toEqual([])
+  expect((await repo.laterTasks()).map(t => t.title)).toEqual(['Tesina'])
+})
+
+test('togliere la spunta in un giorno passato riporta la task anche in oggi; annulla la toglie', async () => {
+  const { db, repo } = await freshRepo()
+  const A = await putTask(db, 'A')
+  // ieri A era da fare e il riporto l'ha già portata in oggi
+  const a8 = await putEntry(db, A, '2026-12-08')
+  await putEntry(db, A, '2026-12-09', { since: '2026-12-08' })
+  // spuntata ieri: la copia di oggi sparisce
+  await repo.setDone(a8.id, true)
+  expect(await titles(repo, '2026-12-09')).toEqual([])
+  // poi l'utente si accorge che non era fatta davvero
+  const undo = await repo.setDone(a8.id, false)
+  expect(await titles(repo, '2026-12-08')).toEqual(['A'])
+  const today = await repo.dayEntries('2026-12-09')
+  expect(today.map(v => v.task.title)).toEqual(['A'])
+  // l'etichetta del riporto conta da quando la task è comparsa
+  expect(today[0]).toMatchObject({ since: '2026-12-08', done: false })
+  await undo()
+  expect(await titles(repo, '2026-12-08')).toEqual(['A✓'])
+  expect(await titles(repo, '2026-12-09')).toEqual([])
+})
+
+test('togliere la spunta in un giorno passato a una task ora in Più avanti la lascia in Più avanti', async () => {
+  const { db, repo } = await freshRepo()
+  const L = await putTask(db, 'L', { location: 'later' })
+  const l8 = await putEntry(db, L, '2026-12-08', { done: true, doneAt: 1 })
+  await repo.setDone(l8.id, false)
+  expect(await titles(repo, '2026-12-09')).toEqual([])
+  expect((await repo.laterTasks()).map(t => t.title)).toEqual(['L'])
+})
+
+test('una task da fare aggiunta in un giorno passato arriva anche in oggi', async () => {
+  const { repo } = await freshRepo()
+  await repo.addTask({ title: 'Dimenticata', categoryId: null, due: null }, { day: '2026-12-08' })
+  expect(await titles(repo, '2026-12-08')).toEqual(['Dimenticata'])
+  const today = await repo.dayEntries('2026-12-09')
+  expect(today.map(v => v.task.title)).toEqual(['Dimenticata'])
+  expect(today[0]).toMatchObject({ since: '2026-12-08', done: false })
+})
+
 test('elimina e annulla', async () => {
   const { db, repo } = await freshRepo()
   const A = await putTask(db, 'A')

@@ -81,7 +81,8 @@ test('In oggi porta la task in fondo a oggi con la snackbar, e Annulla la riport
   await vi.waitFor(() => expect(dayTitles(wrapper).at(-1)).toBe('Tesina di fine anno'))
   await wrapper.get('.snack-action').trigger('click')
   await vi.waitFor(() => expect(laterTitles(wrapper)).toContain('Tesina di fine anno'))
-  expect(dayTitles(wrapper)).not.toContain('Tesina di fine anno')
+  // la lista della Giornata si aggiorna con la sua lettura dal database, non per forza insieme a Più avanti
+  await vi.waitFor(() => expect(dayTitles(wrapper)).not.toContain('Tesina di fine anno'))
 })
 
 test('toccando una riga si apre Modifica task con Porta in oggi; Indietro torna alla giornata', async () => {
