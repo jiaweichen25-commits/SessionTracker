@@ -1,0 +1,19 @@
+# android — il progetto Android
+
+Il progetto Android Studio che contiene l'app. L'ha generato Capacitor (`npx cap add android`, Task 14) e di solito non si modifica a mano. Dentro c'è una WebView che carica il sito costruito in `dist/`.
+
+| Cosa | A cosa serve |
+|---|---|
+| `app/src/main/AndroidManifest.xml` | Le regole dell'app per Android. L'unica modifica a mano è `android:allowBackup="false"`: niente backup automatico su Google Drive, i dati escono dal telefono solo con l'export. |
+| `app/src/main/assets/public/` | La copia del sito, scritta da `npx cap sync`; git la ignora. |
+| `variables.gradle` | Versioni di Android: minima 8.0 (`minSdkVersion 26`), compilazione e target 37. |
+| `gradlew`, `gradle/` | Gradle, che compila l'APK. |
+
+## Comandi (dalla cartella principale del progetto)
+
+1. `npm run build`: crea il sito in `dist/`.
+2. `npx cap sync android`: lo copia qui, con i plugin.
+3. `cd android` e poi `./gradlew assembleDebug`: crea `app/build/outputs/apk/debug/app-debug.apk`. Serve il JDK di Android Studio: `JAVA_HOME` deve puntare a `C:\Program Files\Android\Android Studio\jbr`.
+4. `adb install -r app/build/outputs/apk/debug/app-debug.apk`: installa l'app sul telefono collegato con il debug USB.
+
+In alternativa `npx cap open android` apre il progetto in Android Studio, dove il tasto ▶ compila e installa.

@@ -12,6 +12,7 @@ import App from './App.vue'
 import { createRepo } from './db/repo'
 import { SessionDb } from './db/schema'
 import { requestPersistence } from './platform/storage'
+import { applySystemTextZoom } from './platform/textZoom'
 import { bootstrap } from './ui/bootstrap'
 import { RepoKey } from './ui/repo'
 import { startTheme } from './ui/theme'
@@ -26,6 +27,8 @@ const repo = createRepo(new SessionDb(), () => new Date())
 async function start(): Promise<void> {
   // L'avvio non aspetta la risposta sull'archiviazione persistente.
   void requestPersistence()
+  // Su Android il testo segue la dimensione del carattere del telefono (platform/textZoom.ts).
+  await applySystemTextZoom()
   // Prima dell'interfaccia: categorie predefinite, Cestino scaduto, pulizia dell'Archivio e riporto (ui/bootstrap.ts).
   // Se qualcosa va storto l'app si apre lo stesso: meglio vedere i dati che una pagina bianca.
   try {

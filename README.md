@@ -12,7 +12,8 @@ Ogni cartella ha un `README.md` che spiega a cosa serve, e ogni file si apre con
 | `npm run dev` | Avvia l'app nel browser su `http://localhost:5173`, con i dati vuoti. |
 | `npm test` | Esegue tutti i test automatici (Vitest). |
 | `npx vue-tsc --noEmit` | Controlla i tipi TypeScript, anche nei file `.vue`. |
-| `npm run build` | Controlla i tipi e crea la versione finale in `dist/`. Capacitor la metterà nell'app Android (Task 14). |
+| `npm run build` | Controlla i tipi e crea la versione finale in `dist/`. |
+| `npx cap sync android` | Copia `dist/` e i plugin nel progetto Android; poi `android/gradlew assembleDebug` crea l'APK (vedi `android/README.md`). |
 
 ## Come è fatta
 
@@ -32,6 +33,7 @@ All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, 
 | `src/` | Il codice dell'app. |
 | `tests/` | I test automatici. |
 | `docs/` | Spec, brief, piano di lavoro e passaggio di consegne. |
+| `android/` | Il progetto Android generato da Capacitor, da cui nasce l'APK. |
 | `mockup/` | Il mockup HTML approvato: riferimento per aspetto, testi e comportamento. |
 | `.impeccable/` | I token di design in JSON e le note dello strumento di design. |
 | `dist/`, `node_modules/` | Generate da `npm run build` e da `npm install`; non sono nel repository. |
@@ -41,6 +43,7 @@ All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, 
 - `package.json`: nome, versione (mostrata in Impostazioni → Informazioni), script npm e librerie. È JSON puro, quindi non può contenere commenti: le librerie sono spiegate qui sotto.
 - `package-lock.json`: le versioni esatte installate, scritte da npm. Non si modifica a mano.
 - `vite.config.ts`: configurazione di Vite (build e dev server) e di Vitest (test).
+- `capacitor.config.ts`: nome e identificativo dell'app Android, e la cartella del sito da impacchettare.
 - `tsconfig.json`: regole di TypeScript.
 - `index.html`: la pagina che carica l'app.
 - `PRODUCT.md` e `DESIGN.md`: descrizione del prodotto e sistema di design (colori, caratteri, movimento).
@@ -48,5 +51,5 @@ All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, 
 
 ## Librerie
 
-- **App:** `vue` (interfaccia); `dexie` (database IndexedDB); `@capacitor/core`, `@capacitor/app`, `@capacitor/filesystem` e `@capacitor/share` (funzioni di Android: tasto Indietro, file, menù Condividi); `vue-draggable-plus` (riordino tenendo premuto); `jspdf` e `jspdf-autotable` (export in PDF); `@fontsource/roboto` e `material-symbols` (carattere e icone, inclusi nell'app: nessun download da internet).
-- **Sviluppo:** `vite` e `@vitejs/plugin-vue` (build); `typescript` e `vue-tsc` (tipi); `vitest`, `@vue/test-utils`, `happy-dom` e `fake-indexeddb` (test senza browser né telefono); `@types/node`.
+- **App:** `vue` (interfaccia); `dexie` (database IndexedDB); `@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/filesystem`, `@capacitor/share` e `@capacitor/text-zoom` (l'app Android e le sue funzioni: tasto Indietro, file, menù Condividi, dimensione del testo); `vue-draggable-plus` (riordino tenendo premuto); `jspdf` e `jspdf-autotable` (export in PDF); `@fontsource/roboto` e `material-symbols` (carattere e icone, inclusi nell'app: nessun download da internet).
+- **Sviluppo:** `vite` e `@vitejs/plugin-vue` (build); `typescript` e `vue-tsc` (tipi); `vitest`, `@vue/test-utils`, `happy-dom` e `fake-indexeddb` (test senza browser né telefono); `@capacitor/cli` (comandi `npx cap`); `@types/node`.

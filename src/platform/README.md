@@ -6,4 +6,5 @@ Qui sta solo ciò che cambia tra l'app Android (Capacitor) e il browser del PC. 
 |---|---|
 | `backButton.ts` | Il tasto Indietro. Su Android chiude il livello più in alto (pannello, menù, schermata) e, se non c'è niente da chiudere, mette l'app in secondo piano. Nel browser fanno lo stesso il tasto Esc e il tasto Indietro del browser. |
 | `files.ts` | `saveAndShare`: su Android salva il file nella cache dell'app e apre il menù Condividi; nel browser lo scarica. |
+| `textZoom.ts` | Su Android il testo segue la dimensione del carattere scelta nelle impostazioni del telefono. |
 | `storage.ts` | Chiede al telefono di non cancellare i dati dell'app quando lo spazio scarseggia (archiviazione persistente). |
