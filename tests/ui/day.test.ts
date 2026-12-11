@@ -43,12 +43,12 @@ function swipe(w: VueWrapper, dx: number, dy = 4) {
   fire('pointerup', 200 + dx, 300 + dy)
 }
 
-test('tab degli ultimi tre giorni, Oggi selezionata; un tocco cambia giorno, titolo e FAB', async () => {
+test('tab degli ultimi tre giorni con le loro date, oggi selezionato; un tocco cambia giorno, titolo e FAB', async () => {
   const { wrapper } = await mountApp()
   await loaded(wrapper)
-  expect(tabs(wrapper).map(t => t.text())).toEqual(['Lun 7', 'Mar 8', 'Oggi'])
+  expect(tabs(wrapper).map(t => t.text())).toEqual(['Lun 7', 'Mar 8', 'Mer 9'])
   expect(tabs(wrapper)[2].attributes('aria-selected')).toBe('true')
-  expect(title(wrapper)).toBe('Oggi')
+  expect(title(wrapper)).toBe('Mercoledì 9')
   expect(wrapper.get('.fab').attributes('aria-label')).toBe('Nuova task')
   await tabs(wrapper)[1].trigger('click')
   expect(title(wrapper)).toBe('Martedì 8')
@@ -57,17 +57,17 @@ test('tab degli ultimi tre giorni, Oggi selezionata; un tocco cambia giorno, tit
   expect(titles(wrapper, 'open')).toEqual(['Relazione di laboratorio', 'Finire il video su Rust', 'Elden Ring: boss del castello'])
 })
 
-test('scorrendo a destra si va al giorno prima; a sinistra da Oggi, o in verticale, non succede nulla', async () => {
+test('scorrendo a destra si va al giorno prima; a sinistra da oggi, o in verticale, non succede nulla', async () => {
   const { wrapper } = await mountApp()
   await loaded(wrapper)
-  // A sinistra da Oggi: non c'è un giorno dopo.
+  // A sinistra da oggi: non c'è un giorno dopo.
   swipe(wrapper, -120)
   await wrapper.vm.$nextTick()
-  expect(title(wrapper)).toBe('Oggi')
+  expect(title(wrapper)).toBe('Mercoledì 9')
   // Più in verticale che in orizzontale: non conta come scorrimento laterale.
   swipe(wrapper, 60, 100)
   await wrapper.vm.$nextTick()
-  expect(title(wrapper)).toBe('Oggi')
+  expect(title(wrapper)).toBe('Mercoledì 9')
   // A destra: il giorno prima.
   swipe(wrapper, 120)
   await wrapper.vm.$nextTick()
@@ -80,12 +80,13 @@ test('righe: categoria, scadenze colorate solo entro 2 giorni, riporto', async (
   const rel = rowOf(wrapper, 'Relazione di laboratorio')
   expect(rel.get('.meta.late').text()).toContain('Scaduta ieri')
   expect(rel.text()).toContain('Studio')
-  expect(rel.text()).toContain('Da ieri')
+  // il riporto ha la classe carried (viola): portare avanti una task non è un errore; la scadenza mancata resta rossa
+  expect(rel.get('.meta.carried').text()).toBe('Da ieri')
   expect(rowOf(wrapper, 'Esercizi di matematica p. 112').get('.meta.warn').text()).toContain('Entro domani')
   const slide = rowOf(wrapper, 'Slide di storia, cap. 4')
   expect(slide.text()).toContain('Entro lun 14')
   expect(slide.find('.warn').exists()).toBe(false)
-  expect(rowOf(wrapper, 'Elden Ring: boss del castello').text()).toContain('Da 3 giorni')
+  expect(rowOf(wrapper, 'Elden Ring: boss del castello').get('.meta.carried').text()).toBe('Da 3 giorni')
   // fatta: niente scadenza né riporto
   expect(rowOf(wrapper, 'Ripasso di inglese').find('.meta .ms').exists()).toBe(false)
 })
@@ -110,12 +111,12 @@ test('giorno passato: Riportata sulle da fare; spuntarla la toglie dai giorni do
   await loaded(wrapper)
   await tabs(wrapper)[1].trigger('click')
   const rel = rowOf(wrapper, 'Relazione di laboratorio')
-  expect(rel.text()).toContain('Riportata')
+  expect(rel.get('.meta.carried').text()).toBe('Riportata')
   // Nei giorni passati "Riportata" prende il posto di "Da ieri".
   expect(rel.text()).not.toContain('Da ')
   await rel.get('.check').trigger('click')
   await vi.waitFor(() => expect(wrapper.get('.snackbar').text()).toContain('Fatta martedì: tolta dai giorni dopo'))
-  // Torna a Oggi: la task non c'è più; Annulla la rimette in cima alle da fare.
+  // Torna a oggi: la task non c'è più; Annulla la rimette in cima alle da fare.
   await tabs(wrapper)[2].trigger('click')
   await vi.waitFor(() => expect(titles(wrapper)).not.toContain('Relazione di laboratorio'))
   await wrapper.get('.snack-action').trigger('click')
@@ -149,7 +150,7 @@ test('tutto fatto: il riquadro di oggi e quello dei giorni passati', async () =>
 
 test('all\'apertura l\'indicatore della tab è già al suo posto, senza scivolare', async () => {
   // Solo la barra delle tab: al primo disegno l'indicatore non ha transizione, dopo il primo aggiornamento sì.
-  const tabsBar = mount(DayTabs, { props: { labels: ['Lun 7', 'Mar 8', 'Oggi'], selected: 2, panelId: 'p' } })
+  const tabsBar = mount(DayTabs, { props: { labels: ['Lun 7', 'Mar 8', 'Mer 9'], selected: 2, panelId: 'p' } })
   expect(tabsBar.get('.tab-ind').attributes('style')).toContain('transition: none')
   await flushPromises()
   expect(tabsBar.get('.tab-ind').attributes('style')).not.toContain('transition')

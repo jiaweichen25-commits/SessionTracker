@@ -46,7 +46,7 @@ const titleInput = useTemplateRef<HTMLInputElement>('titleInput')
 const heading = computed(() => {
   if (mode === 'edit') return 'Modifica task'
   if (dest === 'later') return 'Nuova task in Più avanti'
-  return date === today ? 'Nuova task' : `Nuova task per ${dayTitle(date, today).toLowerCase()}`
+  return date === today ? 'Nuova task' : `Nuova task per ${dayTitle(date).toLowerCase()}`
 })
 const canSave = computed(() => title.value.trim().length > 0)
 

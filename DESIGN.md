@@ -232,7 +232,7 @@ Rifiutati esplicitamente: interfaccia carica, effetti decorativi, controlli in s
 Lo schema baseline di Material 3 (viola) come riserva del colore dinamico, più una palette di otto colori di categoria e un colore di attenzione per le scadenze, ciascuno con valore chiaro e scuro.
 
 ### Primary
-- **Viola Baseline** (`primary`, scuro `primary-dark`): casella spuntata, tab selezionata e il suo indicatore, pulsante pieno "Salva", giorno selezionato nel selettore di data, bordo del campo a fuoco, cursore. È la riserva: su Android 12+ la sostituisce il colore dinamico preso dallo sfondo del telefono, e tutti i ruoli `primary*`, `secondary*` e `surface*` seguono il colore dinamico.
+- **Viola Baseline** (`primary`, scuro `primary-dark`): casella spuntata, tab selezionata e il suo indicatore, etichetta del riporto ("Da ieri", "Da N giorni", "Riportata"), pulsante pieno "Salva", giorno selezionato nel selettore di data, bordo del campo a fuoco, cursore. È la riserva: su Android 12+ la sostituisce il colore dinamico preso dallo sfondo del telefono, e tutti i ruoli `primary*`, `secondary*` e `surface*` seguono il colore dinamico.
 - **Lavanda Contenitore** (`primary-container`): solo il FAB "+".
 
 ### Secondary
@@ -268,7 +268,7 @@ Lo schema baseline di Material 3 (viola) come riserva del colore dinamico, più 
 
 ### Hierarchy
 - **Headline large** (400, 32px/40px): solo la data scelta nel selettore di data.
-- **Title large** (400, 22px/28px): titolo della barra in alto ("Oggi", "Martedì 8", "Più avanti"), titolo del pannello dal basso, titolo degli stati vuoti.
+- **Title large** (400, 22px/28px): titolo della barra in alto ("Mercoledì 9", "Martedì 8", "Più avanti"), titolo del pannello dal basso, titolo degli stati vuoti.
 - **Body large** (400, 16px/24px): titolo della task (al massimo due righe, poi i puntini), testo nei campi, azioni del pannello ("Rimanda a Più avanti", "Elimina").
 - **Body medium** (400, 14px/20px): riga di supporto delle righe, snackbar, testo degli stati vuoti (al massimo 30ch).
 - **Body small** (400, 12px/16px): seconda riga nel menù ("Ultimo backup: 3 giorni fa").
@@ -307,6 +307,7 @@ Le maniglie dello stato (passaggio 8%, pressione 12%) riempiono la stessa forma 
 
 ### Riga della task (componente firma)
 Lista a due righe M3. A sinistra la casella (18px, bordo 2px `on-surface-variant`, angoli 2px) in una colonna da 56px; poi il titolo in body large, al massimo due righe; sotto la riga di supporto in body medium `on-surface-variant`, con gli elementi separati da "·": pallino e nome della categoria, scadenza con icona da 16px, riporto ("Da ieri", "Da N giorni", o "Riportata" nei giorni passati). Senza categoria non c'è etichetta.
+- **Riporto in viola:** l'etichetta del riporto è in `primary`. Portare avanti le task non finite è il lavoro dell'app, non un errore: si nota senza allarmare. Il rosso resta solo per una scadenza fissata e mancata.
 - **Spunta:** la casella si riempie di `primary` con il segno che cresce (250ms, enfatizzato), il titolo si barra con una linea da 1.5px (220ms), poi la riga scivola in "Completate" (260ms, enfatizzato).
 - **Fatta:** titolo `on-surface-variant` e barrato; niente scadenza né riporto.
 - **Tocco sulla riga:** apre il pannello di modifica. **Pressione lunga (450ms):** solleva la riga per riordinarla.
@@ -337,8 +338,8 @@ Stessa riga senza casella (16px a sinistra) e senza pallino (la categoria è nel
 - **Focus:** bordo 2px `primary`, etichetta in `primary`.
 
 ### Navigation
-- **Barra in alto:** pulsante menù (o freccia indietro) e titolo in title large; pallino rosso da 6px sul menù quando una scadenza di Più avanti è entro 7 giorni.
-- **Tab primarie:** tre, "Lun 7 · Mar 8 · Oggi", Oggi a destra e selezionata all'apertura; selezionata in `primary` con indicatore da 3px; anche lo scorrimento orizzontale sul contenuto cambia giorno.
+- **Barra in alto:** pulsante menù (o freccia indietro) e titolo in title large; pallino rosso da 6px sul menù quando una scadenza di Più avanti è entro 7 giorni. Nella Giornata, a destra, il pulsante del tema: la luna (`dark_mode`) passa al tema scuro, il cerchio pieno (`circle` riempito) torna al chiaro. Al primo avvio il tema segue il telefono, poi resta quello scelto.
+- **Tab primarie:** tre, "Lun 7 · Mar 8 · Mer 9": anche il giorno corrente si chiama con la sua data, a destra e selezionato all'apertura; il titolo della barra è la data intera ("Mercoledì 9"); selezionata in `primary` con indicatore da 3px; anche lo scorrimento orizzontale sul contenuto cambia giorno.
 - **Menù laterale modale:** largo 320px (massimo larghezza meno 56px), `surface-container-low`, angoli 16px a destra. Voci pillola da 56px: la voce attiva su `secondary-container` con l'icona riempita. Divisore prima di "Esporta" (con "Ultimo backup" in body small), "Impostazioni" in fondo.
 
 ### Pannello dal basso e dialog

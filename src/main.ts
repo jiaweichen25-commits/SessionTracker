@@ -14,14 +14,10 @@ import { SessionDb } from './db/schema'
 import { requestPersistence } from './platform/storage'
 import { bootstrap } from './ui/bootstrap'
 import { RepoKey } from './ui/repo'
+import { startTheme } from './ui/theme'
 
-// Tema chiaro o scuro come il telefono, anche se cambia con l'app aperta: tokens.css legge data-theme.
-const darkQuery = matchMedia('(prefers-color-scheme: dark)')
-const applyTheme = () => {
-  document.documentElement.dataset.theme = darkQuery.matches ? 'dark' : 'light'
-}
-applyTheme()
-darkQuery.addEventListener('change', applyTheme)
+// Tema chiaro o scuro: come il telefono, finché l'utente non ne sceglie uno con il pulsante della Giornata (ui/theme.ts).
+startTheme()
 
 // Un solo repository per tutta l'app, con l'orologio vero; i componenti lo prendono con useRepo().
 const repo = createRepo(new SessionDb(), () => new Date())

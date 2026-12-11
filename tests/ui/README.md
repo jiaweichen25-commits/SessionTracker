@@ -5,7 +5,8 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | File | Cosa controlla |
 |---|---|
 | `helpers.ts` | `mountApp` (monta l'app su un database nuovo), `pressBack` (Indietro sul web, cioè Esc), `settle` (una breve attesa). |
-| `app.test.ts` | Il titolo "Oggi" all'apertura. |
+| `app.test.ts` | La data di oggi come titolo, all'apertura. |
+| `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
 | `bootstrap.test.ts` | I passi dell'avvio in ordine e la richiesta di archiviazione persistente. |
 | `day.test.ts` | La giornata: tab, scorrimento, righe, spunta, giorni passati, stati vuoti, "Completate". |

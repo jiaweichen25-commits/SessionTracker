@@ -1,4 +1,9 @@
 <!doctype html>
+<!--
+  Mockup cliccabile approvato di SessionTracker: Giornata, Più avanti, menù, pannello della task e selettore di data,
+  con dati d'esempio inventati. È il riferimento per aspetto, testi e comportamento dell'app (che ne riprende markup e CSS),
+  ma non fa parte dell'app. Si apre con un server statico sulla cartella: vedi mockup/README.md.
+-->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -93,7 +98,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .navbar{flex:none;height:var(--nav-h);display:grid;place-items:center;background:var(--surface)}
 .navbar span{width:108px;height:4px;border-radius:2px;background:var(--on-surface)}
 .topbar{flex:none;height:64px;display:flex;align-items:center;gap:4px;padding:0 4px;background:var(--bar-bg);transition:background-color .2s}
-.title{margin:0 0 0 4px;font:400 22px/28px Roboto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{flex:1;min-width:0;margin:0 0 0 4px;font:400 22px/28px Roboto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-surface-variant)}
 .topbar .icon-btn{color:var(--on-surface)}
 .icon-btn::before{content:"";position:absolute;inset:4px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .15s}
@@ -143,6 +148,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .meta .dot{margin-right:2px}
 .warn{color:var(--warn)}
 .late{color:var(--error)}
+.carried{color:var(--primary)}
 .divider{height:1px;margin:8px 0;background:var(--outline-variant)}
 .sec-head{display:flex;align-items:center;gap:16px;width:100%;height:48px;padding:0 16px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
 .sec-head .ms{transition:transform .2s var(--ease-std)}
@@ -267,12 +273,13 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
         <section class="screen" id="screenDay" aria-label="Giornata">
           <header class="topbar">
             <button class="icon-btn" id="menuBtn" aria-label="Apri il menù"><span class="ms" aria-hidden="true">menu</span><span class="badge-dot" hidden></span></button>
-            <h1 class="title" id="dayTitle">Oggi</h1>
+            <h1 class="title" id="dayTitle">Mercoledì 9</h1>
+            <button class="icon-btn" id="themeBtn" aria-label="Passa al tema scuro"><span class="ms" aria-hidden="true">dark_mode</span></button>
           </header>
           <div class="tabs" id="tabs" role="tablist" aria-label="Ultimi tre giorni">
             <button class="tab" role="tab" aria-controls="dayContent"><span>Lun 7</span></button>
             <button class="tab" role="tab" aria-controls="dayContent"><span>Mar 8</span></button>
-            <button class="tab" role="tab" aria-controls="dayContent"><span>Oggi</span></button>
+            <button class="tab" role="tab" aria-controls="dayContent"><span>Mer 9</span></button>
             <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
           </div>
           <div class="content" id="dayContent" role="tabpanel"><div class="pane" id="dayPane"></div></div>
@@ -429,8 +436,8 @@ function supportingHTML(t, e, key, warnDays) {
   if (due) bits.push(`<span class="meta ${due.cls}"><span class="ms" aria-hidden="true">${due.icon}</span>${due.text}</span>`);
   else if (!e && !t.due) bits.push('<span class="meta">Senza scadenza</span>');
   if (e && !e.done) {
-    if (key < TODAY && DAYS.some(k => k > key && (S.days[k] || []).some(x => x.tid === e.tid))) bits.push('<span class="meta">Riportata</span>');
-    else if (e.since < key) { const n = between(e.since, key); bits.push(`<span class="meta">${n === 1 ? 'Da ieri' : 'Da ' + n + ' giorni'}</span>`); }
+    if (key < TODAY && DAYS.some(k => k > key && (S.days[k] || []).some(x => x.tid === e.tid))) bits.push('<span class="meta carried">Riportata</span>');
+    else if (e.since < key) { const n = between(e.since, key); bits.push(`<span class="meta carried">${n === 1 ? 'Da ieri' : 'Da ' + n + ' giorni'}</span>`); }
   }
   return bits.length ? `<div class="supporting">${bits.join('<span aria-hidden="true">·</span>')}</div>` : '';
 }
@@ -456,7 +463,7 @@ function renderDay() {
   }
   pane.innerHTML = h;
   const d = parse(key);
-  $('#dayTitle').textContent = key === TODAY ? 'Oggi' : cap(WDL[d.getDay()]) + ' ' + d.getDate();
+  $('#dayTitle').textContent = cap(WDL[d.getDay()]) + ' ' + d.getDate();
   $('#fab').setAttribute('aria-label', key === TODAY ? 'Nuova task' : 'Nuova task per ' + WDL[d.getDay()] + ' ' + d.getDate());
   updateBadges();
 }
@@ -831,8 +838,14 @@ $('#dpOk').addEventListener('click', () => { if (!ui.dpSel) return; const k = ui
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   $$('[data-set-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setTheme === t)));
+  /* The bar's button shows where it leads: the moon to the night theme, the filled circle back to the day theme */
+  const dark = t === 'dark', btn = $('#themeBtn'), icon = btn.querySelector('.ms');
+  icon.textContent = dark ? 'circle' : 'dark_mode';
+  icon.classList.toggle('fill', dark);
+  btn.setAttribute('aria-label', dark ? 'Passa al tema chiaro' : 'Passa al tema scuro');
 }
 $$('[data-set-theme]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.setTheme)));
+$('#themeBtn').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 function setData(v) {
   closeLayers(stack.length, () => {
     hideSnack();

@@ -21,11 +21,12 @@ test('scadenze', () => {
 })
 
 test('giorni ed etichette', () => {
-  // le tre tab: lunedì 7, martedì 8 e oggi
+  // le tre tab: lunedì 7, martedì 8 e oggi, anche lui con la sua data
   expect(d.lastThreeDays(T)).toEqual(['2026-12-07', '2026-12-08', T])
-  expect(d.tabLabel('2026-12-07', T)).toBe('Lun 7')
-  expect(d.tabLabel(T, T)).toBe('Oggi')
-  expect(d.dayTitle('2026-12-08', T)).toBe('Martedì 8')
+  expect(d.tabLabel('2026-12-07')).toBe('Lun 7')
+  expect(d.tabLabel(T)).toBe('Mer 9')
+  expect(d.dayTitle('2026-12-08')).toBe('Martedì 8')
+  expect(d.dayTitle(T)).toBe('Mercoledì 9')
   // etichetta del riporto: da quanti giorni la task è in lista (since); nessuna se è comparsa oggi
   expect(d.carriedLabel('2026-12-08', T)).toBe('Da ieri')
   expect(d.carriedLabel('2026-12-06', T)).toBe('Da 3 giorni')

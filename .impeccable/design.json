@@ -451,8 +451,8 @@
       "name": "Tab primarie dei giorni",
       "kind": "nav",
       "refersTo": "tab",
-      "description": "Le ultime tre giornate, Oggi a destra.",
-      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Lun 7</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Mar 8</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\"><span>Oggi</span></button></div>",
+      "description": "Le ultime tre giornate, ognuna con la sua data; il giorno corrente a destra.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Lun 7</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Mar 8</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\"><span>Mer 9</span></button></div>",
       "css": "font-family:Roboto,system-ui,sans-serif;.ds-tabs{display:grid;grid-template-columns:repeat(3,1fr);width:360px;height:48px;background:#FEF7FF;border-bottom:1px solid #CAC4D0} .ds-tab{position:relative;overflow:hidden;border:0;background:none;color:#49454F;font:500 14px/20px Roboto,sans-serif;letter-spacing:.1px;cursor:pointer} .ds-tab[aria-selected=true]{color:#6750A4;overflow:visible} .ds-tab[aria-selected=true] span{position:relative;display:inline-block;height:100%;line-height:48px} .ds-tab[aria-selected=true] span::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:#6750A4} .ds-tab::before{content:'';position:absolute;inset:0;border-radius:0;background:currentColor;opacity:0;transition:opacity .15s} .ds-tab:hover::before{opacity:.08} .ds-tab:active::before{opacity:.12} .ds-tab:focus-visible{outline:3px solid #6750A4;outline-offset:2px}"
     },
     {

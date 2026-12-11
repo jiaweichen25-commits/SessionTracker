@@ -11,6 +11,7 @@ import DayTabs from '../components/DayTabs.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Fab from '../components/Fab.vue'
 import TaskList from '../components/TaskList.vue'
+import ThemeButton from '../components/ThemeButton.vue'
 import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
 import { EMPHASIZED, play } from '../motion'
@@ -31,12 +32,12 @@ const sheet = useTaskSheet()
 
 /* Letti una volta sola: un giorno nuovo monta una schermata nuova (vedi la key in App.vue). */
 const days = lastThreeDays(today)
-const tabLabels = days.map(d => tabLabel(d, today))
+const tabLabels = days.map(d => tabLabel(d))
 // Indice della tab scelta: 0 è l'altro ieri, 2 è oggi (si parte da oggi).
 const selected = shallowRef(2)
 const date = computed(() => days[selected.value])
 const isToday = computed(() => date.value === today)
-const title = computed(() => dayTitle(date.value, today))
+const title = computed(() => dayTitle(date.value))
 const fabLabel = computed(() => (isToday.value ? 'Nuova task' : `Nuova task per ${title.value.toLowerCase()}`))
 /** Tiene caricati tutti e tre i giorni, così un cambio di giorno si disegna subito. */
 const lists = useLiveQuery(() => Promise.all(days.map(d => repo.dayEntries(d))), null as EntryView[][] | null)
@@ -110,7 +111,7 @@ function reorder(entryId: string, toIndex: number): void {
 
 <template>
   <section class="screen" :class="{ scrolled }" aria-label="Giornata">
-    <TopBar :title="title" :badge="badge" @nav="layers.open('drawer')" />
+    <TopBar :title="title" :badge="badge" @nav="layers.open('drawer')"><ThemeButton /></TopBar>
     <DayTabs :labels="tabLabels" :selected="selected" :panel-id="panelId" @select="select" />
     <div :id="panelId" ref="content" class="content" role="tabpanel" @scroll="onScroll">
       <div ref="pane" class="pane day-pane" :style="paneStyle">

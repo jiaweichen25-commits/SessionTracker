@@ -63,16 +63,14 @@ export function lastThreeDays(today: DateKey): [DateKey, DateKey, DateKey] {
   return [addDays(today, -2), addDays(today, -1), today]
 }
 
-/** Il testo di una tab: 'Oggi' oppure 'Lun 14'. */
-export function tabLabel(k: DateKey, today: DateKey): string {
-  if (k === today) return 'Oggi'
+/** Il testo di una tab: 'Lun 14'. Anche il giorno corrente si chiama con la sua data, non "Oggi" (scelta dell'utente). */
+export function tabLabel(k: DateKey): string {
   const d = fromKey(k)
   return `${capitalize(WEEKDAY_SHORT[d.getDay()])} ${d.getDate()}`
 }
 
-/** Il titolo di una giornata: 'Oggi' oppure 'Lunedì 14'. */
-export function dayTitle(k: DateKey, today: DateKey): string {
-  if (k === today) return 'Oggi'
+/** Il titolo di una giornata: 'Lunedì 14', anche per il giorno corrente. */
+export function dayTitle(k: DateKey): string {
   const d = fromKey(k)
   return `${WEEKDAY_LONG[d.getDay()]} ${d.getDate()}`
 }

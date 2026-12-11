@@ -63,7 +63,7 @@ test('tornando all\'app dopo mezzanotte passa al giorno nuovo e riporta le non f
   // La mattina dopo l'utente torna all'app: il browser manda visibilitychange.
   now = new Date(2026, 11, 10, 8)
   document.dispatchEvent(new Event('visibilitychange'))
-  await vi.waitFor(() => expect(tabLabels(wrapper)).toEqual(['Mar 8', 'Mer 9', 'Oggi']))
+  await vi.waitFor(() => expect(tabLabels(wrapper)).toEqual(['Mar 8', 'Mer 9', 'Gio 10']))
   await vi.waitFor(() => {
     const rel = wrapper.findAll('.open-list .row').find(r => r.get('.headline').text() === 'Relazione di laboratorio')
     expect(rel?.text()).toContain('Da 2 giorni')

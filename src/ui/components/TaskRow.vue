@@ -35,7 +35,8 @@ const bits = computed(() => {
   if (due) out.push({ key: 'due', text: due.text, icon: due.icon, tone: due.tone === 'normal' ? undefined : due.tone })
   // Nei giorni passati, una task già portata avanti dice "Riportata"; altrimenti, se viene da giorni prima, "Da ieri" o "Da N giorni".
   const carried = entry.date < today && entry.carriedForward ? 'Riportata' : carriedLabel(entry.since, entry.date)
-  if (carried) out.push({ key: 'carried', text: carried })
+  // Il riporto è viola (classe carried): portare avanti una task non è un errore. Il rosso resta per le scadenze mancate.
+  if (carried) out.push({ key: 'carried', text: carried, tone: 'carried' })
   return out
 })
 

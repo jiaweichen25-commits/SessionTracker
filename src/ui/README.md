@@ -16,6 +16,7 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `useDayClock.ts` | Il giorno di oggi: cambia a mezzanotte e quando riapri l'app, e fa partire il riporto. |
 | `useDaySwipe.ts` | Lo scorrimento di lato sulla giornata per cambiare giorno. |
 | `useFlip.ts` | L'animazione delle righe che scivolano al loro nuovo posto (tecnica FLIP). |
+| `theme.ts` | Il tema chiaro o scuro: segue il telefono finché non ne scegli uno con il pulsante della Giornata, poi ricorda la scelta. |
 | `motion.ts` | Le curve di animazione di DESIGN.md e `play()`, che non anima nulla se il telefono chiede di ridurre le animazioni. |
 
 Lo stato condiviso (livelli, snackbar, pannelli, conferme) vive in moduli unici per tutta l'app. Si legge in sola lettura e si cambia solo con le loro funzioni (`open`, `close`, `show`, `ask`…).
