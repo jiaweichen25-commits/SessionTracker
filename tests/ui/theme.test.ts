@@ -5,8 +5,12 @@
  * Ogni test ricarica il modulo (vi.resetModules), perché il tema è uno stato unico per tutta l'app.
  */
 import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { setSystemBarsTheme } from '../../src/platform/systemBars'
 
 enableAutoUnmount(afterEach)
+
+// Le barre di sistema di Android (platform/systemBars.ts): qui conta solo con che tema vengono avvisate.
+vi.mock('../../src/platform/systemBars', () => ({ setSystemBarsTheme: vi.fn() }))
 
 /** Un finto prefers-color-scheme: `dark` dice se il telefono è in tema scuro; `change` simula il cambio. */
 function fakePhone(dark: boolean) {
@@ -30,7 +34,10 @@ beforeEach(() => {
   localStorage.clear()
   delete document.documentElement.dataset.theme
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.clearAllMocks()
+})
 
 test('al primo avvio segue il telefono, anche quando cambia', async () => {
   const phone = fakePhone(true)
@@ -64,6 +71,14 @@ test('una scelta salvata vale anche al riavvio, qualunque sia il tema del telefo
   fakePhone(true)
   await loadTheme()
   expect(document.documentElement.dataset.theme).toBe('light')
+})
+
+test('le barre di sistema di Android seguono il tema dell\'app, anche quando lo cambia il pulsante', async () => {
+  fakePhone(true)
+  const { useTheme } = await loadTheme()
+  expect(setSystemBarsTheme).toHaveBeenLastCalledWith('dark')
+  useTheme().toggle()
+  await vi.waitFor(() => expect(setSystemBarsTheme).toHaveBeenLastCalledWith('light'))
 })
 
 test('il pulsante sta nella barra della Giornata', async () => {

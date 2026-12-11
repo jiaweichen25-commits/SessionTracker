@@ -15,8 +15,9 @@
   --cat-1:#2E7D32;--cat-2:#1A73E8;--cat-3:#C75D00;--cat-4:#00796B;--cat-5:#C2185B;--cat-6:#7B5800;--cat-7:#3F51B5;--cat-8:#6D4C41;
   /* Curve di movimento di Material 3: "emphasized" per schermate, pannelli e menù, "standard" per i cambi piccoli */
   --ease-emph:cubic-bezier(.05,.7,.1,1);--ease-std:cubic-bezier(.2,0,0,1);
-  /* nav-h: lo spazio della barra di sistema in basso su Android (0 nel browser del PC); bar-bg: lo sfondo della barra in alto, che cambia quando la lista scorre */
-  --nav-h:env(safe-area-inset-bottom, 0px);--bar-bg:var(--surface);
+  /* status-h e nav-h: lo spazio della barra di stato in alto e della barra dei gesti in basso su Android, dove l'app disegna fino ai bordi (0 nel browser del PC);
+     bar-bg: lo sfondo della barra in alto, che cambia quando la lista scorre */
+  --status-h:env(safe-area-inset-top, 0px);--nav-h:env(safe-area-inset-bottom, 0px);--bar-bg:var(--surface);
 }
 /* Tema scuro: le stesse variabili, con i valori per lo sfondo scuro */
 [data-theme=dark]{

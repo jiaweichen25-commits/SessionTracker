@@ -23,7 +23,8 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .screen-enter-active{transition:opacity .26s var(--ease-emph),transform .26s var(--ease-emph)}
 .screen-leave-active{transition:opacity .15s cubic-bezier(.3,0,.8,.15),transform .15s cubic-bezier(.3,0,.8,.15)}
 .drawer:focus,.dp:focus{outline:none}
-.topbar{flex:none;height:64px;display:flex;align-items:center;gap:4px;padding:0 4px;background:var(--bar-bg);transition:background-color .2s}
+/* La barra in alto si allunga sotto la barra di stato di Android (--status-h), così il suo colore arriva fino al bordo */
+.topbar{flex:none;height:calc(64px + var(--status-h));display:flex;align-items:center;gap:4px;padding:var(--status-h) 4px 0;background:var(--bar-bg);transition:background-color .2s}
 .title{flex:1;min-width:0;margin:0 0 0 4px;font:400 22px/28px Roboto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-surface-variant)}
 .topbar .icon-btn{color:var(--on-surface)}
@@ -123,7 +124,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .set-text small.stale{color:var(--warn)}
 .set-note{margin:0;padding:4px 16px 8px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
 /* FAB (il pulsante +) e snackbar */
-.fab{position:absolute;right:16px;bottom:16px;z-index:5;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);transition:transform .25s var(--ease-emph),box-shadow .2s}
+.fab{position:absolute;right:16px;bottom:calc(var(--nav-h) + 16px);z-index:5;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);transition:transform .25s var(--ease-emph),box-shadow .2s}
 .fab::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
 .fab:hover::before{opacity:.08}
 .fab:active::before{opacity:.12}
@@ -139,7 +140,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .scrim{position:absolute;inset:0;z-index:20;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
 .scrim.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
 .dp-scrim{z-index:30}
-.drawer{position:absolute;top:0;bottom:0;left:0;z-index:21;width:320px;max-width:calc(100% - 56px);display:flex;flex-direction:column;padding:12px 12px calc(var(--nav-h) + 12px);background:var(--surface-c-low);border-radius:0 16px 16px 0;transform:translateX(-100%);visibility:hidden;transition:transform .25s var(--ease-emph),visibility 0s linear .25s}
+.drawer{position:absolute;top:0;bottom:0;left:0;z-index:21;width:320px;max-width:calc(100% - 56px);display:flex;flex-direction:column;padding:calc(var(--status-h) + 12px) 12px calc(var(--nav-h) + 12px);background:var(--surface-c-low);border-radius:0 16px 16px 0;transform:translateX(-100%);visibility:hidden;transition:transform .25s var(--ease-emph),visibility 0s linear .25s}
 .drawer.open{transform:none;visibility:visible;transition:transform .3s var(--ease-emph),visibility 0s}
 .drawer-head{padding:20px 16px 16px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
 .nav-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 24px 0 16px;border-radius:28px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}

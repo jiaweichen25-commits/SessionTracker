@@ -4,6 +4,7 @@
  * main.ts chiama startTheme() prima di montare l'app; tokens.css legge l'attributo data-theme di <html>.
  */
 import { computed, readonly, shallowRef, watchEffect } from 'vue'
+import { setSystemBarsTheme } from '../platform/systemBars'
 
 export type Theme = 'light' | 'dark'
 
@@ -34,6 +35,8 @@ export function startTheme(): void {
   })
   watchEffect(() => {
     document.documentElement.dataset.theme = theme.value
+    // Su Android anche le icone della barra di stato seguono il tema dell'app, non quello del telefono.
+    setSystemBarsTheme(theme.value)
   })
 }
 
