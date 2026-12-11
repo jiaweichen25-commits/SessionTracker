@@ -1,3 +1,7 @@
+<!--
+  Il pannello di una nota: scriverne una nuova, oppure modificare o eliminare una esistente.
+  Si apre dalla schermata Note (useNoteSheet) e lo monta App.vue.
+-->
 <script setup lang="ts">
 import { computed, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 import { reducedMotion } from '../motion'
@@ -5,7 +9,10 @@ import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
 import BottomSheet from './BottomSheet.vue'
 
-/** A new note, or an existing one to edit or delete. */
+/**
+ * Una nota nuova, o una esistente da modificare o eliminare.
+ * `noteId`: la nota da modificare, null per una nuova; `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo.
+ */
 const { noteId, open } = defineProps<{ noteId: string | null; open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -17,6 +24,7 @@ const field = useTemplateRef<HTMLTextAreaElement>('field')
 const heading = computed(() => (noteId ? 'Modifica nota' : 'Nuova nota'))
 const canSave = computed(() => text.value.trim().length > 0)
 
+/* Carica il testo della nota da modificare (se è sparita, il pannello si chiude), poi porta il fuoco nel campo. */
 onMounted(async () => {
   if (noteId) {
     const note = (await repo.notes()).find(n => n.id === noteId)
@@ -26,9 +34,11 @@ onMounted(async () => {
     }
     text.value = note.text
   }
+  // Il fuoco aspetta che il pannello sia comparso (prima è inert e non lo accetta); con le animazioni, un attimo dopo l'inizio della salita.
   setTimeout(() => field.value?.focus({ preventScroll: true }), reducedMotion() ? 0 : 120)
 })
 
+/** Il pannello si chiude subito, poi si scrive: una nota nuova o il testo aggiornato. */
 async function save(): Promise<void> {
   const t = text.value.trim()
   if (!t) return
@@ -37,6 +47,7 @@ async function save(): Promise<void> {
   else await repo.addNote(t)
 }
 
+/** Elimina senza chiedere: la nota va nel Cestino e la snackbar offre "Annulla". */
 async function remove(): Promise<void> {
   if (!noteId) return
   emit('close')

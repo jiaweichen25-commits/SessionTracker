@@ -1,3 +1,7 @@
+<!--
+  Il pannello per modificare una categoria: nome, colore ed eliminazione.
+  Si apre dalle Impostazioni (useCategorySheet) e lo monta App.vue.
+-->
 <script setup lang="ts">
 import { computed, onMounted, shallowRef, useId } from 'vue'
 import type { ColorIndex } from '../../core/model'
@@ -6,10 +10,14 @@ import { useLayers } from '../layers'
 import { useRepo } from '../repo'
 import BottomSheet from './BottomSheet.vue'
 
-/** Rename a category, change its colour, or delete it (its tasks stay, without a category). */
+/**
+ * Rinomina una categoria, cambiane il colore o eliminala (le sue task restano, senza categoria).
+ * `categoryId`: la categoria da modificare; `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo.
+ */
 const { categoryId, open } = defineProps<{ categoryId: string; open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
+/** Gli otto colori delle categorie, ognuno con il nome che legge lo screen reader. */
 const COLORS: ReadonlyArray<[ColorIndex, string]> = [
   [1, 'Verde'], [2, 'Blu'], [3, 'Arancione'], [4, 'Verde acqua'], [5, 'Rosa'], [6, 'Ocra'], [7, 'Indaco'], [8, 'Marrone'],
 ]
@@ -22,14 +30,16 @@ const colorLabelId = useId()
 
 const name = shallowRef('')
 const color = shallowRef<ColorIndex>(1)
-/** The category as stored, to write only what changed and to name it in the confirmation. */
+/** La categoria com'è salvata, per scrivere solo quello che cambia e per nominarla nella conferma. */
 const saved = shallowRef<{ name: string; color: ColorIndex } | null>(null)
 const canSave = computed(() => name.value.trim().length > 0)
+/** Vero mentre sopra il pannello c'è il dialog di conferma. */
 const covered = computed(() => layers.isOpen('dialog'))
 const swatches = computed(() =>
   COLORS.map(([index, label]) => ({ index, label, selected: color.value === index, style: { '--c': `var(--cat-${index})` } })),
 )
 
+/* All'apertura carica la categoria; se nel frattempo è sparita, il pannello si chiude. */
 onMounted(async () => {
   const category = (await repo.categories()).find(c => c.id === categoryId)
   if (!category) {
@@ -41,6 +51,7 @@ onMounted(async () => {
   saved.value = { name: category.name, color: category.colorIndex }
 })
 
+/** Il pannello si chiude subito; poi si scrive, e solo quello che è cambiato. */
 async function save(): Promise<void> {
   const n = name.value.trim()
   if (!n || !saved.value) return
@@ -49,6 +60,7 @@ async function save(): Promise<void> {
   if (color.value !== saved.value.color) await repo.setCategoryColor(categoryId, color.value)
 }
 
+/** Chiede conferma prima, perché eliminare una categoria non si può annullare (non passa dal Cestino). */
 async function remove(): Promise<void> {
   if (!saved.value) return
   const ok = await confirm.ask(`Eliminare la categoria «${saved.value.name}»? Le sue task restano, senza categoria.`, 'Elimina')

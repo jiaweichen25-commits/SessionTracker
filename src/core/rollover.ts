@@ -1,9 +1,14 @@
+/**
+ * Il riporto: quali task non fatte passano dall'ultimo giorno registrato a oggi.
+ * Solo logica, senza database: la usa runRollover() in db/repo.ts.
+ */
 import type { DateKey } from './dates'
 import type { Entry } from './model'
 
 /**
- * Which tasks of the last recorded day are carried into today, in their list order.
- * A task is carried when it is still open, still lives in the day lists, and is not already in today.
+ * Quali task dell'ultimo giorno registrato passano a oggi, nell'ordine della lista.
+ * Una task passa se è ancora da fare, sta ancora nelle liste dei giorni e non è già in oggi.
+ * `lastDayOpen` riceve tutte le voci di quel giorno: le fatte le scarta il filtro qui sotto.
  */
 export function planRollover(
   lastDayOpen: Entry[],

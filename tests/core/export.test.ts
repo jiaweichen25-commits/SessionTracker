@@ -1,15 +1,23 @@
+/**
+ * Controlla l'export in CSV e in PDF partendo dai dati di un backup.
+ * Il CSV ha intestazione, BOM e righe CRLF, elenca le giornate dalla più recente, poi Più avanti, e salta ciò che è eliminato.
+ * Con titoli pieni di ";", virgolette, a capo ed emoji il CSV resta corretto e il PDF si crea lo stesso (Review Focus 4).
+ */
 import { type BackupData } from '../../src/core/export/backup'
 import { toCsv } from '../../src/core/export/csv'
 import { buildPdf } from '../../src/core/export/pdf'
 import type { Category, Entry, Note, Task } from '../../src/core/model'
 
+// campi comuni a ogni record; deletedAt null vuol dire "non eliminato"
 const stamp = { createdAt: 0, updatedAt: 0, deletedAt: null }
 const studio: Category = { id: 'c1', name: 'Studio', colorIndex: 1, order: 0, ...stamp }
+// una task della giornata, senza categoria né scadenza; `over` cambia i campi che servono
 const task = (id: string, title: string, over: Partial<Task> = {}): Task => ({ id, title, categoryId: null, due: null, location: 'day', ...stamp, ...over })
+// una voce del giorno da fare, comparsa quel giorno stesso (since = date)
 const entry = (id: string, taskId: string, date: string, over: Partial<Entry> = {}): Entry =>
   ({ id, taskId, date, position: 0, done: false, doneAt: null, since: date, ...stamp, ...over })
 
-/** One open task today (the title under test), one done yesterday, one in Più avanti, one deleted, one note. */
+/** Una task da fare oggi (con il titolo da provare), una fatta ieri, una in Più avanti, una eliminata e una nota. Oggi è il 2026-12-09. */
 function withTitle(title: string): BackupData {
   const note: Note = { id: 'n1', text: 'Nota di prova', ...stamp, createdAt: 5 }
   return {
@@ -23,6 +31,7 @@ function withTitle(title: string): BackupData {
       task('t3', 'Tesina', { categoryId: 'c1', due: '2027-03-03', location: 'later' }),
       task('t4', 'Eliminata', { deletedAt: 1 }),
     ],
+    // e4 è la voce della task eliminata: non deve finire nell'export
     entries: [entry('e1', 't1', '2026-12-09'), entry('e2', 't2', '2026-12-08', { done: true, doneAt: 3 }), entry('e4', 't4', '2026-12-09')],
     notes: [note],
     settings: [],
@@ -30,6 +39,7 @@ function withTitle(title: string): BackupData {
 }
 
 test('CSV: intestazione, giornate dalla più recente, poi Più avanti, senza eliminati', () => {
+  // il primo carattere (U+FEFF) è il BOM: con lui e con il ";" Excel in italiano apre il file come tabella. Ogni riga finisce con \r\n.
   expect(toCsv(withTitle('Slide di storia'), '2026-12-09')).toBe(
     '\uFEFFGiorno;Task;Categoria;Scadenza;Stato\r\n' +
       '09/12/2026;Slide di storia;Studio;14/12/2026;da fare\r\n' +
@@ -41,10 +51,12 @@ test('CSV: intestazione, giornate dalla più recente, poi Più avanti, senza eli
 test('CSV con caratteri difficili (Review Focus 4)', () => {
   const csv = toCsv(withTitle('Relazione; "finale"\nparte 2 🎯'), '2026-12-09')
   expect(csv.startsWith('\uFEFFGiorno;Task;Categoria;Scadenza;Stato\r\n')).toBe(true)
+  // il titolo finisce tra virgolette, con quelle interne raddoppiate; ";", a capo ed emoji restano com'erano
   expect(csv).toContain('"Relazione; ""finale""\nparte 2 🎯"')
 })
 
 test('PDF valido anche con emoji', async () => {
+  // Review Focus 4, lato PDF: i font del PDF non hanno le emoji (diventano "?"), ma il file deve crearsi e iniziare con "%PDF"
   const blob = await buildPdf(withTitle('Gioco 🎮'), '2026-12-09')
   expect(new TextDecoder().decode(new Uint8Array(await blob.arrayBuffer()).slice(0, 4))).toBe('%PDF')
 })

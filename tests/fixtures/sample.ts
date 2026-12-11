@@ -1,14 +1,20 @@
+/**
+ * Dati di esempio per i test dell'interfaccia: mountApp (tests/ui/helpers.ts) li carica di default.
+ * Sono le stesse task e giornate del mockup, con oggi mercoledì 9 dicembre 2026.
+ */
 import type { Entry, Task } from '../../src/core/model'
 import type { SessionDb } from '../../src/db/schema'
 
 /**
- * The sample data of the mockup (seed() in mockup/index.html), for a repository whose clock says 2026-12-09.
- * Rows are written directly: past days, done entries and carried `since` values are not something addTask can create.
- * Run it after ensureDefaults, which creates the three categories it refers to by name.
+ * I dati di esempio del mockup (seed() in mockup/index.html), per un repository il cui orologio segna il 2026-12-09.
+ * Le righe si scrivono direttamente: giorni passati, voci fatte e valori `since` di task riportate non sono cose che addTask sa creare.
+ * loadSample va chiamata dopo ensureDefaults, che crea le tre categorie a cui questi dati si riferiscono per nome.
  */
 type CatName = 'Studio' | 'Progetti' | 'Distrazioni'
+// una task di esempio: titolo, nome della categoria e, se c'è, la scadenza
 const T = (title: string, cat: CatName, due: string | null = null) => ({ title, cat, due })
 
+// chiavi t…: task della giornata; chiavi l…: task di Più avanti (vedi `location` in loadSample)
 const TASKS = {
   t1: T('Relazione di laboratorio', 'Studio', '2026-12-08'),
   t2: T('Esercizi di matematica p. 112', 'Studio', '2026-12-10'),
@@ -34,7 +40,10 @@ const TASKS = {
 }
 type Key = keyof typeof TASKS
 
-/** Each day lists its entries as the mockup shows them: open ones first, then done ones, newest done first. */
+/**
+ * Ogni giorno elenca le sue voci come le mostra il mockup: prima le da fare, poi le fatte, dalla fatta più di recente.
+ * Ogni voce è [task, fatta, since]: un since più vecchio del giorno vuol dire che la task è stata riportata.
+ */
 const DAYS: Record<string, Array<[Key, boolean, string]>> = {
   '2026-12-07': [['t6', false, '2026-12-06'], ['t12', true, '2026-12-07'], ['t13', true, '2026-12-07'], ['t14', true, '2026-12-07']],
   '2026-12-08': [
@@ -47,11 +56,15 @@ const DAYS: Record<string, Array<[Key, boolean, string]>> = {
   ],
 }
 
+/** L'ultimo backup dei dati di esempio: 6 dicembre 2026 alle 20 (mese 11 = dicembre), cioè "3 giorni fa" visto dal 9. */
 export const SAMPLE_LAST_BACKUP = +new Date(2026, 11, 6, 20)
 
+/** Scrive nel database i dati di esempio: task, voci dei tre giorni e impostazioni (riporto di oggi già fatto, ultimo backup). */
 export async function loadSample(db: SessionDb): Promise<void> {
+  // nome della categoria → id, dalle categorie create da ensureDefaults
   const categoryId = new Map((await db.categories.toArray()).map(c => [c.name, c.id]))
   const taskId = new Map<Key, string>()
+  // createdAt segue l'ordine di TASKS: a pari scadenza, Più avanti le mostra in quest'ordine
   const tasks: Task[] = (Object.keys(TASKS) as Key[]).map((key, i) => {
     const t = TASKS[key]
     const id = crypto.randomUUID()
@@ -63,6 +76,7 @@ export async function loadSample(db: SessionDb): Promise<void> {
   })
   const entries: Entry[] = Object.entries(DAYS).flatMap(([date, rows]) => {
     const [y, m, d] = date.split('-').map(Number)
+    // doneAt: le 18 di quel giorno, un minuto prima per ogni posto più in basso, così le fatte restano nell'ordine scritto in DAYS
     const evening = +new Date(y, m - 1, d, 18)
     return rows.map(([key, done, since], position) => ({
       id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null,
@@ -72,6 +86,7 @@ export async function loadSample(db: SessionDb): Promise<void> {
   await db.transaction('rw', db.tasks, db.entries, db.settings, async () => {
     await db.tasks.bulkAdd(tasks)
     await db.entries.bulkAdd(entries)
+    // il riporto di oggi risulta già fatto, e l'ultimo backup è quello di SAMPLE_LAST_BACKUP
     await db.settings.bulkPut([
       { key: 'lastRolloverDate', value: '2026-12-09' },
       { key: 'lastBackupAt', value: SAMPLE_LAST_BACKUP },

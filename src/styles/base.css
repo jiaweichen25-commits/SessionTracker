@@ -1,4 +1,5 @@
-/* Stili dei componenti portati dal mockup: solo ciò che sta dentro .app */
+/* Stili dei componenti portati dal mockup: solo ciò che sta dentro .app, non la cornice del telefono del mockup.
+   Le classi le usano App.vue e i componenti in src/ui; colori e curve di movimento vengono da tokens.css. Lo carica main.ts. */
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:400 14px/20px Roboto,system-ui,sans-serif;background:var(--surface);color:var(--on-surface);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -6,15 +7,18 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 ::selection{background:var(--primary-container);color:var(--on-primary-container)}
 input{caret-color:var(--primary);accent-color:var(--primary)}
 :focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+/* .ms: le icone Material Symbols, il nome scritto nell'elemento (es. check) diventa l'icona; .fill: la versione piena */
 .ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
 .fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+/* hidden deve vincere anche sulle classi che impostano display */
 [hidden]{display:none!important}
-/* App shell */
+/* Struttura dell'app */
 .app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--surface);color:var(--on-surface);overflow:hidden;font:400 14px/20px Roboto,system-ui,sans-serif}
+/* Quando la lista è scorsa, la barra in alto cambia colore per staccarsi dal contenuto */
 .app.scrolled,.screen.scrolled{--bar-bg:var(--surface-c)}
 .screens{position:relative;flex:1;min-height:0}
 .screen{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;background:var(--surface)}
-/* Screens opened from the menu enter from the right (260 ms, emphasized) and leave in 150 ms, accelerated */
+/* Le schermate aperte dal menù entrano da destra (260 ms, curva emphasized) ed escono in 150 ms, accelerando */
 .screen-enter-from,.screen-leave-to{opacity:0;transform:translateX(32px)}
 .screen-enter-active{transition:opacity .26s var(--ease-emph),transform .26s var(--ease-emph)}
 .screen-leave-active{transition:opacity .15s cubic-bezier(.3,0,.8,.15),transform .15s cubic-bezier(.3,0,.8,.15)}
@@ -23,13 +27,14 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .title{margin:0 0 0 4px;font:400 22px/28px Roboto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-surface-variant)}
 .topbar .icon-btn{color:var(--on-surface)}
+/* ::before è lo "state layer" di Material 3: un velo del colore del testo, all'8% al passaggio del mouse e al 12% alla pressione. Torna in molte classi qui sotto */
 .icon-btn::before{content:"";position:absolute;inset:4px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .15s}
 .icon-btn:hover::before{opacity:.08}
 .icon-btn:active::before{opacity:.12}
 .icon-btn:disabled{opacity:.38;cursor:default}
 .icon-btn:disabled::before{display:none}
 .badge-dot{position:absolute;top:12px;right:12px;width:6px;height:6px;border-radius:3px;background:var(--error)}
-/* Tabs */
+/* Tab dei giorni */
 .tabs{position:relative;flex:none;height:48px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar-bg);border-bottom:1px solid var(--outline-variant);transition:background-color .2s}
 .tab{position:relative;display:grid;place-items:center;font:500 14px/20px Roboto;letter-spacing:.1px;color:var(--on-surface-variant)}
 .tab[aria-selected=true]{color:var(--primary)}
@@ -37,8 +42,10 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .tab:hover::before{opacity:.08}
 .tab:active::before{opacity:.12}
 .tab-ind{position:absolute;bottom:-1px;left:0;width:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary);transition:left .3s var(--ease-emph),width .3s var(--ease-emph)}
-/* Lists */
+/* Liste */
+/* touch-action:pan-y: il browser scorre solo in verticale; i gesti orizzontali restano all'app, che cambia giorno (useDaySwipe) */
 .content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--outline-variant) transparent}
+/* Lo spazio in fondo tiene l'ultima riga sopra il FAB */
 .pane{padding:8px 0 104px;min-height:100%}
 .list{list-style:none;margin:0;padding:0;position:relative}
 .row{position:relative;display:flex;align-items:center;min-height:56px;background:var(--surface)}
@@ -54,11 +61,13 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .check[aria-checked=true] .box .ms{opacity:1;transform:none}
 .check:disabled{cursor:default}
 .check:disabled::before{display:none}
+/* Niente selezione del testo né menù di sistema alla pressione lunga: serve per trascinare la riga */
 .row-main{position:relative;flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:8px 16px 8px 0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:1}
 .row-main:active~.press,.row-main:active{background:transparent}
 .later-row .row-main,.note-row .row-main,.archive-row .row-main{padding-left:16px}
 .note-row .headline{-webkit-line-clamp:3;white-space:pre-line}
 .headline{font:400 16px/24px Roboto;color:var(--on-surface);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* La riga che barra il titolo è uno sfondo largo 0: quando la task è fatta si allarga al 100% (animazione strike) */
 .headline span{background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0 1.5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .done-row .headline{color:var(--on-surface-variant)}
 .done-row .headline span{background-size:100% 1.5px}
@@ -67,6 +76,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .supporting{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;margin-top:2px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
 .meta{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .meta .ms{font-size:16px}
+/* --c: il colore della categoria, passato dal componente come var(--cat-N) */
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--outline));flex:none}
 .meta .dot{margin-right:2px}
 .warn{color:var(--warn)}
@@ -85,19 +95,21 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .subhead{display:flex;align-items:center;gap:10px;margin:0;padding:16px 16px 8px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
 .subhead .count{margin-left:auto;font:500 12px/16px Roboto}
 .btn.tonal{flex:none;margin-right:12px;padding:0 16px;background:var(--secondary-container);color:var(--on-secondary-container)}
+/* ::after porta l'area di tocco del pulsante a 48 px di altezza */
 .btn.tonal::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+/* Una riga appena arrivata si illumina un attimo (useFlip.ts) */
 .flash{animation:flash .9s var(--ease-std)}
 @keyframes flash{from{background:var(--secondary-container)}}
-/* reorder */
+/* Riordino */
 .dragging .row{transition:transform .2s var(--ease-std)}
 .dragging .row.lifted{transition:none}
 .row.lifted{z-index:3;border-radius:4px;background:var(--surface-c-high);box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);cursor:grabbing}
-/* Reordering with the drag library: the lifted copy follows the finger, the row's place stays empty */
+/* Riordino con la libreria di trascinamento: la copia sollevata segue il dito, il posto della riga resta vuoto */
 .row.lifted{opacity:1!important}
 .row-ghost{opacity:0}
-/* A swipe that does not change day springs back */
+/* Uno scorrimento che non cambia giorno torna al suo posto */
 .day-pane{transition:transform .22s var(--ease-emph)}
-/* Settings and export rows: M3 list items with a leading icon and a second line */
+/* Righe di Impostazioni ed Esporta: elementi di lista M3 con un'icona a sinistra e una seconda riga */
 .set-row{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:8px 24px 8px 16px;color:var(--on-surface);cursor:pointer}
 .set-row::before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s}
 .set-row:hover::before{opacity:.08}
@@ -108,18 +120,20 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .set-text small{font:400 14px/20px Roboto;color:var(--on-surface-variant)}
 .set-text small.stale{color:var(--warn)}
 .set-note{margin:0;padding:4px 16px 8px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
-/* FAB and snackbar */
+/* FAB (il pulsante +) e snackbar */
 .fab{position:absolute;right:16px;bottom:16px;z-index:5;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);transition:transform .25s var(--ease-emph),box-shadow .2s}
 .fab::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
 .fab:hover::before{opacity:.08}
 .fab:active::before{opacity:.12}
 .fab:hover{box-shadow:0 2px 3px rgba(0,0,0,.3),0 6px 10px 4px rgba(0,0,0,.15)}
+/* Con la snackbar visibile il FAB sale, per non finirle sotto */
 .has-snack .fab{transform:translateY(-48px)}
+/* visibility cambia solo a fine uscita: l'elemento si vede mentre sparisce, poi non si può più toccare né raggiungere con Tab. Lo stesso vale per velo, menù, pannello e dialog */
 .snackbar{position:absolute;left:8px;right:8px;bottom:calc(var(--nav-h) + 8px);z-index:15;min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-radius:4px;background:var(--inverse-surface);color:var(--inverse-on-surface);font:400 14px/20px Roboto;box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s linear .25s}
 .snackbar.show{transform:none;opacity:1;visibility:visible;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s}
 .snack-action{flex:none;margin-left:auto;height:40px;padding:0 12px;border-radius:20px;font:500 14px/20px Roboto;color:var(--inverse-primary)}
 .snack-action:hover{background:color-mix(in srgb,var(--inverse-primary) 8%,transparent)}
-/* Overlays */
+/* Livelli sopra le schermate: velo scuro, menù, pannello (con campi, chip e pulsanti) e dialog della data */
 .scrim{position:absolute;inset:0;z-index:20;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
 .scrim.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
 .dp-scrim{z-index:30}
@@ -144,8 +158,10 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .field{position:relative;display:block;margin:0 8px 20px}
 .field input{display:block;width:100%;height:56px;padding:15px 16px;border:1px solid var(--outline);border-radius:4px;background:transparent;color:var(--on-surface);font:400 16px/24px Roboto;outline:0}
 .field input:hover{border-color:var(--on-surface)}
+/* Al focus il bordo passa a 2 px e il padding cala di 1 px, così il testo non si sposta */
 .field input:focus{border:2px solid var(--primary);padding:14px 15px}
 .field>span{position:absolute;left:12px;top:16px;padding:0 4px;font:400 16px/24px Roboto;color:var(--on-surface-variant);background:var(--surface-c-low);pointer-events:none;transform-origin:left top;transition:transform .15s var(--ease-std),color .15s}
+/* L'etichetta sale sul bordo quando il campo ha il focus o contiene testo: per questo i campi hanno placeholder=" " */
 .field input:focus+span,.field input:not(:placeholder-shown)+span{transform:translateY(-24px) scale(.75)}
 .field input:focus+span{color:var(--primary)}
 .field textarea{display:block;width:100%;min-height:120px;padding:15px 16px;border:1px solid var(--outline);border-radius:4px;background:transparent;color:var(--on-surface);font:400 16px/24px Roboto;outline:0;resize:none}
@@ -184,6 +200,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .btn:disabled{background:color-mix(in srgb,var(--on-surface) 12%,transparent);color:color-mix(in srgb,var(--on-surface) 38%,transparent);cursor:default}
 .btn.text:disabled{background:none}
 .btn:disabled::before{display:none}
+/* .dp: il dialog per scegliere la data (DatePickerDialog) */
 .dp{position:absolute;left:50%;top:50%;z-index:31;width:328px;max-width:calc(100% - 32px);background:var(--surface-c-high);border-radius:28px;transform:translate(-50%,-50%) scale(.92);opacity:0;visibility:hidden;transition:transform .2s var(--ease-std),opacity .15s,visibility 0s linear .2s}
 .dp.open{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:transform .3s var(--ease-emph),opacity .2s,visibility 0s}
 .dp-top{padding:16px 12px 12px 24px;border-bottom:1px solid var(--outline-variant)}
@@ -201,4 +218,5 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .dp-day:disabled{color:color-mix(in srgb,var(--on-surface) 38%,transparent);cursor:default}
 .dp-day:disabled::before{display:none}
 .dp-foot{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px 12px}
+/* Con "riduci animazioni" attivo sul telefono, niente transizioni né animazioni */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}

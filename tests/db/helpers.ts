@@ -1,22 +1,36 @@
+/**
+ * Strumenti per i test del database (tests/db) e dell'interfaccia (tests/ui).
+ * freshRepo prepara un database vuoto con l'orologio fermo a mercoledì 9 dicembre 2026, ore 10;
+ * putTask e putEntry scrivono righe direttamente, per situazioni che l'app non crea in un passo solo.
+ */
 import type { Entry, Task } from '../../src/core/model'
 import { createRepo } from '../../src/db/repo'
 import { SessionDb } from '../../src/db/schema'
 
-/** A fresh database and a repository whose clock is fixed at 2026-12-09 10:00 (a Wednesday), or follows `clock`. */
+/** Un database nuovo e un repository con l'orologio fermo al 2026-12-09 alle 10:00 (un mercoledì), oppure che segue `clock`. */
 export async function freshRepo(clock: () => Date = () => new Date(2026, 11, 9, 10)) {
+  // nome casuale: ogni chiamata ha il suo database, vuoto
   const db = new SessionDb('t-' + crypto.randomUUID())
   const repo = createRepo(db, clock)
+  // crea le categorie predefinite: Studio, Progetti, Distrazioni
   await repo.ensureDefaults()
   return { db, repo }
 }
 
-/** Writes a task row directly, for states the public API cannot create in one call. */
+/**
+ * Scrive direttamente la riga di una task, per gli stati che l'API pubblica non sa creare con una chiamata sola.
+ * Di base è una task della giornata, senza categoria né scadenza; `over` cambia i campi che servono.
+ */
 export async function putTask(db: SessionDb, title: string, over: Partial<Task> = {}): Promise<Task> {
   const task: Task = { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, title, categoryId: null, due: null, location: 'day', ...over }
   await db.tasks.add(task)
   return task
 }
 
+/**
+ * Scrive direttamente una voce del giorno: la task `task` nel giorno `date`.
+ * Di base è da fare, in posizione 0 e comparsa quel giorno (since = date); `over` cambia i campi che servono.
+ */
 export async function putEntry(db: SessionDb, task: Task, date: string, over: Partial<Entry> = {}): Promise<Entry> {
   const entry: Entry = { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, taskId: task.id, date, position: 0, done: false, doneAt: null, since: date, ...over }
   await db.entries.add(entry)

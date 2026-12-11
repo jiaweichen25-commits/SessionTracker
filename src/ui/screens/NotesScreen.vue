@@ -1,3 +1,8 @@
+<!--
+  Schermata Note: brevi osservazioni, dalla più recente, ognuna con la sua data.
+  Si apre dal menù laterale, voce "Note".
+  Un tocco su una nota la apre nel pannello per modificarla; il FAB ne crea una nuova.
+-->
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
@@ -11,16 +16,22 @@ import { useNoteSheet } from '../sheets'
 import { useFlip } from '../useFlip'
 import { useLiveQuery } from '../useLiveQuery'
 
-/** Short notes, newest first, each with its date; a tap opens it in the note sheet. */
+/** Note brevi, dalla più recente, ognuna con la sua data; un tocco la apre nel pannello della nota. */
+// Prop: `today`, la data di oggi; decide come scrivere la data delle note (con l'anno solo se non è quello in corso).
 const { today } = defineProps<{ today: DateKey }>()
 
 const repo = useRepo()
 const layers = useLayers()
+// Il pannello della nota: open(id) apre una nota esistente, open(null) una nuova (dal FAB).
 const noteSheet = useNoteSheet()
+// Le note; null finché il database non risponde (intanto niente stato vuoto).
 const notes = useLiveQuery(() => repo.notes(), null as Note[] | null)
+// Le righe da disegnare: id, testo e data ("mer 9 dic").
 const rows = computed(() => notes.value?.map(note => ({ id: note.id, text: note.text, date: noteDate(note.createdAt, today) })) ?? null)
+// Vero quando la lista è scorsa in giù: la barra in alto cambia sfondo (classe `scrolled`).
 const scrolled = shallowRef(false)
 const pane = useTemplateRef<HTMLElement>('pane')
+// Animazione delle righe (useFlip): quando le note cambiano, le righe ([data-id]) scivolano al nuovo posto e quelle nuove compaiono con un lampo.
 useFlip(pane, rows)
 
 function onScroll(e: Event): void {

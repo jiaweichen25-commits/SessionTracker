@@ -1,0 +1,12 @@
+# tests/db — test del database
+
+Provano `src/db/repo.ts` su un database finto e nuovo per ogni test (`fake-indexeddb`).
+
+| File | Cosa controlla |
+|---|---|
+| `helpers.ts` | Strumenti per i test: `freshRepo` crea un database vuoto con l'orologio fissato; `putTask` e `putEntry` scrivono direttamente righe che l'app non saprebbe creare in un passo (giorni passati, task fatte, riportate). |
+| `repo-basics.test.ts` | Categorie predefinite, nuove task, Più avanti, lettura di una task. |
+| `rollover.test.ts` | Il riporto da ieri, e dopo settimane di assenza direttamente a oggi. |
+| `actions.test.ts` | Spunta, riordino, Rimanda, Porta in oggi, Elimina e categorie, ognuno con il suo Annulla. |
+| `trash.test.ts` | Archivio, Cestino, ripristino, eliminazione dopo 30 giorni, pulizia automatica dell'Archivio. |
+| `backup.test.ts` | Export e import del backup, e file sbagliati rifiutati senza toccare i dati. |

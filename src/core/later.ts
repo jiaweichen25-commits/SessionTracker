@@ -1,16 +1,21 @@
+/**
+ * La lista "Più avanti" divisa per categoria, con la scadenza più vicina in alto.
+ * La usa la schermata Più avanti (ui/screens/LaterScreen.vue).
+ */
 import type { Category, Task } from './model'
 
+/** Un gruppo di "Più avanti": la categoria (null per "Senza categoria"), il titolo da mostrare e le sue task. */
 export interface LaterGroup {
   category: Category | null
   label: string
   tasks: Task[]
 }
 
-/** Nearest deadline first; tasks without a deadline last; ties in the order they were created. */
+/** Prima la scadenza più vicina; le task senza scadenza in fondo; a parità, nell'ordine in cui sono state create. */
 const byDue = (a: Task, b: Task) =>
   (a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : 0) || a.createdAt - b.createdAt
 
-/** "Più avanti" grouped by category in category order; tasks whose category is gone or unset come last. */
+/** "Più avanti" diviso per categoria, nell'ordine delle categorie; le task senza categoria, o con una categoria che non c'è più, vengono per ultime. */
 export function groupLater(tasks: Task[], cats: Category[]): LaterGroup[] {
   const known = new Set(cats.map(c => c.id))
   const groups: LaterGroup[] = [...cats]

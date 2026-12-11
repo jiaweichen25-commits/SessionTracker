@@ -1,19 +1,29 @@
+/**
+ * Controlla il backup in JSON: esportato da un database e importato in un altro, sostituisce
+ * tutti i dati, che arrivano identici. Un file sbagliato (JSON rotto, di un'altra app, di una versione
+ * più nuova o con tabelle mancanti) è rifiutato con un messaggio chiaro e i dati restano intatti (Review Focus 3).
+ */
 import { parseBackup, toJson } from '../../src/core/export/backup'
 import { freshRepo, putEntry, putTask } from './helpers'
 
+// l'ora dell'orologio di freshRepo (9 dicembre 2026, 10:00) in millisecondi
 const NOW = new Date(2026, 11, 9, 10).getTime()
 
 test('backup: andata e ritorno, sostituendo i dati che c\'erano', async () => {
+  // database A con un po' di tutto: una task fatta ieri, una in Più avanti, una nota, un'impostazione
   const { db, repo: repoA } = await freshRepo()
   await putEntry(db, await putTask(db, 'A'), '2026-12-08', { done: true, doneAt: 5 })
   await repoA.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03' }, 'later')
   await repoA.addNote('Una nota')
   await repoA.setSetting('archiveAutoClean', '3m')
+  // database B con una task che l'import deve cancellare
   const { repo: repoB } = await freshRepo()
   await repoB.addTask({ title: 'Da sostituire', categoryId: null, due: null }, 'later')
 
   const data = await repoA.exportData()
+  // da A a B passando per il testo JSON, come con un file vero
   await repoB.importData(parseBackup(toJson(data)))
+  // exportedAt dice solo quando è stato fatto l'export: nel confronto si azzera
   expect({ ...(await repoB.exportData()), exportedAt: 0 }).toEqual({ ...data, exportedAt: 0 })
 })
 
@@ -21,11 +31,13 @@ test('file sbagliati rifiutati, dati intatti (Review Focus 3)', async () => {
   const { repo } = await freshRepo()
   await repo.addTask({ title: 'Tesina', categoryId: null, due: null }, 'later')
   const before = (await repo.exportData()).tasks.length
+  // nell'ordine: JSON rotto, un'altra app, un numero invece di un oggetto, una versione più nuova, tabelle mancanti
   expect(() => parseBackup('{')).toThrow('Il file è danneggiato.')
   expect(() => parseBackup('{"app":"Altro"}')).toThrow('Questo file non è un backup di SessionTracker.')
   expect(() => parseBackup('42')).toThrow('Questo file non è un backup di SessionTracker.')
   expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 2 }))).toThrow('più nuova')
   expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 1, tasks: [] }))).toThrow('Il file è danneggiato.')
+  // il database non è cambiato
   expect((await repo.exportData()).tasks.length).toBe(before)
 })
 

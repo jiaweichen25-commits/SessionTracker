@@ -1,21 +1,31 @@
+<!--
+  Il selettore di data Material per la scadenza di una task, in un dialog sopra il pannello.
+  Lo usa TaskSheet: sta sul livello 'dialog' e scrive la data nel v-model solo con OK.
+-->
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { type DateKey, fromKey, longDate, mediumDate, monthTitle, toKey } from '../../core/dates'
 import { useLayers } from '../layers'
 
-/** The Material date picker for a deadline: weeks start on Monday, days before today cannot be chosen. */
+/**
+ * Il selettore di data Material per una scadenza: le settimane iniziano di lunedì, i giorni prima di oggi non si possono scegliere.
+ * v-model: la scadenza o null; `today`: la data di oggi; `open`: dialog visibile.
+ * Non emette eventi: OK, Annulla e il tocco sullo scrim chiudono il livello 'dialog'.
+ */
 const model = defineModel<DateKey | null>({ required: true })
 const { today, open } = defineProps<{ today: DateKey; open: boolean }>()
 
+/** Le iniziali dei giorni, da lunedì a domenica. */
 const WEEK = ['L', 'M', 'M', 'G', 'V', 'S', 'D']
 const layers = useLayers()
 const supId = useId()
 const dialog = useTemplateRef<HTMLElement>('dialog')
+/** Il giorno toccato, non ancora confermato con OK. */
 const selected = shallowRef<DateKey | null>(null)
-/** The first day of the month on show. */
+/** Il primo giorno del mese mostrato (lo imposta ogni apertura). */
 const month = shallowRef(new Date())
 
-/* Each opening starts from the current deadline (if not past) and shows its month. */
+/* Ogni apertura riparte dalla scadenza attuale (se non è passata) e mostra il suo mese. */
 watch(
   () => open,
   async isOpen => {
@@ -33,8 +43,9 @@ const year = computed(() => month.value.getFullYear())
 const monthIndex = computed(() => month.value.getMonth())
 const monthLabel = computed(() => monthTitle(year.value, monthIndex.value))
 const selectedLabel = computed(() => (selected.value ? mediumDate(selected.value) : 'Nessuna data'))
-/** Empty cells before the 1st, with Monday as the first column. */
+/** Celle vuote prima del giorno 1, con il lunedì come prima colonna. */
 const leading = computed(() => (month.value.getDay() + 6) % 7)
+/** I giorni del mese per la griglia, ognuno con il nome completo per lo screen reader e i suoi stati (oggi, passato, scelto). */
 const days = computed(() => {
   const count = new Date(year.value, monthIndex.value + 1, 0).getDate()
   return Array.from({ length: count }, (_, i) => {
@@ -42,6 +53,7 @@ const days = computed(() => {
     return { key, n: i + 1, label: longDate(key), isToday: key === today, past: key < today, chosen: selected.value === key }
   })
 })
+/** Non si torna ai mesi prima di quello di oggi. */
 const canGoBack = computed(() => {
   const t = fromKey(today)
   return year.value * 12 + monthIndex.value > t.getFullYear() * 12 + t.getMonth()
@@ -51,6 +63,7 @@ function shift(delta: number): void {
   month.value = new Date(year.value, monthIndex.value + delta, 1)
 }
 
+/** OK: scrive la data scelta nel v-model e chiude il dialog. */
 function confirm(): void {
   if (!selected.value) return
   model.value = selected.value

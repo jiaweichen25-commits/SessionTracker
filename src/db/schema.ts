@@ -1,15 +1,24 @@
+/**
+ * Il database IndexedDB dell'app, tramite Dexie: le tabelle e i campi su cui si cerca.
+ * Lo crea main.ts e lo passa a createRepo (db/repo.ts); i test ne creano uno nuovo, con un altro nome, per ogni prova.
+ */
 import Dexie, { type Table } from 'dexie'
 import type { Category, Entry, Note, Setting, Task } from '../core/model'
 
+/** Il database: categorie, task, voci del giorno, note e impostazioni. */
 export class SessionDb extends Dexie {
+  // `declare` dà solo il tipo a TypeScript (la chiave è una stringa): le tabelle le crea Dexie da stores() qui sotto.
   declare categories: Table<Category, string>
   declare tasks: Table<Task, string>
   declare entries: Table<Entry, string>
   declare notes: Table<Note, string>
   declare settings: Table<Setting, string>
 
+  // Il nome cambia solo nei test, per avere ogni volta un database vuoto.
   constructor(name = 'sessiontracker') {
     super(name)
+    // Per ogni tabella: prima la chiave primaria, poi i campi indicizzati (quelli usati da where() e orderBy()).
+    // Per cambiare le tabelle serve una versione nuova (version(2)): così Dexie aggiorna il database già sul telefono.
     this.version(1).stores({
       categories: 'id, order',
       tasks: 'id, location, categoryId',

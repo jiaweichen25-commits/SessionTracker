@@ -1,9 +1,12 @@
+// Le regole di TypeScript, per l'editor e per `npx vue-tsc --noEmit` (che gira anche dentro `npm run build`).
+// Serve solo a controllare i tipi: i file dell'app li produce Vite.
 {
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // Tipi globali: import.meta.env di Vite, test/expect/vi di Vitest senza import, Node per vite.config.ts.
     "types": ["vite/client", "vitest/globals", "node"],
     "strict": true,
     "noUnusedLocals": true,
@@ -16,5 +19,6 @@
     "noEmit": true,
     "jsx": "preserve"
   },
+  // Si controllano il codice dell'app, i test e vite.config.ts.
   "include": ["src/**/*.ts", "src/**/*.vue", "tests/**/*.ts", "vite.config.ts"]
 }

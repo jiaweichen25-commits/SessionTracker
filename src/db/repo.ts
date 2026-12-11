@@ -1,34 +1,47 @@
+/**
+ * Il repository: l'unico punto da cui l'app legge e scrive i dati (Dexie, su IndexedDB), con le regole di ogni azione:
+ * riporto, spunta, riordino, Più avanti, Cestino, Archivio, backup. Le azioni annullabili restituiscono il loro Undo.
+ * Lo crea main.ts; l'interfaccia lo prende con useRepo() (ui/repo.ts).
+ */
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
 import { type BackupData, SCHEMA_VERSION } from '../core/export/backup'
 import type { Category, ColorIndex, Entry, EntryView, Note, SettingKey, Task, Undo } from '../core/model'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
 
+/** Una riga del Cestino: una task, una nota o una giornata intera. */
 export interface TrashItem {
   kind: 'task' | 'note' | 'day'
-  /** The record id, or the date for a whole day. */
+  /** L'id del record, oppure la data per una giornata intera. */
   id: string
   label: string
   deletedAt: number
 }
 
+/** La pulizia automatica dell'Archivio: spenta, oppure giornate più vecchie di 1 mese, 3 mesi o 1 anno. */
 export type ArchiveAutoClean = 'off' | '1m' | '3m' | '1y'
 
 const DAY_MS = 86_400_000
+/** Dopo 30 giorni nel Cestino un elemento si elimina per sempre. */
 const TRASH_DAYS = 30
 const NOTE_LABEL_MAX = 40
+/** I mesi di ogni scelta della pulizia automatica; 0 = spenta. */
 const AUTO_CLEAN_MONTHS: Record<ArchiveAutoClean, number> = { off: 0, '1m': 1, '3m': 3, '1y': 12 }
 
+/** Il testo di una nota nel Cestino, tagliato a 40 caratteri. */
 const noteLabel = (text: string) => (text.length > NOTE_LABEL_MAX ? `${text.slice(0, NOTE_LABEL_MAX).trimEnd()}…` : text)
 
+/** Una nuova task come la compila il pannello. */
 export interface NewTask {
   title: string
   categoryId: string | null
   due: DateKey | null
 }
 
+/** Dove va una nuova task: in un giorno o in "Più avanti". */
 export type Where = { day: DateKey } | 'later'
 
+/** Le categorie create al primo avvio, con il loro colore. */
 const DEFAULT_CATEGORIES: ReadonlyArray<[string, ColorIndex]> = [
   ['Studio', 1],
   ['Progetti', 2],
@@ -37,33 +50,37 @@ const DEFAULT_CATEGORIES: ReadonlyArray<[string, ColorIndex]> = [
 
 const COLOR_INDEXES: readonly ColorIndex[] = [1, 2, 3, 4, 5, 6, 7, 8]
 
+/** Vero se il record c'è e non è eliminato; per TypeScript esclude anche undefined. */
 const alive = <T extends { deletedAt: number | null }>(r: T | undefined): r is T => !!r && r.deletedAt === null
 
+/** Crea il repository su un database. `clock` dà l'ora attuale: nell'app è quella vera, nei test è fissa. */
 export function createRepo(db: SessionDb, clock: () => Date) {
   const now = () => clock().getTime()
+  /** I campi comuni di un record nuovo: id univoco, date, nessuna eliminazione. */
   const stamp = () => {
     const t = now()
     return { id: crypto.randomUUID(), createdAt: t, updatedAt: t, deletedAt: null }
   }
 
-  /** Position after the last open entry of a day. */
+  /** Il posto dopo l'ultima voce da fare di un giorno. */
   async function nextOpenPosition(date: DateKey): Promise<number> {
     const open = (await db.entries.where('date').equals(date).toArray()).filter(e => alive(e) && !e.done)
     return open.reduce((max, e) => Math.max(max, e.position), -1) + 1
   }
 
+  /** La task, se esiste e non è eliminata; altrimenti un errore. */
   async function liveTask(taskId: string): Promise<Task> {
     const task = await db.tasks.get(taskId)
     if (!alive(task)) throw new Error(`Task ${taskId} not found`)
     return task
   }
 
-  /** Open entries of a task from a day onwards: the copies a move or a delete takes away. */
+  /** Le voci da fare di una task da un giorno in poi: le copie che uno spostamento o un'eliminazione tolgono. */
   async function openEntriesFrom(taskId: string, fromDate: DateKey): Promise<Entry[]> {
     return (await db.entries.where('taskId').equals(taskId).toArray()).filter(e => alive(e) && !e.done && e.date >= fromDate)
   }
 
-  /** Undo puts back the rows exactly as they were before the action and removes the rows it created. */
+  /** L'Undo rimette le righe esattamente com'erano prima dell'azione e toglie quelle che l'azione ha creato. */
   function undoFor(before: { tasks?: Task[]; entries?: Entry[]; createdEntryIds?: string[] }): Undo {
     return async () => {
       await db.transaction('rw', db.tasks, db.entries, async () => {
@@ -74,7 +91,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     }
   }
 
-  /** Deleted tasks and notes, and whole days sent away by the archive auto-clean; most recent first. */
+  /** Il Cestino: task e note eliminate, e le giornate intere mandate via dalla pulizia automatica dell'Archivio; dalla più recente. */
   async function trash(): Promise<TrashItem[]> {
     const tasks: TrashItem[] = (await db.tasks.toArray())
       .filter(t => t.deletedAt !== null)
@@ -82,6 +99,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     const notes: TrashItem[] = (await db.notes.toArray())
       .filter(n => n.deletedAt !== null)
       .map(n => ({ kind: 'note', id: n.id, label: noteLabel(n.text), deletedAt: n.deletedAt as number }))
+    // Una giornata compare una volta sola, con l'eliminazione più recente tra le sue voci.
     const days = new Map<DateKey, number>()
     for (const e of await db.entries.toArray()) {
       if (e.trashedAsDay && e.deletedAt !== null) days.set(e.date, Math.max(days.get(e.date) ?? 0, e.deletedAt))
@@ -90,10 +108,12 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     return [...tasks, ...notes, ...dayItems].sort((a, b) => b.deletedAt - a.deletedAt)
   }
 
+  /** Le voci di una giornata finita nel Cestino come giornata intera. */
   async function trashedDayEntries(date: DateKey): Promise<Entry[]> {
     return (await db.entries.where('date').equals(date).toArray()).filter(e => e.trashedAsDay && e.deletedAt !== null)
   }
 
+  /** Elimina per sempre un elemento del Cestino: una task con tutte le sue voci, una nota, o le voci di una giornata. */
   async function deleteForever(item: TrashItem): Promise<void> {
     await db.transaction('rw', db.tasks, db.entries, db.notes, async () => {
       if (item.kind === 'task') {
@@ -108,8 +128,10 @@ export function createRepo(db: SessionDb, clock: () => Date) {
   }
 
   return {
+    /** Il giorno di oggi secondo l'orologio. */
     today: (): DateKey => todayKey(clock()),
 
+    /** Al primo avvio crea le categorie predefinite. Conta anche quelle eliminate: se l'utente le toglie tutte, non ricompaiono. */
     async ensureDefaults(): Promise<void> {
       await db.transaction('rw', db.categories, async () => {
         if ((await db.categories.count()) > 0) return
@@ -119,10 +141,12 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
+    /** Le categorie non eliminate, in ordine. */
     async categories(): Promise<Category[]> {
       return (await db.categories.orderBy('order').toArray()).filter(alive)
     },
 
+    /** Crea una task: in un giorno, in fondo alle da fare, oppure in "Più avanti". */
     async addTask(input: NewTask, where: Where): Promise<Task> {
       const task: Task = {
         ...stamp(),
@@ -140,20 +164,23 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return task
     },
 
+    /** La task, se esiste e non è eliminata. */
     async getTask(id: string): Promise<Task | undefined> {
       const task = await db.tasks.get(id)
       return alive(task) ? task : undefined
     },
 
+    /** Cambia titolo, categoria o scadenza di una task. */
     async updateTask(id: string, patch: Partial<Pick<Task, 'title' | 'categoryId' | 'due'>>): Promise<void> {
       await db.tasks.update(id, { ...patch, updatedAt: now() })
     },
 
-    /** Open entries by position, then done entries, most recently done first. */
+    /** Le voci di un giorno: prima le da fare, per posizione, poi le fatte, dalla spuntata più di recente. */
     async dayEntries(date: DateKey): Promise<EntryView[]> {
       const entries = (await db.entries.where('date').equals(date).toArray()).filter(alive)
       const tasks = new Map((await db.tasks.bulkGet(entries.map(e => e.taskId))).filter(alive).map(t => [t.id, t]))
       const categories = new Map((await db.categories.toArray()).filter(alive).map(c => [c.id, c]))
+      // Le task che hanno una voce anche in un giorno dopo: nei giorni passati la riga mostra "Riportata".
       const laterDays = (await db.entries.where('date').above(date).toArray()).filter(alive)
       const carried = new Set(laterDays.map(e => e.taskId))
       const views: EntryView[] = entries.flatMap(e => {
@@ -167,13 +194,15 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return [...open, ...done]
     },
 
+    /** Le task di "Più avanti", non eliminate. */
     async laterTasks(): Promise<Task[]> {
       return (await db.tasks.where('location').equals('later').toArray()).filter(alive)
     },
 
     /**
-     * Carries yesterday's open tasks into today, ahead of anything already added today.
-     * The "last day" is the latest recorded day before today, so a long absence lands straight on today.
+     * Il riporto: porta in oggi le task non fatte di ieri, prima di quelle già aggiunte oggi.
+     * L'"ultimo giorno" è il più recente registrato prima di oggi, così dopo una lunga assenza si arriva dritti a oggi.
+     * Gira una volta al giorno (lastRolloverDate) e restituisce quante voci ha creato.
      */
     async runRollover(): Promise<number> {
       const today = todayKey(clock())
@@ -191,6 +220,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
           const plan = planRollover(lastDayEntries, todayEntries, live)
           if (plan.length > 0) {
             const t = now()
+            // Le voci già in oggi scendono di plan.length posti; quelle riportate prendono i posti in cima.
             await db.entries.bulkPut(todayEntries.map(e => ({ ...e, position: e.position + plan.length, updatedAt: t })))
             await db.entries.bulkAdd(
               plan.map((p, position) => ({ ...stamp(), taskId: p.taskId, date: today, position, done: false, doneAt: null, since: p.since })),
@@ -204,8 +234,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     },
 
     /**
-     * Ticking moves the entry to the top of "Completate". Ticking on a past day also removes the copies
-     * carried into later days, because the task was in fact done that day. Unticking sends it to the end of the open list.
+     * Spuntare porta la voce in cima a "Completate". Spuntare in un giorno passato toglie anche le copie
+     * riportate nei giorni dopo, perché la task è stata fatta davvero quel giorno. Togliere la spunta la manda in fondo alle da fare.
      */
     async setDone(entryId: string, done: boolean): Promise<Undo> {
       return db.transaction('rw', db.entries, async () => {
@@ -226,7 +256,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** Moves an open entry to `toIndex` among the open entries of its day; positions become 0…n−1. */
+    /** Sposta una voce da fare al posto `toIndex` tra le da fare del suo giorno; le posizioni diventano 0…n−1. */
     async reorder(date: DateKey, entryId: string, toIndex: number): Promise<void> {
       await db.transaction('rw', db.entries, async () => {
         const open = (await db.entries.where('date').equals(date).toArray())
@@ -241,7 +271,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** The task leaves the day lists from `fromDate` on; done entries and earlier days stay as history. */
+    /** "Rimanda a Più avanti": la task lascia le liste dei giorni da `fromDate` in poi; le voci fatte e i giorni prima restano come storico. */
     async moveToLater(taskId: string, fromDate: DateKey): Promise<Undo> {
       return db.transaction('rw', db.tasks, db.entries, async () => {
         const task = await liveTask(taskId)
@@ -253,7 +283,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** The task joins today at the end of the open list, counting from today. */
+    /** "Porta in oggi": la task entra in oggi in fondo alle da fare, e il conto del riporto riparte da oggi. */
     async bringToday(taskId: string): Promise<Undo> {
       const today = todayKey(clock())
       return db.transaction('rw', db.tasks, db.entries, async () => {
@@ -266,7 +296,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** Soft delete: the task and its open entries from `fromDate` share one deletedAt, so the trash restores them together. */
+    /** Eliminazione morbida: la task e le sue voci da fare da `fromDate` in poi hanno lo stesso deletedAt, così il Cestino le ripristina insieme. `fromDate` è null quando si elimina da "Più avanti". */
     async deleteTask(taskId: string, fromDate: DateKey | null): Promise<Undo> {
       return db.transaction('rw', db.tasks, db.entries, async () => {
         const task = await liveTask(taskId)
@@ -278,7 +308,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** New categories take the first free colour, then cycle through the eight. */
+    /** Una nuova categoria prende il primo colore libero; quando sono tutti usati, gli otto colori ricominciano da capo. */
     async addCategory(name: string): Promise<Category> {
       return db.transaction('rw', db.categories, async () => {
         const cats = (await db.categories.toArray()).filter(alive)
@@ -300,7 +330,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       await db.categories.update(id, { colorIndex, updatedAt: now() })
     },
 
-    /** The category goes; its tasks stay, without a category. */
+    /** La categoria se ne va; le sue task restano, senza categoria. */
     async deleteCategory(id: string): Promise<void> {
       await db.transaction('rw', db.categories, db.tasks, async () => {
         const t = now()
@@ -310,7 +340,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** Days older than the three tabs that still have something to show, most recent first. */
+    /** I giorni più vecchi delle tre tab che hanno ancora qualcosa da mostrare, dal più recente. */
     async archiveDays(): Promise<DateKey[]> {
       const firstTab = addDays(todayKey(clock()), -2)
       const entries = (await db.entries.where('date').below(firstTab).toArray()).filter(alive)
@@ -318,7 +348,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return [...new Set(entries.filter(e => liveTasks.has(e.taskId)).map(e => e.date))].sort().reverse()
     },
 
-    /** The archive list in one read: each day older than the tabs, with how many tasks were done and not done. */
+    /** La lista dell'Archivio in una sola lettura: ogni giorno più vecchio delle tab, con quante task fatte e non fatte. */
     async archiveSummary(): Promise<Array<{ date: DateKey; done: number; open: number }>> {
       const firstTab = addDays(todayKey(clock()), -2)
       const entries = (await db.entries.where('date').below(firstTab).toArray()).filter(alive)
@@ -334,6 +364,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return [...days].sort(([a], [b]) => b.localeCompare(a)).map(([date, count]) => ({ date, ...count }))
     },
 
+    /** Le note non eliminate, dalla più recente. */
     async notes(): Promise<Note[]> {
       return (await db.notes.orderBy('createdAt').reverse().toArray()).filter(alive)
     },
@@ -348,6 +379,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       await db.notes.update(id, { text, updatedAt: now() })
     },
 
+    /** Manda la nota nel Cestino; l'Undo la rimette com'era. */
     async deleteNote(id: string): Promise<Undo> {
       const note = await db.notes.get(id)
       if (!alive(note)) throw new Error(`Note ${id} not found`)
@@ -360,6 +392,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
 
     trash,
 
+    /** Ripristina un elemento del Cestino. Per una task tornano anche le voci eliminate insieme a lei (stesso deletedAt); per una giornata, tutte le sue voci. */
     async restore(item: TrashItem): Promise<void> {
       await db.transaction('rw', db.tasks, db.entries, db.notes, async () => {
         const t = now()
@@ -378,17 +411,18 @@ export function createRepo(db: SessionDb, clock: () => Date) {
 
     deleteForever,
 
-    /** Removes for good what has been in the trash for more than 30 days, and the hidden leftovers of older actions. */
+    /** Elimina per sempre ciò che sta nel Cestino da più di 30 giorni, e gli avanzi nascosti delle azioni passate. Restituisce quanti elementi del Cestino ha eliminato. */
     async purgeTrash(): Promise<number> {
       const cutoff = now() - TRASH_DAYS * DAY_MS
       const expired = (await trash()).filter(i => i.deletedAt < cutoff)
       for (const item of expired) await deleteForever(item)
+      // Avanzi: voci eliminate che il Cestino non mostra, per esempio le copie tolte da una spunta o da "Rimanda a Più avanti".
       const leftovers = (await db.entries.toArray()).filter(e => e.deletedAt !== null && e.deletedAt < cutoff && !e.trashedAsDay)
       await db.entries.bulkDelete(leftovers.map(e => e.id))
       return expired.length
     },
 
-    /** With the option on, archived days older than 1, 3 or 12 months go to the trash as whole days. */
+    /** Con l'opzione accesa, le giornate archiviate più vecchie di 1, 3 o 12 mesi vanno nel Cestino come giornate intere. Restituisce quante sono. */
     async applyArchiveAutoClean(): Promise<number> {
       const mode = await db.settings.get('archiveAutoClean')
       const months = AUTO_CLEAN_MONTHS[(mode?.value as ArchiveAutoClean | undefined) ?? 'off']
@@ -402,7 +436,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** Everything, deleted records included, so a restore is exact. */
+    /** Tutti i dati per il backup, record eliminati compresi, così importandolo torna tutto esattamente com'era. */
     async exportData(): Promise<BackupData> {
       return {
         app: 'SessionTracker',
@@ -416,7 +450,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       }
     },
 
-    /** Replaces all data with the backup's, in one transaction: either everything changes or nothing does. */
+    /** Sostituisce tutti i dati con quelli del backup, in un'unica transazione: o cambia tutto o non cambia niente. */
     async importData(data: BackupData): Promise<void> {
       await db.transaction('rw', [db.categories, db.tasks, db.entries, db.notes, db.settings], async () => {
         await Promise.all([db.categories.clear(), db.tasks.clear(), db.entries.clear(), db.notes.clear(), db.settings.clear()])
@@ -428,10 +462,12 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
+    /** Segna l'ora dell'ultimo backup JSON, da cui nasce la scritta "Ultimo backup". */
     async markBackup(): Promise<void> {
       await db.settings.put({ key: 'lastBackupAt', value: now() })
     },
 
+    /** Legge un'impostazione; `fallback` se non è mai stata salvata. */
     async getSetting<T>(key: SettingKey, fallback: T): Promise<T> {
       const setting = await db.settings.get(key)
       return setting === undefined ? fallback : (setting.value as T)
@@ -443,4 +479,5 @@ export function createRepo(db: SessionDb, clock: () => Date) {
   }
 }
 
+/** Il tipo del repository, ricavato da ciò che createRepo restituisce. */
 export type Repo = ReturnType<typeof createRepo>

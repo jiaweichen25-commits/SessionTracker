@@ -1,0 +1,17 @@
+# tests/ui — test dell'interfaccia
+
+Montano l'app intera su un database finto, di solito con i dati di esempio del mockup, e la usano come una persona: toccano, scrivono, premono Indietro. Poi controllano testi e risultati. Le letture dal database sono asincrone, quindi i test aspettano il risultato con `vi.waitFor`.
+
+| File | Cosa controlla |
+|---|---|
+| `helpers.ts` | `mountApp` (monta l'app su un database nuovo), `pressBack` (Indietro sul web, cioè Esc), `settle` (una breve attesa). |
+| `app.test.ts` | Il titolo "Oggi" all'apertura. |
+| `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
+| `bootstrap.test.ts` | I passi dell'avvio in ordine e la richiesta di archiviazione persistente. |
+| `day.test.ts` | La giornata: tab, scorrimento, righe, spunta, giorni passati, stati vuoti, "Completate". |
+| `dayClock.test.ts` | Il cambio di giorno a mezzanotte, al ritorno nell'app e quando Android riprende l'app. |
+| `motion.test.ts` | Le animazioni spente con "riduci animazioni". |
+| `sheet.test.ts` | Il pannello della task, le chip e il selettore di data. |
+| `later.test.ts` | Più avanti. |
+| `notes-archive.test.ts` | Note e Archivio. |
+| `settings-export.test.ts` | Impostazioni, Cestino ed Esporta. |

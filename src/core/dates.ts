@@ -1,6 +1,13 @@
-/** A local calendar day, 'YYYY-MM-DD'. Never derived with toISOString(), which is UTC. */
+/**
+ * Le date dell'app e i loro testi in italiano: tab, titoli, scadenze, riporto, note, Archivio, backup.
+ * Un giorno è una DateKey 'YYYY-MM-DD' in ora locale.
+ * Lo usano il repository (db/repo.ts) e l'interfaccia.
+ */
+/** Un giorno del calendario locale, 'YYYY-MM-DD'. Mai ricavato con toISOString(), che è in UTC: dopo mezzanotte darebbe ancora il giorno prima. */
 export type DateKey = string
+/** Il tono di una scadenza: normale, vicina ('warn') o passata ('late'). */
 export type DueTone = 'normal' | 'warn' | 'late'
+/** Come mostrare una scadenza: testo, tono e nome dell'icona Material Symbols. */
 export interface DueInfo {
   text: string
   tone: DueTone
@@ -12,56 +19,65 @@ const WEEKDAY_LONG = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì
 const MONTH_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic']
 const MONTH_LONG = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
 const DAY_MS = 86_400_000
+// Soglie in giorni: scadenza vicina (tono 'warn'), pallino di "Più avanti", backup da rifare.
 const WARN_DAYS = 2
 const SOON_DAYS = 7
 const STALE_BACKUP_DAYS = 14
 
 const pad = (n: number) => String(n).padStart(2, '0')
+/** 'YYYY-MM-DD' → [anno, mese, giorno], con il mese da 1 a 12. */
 const parts = (k: DateKey) => k.split('-').map(Number) as [number, number, number]
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+/** Date → DateKey, con il giorno locale. */
 export function toKey(d: Date): DateKey {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
+/** DateKey → Date alla mezzanotte locale di quel giorno. */
 export function fromKey(k: DateKey): Date {
   const [y, m, d] = parts(k)
   return new Date(y, m - 1, d)
 }
 
+/** Il giorno n giorni dopo (prima, se n è negativo). */
 export function addDays(k: DateKey, n: number): DateKey {
   const [y, m, d] = parts(k)
   return toKey(new Date(y, m - 1, d + n))
 }
 
-/** b − a in whole days; computed on UTC midnights so a daylight-saving change never shifts the count. */
+/** b − a in giorni interi; calcolato sulle mezzanotti UTC, così il cambio dell'ora legale non sposta mai il conto. */
 export function daysBetween(a: DateKey, b: DateKey): number {
   const [ya, ma, da] = parts(a)
   const [yb, mb, db] = parts(b)
   return Math.round((Date.UTC(yb, mb - 1, db) - Date.UTC(ya, ma - 1, da)) / DAY_MS)
 }
 
+/** Il giorno di oggi; `now` arriva dall'orologio del repository. */
 export function todayKey(now: Date): DateKey {
   return toKey(now)
 }
 
+/** I giorni delle tre tab: l'altro ieri, ieri e oggi. */
 export function lastThreeDays(today: DateKey): [DateKey, DateKey, DateKey] {
   return [addDays(today, -2), addDays(today, -1), today]
 }
 
+/** Il testo di una tab: 'Oggi' oppure 'Lun 14'. */
 export function tabLabel(k: DateKey, today: DateKey): string {
   if (k === today) return 'Oggi'
   const d = fromKey(k)
   return `${capitalize(WEEKDAY_SHORT[d.getDay()])} ${d.getDate()}`
 }
 
+/** Il titolo di una giornata: 'Oggi' oppure 'Lunedì 14'. */
 export function dayTitle(k: DateKey, today: DateKey): string {
   if (k === today) return 'Oggi'
   const d = fromKey(k)
   return `${WEEKDAY_LONG[d.getDay()]} ${d.getDate()}`
 }
 
-/** 'lun 14' within six days of today, otherwise '3 mar'. */
+/** 'lun 14' entro sei giorni da oggi, prima o dopo; altrimenti '3 mar'. */
 export function shortDate(k: DateKey, today: DateKey): string {
   const d = fromKey(k)
   return Math.abs(daysBetween(today, k)) <= 6
@@ -69,6 +85,7 @@ export function shortDate(k: DateKey, today: DateKey): string {
     : `${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`
 }
 
+/** Testo, tono e icona della scadenza di una task ('Scade oggi', 'Entro lun 14'…); null se non ha scadenza. */
 export function dueInfo(due: DateKey | null, today: DateKey): DueInfo | null {
   if (!due) return null
   const n = daysBetween(today, due)
@@ -79,11 +96,12 @@ export function dueInfo(due: DateKey | null, today: DateKey): DueInfo | null {
   return n <= WARN_DAYS ? { text, tone: 'warn', icon: 'schedule' } : { text, tone: 'normal', icon: 'event' }
 }
 
-/** Within seven days or already overdue: drives the badge dot on the menu and on "Più avanti". */
+/** Scade entro sette giorni o è già scaduta: accende il pallino sul menù e su "Più avanti". */
 export function isSoon(due: DateKey | null, today: DateKey): boolean {
   return due !== null && daysBetween(today, due) <= SOON_DAYS
 }
 
+/** L'etichetta del riporto, 'Da ieri' o 'Da 3 giorni'; null nel giorno in cui la task è comparsa. */
 export function carriedLabel(since: DateKey, day: DateKey): string | null {
   const n = daysBetween(since, day)
   if (n <= 0) return null
@@ -96,7 +114,7 @@ export function longDate(k: DateKey): string {
   return `${WEEKDAY_LONG[d.getDay()].toLowerCase()} ${d.getDate()} ${MONTH_LONG[d.getMonth()]}`
 }
 
-/** 'Dicembre 2026'; `month` is 0-based, as in Date. */
+/** 'Dicembre 2026'; `month` parte da 0, come in Date. */
 export function monthTitle(year: number, month: number): string {
   return `${capitalize(MONTH_LONG[month])} ${year}`
 }
@@ -107,21 +125,21 @@ export function mediumDate(k: DateKey): string {
   return `${capitalize(WEEKDAY_SHORT[d.getDay()])} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`
 }
 
-/** A note's date, 'mer 9 dic'; with the year when it is not today's ('gio 20 nov 2025'). */
+/** La data di una nota, 'mer 9 dic'; con l'anno se non è quello di oggi ('gio 20 nov 2025'). */
 export function noteDate(at: number, today: DateKey): string {
   const d = new Date(at)
   const day = `${WEEKDAY_SHORT[d.getDay()]} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`
   return d.getFullYear() === parts(today)[0] ? day : `${day} ${d.getFullYear()}`
 }
 
-/** An archived day, 'Sabato 5 dicembre'; with the year when it is not today's. */
+/** Un giorno dell'Archivio, 'Sabato 5 dicembre'; con l'anno se non è quello di oggi. */
 export function archiveTitle(k: DateKey, today: DateKey): string {
   const d = fromKey(k)
   const day = `${WEEKDAY_LONG[d.getDay()]} ${d.getDate()} ${MONTH_LONG[d.getMonth()]}`
   return d.getFullYear() === parts(today)[0] ? day : `${day} ${d.getFullYear()}`
 }
 
-/** '9 dicembre 2026', the date of a backup file. */
+/** '9 dicembre 2026', la data di un file di backup. */
 export function fullDate(at: number): string {
   const d = new Date(at)
   return `${d.getDate()} ${MONTH_LONG[d.getMonth()]} ${d.getFullYear()}`
@@ -133,19 +151,22 @@ export function doneCount(done: number, open: number): string {
   return [done > 0 ? `${done} ${word(done)}` : '', open > 0 ? `${open} non ${word(open)}` : ''].filter(Boolean).join(', ')
 }
 
-/** The same day n months earlier, clamped to the end of a shorter month (31 March − 1 month = 28/29 February). */
+/** Lo stesso giorno n mesi prima, fermato alla fine di un mese più corto (31 marzo − 1 mese = 28/29 febbraio). */
 export function monthsBefore(k: DateKey, n: number): DateKey {
   const [y, m, d] = parts(k)
+  // Il giorno 0 di un mese è l'ultimo del mese prima: qui, l'ultimo giorno del mese di arrivo.
   const lastDay = new Date(y, m - n, 0).getDate()
   return toKey(new Date(y, m - 1 - n, Math.min(d, lastDay)))
 }
 
+/** Il primo lunedì dopo oggi; se oggi è lunedì, quello della settimana dopo. */
 export function nextMonday(today: DateKey): DateKey {
   let k = addDays(today, 1)
   while (fromKey(k).getDay() !== 1) k = addDays(k, 1)
   return k
 }
 
+/** La scritta "Ultimo backup" del menù e di Esporta; `stale` (da evidenziare) se non c'è o ha più di 14 giorni. */
 export function backupLabel(lastBackupAt: number | null, now: Date): { text: string; stale: boolean } {
   if (lastBackupAt === null) return { text: 'Nessun backup ancora', stale: true }
   const n = daysBetween(toKey(new Date(lastBackupAt)), toKey(now))

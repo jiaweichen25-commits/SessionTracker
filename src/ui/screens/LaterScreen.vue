@@ -1,3 +1,8 @@
+<!--
+  Schermata Più avanti: le task a lungo termine, divise per categoria, con la scadenza più vicina in alto e quelle senza scadenza in fondo.
+  Si apre dal menù laterale, voce "Più avanti".
+  "In oggi" porta una task nella giornata di oggi, un tocco sulla riga la modifica e il FAB ne crea una nuova qui.
+-->
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef } from 'vue'
 import { type DateKey, dueInfo } from '../../core/dates'
@@ -13,7 +18,8 @@ import { useSnackbar } from '../snackbar'
 import { useFlip } from '../useFlip'
 import { useLiveQuery } from '../useLiveQuery'
 
-/** "Più avanti": long-term tasks grouped by category, each with "In oggi" to bring it into today. */
+/** "Più avanti": task a lungo termine divise per categoria, ognuna con "In oggi" per portarla nella giornata di oggi. */
+// Prop: `today`, la data di oggi; serve per il testo e il colore delle scadenze ("Entro dom 13").
 const { today } = defineProps<{ today: DateKey }>()
 
 const repo = useRepo()
@@ -21,41 +27,49 @@ const layers = useLayers()
 const snackbar = useSnackbar()
 const sheet = useTaskSheet()
 
+// Le task di Più avanti e le categorie, lette insieme; null finché il database non risponde (intanto niente stato vuoto).
 const data = useLiveQuery(
   async () => ({ tasks: await repo.laterTasks(), categories: await repo.categories() }),
   null as { tasks: Task[]; categories: Category[] } | null,
 )
-/** Groups ready to draw: the header's dot colour and, for each row, its deadline text and tone. */
+/** Gruppi pronti da disegnare: il colore del pallino nell'intestazione e, per ogni riga, il testo e il tono della scadenza. */
 const groups = computed(() =>
   data.value
     ? groupLater(data.value.tasks, data.value.categories).map(g => ({
+        // 'none' è il gruppo finale "Senza categoria".
         key: g.category?.id ?? 'none',
         label: g.label,
         count: g.tasks.length,
         dotStyle: g.category ? { '--c': `var(--cat-${g.category.colorIndex})` } : undefined,
         rows: g.tasks.map(task => {
           const due = dueInfo(task.due, today)
+          // Il tono diventa una classe CSS solo se è 'warn' (entro 2 giorni) o 'late' (scaduta).
           return { task, due, tone: due && due.tone !== 'normal' ? due.tone : undefined }
         }),
       }))
     : null,
 )
+// Vero quando la lista è scorsa in giù: la barra in alto cambia sfondo (classe `scrolled`).
 const scrolled = shallowRef(false)
 const pane = useTemplateRef<HTMLElement>('pane')
+// Animazione delle righe (useFlip): quando i gruppi cambiano, le righe ([data-id]) scivolano al nuovo posto e quelle nuove compaiono con un lampo.
 useFlip(pane, groups)
 
 function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
+// "In oggi": la task va in fondo alle da fare di oggi; la snackbar "Portata in oggi" offre Annulla.
 async function bring(task: Task): Promise<void> {
   snackbar.show('Portata in oggi', await repo.bringToday(task.id))
 }
 
+// Un tocco sulla riga apre il pannello Modifica task.
 function edit(task: Task): void {
   sheet.open({ mode: 'edit', dest: 'later', date: today, taskId: task.id })
 }
 
+// Il FAB apre il pannello Nuova task in Più avanti.
 function add(): void {
   sheet.open({ mode: 'new', dest: 'later', date: today, taskId: null })
 }

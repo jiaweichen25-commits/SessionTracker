@@ -1,3 +1,8 @@
+<!--
+  Schermata Esporta: salva tutti i dati in PDF (da leggere), CSV (per Excel e Fogli Google) o JSON (il backup completo).
+  Si apre dal menù laterale, voce "Esporta".
+  Il file passa al menù Condividi di Android; sul web si scarica.
+-->
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import { backupLabel, type DateKey, fromKey } from '../../core/dates'
@@ -10,17 +15,21 @@ import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
 import { useLiveQuery } from '../useLiveQuery'
 
-/** PDF to read, CSV for spreadsheets, JSON for the full backup; the file goes to the share sheet. */
+/** PDF da leggere, CSV per i fogli di calcolo, JSON per il backup completo; il file va al menù Condividi. */
+// Prop: `today`, la data di oggi; entra nel nome dei file (sessiontracker-2026-12-09.pdf) e nella scritta "Ultimo backup".
 const { today } = defineProps<{ today: DateKey }>()
 
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
+// Quando è stato fatto l'ultimo backup JSON (in ms), o null se mai; si aggiorna da solo dopo markBackup().
 const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), null)
+// La scritta sotto "Backup completo" ("Ultimo backup: oggi") e se va evidenziata (stale: oltre 14 giorni, o nessun backup).
 const backup = computed(() => backupLabel(lastBackupAt.value, fromKey(today)))
-/** One export at a time: building a PDF takes a moment. */
+/** Un'esportazione alla volta: creare un PDF richiede qualche istante. */
 const busy = shallowRef(false)
 
+/** Legge tutti i dati, crea il file nel formato scelto e lo passa a saveAndShare; se qualcosa va storto, lo dice una snackbar. */
 async function run(kind: 'pdf' | 'csv' | 'json'): Promise<void> {
   if (busy.value) return
   busy.value = true
@@ -28,16 +37,16 @@ async function run(kind: 'pdf' | 'csv' | 'json'): Promise<void> {
     const data = await repo.exportData()
     const name = `sessiontracker-${today}.${kind}`
     if (kind === 'pdf') {
-      const { buildPdf } = await import('../../core/export/pdf') // jsPDF loads only when a PDF is asked for
+      const { buildPdf } = await import('../../core/export/pdf') // jsPDF si carica solo quando si chiede un PDF
       await saveAndShare(name, 'application/pdf', await buildPdf(data, today))
     } else if (kind === 'csv') {
       await saveAndShare(name, 'text/csv', toCsv(data, today))
     } else {
       await saveAndShare(name, 'application/json', toJson(data))
-      await repo.markBackup() // only once the file has really been handed over
+      await repo.markBackup() // solo dopo che il file è stato davvero consegnato
     }
   } catch (err) {
-    // closing the share sheet without choosing is not an error worth a message
+    // chiudere il menù Condividi senza scegliere non è un errore da segnalare
     if (!/cancel/i.test(String((err as Error)?.message ?? err))) snackbar.show('Esportazione non riuscita.')
   } finally {
     busy.value = false

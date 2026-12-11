@@ -1,8 +1,13 @@
+/**
+ * I tipi dei dati salvati: categorie, task, voci del giorno, note e impostazioni.
+ * Li usano il database (db/), l'export e l'interfaccia.
+ */
 import type { DateKey } from './dates'
 
+/** Uno degli otto colori delle categorie: --cat-1 … --cat-8 in styles/tokens.css. */
 export type ColorIndex = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
-/** Every record carries a local id and timestamps so a future sync can merge them; deletion is soft. */
+/** Ogni record ha un id locale e le date di creazione e modifica, così una futura sincronizzazione potrà unirli; l'eliminazione è morbida: si imposta deletedAt e la riga resta. */
 interface Stamped {
   id: string
   createdAt: number
@@ -10,12 +15,14 @@ interface Stamped {
   deletedAt: number | null
 }
 
+/** Una categoria (Studio, Progetti…): nome, colore e posto nell'elenco. */
 export interface Category extends Stamped {
   name: string
   colorIndex: ColorIndex
   order: number
 }
 
+/** Una task. `due` è la scadenza; `location` dice se sta nelle liste dei giorni ('day') o in "Più avanti" ('later'). */
 export interface Task extends Stamped {
   title: string
   categoryId: string | null
@@ -23,30 +30,37 @@ export interface Task extends Stamped {
   location: 'day' | 'later'
 }
 
-/** A task's presence in one day ("voce del giorno"). */
+/** La presenza di una task in un giorno ("voce del giorno"): posto nella lista, fatta o da fare. */
 export interface Entry extends Stamped {
   taskId: string
   date: DateKey
+  /** Il posto nella lista del giorno, 0 in cima; conta solo tra le voci da fare. */
   position: number
   done: boolean
+  /** Quando è stata spuntata: "Completate" mostra prima la più recente. */
   doneAt: number | null
-  /** The first day this task appeared in a day list; carried copies keep it. */
+  /** Il primo giorno in cui la task è comparsa in una lista; le copie del riporto lo conservano. */
   since: DateKey
-  /** Set when the archive auto-clean sent the whole day to the trash, so the trash can show and restore the day. */
+  /** Vero quando la pulizia automatica dell'Archivio ha mandato l'intera giornata nel Cestino, così il Cestino può mostrarla e ripristinarla come giornata. */
   trashedAsDay?: boolean
 }
 
+/** Una nota breve della schermata Note. */
 export interface Note extends Stamped {
   text: string
 }
 
+/** Le impostazioni salvate: giorno dell'ultimo riporto, ora dell'ultimo backup JSON, pulizia automatica dell'Archivio. */
 export type SettingKey = 'lastRolloverDate' | 'lastBackupAt' | 'archiveAutoClean'
 
+/** Una riga della tabella delle impostazioni. */
 export interface Setting {
   key: SettingKey
   value: unknown
 }
 
+/** Una voce del giorno pronta da mostrare, con la sua task e la categoria. `carriedForward`: la task ha una voce anche in un giorno successivo. */
 export type EntryView = Entry & { task: Task; category: Category | null; carriedForward: boolean }
 
+/** Annulla l'azione appena fatta; la chiama il pulsante "Annulla" della snackbar. */
 export type Undo = () => Promise<void>

@@ -1,15 +1,25 @@
+<!--
+  Il menù laterale: Giornata, Più avanti, Note, Archivio, Esporta (con la data dell'ultimo backup) e Impostazioni in basso.
+  Lo monta App.vue sul livello 'drawer'; la voce scelta torna ad App.vue, che apre la schermata.
+-->
 <script setup lang="ts">
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import type { Destination } from '../layers'
 
 const { open, current, soon, backup } = defineProps<{
+  /** Il menù è aperto. */
   open: boolean
+  /** La destinazione evidenziata come attuale. */
   current: Destination
+  /** Pallino rosso su Più avanti: una scadenza entro 7 giorni o già passata. */
   soon: boolean
+  /** La riga sotto Esporta ("Ultimo backup: …"); `stale` la colora quando il backup manca o è vecchio. */
   backup: { text: string; stale: boolean }
 }>()
+/** `go`: l'utente ha toccato una voce. */
 const emit = defineEmits<{ go: [dest: Destination] }>()
 
+/** Le voci principali; Esporta e Impostazioni sono a parte nel template, perché hanno un aspetto diverso. */
 const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
   { dest: 'day', icon: 'today', label: 'Giornata' },
   { dest: 'later', icon: 'event_upcoming', label: 'Più avanti' },
@@ -21,7 +31,7 @@ const mainItems = computed(() => MAIN.map(item => ({ ...item, active: current ==
 const exportActive = computed(() => current === 'export')
 const settingsActive = computed(() => current === 'settings')
 
-/* Focus moves into the menu when it opens and back to where it was when it closes. */
+/* Il fuoco entra nel menù quando si apre e torna dov'era quando si chiude. */
 const drawer = useTemplateRef<HTMLElement>('drawer')
 let returnFocus: HTMLElement | null = null
 watch(

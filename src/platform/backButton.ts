@@ -1,26 +1,33 @@
+/**
+ * Il tasto Indietro, su Android e nel browser: chiude il livello in cima (menù, pannello, dialog, schermata).
+ * Lo usano App.vue (onBack) e ui/layers.ts, che chiama pushBackEntry e popBackEntries quando apre e chiude un livello.
+ */
 import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 
 /**
- * "Back" closes the topmost layer. On Android it is the system back button; with nothing left to close the app
- * goes to the background. On the web it is Escape and the browser's Back: each open layer owns one history
- * entry (pushBackEntry), so the browser's Back lands on our popstate instead of leaving the page.
+ * "Indietro" chiude il livello in cima. Su Android è il tasto Indietro di sistema; quando non resta niente da chiudere
+ * l'app va in secondo piano. Nel browser sono Esc e l'Indietro del browser: ogni livello aperto ha una sua voce
+ * nella cronologia (pushBackEntry), così l'Indietro del browser arriva al nostro popstate invece di lasciare la pagina.
  */
 let handlers: Array<() => boolean> = []
+// Gli ascoltatori si collegano una volta sola, al primo onBack.
 let webListening = false
 let androidListening = false
-/** popstate events caused by our own history.go(), which must not close anything else. */
+/** Eventi popstate causati dal nostro history.go(), che non devono chiudere nient'altro. */
 let ownPops = 0
-/** True while a handler runs for the browser's Back, which has already removed one history entry. */
+/** Vero mentre un gestore risponde all'Indietro del browser, che ha già tolto una voce dalla cronologia. */
 let browserBackEntryGone = false
 
+/** Vero nell'app Android (Capacitor), falso nel browser. */
 const native = () => Capacitor.isNativePlatform()
 
-/** Asks the most recent handler first; true when one of them closed something. */
+/** Chiede prima al gestore più recente; true quando uno di loro ha chiuso qualcosa. */
 function runHandlers(): boolean {
   return [...handlers].reverse().some(h => h())
 }
 
+/** Collega Indietro ai gestori: su Android il tasto di sistema, nel browser Esc e popstate. */
 function listen(): void {
   if (native()) {
     if (androidListening) return
@@ -49,7 +56,7 @@ function listen(): void {
   })
 }
 
-/** Calls `handler` on Back. It returns true when it closed something. Returns the function that removes it. */
+/** Chiama `handler` a ogni Indietro; `handler` restituisce true se ha chiuso qualcosa. Restituisce la funzione che lo toglie. */
 export function onBack(handler: () => boolean): () => void {
   listen()
   handlers.push(handler)
@@ -58,13 +65,13 @@ export function onBack(handler: () => boolean): () => void {
   }
 }
 
-/** A layer opened: on the web it gets its own history entry. */
+/** Si è aperto un livello: nel browser riceve una sua voce nella cronologia. */
 export function pushBackEntry(): void {
   if (native()) return
   history.pushState({ sessiontrackerLayer: true }, '')
 }
 
-/** `n` layers closed: on the web their history entries go too, minus the one the browser's Back already took. */
+/** Si sono chiusi `n` livelli: nel browser se ne vanno anche le loro voci nella cronologia, meno quella già tolta dall'Indietro del browser. */
 export function popBackEntries(n: number): void {
   if (native()) return
   const steps = browserBackEntryGone ? n - 1 : n

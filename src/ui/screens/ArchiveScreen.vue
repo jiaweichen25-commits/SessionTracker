@@ -1,3 +1,8 @@
+<!--
+  Schermata Archivio: le giornate più vecchie di quelle nelle tre tab, ognuna con quante task sono state fatte e quante no.
+  Si apre dal menù laterale, voce "Archivio".
+  Un tocco su una giornata la apre sopra l'elenco, in sola lettura (componente ArchiveDay).
+-->
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import { archiveTitle, type DateKey, doneCount } from '../../core/dates'
@@ -8,22 +13,28 @@ import { useLayers } from '../layers'
 import { useRepo } from '../repo'
 import { useLiveQuery } from '../useLiveQuery'
 
-/** The days older than the three tabs, newest first; a tap opens one read-only, as a layer that Back closes. */
+/** Le giornate più vecchie delle tre tab, dalla più recente; un tocco ne apre una in sola lettura, come livello che Indietro chiude. */
+// Prop: `today`, la data di oggi; serve per i titoli delle righe (con l'anno solo se non è quello in corso).
 const { today } = defineProps<{ today: DateKey }>()
 
 const repo = useRepo()
 const layers = useLayers()
+// Per ogni giornata: data, task fatte e non fatte. Vale null finché il database non risponde, così lo stato vuoto non compare per sbaglio.
 const days = useLiveQuery(() => repo.archiveSummary(), null as Array<{ date: DateKey; done: number; open: number }> | null)
+// Le righe da disegnare: titolo ("Sabato 5 dicembre") e conteggio ("3 fatte, 1 non fatta").
 const rows = computed(() => days.value?.map(d => ({ date: d.date, title: archiveTitle(d.date, today), count: doneCount(d.done, d.open) })) ?? null)
-/** The day shown read-only; it stays set while its view slides away. */
+/** La giornata mostrata in sola lettura; resta impostata mentre la sua vista scivola via. */
 const openDate = shallowRef<DateKey | null>(null)
+// Vero con una giornata aperta: allora la barra e l'elenco sotto diventano inert (non rispondono né ai tocchi né al focus).
 const dayOpen = computed(() => layers.isOpen('archiveDay') && openDate.value !== null)
+// Vero quando l'elenco è scorso in giù: la barra in alto cambia sfondo (classe `scrolled`).
 const scrolled = shallowRef(false)
 
 function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
+/** Un tocco su una riga: ricorda la giornata e apre il livello 'archiveDay'. */
 function show(date: DateKey): void {
   openDate.value = date
   layers.open('archiveDay')

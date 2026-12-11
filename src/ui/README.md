@@ -1,0 +1,21 @@
+# src/ui — l'interfaccia
+
+L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle contengono i pezzi visibili; i file qui accanto sono la logica condivisa dell'interfaccia.
+
+| File o cartella | Cosa contiene |
+|---|---|
+| `screens/` | Le schermate intere: Giornata, Più avanti, Note, Archivio, Esporta, Impostazioni, Cestino. |
+| `components/` | I pezzi riusati dalle schermate: righe, liste, tab, menù, pannelli, dialog, snackbar. |
+| `bootstrap.ts` | I passi dell'avvio, uno dopo l'altro: categorie predefinite, pulizia del Cestino, pulizia dell'Archivio, riporto. |
+| `repo.ts` | Rende il repository del database disponibile a tutti i componenti (`useRepo()`). |
+| `layers.ts` | La pila dei livelli aperti (menù, pannello, dialog, schermate): Indietro chiude sempre quello in cima. |
+| `snackbar.ts` | Il messaggio in basso ("Task eliminata"), con "Annulla", che sparisce dopo 4,5 secondi. |
+| `sheets.ts` | Quale pannello dal basso è aperto: task, nota o categoria. |
+| `confirm.ts` | Le richieste di conferma (`await ask(...)`), mostrate dal dialog in `App.vue`. |
+| `useLiveQuery.ts` | Legge dal database e si aggiorna da solo quando i dati cambiano. |
+| `useDayClock.ts` | Il giorno di oggi: cambia a mezzanotte e quando riapri l'app, e fa partire il riporto. |
+| `useDaySwipe.ts` | Lo scorrimento di lato sulla giornata per cambiare giorno. |
+| `useFlip.ts` | L'animazione delle righe che scivolano al loro nuovo posto (tecnica FLIP). |
+| `motion.ts` | Le curve di animazione di DESIGN.md e `play()`, che non anima nulla se il telefono chiede di ridurre le animazioni. |
+
+Lo stato condiviso (livelli, snackbar, pannelli, conferme) vive in moduli unici per tutta l'app. Si legge in sola lettura e si cambia solo con le loro funzioni (`open`, `close`, `show`, `ask`…).

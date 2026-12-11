@@ -1,3 +1,7 @@
+<!--
+  Il pannello di una task: crearla o modificarla (titolo, categoria, scadenza), spostarla tra giornata e Più avanti, eliminarla.
+  Si apre da DayScreen e LaterScreen (useTaskSheet) e lo monta App.vue.
+-->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { type DateKey, dayTitle } from '../../core/dates'
@@ -11,7 +15,11 @@ import CategoryChips from './CategoryChips.vue'
 import DatePickerDialog from './DatePickerDialog.vue'
 import DueChips from './DueChips.vue'
 
-/** New task or edit, for a day or for "Più avanti". The app keeps it mounted while it slides away. */
+/**
+ * Task nuova o modifica, per un giorno o per "Più avanti". App.vue tiene montato il pannello mentre scende.
+ * `mode`, `dest`, `date`, `taskId`: la richiesta di apertura (vedi SheetRequest in sheets.ts); `today`: la data di oggi;
+ * `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo.
+ */
 const { mode, dest, date, taskId, today, open } = defineProps<{
   mode: 'new' | 'edit'
   dest: 'day' | 'later'
@@ -34,6 +42,7 @@ const categoryId = shallowRef<string | null>(null)
 const due = shallowRef<DateKey | null>(null)
 const titleInput = useTemplateRef<HTMLInputElement>('titleInput')
 
+/** "Nuova task", "Nuova task per martedì 8", "Nuova task in Più avanti" o "Modifica task". */
 const heading = computed(() => {
   if (mode === 'edit') return 'Modifica task'
   if (dest === 'later') return 'Nuova task in Più avanti'
@@ -41,7 +50,7 @@ const heading = computed(() => {
 })
 const canSave = computed(() => title.value.trim().length > 0)
 
-/** The date picker is this sheet's dialog only while this sheet opened it. */
+/** Il selettore di data è il dialog di questo pannello solo mentre l'ha aperto lui (il livello 'dialog' serve anche alla conferma). */
 const picking = shallowRef(false)
 const pickerOpen = computed(() => picking.value && layers.isOpen('dialog'))
 watch(pickerOpen, isOpen => {
@@ -52,6 +61,7 @@ function pickDate(): void {
   layers.open('dialog')
 }
 
+/* In modifica carica la task (se è sparita, il pannello si chiude); poi il fuoco va al titolo, quando il pannello è comparso. */
 onMounted(async () => {
   if (mode === 'edit' && taskId) {
     const task = await repo.getTask(taskId)
@@ -67,6 +77,7 @@ onMounted(async () => {
   setTimeout(() => titleInput.value?.focus({ preventScroll: true }), reducedMotion() ? 0 : 120)
 })
 
+/** Il pannello si chiude subito, poi si scrive; una task nuova va nel giorno del pannello o in Più avanti. */
 async function save(): Promise<void> {
   const t = title.value.trim()
   if (!t) return
@@ -76,7 +87,7 @@ async function save(): Promise<void> {
   else await repo.addTask(data, dest === 'later' ? 'later' : { day: date })
 }
 
-/** Actions on an existing task: each one closes the sheet and offers Annulla. */
+/** Azioni su una task esistente: ognuna chiude il pannello e offre Annulla. */
 async function act(kind: 'later' | 'today' | 'delete'): Promise<void> {
   if (!taskId) return
   emit('close')

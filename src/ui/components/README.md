@@ -1,0 +1,23 @@
+# src/ui/components — i pezzi dell'interfaccia
+
+I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con lo stile di `src/styles/base.css`.
+
+| Componente | Cosa fa |
+|---|---|
+| `TopBar.vue` | La barra in alto: pulsante del menù (con il pallino rosso) oppure freccia indietro, e il titolo. |
+| `NavDrawer.vue` | Il menù laterale: Giornata, Più avanti, Note, Archivio, Esporta (con la data dell'ultimo backup) e Impostazioni. |
+| `DayTabs.vue` | Le tre tab dei giorni con l'indicatore sotto quella scelta; si usano anche con le frecce della tastiera. |
+| `TaskList.vue` | La lista di una giornata: le task da fare (riordinabili tenendo premuto) e la sezione "Completate (N)". |
+| `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (categoria, scadenza, riporto). |
+| `EmptyState.vue` | Icona, titolo e testo quando una lista è vuota. |
+| `Fab.vue` | Il pulsante tondo "+" in basso a destra. |
+| `Snackbar.vue` | Il messaggio in basso con "Annulla". |
+| `BottomSheet.vue` | Il contenitore dei pannelli che salgono dal basso. |
+| `TaskSheet.vue` | Il pannello per creare o modificare una task, con Rimanda, Porta in oggi ed Elimina. |
+| `CategoryChips.vue` | Le chip della categoria nel pannello della task, con "Nuova" per crearne una al volo. |
+| `DueChips.vue` | Le chip della scadenza: Domani, il prossimo lunedì, Scegli data. |
+| `DatePickerDialog.vue` | Il calendario per scegliere la scadenza (settimana da lunedì, giorni passati disattivati). |
+| `NoteSheet.vue` | Il pannello per scrivere, modificare o eliminare una nota. |
+| `CategorySheet.vue` | Il pannello per rinominare una categoria, cambiarne il colore o eliminarla. |
+| `ConfirmDialog.vue` | La finestra di conferma per le azioni che non si possono annullare. |
+| `ArchiveDay.vue` | Una giornata dell'Archivio in sola lettura. |

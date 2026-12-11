@@ -1,3 +1,8 @@
+<!--
+  Il componente radice, montato da main.ts. Mostra la giornata e, sopra, le schermate aperte dal menù
+  (Più avanti, Note, Archivio, Esporta, Impostazioni, Cestino), poi snackbar, menù, pannelli e dialog di conferma.
+  Solo il livello in cima riceve l'input (gli altri sono inert) e Indietro chiude il livello in cima.
+-->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted } from 'vue'
 import { backupLabel, fromKey, isSoon } from './core/dates'
@@ -25,25 +30,33 @@ import { useLiveQuery } from './ui/useLiveQuery'
 
 const repo = useRepo()
 const layers = useLayers()
+// Nel template: con la snackbar visibile, .app prende la classe has-snack e il FAB sale (base.css).
 const snackbar = useSnackbar()
+// La richiesta del pannello aperto, che sia di una task, di una nota o di una categoria (vedi ui/sheets.ts).
 const sheetRequest = useTaskSheet().request
 const confirm = useConfirm()
+// Nel template Vue toglie il .value da solo soltanto ai ref di primo livello: per questo la domanda ha una sua copia qui.
 const question = computed(() => confirm.question.value)
 
+// Oggi, aggiornato a mezzanotte. Nel template è anche la :key di DayScreen: al cambio di giorno la giornata riparte da zero.
 const today = useDayClock()
+// Per il menù: il pallino delle scadenze vicine in "Più avanti" e la scritta dell'ultimo backup.
 const laterDues = useLiveQuery(async () => (await repo.laterTasks()).map(t => t.due), [] as Array<string | null>)
 const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), null)
 const soon = computed(() => laterDues.value.some(due => isSoon(due, today.value)))
+// fromKey(today) al posto di new Date(): così la scritta si aggiorna anche quando cambia il giorno.
 const backup = computed(() => backupLabel(lastBackupAt.value, fromKey(today.value)))
 
-/** The screen the menu shows as current: the topmost one opened from it, or the day. */
+/** La schermata che il menù segna come attuale: l'ultima aperta dal menù, oppure la giornata. */
 const current = computed<Destination>(() => [...layers.stack.value].reverse().find(isDestination) ?? 'day')
-/** The full screen on top: only that one takes input. */
+/** La schermata in cima: solo lei riceve l'input, le altre sono inert. */
 const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].reverse().find(isScreen) ?? 'day')
+// Il velo scuro sta sotto menù e pannello e un tocco chiude il livello in cima (i dialog hanno il loro velo).
+// Con un livello aperto sopra, le schermate sotto diventano inert.
 const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet'))
 const overlayOpen = computed(() => scrimShown.value || layers.isOpen('dialog'))
 
-/** Menu destinations replace each other: the menu closes and the new screen opens above the day. */
+/** Le destinazioni del menù si sostituiscono: il menù si chiude e la nuova schermata si apre sopra la giornata. Scegliere quella già aperta chiude solo il menù. */
 function go(dest: Destination): void {
   if (dest === current.value) {
     layers.close()
@@ -53,6 +66,8 @@ function go(dest: Destination): void {
   if (dest !== 'day') layers.open(dest)
 }
 
+// La richiesta divisa per tipo: ognuno ha il suo pannello, che resta montato mentre scivola via.
+// Nel template l'id della richiesta fa da :key, così ogni nuova apertura riparte da un modulo vuoto.
 const taskRequest = computed(() => {
   const r = sheetRequest.value
   return r?.kind === 'task' ? r : null
@@ -66,10 +81,12 @@ const categoryRequest = computed(() => {
   return r?.kind === 'category' ? r : null
 })
 
+/** Chiude il pannello solo se è ancora il livello in cima, per non chiudere per sbaglio il livello sotto. */
 function closeSheet(): void {
   if (layers.stack.value.at(-1) === 'sheet') layers.close()
 }
 
+// Indietro chiude il livello in cima; senza livelli aperti risponde false (su Android l'app va in secondo piano).
 let offBack: (() => void) | undefined
 onMounted(() => {
   offBack = onBack(() => {

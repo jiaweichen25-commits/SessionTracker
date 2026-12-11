@@ -1,3 +1,9 @@
+/**
+ * Schermata Giornata (Task 9 del piano; spec §7.1–7.3): tab degli ultimi tre giorni, cambio giorno con un tocco o scorrendo,
+ * righe con categoria, scadenze e riporto, spunta e sezione Completate, stati vuoti.
+ * Parte dai dati di esempio del mockup, con oggi mercoledì 9 dicembre 2026.
+ */
+
 import { enableAutoUnmount, flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import DayTabs from '../../src/ui/components/DayTabs.vue'
 import { useLayers } from '../../src/ui/layers'
@@ -5,21 +11,30 @@ import { useSnackbar } from '../../src/ui/snackbar'
 import { putEntry, putTask } from '../db/helpers'
 import { mountApp } from './helpers'
 
+// Dopo ogni test: smonta l'app e chiude livelli e snackbar, che restano condivisi da un test all'altro.
 enableAutoUnmount(afterEach)
 afterEach(() => {
   useLayers().closeAll()
   useSnackbar().hide()
 })
 
+// Le tab dei tre giorni.
 const tabs = (w: VueWrapper) => w.findAll('[role=tab]')
+// Il titolo nella barra in alto.
 const title = (w: VueWrapper) => w.get('h1').text()
+// Le righe della giornata: tutte, o solo le da fare ('open') o le Completate ('done').
 const rows = (w: VueWrapper, list?: 'open' | 'done') => w.findAll(list ? `.${list}-list .row` : '.row')
+// I titoli di quelle righe, in ordine.
 const titles = (w: VueWrapper, list?: 'open' | 'done') => rows(w, list).map(r => r.get('.headline').text())
+// La riga con quel titolo.
 const rowOf = (w: VueWrapper, text: string) => rows(w).find(r => r.get('.headline').text() === text) as DOMWrapper<HTMLElement>
+// Aspetta che il database risponda e compaia almeno una riga: vi.waitFor ripete il controllo finché passa.
 const loaded = (w: VueWrapper) => vi.waitFor(() => expect(rows(w).length).toBeGreaterThan(0))
 
+/** Simula un dito che scorre sulla lista: dx > 0 va a destra (giorno prima), dx < 0 a sinistra; dy è lo spostamento in verticale. */
 function swipe(w: VueWrapper, dx: number, dy = 4) {
   const el = w.get('.content').element
+  // Manda un evento pointer all'area che scorre, come farebbe il dito.
   const fire = (type: string, x: number, y: number) =>
     el.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, button: 0, bubbles: true }))
   fire('pointerdown', 200, 300)
@@ -45,12 +60,15 @@ test('tab degli ultimi tre giorni, Oggi selezionata; un tocco cambia giorno, tit
 test('scorrendo a destra si va al giorno prima; a sinistra da Oggi, o in verticale, non succede nulla', async () => {
   const { wrapper } = await mountApp()
   await loaded(wrapper)
+  // A sinistra da Oggi: non c'è un giorno dopo.
   swipe(wrapper, -120)
   await wrapper.vm.$nextTick()
   expect(title(wrapper)).toBe('Oggi')
+  // Più in verticale che in orizzontale: non conta come scorrimento laterale.
   swipe(wrapper, 60, 100)
   await wrapper.vm.$nextTick()
   expect(title(wrapper)).toBe('Oggi')
+  // A destra: il giorno prima.
   swipe(wrapper, 120)
   await wrapper.vm.$nextTick()
   expect(title(wrapper)).toBe('Martedì 8')
@@ -93,9 +111,11 @@ test('giorno passato: Riportata sulle da fare; spuntarla la toglie dai giorni do
   await tabs(wrapper)[1].trigger('click')
   const rel = rowOf(wrapper, 'Relazione di laboratorio')
   expect(rel.text()).toContain('Riportata')
+  // Nei giorni passati "Riportata" prende il posto di "Da ieri".
   expect(rel.text()).not.toContain('Da ')
   await rel.get('.check').trigger('click')
   await vi.waitFor(() => expect(wrapper.get('.snackbar').text()).toContain('Fatta martedì: tolta dai giorni dopo'))
+  // Torna a Oggi: la task non c'è più; Annulla la rimette in cima alle da fare.
   await tabs(wrapper)[2].trigger('click')
   await vi.waitFor(() => expect(titles(wrapper)).not.toContain('Relazione di laboratorio'))
   await wrapper.get('.snack-action').trigger('click')
@@ -103,6 +123,7 @@ test('giorno passato: Riportata sulle da fare; spuntarla la toglie dai giorni do
 })
 
 test('stati vuoti di oggi e dei giorni passati', async () => {
+  // Nessun dato di esempio: il database ha solo le categorie predefinite.
   const { wrapper } = await mountApp(async () => {})
   await vi.waitFor(() => expect(wrapper.find('.empty h2').exists()).toBe(true))
   expect(wrapper.get('.empty h2').text()).toBe('Niente da fare per oggi')
@@ -113,6 +134,7 @@ test('stati vuoti di oggi e dei giorni passati', async () => {
 })
 
 test('tutto fatto: il riquadro di oggi e quello dei giorni passati', async () => {
+  // Solo due task, entrambe fatte: una oggi (9 dicembre) e una ieri (8 dicembre).
   const { wrapper } = await mountApp(async db => {
     const a = await putTask(db, 'Fatta oggi')
     await putEntry(db, a, '2026-12-09', { done: true, doneAt: 1 })
@@ -126,6 +148,7 @@ test('tutto fatto: il riquadro di oggi e quello dei giorni passati', async () =>
 })
 
 test('all\'apertura l\'indicatore della tab è già al suo posto, senza scivolare', async () => {
+  // Solo la barra delle tab: al primo disegno l'indicatore non ha transizione, dopo il primo aggiornamento sì.
   const tabsBar = mount(DayTabs, { props: { labels: ['Lun 7', 'Mar 8', 'Oggi'], selected: 2, panelId: 'p' } })
   expect(tabsBar.get('.tab-ind').attributes('style')).toContain('transition: none')
   await flushPromises()

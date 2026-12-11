@@ -1,3 +1,7 @@
+<!--
+  La lista delle voci di una giornata: prima le task da fare, riordinabili con una pressione lunga, poi la sezione "Completate", che si può chiudere.
+  La usano DayScreen e, in sola lettura, ArchiveDay. Quando la lista cambia, le righe scivolano al loro posto (FLIP).
+-->
 <script setup lang="ts">
 import { computed, reactive, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
@@ -8,19 +12,26 @@ import { LONG_PRESS_MS } from '../useDaySwipe'
 import { useFlip } from '../useFlip'
 import TaskRow from './TaskRow.vue'
 
-/** `readonly`: an archived day — no ticking, editing or reordering. */
+/**
+ * `readonly`: un giorno archiviato, niente spunte, modifiche o riordino.
+ * `entries`: le voci del giorno, da fare e fatte (come le dà repo.dayEntries); `date`: il giorno mostrato; `today`: la data di oggi.
+ * Emette `toggle` (spunta o togli la spunta), `open` (apri la task per modificarla) e `reorder` (voce spostata in `toIndex` tra quelle da fare).
+ */
 const { entries, date, today, readonly = false } = defineProps<{ entries: EntryView[]; date: DateKey; today: DateKey; readonly?: boolean }>()
 const emit = defineEmits<{ toggle: [entry: EntryView]; open: [entry: EntryView]; reorder: [entryId: string, toIndex: number] }>()
 
-/** The open rows, a local copy so the drag library can reorder it at once; the database answer then confirms it. */
+/** Le righe da fare: una copia locale, così la libreria di trascinamento la riordina subito; poi la risposta del database la conferma. */
 const open = shallowRef<EntryView[]>([])
 const done = computed(() => entries.filter(e => e.done))
+/** Vero quando la sezione "Completate" è chiusa. */
 const collapsed = shallowRef(false)
 const doneId = useId()
+/** Il messaggio quando non resta niente da fare. */
 const allDoneText = computed(() => (date === today ? 'Hai finito tutto per oggi.' : 'Tutto fatto in questa giornata.'))
-/** Rows ticked a moment ago: the box fills and the title strikes through before the row moves to "Completate". */
+/** Righe spuntate un attimo fa: la casella si riempie e il titolo si barra prima che la riga passi in "Completate". */
 const completing = reactive(new Set<string>())
 
+/* A ogni lista nuova dal database si rifà la copia delle righe da fare; le righe spuntate già passate in "Completate" escono da `completing`. */
 watch(
   () => entries,
   list => {
@@ -30,6 +41,7 @@ watch(
   { immediate: true },
 )
 
+/** Togliere la spunta è immediato; spuntare aspetta 240 ms, il tempo dell'animazione. Un secondo tocco nel frattempo non fa nulla. */
 function tick(entry: EntryView): void {
   if (entry.done) {
     emit('toggle', entry)
@@ -40,18 +52,25 @@ function tick(entry: EntryView): void {
   setTimeout(() => emit('toggle', entry), reducedMotion() ? 0 : 240)
 }
 
-/** A short buzz when a row lifts for reordering, where the phone supports it. */
+/*
+ * Il trascinamento (VueDraggable nel template): la riga si solleva dopo LONG_PRESS_MS; se prima il dito si sposta di più
+ * di 8 px, è uno scorrimento e non un riordino. La casella (.check) non avvia il trascinamento ma resta toccabile.
+ * Con force-fallback la riga sollevata la disegna la libreria, con la classe "lifted"; "row-ghost" nasconde il posto che lascia.
+ */
+/** Una breve vibrazione quando una riga si solleva per il riordino, dove il telefono la supporta. */
 function lifted(): void {
   navigator.vibrate?.(12)
 }
 
+/** Fine di un trascinamento: comunica la nuova posizione della voce tra quelle da fare. */
 function onUpdate(e: { item: HTMLElement; newDraggableIndex?: number }): void {
   const id = e.item.dataset.id
   if (id && e.newDraggableIndex !== undefined) emit('reorder', id, e.newDraggableIndex)
 }
 
-/* Rows slide to their new place and new rows fade in; not on a change of day, which has its own motion. */
+/* Le righe scivolano al nuovo posto e quelle nuove compaiono; non quando cambia il giorno, che ha il suo movimento. */
 const root = useTemplateRef<HTMLElement>('root')
+// Il giorno mostrato al cambiamento precedente: se è diverso da `date`, il cambiamento è un cambio di giorno.
 let shownDate = date
 useFlip(root, () => entries, {
   enabled: () => {

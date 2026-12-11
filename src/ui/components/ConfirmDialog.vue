@@ -1,19 +1,30 @@
+<!--
+  Il dialog di conferma (Material 3), sopra uno scrim: la domanda, "Annulla" e il pulsante dell'azione.
+  Lo monta App.vue quando useConfirm().ask() fa una domanda; la risposta torna a confirm.ts.
+  Lo scrim usa la classe dp-scrim, nata per il selettore di data, perché deve stare sopra il pannello.
+-->
 <script setup lang="ts">
 import { nextTick, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 
-/** An M3 dialog asking to confirm an action that cannot be taken back (or replaces data). */
+/**
+ * Un dialog M3 che chiede di confermare un'azione che non si può annullare (o che sostituisce i dati).
+ * `text`: la domanda; `confirmLabel`: il testo del pulsante che conferma (es. "Elimina"); `open`: livello 'dialog' aperto.
+ * Emette `answer`: true se si conferma, false con "Annulla" o con un tocco sullo scrim.
+ */
 const { text, confirmLabel, open } = defineProps<{ text: string; confirmLabel: string; open: boolean }>()
 const emit = defineEmits<{ answer: [ok: boolean] }>()
 
 const textId = useId()
 const dialog = useTemplateRef<HTMLElement>('dialog')
-/** False on the first frame, so the dialog animates in from its closed state. */
+/** Falso al primo frame, così il dialog entra animato dal suo stato chiuso. */
 const shown = shallowRef(false)
 
 onMounted(async () => {
+  // Leggere una misura fissa lo stato chiuso prima che parta l'animazione di entrata.
   void dialog.value?.offsetWidth
   shown.value = true
   await nextTick()
+  // Il fuoco va al dialog, così tastiera e screen reader partono da lì.
   dialog.value?.focus({ preventScroll: true })
 })
 </script>

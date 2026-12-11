@@ -1,0 +1,20 @@
+# mockup — il mockup approvato
+
+| File | Cosa contiene |
+|---|---|
+| `index.html` | Il mockup cliccabile della Giornata, di Più avanti, del menù, del pannello della task e del selettore di data, con dati d'esempio inventati. È il riferimento per aspetto, testi e comportamento: l'app ne riprende markup, CSS e testi. Non fa parte dell'app. |
+
+Per aprirlo basta un server statico sulla cartella, per esempio la configurazione "mockup" in `.claude/launch.json` (porta 8765).
+
+Alcuni parametri nell'indirizzo preparano uno stato preciso:
+
+- `tema=scuro`;
+- `stato=vuoto` o `stato=primo-avvio`;
+- `giorno=0|1|2`;
+- `vista=piu-avanti`;
+- `menu=1`;
+- `pannello=nuova|modifica`;
+- `data=1`;
+- `statico` (senza animazioni).
+
+Il mockup carica font e icone da Google Fonts. L'app invece li include, senza nessuna chiamata di rete.

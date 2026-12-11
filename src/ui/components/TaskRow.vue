@@ -1,9 +1,18 @@
+<!--
+  Una riga della lista di una giornata: la casella per spuntare, il titolo e la riga di supporto (categoria, scadenza, riporto).
+  La usa TaskList. Un tocco sulla casella spunta la task, un tocco sul resto della riga la apre.
+-->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { carriedLabel, type DateKey, dueInfo } from '../../core/dates'
 import type { EntryView } from '../../core/model'
 
-/** `readonly`: an archived day, where nothing can be ticked or edited. */
+/**
+ * `readonly`: un giorno archiviato, dove non si può spuntare né modificare niente.
+ * `entry`: la voce del giorno, con la sua task e la categoria; `today`: la data di oggi, per i testi di scadenza e riporto;
+ * `completing`: spuntata un attimo fa, si mostra già fatta durante l'animazione.
+ * Emette `toggle` al tocco sulla casella e `open` al tocco sulla riga.
+ */
 const { entry, today, completing = false, readonly = false } = defineProps<{
   entry: EntryView
   today: DateKey
@@ -13,21 +22,24 @@ const { entry, today, completing = false, readonly = false } = defineProps<{
 const emit = defineEmits<{ toggle: []; open: [] }>()
 
 const checked = computed(() => entry.done || completing)
+/** Il nome della casella per lo screen reader: cosa farà il tocco, e su quale task. */
 const checkLabel = computed(() => `${checked.value ? 'Segna da fare' : 'Segna come fatta'}: ${entry.task.title}`)
 const rowClass = computed(() => ({ 'done-row': entry.done, completing }))
 
-/** The supporting line: category, deadline and carry-over; a done task keeps only its category. */
+/** La riga di supporto: categoria, scadenza e riporto; una task fatta tiene solo la categoria. */
 const bits = computed(() => {
   const out: Array<{ key: string; text: string; dotStyle?: Record<string, string>; icon?: string; tone?: string }> = []
   if (entry.category) out.push({ key: 'cat', text: entry.category.name, dotStyle: { '--c': `var(--cat-${entry.category.colorIndex})` } })
   if (entry.done) return out
   const due = dueInfo(entry.task.due, today)
   if (due) out.push({ key: 'due', text: due.text, icon: due.icon, tone: due.tone === 'normal' ? undefined : due.tone })
+  // Nei giorni passati, una task già portata avanti dice "Riportata"; altrimenti, se viene da giorni prima, "Da ieri" o "Da N giorni".
   const carried = entry.date < today && entry.carriedForward ? 'Riportata' : carriedLabel(entry.since, entry.date)
   if (carried) out.push({ key: 'carried', text: carried })
   return out
 })
 
+/** Nel giorno archiviato la riga non si apre (e nel template non è nemmeno un pulsante). */
 function open(): void {
   if (!readonly) emit('open')
 }

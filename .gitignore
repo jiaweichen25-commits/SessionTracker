@@ -1,3 +1,5 @@
+# I file che git non deve salvare: le librerie installate (node_modules), la build (dist),
+# gli appunti e i log del lavoro con superpowers (.superpowers) e i file di log.
 node_modules/
 dist/
 .superpowers/

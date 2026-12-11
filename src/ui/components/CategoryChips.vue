@@ -1,22 +1,35 @@
+<!--
+  La scelta della categoria nel pannello della task: un chip per categoria, più "Nuova" per crearne una al volo.
+  La usa TaskSheet, con v-model sull'id della categoria.
+-->
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef } from 'vue'
 import type { Category } from '../../core/model'
 import { useRepo } from '../repo'
 import { useLiveQuery } from '../useLiveQuery'
 
-/** The category of a task: one chip per category (a second tap clears it) and "Nuova" to add one on the spot. */
+/**
+ * La categoria di una task: un chip per categoria (un secondo tocco la toglie) e "Nuova" per aggiungerne una sul momento.
+ * v-model: l'id della categoria scelta, o null; `labelledby`: id dell'etichetta "Categoria" che dà il nome al gruppo.
+ */
 const model = defineModel<string | null>({ required: true })
 const { labelledby } = defineProps<{ labelledby: string }>()
 
 const repo = useRepo()
 const categories = useLiveQuery(() => repo.categories(), [] as Category[])
+/** I chip pronti da disegnare: nome, se è scelto e il colore del pallino. */
 const chips = computed(() =>
   categories.value.map(c => ({ id: c.id, name: c.name, pressed: model.value === c.id, dotStyle: { '--c': `var(--cat-${c.colorIndex})` } })),
 )
+/**
+ * Vero mentre si scrive il nome di una categoria nuova: il campo prende il posto di "Nuova".
+ * Invio aggiunge; Esc chiude solo il campo, perché il tasto si ferma lì e non arriva a Indietro (che chiuderebbe il pannello).
+ */
 const adding = shallowRef(false)
 const name = shallowRef('')
 const nameInput = useTemplateRef<HTMLInputElement>('nameInput')
 
+/** Mostra il campo del nome e ci porta il fuoco, appena è nella pagina. */
 async function startAdding(): Promise<void> {
   name.value = ''
   adding.value = true
@@ -24,6 +37,7 @@ async function startAdding(): Promise<void> {
   nameInput.value?.focus()
 }
 
+/** Crea la categoria e la sceglie subito (resta anche se poi il pannello si chiude con Annulla); con il nome vuoto chiude solo il campo. */
 async function add(): Promise<void> {
   const n = name.value.trim()
   adding.value = false
@@ -31,6 +45,7 @@ async function add(): Promise<void> {
   model.value = (await repo.addCategory(n)).id
 }
 
+/** Un tocco sceglie la categoria, un secondo tocco la toglie. */
 function toggle(id: string): void {
   model.value = model.value === id ? null : id
 }

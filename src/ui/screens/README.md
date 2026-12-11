@@ -1,0 +1,13 @@
+# src/ui/screens — le schermate
+
+Le schermate intere dell'app. La Giornata è sempre sotto. Le altre si aprono sopra di lei come "livelli" (vedi `src/ui/layers.ts`), entrano da destra e si chiudono con la freccia o con Indietro.
+
+| Schermata | Cosa mostra | Come ci arrivi |
+|---|---|---|
+| `DayScreen.vue` | La giornata: tre tab (ultimi tre giorni), la lista delle task, il FAB per aggiungerne. Si cambia giorno toccando le tab o scorrendo di lato. | È la schermata principale. |
+| `LaterScreen.vue` | Più avanti: task a lungo termine divise per categoria, ognuna con il pulsante "In oggi". | Menù → Più avanti. |
+| `NotesScreen.vue` | Le note, dalla più recente, ognuna con la sua data. | Menù → Note. |
+| `ArchiveScreen.vue` | Le giornate più vecchie delle tab, con quante task erano fatte; toccandone una si apre in sola lettura. | Menù → Archivio. |
+| `ExportScreen.vue` | Export in PDF, CSV o backup JSON, da condividere o salvare. | Menù → Esporta. |
+| `SettingsScreen.vue` | Categorie, Cestino, import di un backup, pulizia automatica dell'Archivio, versione dell'app. | Menù → Impostazioni. |
+| `TrashScreen.vue` | Gli elementi eliminati, da ripristinare o eliminare per sempre. | Impostazioni → Apri il Cestino. |
