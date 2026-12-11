@@ -144,8 +144,42 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .supporting{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;margin-top:2px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
 .meta{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .meta .ms{font-size:16px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--outline));flex:none}
-.meta .dot{margin-right:2px}
+/* Il segno della categoria: forma piena da 16px nel colore della categoria (stella, cerchio, quadrato, triangolo, esagono) */
+.mark{font-size:16px;line-height:1;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20}
+.meta .mark{margin-right:2px}
+/* L'icona di Più avanti: il cerchio con la spunta e una piccola freccia in basso a destra */
+.later-icon{position:relative;display:inline-block;width:24px;height:24px;flex:none;line-height:1}
+.later-icon>.ms{display:block}
+.later-icon .arrow{position:absolute;right:-5px;bottom:-4px;font-size:15px;padding:1px;border-radius:50%;background:var(--later-icon-bg,var(--surface));font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
+.drawer,.sheet{--later-icon-bg:var(--surface-c-low)}
+.nav-item.active{--later-icon-bg:var(--secondary-container)}
+.empty .later-icon{width:40px;height:40px}.empty .later-icon>.ms{font-size:40px}.empty .later-icon .arrow{font-size:24px;right:-8px;bottom:-6px}
+/* Chip di categoria: la pressione lunga apre la modifica; sotto, la riga di aiuto */
+.cat-chip{-webkit-touch-callout:none;user-select:none}
+.chips-hint{margin:-12px 12px 16px;font:400 12px/16px Roboto;color:var(--on-surface-variant)}
+/* Pannello della categoria: colori e forme */
+.swatches,.shapes{display:flex;flex-wrap:wrap;gap:4px;margin:0 4px 20px}
+.swatch{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.swatch::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--c)}
+.swatch::after{content:"";position:absolute;inset:1px;border-radius:50%;border:2px solid transparent}
+.swatch[aria-checked=true]::after{border-color:var(--c)}
+.swatch .ms{position:relative;font-size:20px;color:var(--surface);opacity:0}
+.swatch[aria-checked=true] .ms{opacity:1}
+.shape{width:48px;height:48px;border-radius:24px;display:grid;place-items:center}
+.shape .ms{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.shape[aria-checked=true]{background:var(--secondary-container)}
+/* Pannello della nota: l'interruttore «Riservata» (la riga intera è il pulsante) e il messaggio sotto il titolo */
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;padding:0 4px;margin-bottom:8px;font:400 16px/24px Roboto;color:var(--on-surface);text-align:left}
+.switch{position:relative;width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--surface-c-highest);flex:none}
+.switch .thumb{position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:50%;background:var(--outline);transform:translateY(-50%)}
+.switch-row[aria-checked=true] .switch{background:var(--primary);border-color:var(--primary)}
+.switch-row[aria-checked=true] .thumb{left:22px;width:24px;height:24px;background:var(--on-primary)}
+.field-help{margin:-12px 16px 16px;font:400 12px/16px Roboto;color:var(--error)}
+/* Schermata Note: il filtro che scorre di lato e l'inizio del testo sotto il titolo */
+.chips.filter{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:8px 16px;scrollbar-width:none}
+.chips.filter .chip{flex:none}
+.note-row .row-main{padding-left:16px}
+.preview{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
 .warn{color:var(--warn)}
 .late{color:var(--error)}
 .carried{color:var(--primary)}
@@ -212,6 +246,11 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .field>span{position:absolute;left:12px;top:16px;padding:0 4px;font:400 16px/24px Roboto;color:var(--on-surface-variant);background:var(--surface-c-low);pointer-events:none;transform-origin:left top;transition:transform .15s var(--ease-std),color .15s}
 .field input:focus+span,.field input:not(:placeholder-shown)+span{transform:translateY(-24px) scale(.75)}
 .field input:focus+span{color:var(--primary)}
+.field textarea{display:block;width:100%;min-height:120px;padding:15px 16px;border:1px solid var(--outline);border-radius:4px;background:transparent;color:var(--on-surface);font:400 16px/24px Roboto;outline:0;resize:none}
+.field textarea:hover{border-color:var(--on-surface)}
+.field textarea:focus{border:2px solid var(--primary);padding:14px 15px}
+.field textarea:focus+span,.field textarea:not(:placeholder-shown)+span{transform:translateY(-24px) scale(.75)}
+.field textarea:focus+span{color:var(--primary)}
 .label{margin:0 8px 8px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 8px 20px}
 .chip{position:relative;height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--outline);border-radius:8px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
@@ -223,8 +262,6 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .chip[aria-pressed=true] .chk{display:inline-block}
 .chip.assist{padding-left:8px;color:var(--on-surface)}
 .chip.assist .ms{color:var(--primary)}
-.newcat{display:inline-flex;align-items:center;gap:4px}
-.newcat input{width:180px;height:32px;padding:0 12px;border:2px solid var(--primary);border-radius:8px;background:transparent;color:var(--on-surface);font:400 14px/20px Roboto;outline:0}
 .sheet-acts{margin:0 0 8px;border-top:1px solid var(--outline-variant);padding-top:8px}
 .sheet-acts:empty{display:none}
 .act{position:relative;display:flex;align-items:center;gap:16px;width:100%;height:56px;padding:0 16px;border-radius:12px;font:400 16px/24px Roboto;color:var(--on-surface)}
@@ -293,6 +330,14 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
           <div class="content" id="laterContent"><div class="pane" id="laterPane"></div></div>
           <button class="fab" id="fabLater" aria-label="Nuova task in Più avanti"><span class="ms" aria-hidden="true">add</span></button>
         </section>
+        <section class="screen" id="screenNotes" aria-label="Note" hidden>
+          <header class="topbar">
+            <button class="icon-btn" id="notesBack" aria-label="Indietro"><span class="ms" aria-hidden="true">arrow_back</span></button>
+            <h1 class="title">Note</h1>
+          </header>
+          <div class="content" id="notesContent"><div class="chips filter" id="noteFilter" role="group" aria-label="Filtra per categoria"></div><div class="pane" id="notesPane"></div></div>
+          <button class="fab" id="fabNote" aria-label="Nuova nota"><span class="ms" aria-hidden="true">add</span></button>
+        </section>
       </div>
       <div class="navbar" aria-hidden="true"><span></span></div>
 
@@ -300,8 +345,8 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
       <div class="scrim" id="scrim"></div>
       <nav class="drawer" id="drawer" aria-label="Menù" tabindex="-1" inert>
         <div class="drawer-head">SessionTracker</div>
-        <button class="nav-item" data-dest="day"><span class="ms" aria-hidden="true">today</span>Giornata</button>
-        <button class="nav-item" data-dest="later"><span class="ms" aria-hidden="true">event_upcoming</span>Più avanti<span class="badge-dot" hidden></span></button>
+        <button class="nav-item" data-dest="day"><span class="ms" aria-hidden="true">task_alt</span>Giornata</button>
+        <button class="nav-item" data-dest="later"><span class="later-icon" aria-hidden="true"><span class="ms">task_alt</span><span class="ms arrow">arrow_forward</span></span>Più avanti<span class="badge-dot" hidden></span></button>
         <button class="nav-item" data-dest="notes"><span class="ms" aria-hidden="true">sticky_note_2</span>Note</button>
         <button class="nav-item" data-dest="archive"><span class="ms" aria-hidden="true">inventory_2</span>Archivio</button>
         <div class="divider" role="separator"></div>
@@ -319,6 +364,28 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
         <div class="chips" id="dueChips" role="group" aria-labelledby="dueLbl"></div>
         <div class="sheet-acts" id="sheetActs"></div>
         <div class="sheet-foot"><button class="btn text" id="sheetCancel">Annulla</button><button class="btn filled" id="sheetSave" disabled>Salva</button></div>
+      </section>
+      <section class="sheet" id="noteSheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle" inert>
+        <div class="handle" aria-hidden="true"></div>
+        <h2 id="noteTitle">Nuova nota</h2>
+        <label class="field"><input id="nTitle" placeholder=" " autocomplete="off" maxlength="80"><span>Titolo</span></label>
+        <p class="field-help" id="nHelp" hidden>Serve un titolo per le note riservate</p>
+        <label class="field"><textarea id="nText" placeholder=" " rows="4" maxlength="2000"></textarea><span>Nota</span></label>
+        <div class="label" id="nCatLbl">Categoria</div>
+        <div class="chips" id="noteChips" role="group" aria-labelledby="nCatLbl"></div>
+        <button class="switch-row" id="nReserved" role="switch" aria-checked="false">Riservata<span class="switch" aria-hidden="true"><span class="thumb"></span></span></button>
+        <div class="sheet-foot"><button class="btn text" id="noteCancel">Annulla</button><button class="btn filled" id="noteSave" disabled>Salva</button></div>
+      </section>
+      <section class="sheet" id="catSheet" role="dialog" aria-modal="true" aria-labelledby="catTitle" inert>
+        <div class="handle" aria-hidden="true"></div>
+        <h2 id="catTitle">Nuova categoria</h2>
+        <label class="field"><input id="cName" placeholder=" " autocomplete="off" maxlength="24"><span>Nome</span></label>
+        <div class="label" id="cColLbl">Colore</div>
+        <div class="swatches" id="cColors" role="radiogroup" aria-labelledby="cColLbl"></div>
+        <div class="label" id="cShpLbl">Forma</div>
+        <div class="shapes" id="cShapes" role="radiogroup" aria-labelledby="cShpLbl"></div>
+        <div class="sheet-acts" id="cActs"></div>
+        <div class="sheet-foot"><button class="btn text" id="catCancel">Annulla</button><button class="btn filled" id="catSave" disabled>Salva</button></div>
       </section>
       <div class="scrim dp-scrim" id="dpScrim"></div>
       <section class="dp" id="dp" role="dialog" aria-modal="true" aria-labelledby="dpSup" tabindex="-1" inert>
@@ -382,7 +449,20 @@ function dueInfo(k, warnDays) {
   return n <= warnDays ? { text: 'Entro ' + shortDate(k), cls: 'warn', icon: 'schedule' } : { text: 'Entro ' + shortDate(k), cls: '', icon: 'event' };
 }
 
-const baseCats = () => [{ id: 'studio', name: 'Studio', c: 1 }, { id: 'progetti', name: 'Progetti', c: 2 }, { id: 'distrazioni', name: 'Distrazioni', c: 3 }];
+const baseCats = () => [{ id: 'studio', name: 'Studio', c: 1, s: 'star' }, { id: 'progetti', name: 'Progetti', c: 2, s: 'star' }, { id: 'distrazioni', name: 'Distrazioni', c: 3, s: 'star' }];
+/* Le forme del segno di una categoria: glifo Material Symbols e nome letto a voce */
+const SHAPES = [['star', 'star', 'Stella'], ['circle', 'circle', 'Cerchio'], ['square', 'square', 'Quadrato'], ['triangle', 'change_history', 'Triangolo'], ['hexagon', 'hexagon', 'Esagono']];
+const glyph = s => (SHAPES.find(x => x[0] === s) || SHAPES[0])[1];
+const markHTML = cat => `<span class="ms mark" aria-hidden="true" style="color:var(--cat-${cat.c})">${glyph(cat.s)}</span>`;
+const COLORS = ['Verde', 'Blu', 'Arancione', 'Verde acqua', 'Rosa', 'Ocra', 'Indaco', 'Marrone'];
+const seedNotes = () => ({
+  noteCats: [{ id: 'pensieri', name: 'Pensieri', c: 5, s: 'star' }, { id: 'password', name: 'Password', c: 7, s: 'square' }, { id: 'idee', name: 'Idee', c: 4, s: 'circle' }],
+  notes: [
+    { id: 'n1', title: 'Idea per la tesina', text: 'Partire dal confronto tra le due fonti e poi chiudere con le conclusioni del prof.', cat: 'pensieri', reserved: false, date: 'mer 9 dic' },
+    { id: 'n2', title: 'Wi-Fi casa', text: 'Rete: CasaRossi · password: esempio-non-vera', cat: 'password', reserved: true, date: 'mar 8 dic' },
+    { id: 'n3', title: '', text: 'Ricordarsi di chiedere a Marco delle slide', cat: null, reserved: false, date: 'lun 7 dic' },
+  ],
+});
 function seed() {
   const T = (title, cat, due = null) => ({ title, cat, due });
   return {
@@ -417,9 +497,10 @@ function seed() {
     },
     later: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7'],
     backupDays: 3,
+    ...seedNotes(),
   };
 }
-const blank = () => ({ cats: baseCats(), tasks: {}, days: {}, later: [], backupDays: null });
+const blank = () => ({ cats: baseCats(), tasks: {}, days: {}, later: [], backupDays: null, noteCats: [], notes: [] });
 
 let S = seed();
 const ui = { day: 2, doneCollapsed: false, sheet: null, dpMonth: null, dpSel: null, nextId: 1, noClick: false, scale: 1 };
@@ -431,7 +512,7 @@ const insertOpen = (list, entry) => { const i = list.findIndex(x => x.done); lis
 /* ---------- Day ---------- */
 function supportingHTML(t, e, key, warnDays) {
   const bits = [], cat = catById(t.cat);
-  if (cat) bits.push(`<span class="meta"><i class="dot" style="--c:var(--cat-${cat.c})"></i>${esc(cat.name)}</span>`);
+  if (cat) bits.push(`<span class="meta">${markHTML(cat)}${esc(cat.name)}</span>`);
   const due = (!e || !e.done) ? dueInfo(t.due, warnDays) : null;
   if (due) bits.push(`<span class="meta ${due.cls}"><span class="ms" aria-hidden="true">${due.icon}</span>${due.text}</span>`);
   else if (!e && !t.due) bits.push('<span class="meta">Senza scadenza</span>');
@@ -447,7 +528,7 @@ function rowHTML(e, key) {
     + `<button class="check" role="checkbox" aria-checked="${e.done}" aria-label="${e.done ? 'Segna da fare' : 'Segna come fatta'}: ${esc(t.title)}"><span class="box"><span class="ms" aria-hidden="true">check</span></span></button>`
     + `<button class="row-main"><div class="headline"><span>${esc(t.title)}</span></div>${supportingHTML(t, e, key, 2)}</button></li>`;
 }
-const emptyHTML = (icon, title, text) => `<div class="empty"><span class="ms" aria-hidden="true">${icon}</span><h2>${title}</h2><p>${text}</p></div>`;
+const emptyHTML = (icon, title, text) => `<div class="empty">${icon === 'later' ? '<span class="later-icon" aria-hidden="true"><span class="ms">task_alt</span><span class="ms arrow">arrow_forward</span></span>' : `<span class="ms" aria-hidden="true">${icon}</span>`}<h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>`;
 function renderDay() {
   const key = DAYS[ui.day], list = S.days[key] || [];
   const open = list.filter(e => !e.done), done = list.filter(e => e.done);
@@ -516,7 +597,7 @@ function toggleDone(key, tid, btn) {
 function laterRowHTML(tid) {
   const t = S.tasks[tid];
   return `<li class="row later-row" data-id="L:${tid}" data-tid="${tid}">`
-    + `<button class="row-main"><div class="headline"><span>${esc(t.title)}</span></div>${supportingHTML(t, null, null, 2).replace(/<span class="meta"><i class="dot"[^]*?<\/span><span aria-hidden="true">·<\/span>/, '')}</button>`
+    + `<button class="row-main"><div class="headline"><span>${esc(t.title)}</span></div>${supportingHTML(t, null, null, 2).replace(/<span class="meta"><span class="ms mark"[^]*?<\/span>[^<]*<\/span><span aria-hidden="true">·<\/span>/, '')}</button>`
     + `<button class="btn tonal bring" aria-label="Porta in oggi: ${esc(t.title)}">In oggi</button></li>`;
 }
 function renderLater() {
@@ -525,8 +606,8 @@ function renderLater() {
   const loose = S.later.filter(id => !catById(S.tasks[id].cat)).sort(byDue);
   if (loose.length) groups.push({ c: { name: 'Senza categoria', c: 0 }, items: loose });
   laterPane.innerHTML = groups.length
-    ? groups.map(g => `<h2 class="subhead"><i class="dot" style="--c:var(--cat-${g.c.c})"></i>${esc(g.c.name)}<span class="count">${g.items.length}</span></h2><ul class="list">${g.items.map(laterRowHTML).join('')}</ul>`).join('')
-    : emptyHTML('event_upcoming', 'Niente in programma', 'Qui stanno le cose da fare più avanti, divise per categoria. Quando è il momento, le porti in oggi.');
+    ? groups.map(g => `<h2 class="subhead">${markHTML(g.c)}${esc(g.c.name)}<span class="count">${g.items.length}</span></h2><ul class="list">${g.items.map(laterRowHTML).join('')}</ul>`).join('')
+    : emptyHTML('later', 'Niente in programma', 'Qui stanno le cose da fare più avanti, divise per categoria. Quando è il momento, le porti in oggi.');
   updateBadges();
 }
 function laterSoon() { return S.later.some(id => { const d = S.tasks[id].due; return d && between(TODAY, d) <= 7; }); }
@@ -560,7 +641,7 @@ const stack = [];
 let afterPop = null;
 const layers = {
   drawer: {
-    open() { $('#scrim').classList.add('show'); const d = $('#drawer'); d.inert = false; d.classList.add('open'); $$('.nav-item').forEach(n => { const on = n.dataset.dest === (top('later') ? 'later' : 'day'); n.classList.toggle('active', on); if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); }); setTimeout(() => d.focus({ preventScroll: true }), 50); },
+    open() { $('#scrim').classList.add('show'); const d = $('#drawer'); d.inert = false; d.classList.add('open'); $$('.nav-item').forEach(n => { const on = n.dataset.dest === (top('notes') ? 'notes' : top('later') ? 'later' : 'day'); n.classList.toggle('active', on); if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); }); setTimeout(() => d.focus({ preventScroll: true }), 50); },
     close() { $('#scrim').classList.remove('show'); const d = $('#drawer'); d.classList.remove('open'); d.inert = true; $('#menuBtn').focus({ preventScroll: true }); },
   },
   later: {
@@ -571,13 +652,26 @@ const layers = {
     open() { $('#scrim').classList.add('show'); const s = $('#sheet'); s.inert = false; s.scrollTop = 0; s.classList.add('open'); setTimeout(() => $('#fTitle').focus({ preventScroll: true }), still ? 0 : 120); },
     close() { $('#scrim').classList.remove('show'); const s = $('#sheet'); s.classList.remove('open'); s.inert = true; ui.sheet = null; },
   },
+  notes: {
+    open() { const s = $('#screenNotes'); ui.noteFilter = null; renderNotes(); s.hidden = false; $('#screenDay').inert = true; play(s, [{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EMPH }); },
+    close() { const s = $('#screenNotes'); $('#screenDay').inert = false; const a = play(s, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(32px)' }], { duration: 150, easing: ACC }); const hide = () => { s.hidden = true; }; a ? Promise.race([a.finished, new Promise(r => setTimeout(r, 200))]).then(hide) : hide(); },
+  },
+  note: {
+    open() { $('#scrim').classList.add('show'); const s = $('#noteSheet'); s.inert = false; s.scrollTop = 0; s.classList.add('open'); setTimeout(() => $('#nText').focus({ preventScroll: true }), still ? 0 : 120); },
+    close() { $('#scrim').classList.remove('show'); const s = $('#noteSheet'); s.classList.remove('open'); s.inert = true; ui.note = null; },
+  },
+  /* Il pannello della categoria si apre sopra quello della task o della nota, che resta sotto con quello che c'era scritto */
+  cat: {
+    open() { const s = $('#catSheet'); ['#sheet', '#noteSheet'].forEach(q => { $(q).inert = true; }); s.inert = false; s.classList.add('open'); setTimeout(() => $('#cName').focus({ preventScroll: true }), still ? 0 : 120); },
+    close() { const s = $('#catSheet'); s.classList.remove('open'); s.inert = true; if (ui.sheet) $('#sheet').inert = false; if (ui.note) $('#noteSheet').inert = false; ui.cat = null; },
+  },
   dp: {
     open() { $('#dpScrim').classList.add('show'); const d = $('#dp'); d.inert = false; d.classList.add('open'); $('#sheet').inert = true; setTimeout(() => d.focus({ preventScroll: true }), 50); },
     close() { $('#dpScrim').classList.remove('show'); const d = $('#dp'); d.classList.remove('open'); d.inert = true; if (ui.sheet) $('#sheet').inert = false; },
   },
 };
 const top = name => stack.some(l => l.name === name);
-function syncInert() { const modal = stack.some(l => l.name !== 'later'); $('#screens').inert = modal; }
+function syncInert() { const modal = stack.some(l => l.name !== 'later' && l.name !== 'notes'); $('#screens').inert = modal; }
 function openLayer(name) {
   stack.push({ name, pushed: false });
   layers[name].open(); syncInert();
@@ -598,14 +692,13 @@ addEventListener('popstate', e => {
 });
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !stack.length) return;
-  if (ui.sheet && ui.sheet.newCat && document.activeElement === $('#newCatInput')) { ui.sheet.newCat = false; renderChips(); return; }
   e.preventDefault(); closeLayers(1);
 });
 
 /* ---------- Sheet ---------- */
 function openSheet(mode, o) {
   const t = o.tid ? S.tasks[o.tid] : null;
-  ui.sheet = { mode, dest: o.dest, key: o.key || TODAY, tid: o.tid || null, cat: t ? t.cat : null, due: t ? t.due : null, newCat: false };
+  ui.sheet = { mode, dest: o.dest, key: o.key || TODAY, tid: o.tid || null, cat: t ? t.cat : null, due: t ? t.due : null };
   const d = parse(ui.sheet.key);
   $('#sheetTitle').textContent = mode === 'edit' ? 'Modifica task' : o.dest === 'later' ? 'Nuova task in Più avanti' : ui.sheet.key === TODAY ? 'Nuova task' : 'Nuova task per ' + WDL[d.getDay()] + ' ' + d.getDate();
   $('#fTitle').value = t ? t.title : '';
@@ -614,32 +707,27 @@ function openSheet(mode, o) {
 }
 function renderChips() {
   const s = ui.sheet;
-  $('#catChips').innerHTML = S.cats.map(c => `<button class="chip" data-cat="${c.id}" aria-pressed="${s.cat === c.id}"><span class="ms chk" aria-hidden="true">check</span><i class="dot" style="--c:var(--cat-${c.c})"></i>${esc(c.name)}</button>`).join('')
-    + (s.newCat
-      ? '<span class="newcat"><input id="newCatInput" placeholder="Nome della categoria" maxlength="24" aria-label="Nome della nuova categoria"><button class="btn text" id="newCatOk">Aggiungi</button></span>'
-      : '<button class="chip assist" id="newCatBtn"><span class="ms" aria-hidden="true">add</span>Nuova</button>');
+  $('#catChips').innerHTML = catChipsHTML(S.cats, s.cat);
   const tom = addDays(TODAY, 1), mon = nextMonday(), custom = s.due && s.due !== tom && s.due !== mon ? s.due : null;
   $('#dueChips').innerHTML = `<button class="chip" data-due="${tom}" aria-pressed="${s.due === tom}"><span class="ms chk" aria-hidden="true">check</span>Domani</button>`
     + `<button class="chip" data-due="${mon}" aria-pressed="${s.due === mon}"><span class="ms chk" aria-hidden="true">check</span>${cap(shortDate(mon))}</button>`
     + (custom
       ? `<button class="chip" data-pick="1" aria-pressed="true"><span class="ms chk" aria-hidden="true">check</span>${esc(custom < TODAY ? 'Scaduta ' + shortDate(custom) : 'Entro ' + shortDate(custom))}</button>`
       : '<button class="chip assist" data-pick="1"><span class="ms" aria-hidden="true">calendar_month</span>Scegli data</button>');
-  if (s.newCat) setTimeout(() => $('#newCatInput').focus(), 0);
+}
+/* I chip di categoria di un pannello (task o nota), con "Nuova" e, se ci sono categorie, la riga di aiuto sotto */
+function catChipsHTML(cats, sel) {
+  return cats.map(c => `<button class="chip cat-chip" data-cat="${c.id}" aria-pressed="${sel === c.id}"><span class="ms chk" aria-hidden="true">check</span>${markHTML(c)}${esc(c.name)}</button>`).join('')
+    + '<button class="chip assist" data-newcat="1"><span class="ms" aria-hidden="true">add</span>Nuova</button>'
+    + (cats.length ? '<p class="chips-hint" style="flex-basis:100%;margin:0 4px">Tieni premuta una categoria per modificarla.</p>' : '');
 }
 function renderSheetActs() {
   const s = ui.sheet, box = $('#sheetActs');
   box.innerHTML = s.mode !== 'edit' ? '' : s.dest === 'later'
-    ? '<button class="act" data-act="bring"><span class="ms" aria-hidden="true">today</span>Porta in oggi</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>'
-    : '<button class="act" data-act="postpone"><span class="ms" aria-hidden="true">event_upcoming</span>Rimanda a Più avanti</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>';
+    ? '<button class="act" data-act="bring"><span class="ms" aria-hidden="true">task_alt</span>Porta in oggi</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>'
+    : '<button class="act" data-act="postpone"><span class="later-icon" aria-hidden="true"><span class="ms">task_alt</span><span class="ms arrow">arrow_forward</span></span>Rimanda a Più avanti</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>';
 }
 const updateSave = () => { $('#sheetSave').disabled = !$('#fTitle').value.trim(); };
-function addCategory() {
-  const name = $('#newCatInput').value.trim();
-  if (!name) { ui.sheet.newCat = false; renderChips(); return; }
-  const used = new Set(S.cats.map(c => c.c)); let c = 1; while (used.has(c) && c < 8) c++;
-  const id = 'c' + (ui.nextId++);
-  S.cats.push({ id, name, c }); ui.sheet.cat = id; ui.sheet.newCat = false; renderChips();
-}
 function saveSheet() {
   const s = ui.sheet, title = $('#fTitle').value.trim();
   if (!s || !title) return;
@@ -673,6 +761,123 @@ function sheetAction(act) {
   }
   void title;
 }
+
+/* ---------- Chip di categoria: tocco sceglie, pressione lunga modifica, "Nuova" crea ---------- */
+function wireCatChips(box, kind, current, choose) {
+  let timer = null, start = null, longPressed = false;
+  const cancel = () => { clearTimeout(timer); timer = null; start = null; };
+  box.addEventListener('pointerdown', e => {
+    const c = e.target.closest('[data-cat]'); if (!c) return;
+    cancel(); longPressed = false; start = { x: e.clientX, y: e.clientY };
+    timer = setTimeout(() => { timer = null; longPressed = true; openCatSheet({ mode: 'edit', kind, id: c.dataset.cat }, choose); }, 450);
+  });
+  box.addEventListener('pointermove', e => { if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => box.addEventListener(t, cancel));
+  box.addEventListener('contextmenu', e => { const c = e.target.closest('[data-cat]'); if (!c) return; e.preventDefault(); if (longPressed) return; cancel(); longPressed = true; openCatSheet({ mode: 'edit', kind, id: c.dataset.cat }, choose); });
+  box.addEventListener('click', e => {
+    if (e.target.closest('[data-newcat]')) { openCatSheet({ mode: 'new', kind }, choose); return; }
+    const c = e.target.closest('[data-cat]'); if (!c) return;
+    if (longPressed) { longPressed = false; return; }
+    choose(current() === c.dataset.cat ? null : c.dataset.cat);
+  });
+}
+
+/* ---------- Pannello della categoria: nome, colore (obbligatorio), forma; Elimina in modifica ---------- */
+const catList = kind => (kind === 'note' ? S.noteCats : S.cats);
+function openCatSheet(req, choose) {
+  const cat = req.mode === 'edit' ? catList(req.kind).find(c => c.id === req.id) : null;
+  ui.cat = { ...req, choose, color: cat ? cat.c : null, shape: cat ? cat.s : 'star' };
+  $('#catTitle').textContent = cat ? 'Modifica categoria' : 'Nuova categoria';
+  $('#cName').value = cat ? cat.name : '';
+  $('#cActs').innerHTML = cat ? '<button class="act danger" data-catdel="1"><span class="ms" aria-hidden="true">delete</span>Elimina</button>' : '';
+  renderCatSheet(); openLayer('cat');
+}
+function renderCatSheet() {
+  const c = ui.cat, tint = c.color ? `var(--cat-${c.color})` : 'var(--on-surface-variant)';
+  $('#cColors').innerHTML = COLORS.map((label, i) => `<button class="swatch" role="radio" data-color="${i + 1}" aria-checked="${c.color === i + 1}" aria-label="${label}" style="--c:var(--cat-${i + 1})"><span class="ms" aria-hidden="true">check</span></button>`).join('');
+  $('#cShapes').innerHTML = SHAPES.map(([id, g, label]) => `<button class="shape" role="radio" data-shape="${id}" aria-checked="${c.shape === id}" aria-label="${label}"><span class="ms" aria-hidden="true" style="color:${tint}">${g}</span></button>`).join('');
+  $('#catSave').disabled = !$('#cName').value.trim() || !c.color;
+}
+function saveCat() {
+  const c = ui.cat, name = $('#cName').value.trim(); if (!c || !name || !c.color) return;
+  const list = catList(c.kind);
+  if (c.mode === 'edit') Object.assign(list.find(x => x.id === c.id), { name, c: c.color, s: c.shape });
+  else { const id = 'c' + (ui.nextId++); list.push({ id, name, c: c.color, s: c.shape }); c.choose(id); }
+  closeLayers(1); refreshCats();
+}
+function deleteCat() {
+  const c = ui.cat, list = catList(c.kind), i = list.findIndex(x => x.id === c.id); if (i < 0) return;
+  list.splice(i, 1);
+  if (c.kind === 'note') S.notes.forEach(n => { if (n.cat === c.id) n.cat = null; });
+  else Object.values(S.tasks).forEach(t => { if (t.cat === c.id) t.cat = null; });
+  closeLayers(1); refreshCats(); snack('Categoria eliminata');
+}
+function refreshCats() {
+  if (ui.sheet) { if (!S.cats.some(x => x.id === ui.sheet.cat)) ui.sheet.cat = null; renderChips(); }
+  if (ui.note) { if (!S.noteCats.some(x => x.id === ui.note.cat)) ui.note.cat = null; renderNoteChips(); }
+  renderDay(); if (top('later')) renderLater(); if (top('notes')) renderNotes();
+}
+$('#cName').addEventListener('input', renderCatSheet);
+$('#cName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveCat(); } });
+$('#cColors').addEventListener('click', e => { const b = e.target.closest('[data-color]'); if (b) { ui.cat.color = Number(b.dataset.color); renderCatSheet(); } });
+$('#cShapes').addEventListener('click', e => { const b = e.target.closest('[data-shape]'); if (b) { ui.cat.shape = b.dataset.shape; renderCatSheet(); } });
+$('#cActs').addEventListener('click', e => { if (e.target.closest('[data-catdel]')) deleteCat(); });
+$('#catCancel').addEventListener('click', () => closeLayers(1));
+$('#catSave').addEventListener('click', saveCat);
+
+/* ---------- Note: filtro per categoria, righe con titolo, note riservate (impronta o PIN) ---------- */
+function renderNotes() {
+  const cats = S.noteCats, f = ui.noteFilter;
+  if (f && !cats.some(c => c.id === f)) ui.noteFilter = null;
+  $('#noteFilter').hidden = !cats.length;
+  $('#noteFilter').innerHTML = `<button class="chip" data-filter="" aria-pressed="${!ui.noteFilter}"><span class="ms chk" aria-hidden="true">check</span>Tutte</button>`
+    + cats.map(c => `<button class="chip" data-filter="${c.id}" aria-pressed="${ui.noteFilter === c.id}"><span class="ms chk" aria-hidden="true">check</span>${markHTML(c)}${esc(c.name)}</button>`).join('');
+  const rows = S.notes.filter(n => !ui.noteFilter || n.cat === ui.noteFilter);
+  $('#notesPane').innerHTML = rows.length
+    ? '<ul class="list">' + rows.map(n => {
+      const cat = cats.find(c => c.id === n.cat), head = n.title || (n.reserved ? 'Nota riservata' : n.text);
+      const prev = n.reserved ? '••••••••' : n.title ? n.text : null;
+      return `<li class="row note-row" data-nid="${n.id}"><button class="row-main"><div class="headline"><span>${esc(head)}</span></div>${prev === null ? '' : `<span class="preview">${esc(prev)}</span>`}`
+        + `<div class="supporting">${cat ? `<span class="meta">${markHTML(cat)}${esc(cat.name)}</span><span aria-hidden="true">·</span>` : ''}<span class="meta">${n.date}</span></div></button></li>`;
+    }).join('') + '</ul>'
+    : ui.noteFilter ? emptyHTML('filter_list', 'Nessuna nota in questa categoria', '') : emptyHTML('sticky_note_2', 'Nessuna nota', 'Scrivi qui brevi osservazioni: restano solo sul telefono.');
+}
+function openNoteSheet(n) {
+  ui.note = { id: n ? n.id : null, cat: n ? n.cat : ui.noteFilter, reserved: n ? n.reserved : false };
+  $('#noteTitle').textContent = n ? 'Modifica nota' : 'Nuova nota';
+  $('#nTitle').value = n ? n.title : ''; $('#nText').value = n ? n.text : '';
+  renderNoteChips(); updateNote(); openLayer('note');
+}
+function renderNoteChips() { $('#noteChips').innerHTML = catChipsHTML(S.noteCats, ui.note.cat); }
+function updateNote() {
+  const need = ui.note.reserved && !$('#nTitle').value.trim();
+  $('#nHelp').hidden = !need;
+  $('#nReserved').setAttribute('aria-checked', String(ui.note.reserved));
+  $('#noteSave').disabled = !$('#nText').value.trim() || need;
+}
+function saveNote() {
+  const u = ui.note, title = $('#nTitle').value.trim(), text = $('#nText').value.trim();
+  if (!u || !text || (u.reserved && !title)) return;
+  if (u.id) Object.assign(S.notes.find(n => n.id === u.id), { title, text, cat: u.cat, reserved: u.reserved });
+  else S.notes.unshift({ id: 'n' + (ui.nextId++), title, text, cat: u.cat, reserved: u.reserved, date: 'mer 9 dic' });
+  closeLayers(1); renderNotes();
+}
+$('#notesBack').addEventListener('click', () => closeLayers(1));
+$('#noteFilter').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (b) { ui.noteFilter = b.dataset.filter || null; renderNotes(); } });
+$('#notesPane').addEventListener('click', e => {
+  const r = e.target.closest('[data-nid]'); if (!r) return;
+  const n = S.notes.find(x => x.id === r.dataset.nid);
+  if (!n.reserved) { openNoteSheet(n); return; }
+  /* Sul telefono qui compare la richiesta di sistema (impronta o PIN); nel mockup si apre e lo dice la snackbar */
+  snack('Impronta riconosciuta'); openNoteSheet(n);
+});
+$('#fabNote').addEventListener('click', () => openNoteSheet(null));
+wireCatChips($('#noteChips'), 'note', () => ui.note && ui.note.cat, id => { ui.note.cat = id; renderNoteChips(); });
+$('#nTitle').addEventListener('input', updateNote);
+$('#nText').addEventListener('input', updateNote);
+$('#nReserved').addEventListener('click', () => { ui.note.reserved = !ui.note.reserved; updateNote(); });
+$('#noteCancel').addEventListener('click', () => closeLayers(1));
+$('#noteSave').addEventListener('click', saveNote);
 
 /* ---------- Date picker ---------- */
 function openDatePicker() {
@@ -803,23 +1008,17 @@ $('#scrim').addEventListener('click', () => closeLayers(1));
 $('#dpScrim').addEventListener('click', () => closeLayers(1));
 $('#fab').addEventListener('click', () => openSheet('new', { dest: 'day', key: DAYS[ui.day] }));
 $('#fabLater').addEventListener('click', () => openSheet('new', { dest: 'later' }));
-const OFF = { notes: 'Note', archive: 'Archivio', export: 'Esporta', settings: 'Impostazioni' };
+const OFF = { archive: 'Archivio', export: 'Esporta', settings: 'Impostazioni' };
 $('#drawer').addEventListener('click', e => {
   const item = e.target.closest('.nav-item'); if (!item) return;
-  const dest = item.dataset.dest, onLater = top('later');
-  if (dest === 'day') closeLayers(onLater ? 2 : 1);
-  else if (dest === 'later') closeLayers(1, onLater ? null : () => openLayer('later'));
+  const dest = item.dataset.dest, screens = stack.filter(l => l.name === 'later' || l.name === 'notes').length;
+  if (dest === 'day') closeLayers(1 + screens);
+  else if (dest === 'later' || dest === 'notes') closeLayers(1 + (top(dest) ? 0 : screens), top(dest) ? null : () => openLayer(dest));
   else closeLayers(1, () => snack(OFF[dest] + ': non fa parte di questo mockup'));
 });
 $('#fTitle').addEventListener('input', updateSave);
 $('#fTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveSheet(); } });
-$('#catChips').addEventListener('click', e => {
-  if (e.target.closest('#newCatOk')) { addCategory(); return; }
-  if (e.target.closest('#newCatBtn')) { ui.sheet.newCat = true; renderChips(); return; }
-  const c = e.target.closest('[data-cat]'); if (!c) return;
-  ui.sheet.cat = ui.sheet.cat === c.dataset.cat ? null : c.dataset.cat; renderChips();
-});
-$('#catChips').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'newCatInput') { e.preventDefault(); addCategory(); } });
+wireCatChips($('#catChips'), 'task', () => ui.sheet && ui.sheet.cat, id => { ui.sheet.cat = id; renderChips(); });
 $('#dueChips').addEventListener('click', e => {
   if (e.target.closest('[data-pick]')) { openDatePicker(); return; }
   const c = e.target.closest('[data-due]'); if (!c) return;
@@ -874,6 +1073,7 @@ fitDevice(); renderDay(); renderTabs();
 if (document.fonts) document.fonts.ready.then(renderTabs);
 addEventListener('resize', () => { fitDevice(); renderTabs(); });
 if (P.get('vista') === 'piu-avanti') openLayer('later');
+if (P.get('vista') === 'note') openLayer('notes');
 if (P.get('menu') === '1') openLayer('drawer');
 if (P.get('pannello') === 'nuova') openSheet('new', top('later') ? { dest: 'later' } : { dest: 'day', key: DAYS[ui.day] });
 if (P.get('pannello') === 'modifica') openSheet('edit', { dest: 'day', key: TODAY, tid: 't2' });

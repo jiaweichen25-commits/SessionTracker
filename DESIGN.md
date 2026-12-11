@@ -223,7 +223,7 @@ Rifiutati esplicitamente: interfaccia carica, effetti decorativi, controlli in s
 **Key Characteristics:**
 - Material 3 standard, senza stravaganze: componenti, ruoli colore e scala tipografica M3.
 - Superfici tonali al posto delle ombre; ombre solo su FAB, snackbar e riga sollevata durante il trascinamento.
-- Colore come informazione: primary per lo stato attivo, warn ed error per le scadenze, palette di categoria per il pallino.
+- Colore come informazione: primary per lo stato attivo, warn ed error per le scadenze, palette di categoria per il segno della categoria.
 - Movimento breve e standard (150-350ms, easing enfatizzato in entrata), azzerato con le animazioni ridotte.
 - Aree da toccare di almeno 48px; contrasto del testo almeno 4.5:1.
 
@@ -243,7 +243,7 @@ Lo schema baseline di Material 3 (viola) come riserva del colore dinamico, più 
 - **Rosso Errore** (`error`, scuro `error-dark`): scadenza passata ("Scaduta ieri", "Scaduta lun 7"), pallino rosso sul pulsante menù e sulla voce "Più avanti", azione "Elimina".
 
 ### Categorie
-- **Verde Studio** (`cat-1`), **Blu Progetti** (`cat-2`), **Arancio Distrazioni** (`cat-3`), **Verde Acqua** (`cat-4`), **Magenta** (`cat-5`), **Senape** (`cat-6`), **Indaco** (`cat-7`), **Bruno** (`cat-8`), ciascuno con la variante `-dark`. Le prime tre sono le categorie predefinite; le altre vanno in ordine alle categorie create dall'utente. Compaiono solo come pallino da 8px, mai come sfondo o testo.
+- **Verde Studio** (`cat-1`), **Blu Progetti** (`cat-2`), **Arancio Distrazioni** (`cat-3`), **Verde Acqua** (`cat-4`), **Magenta** (`cat-5`), **Senape** (`cat-6`), **Indaco** (`cat-7`), **Bruno** (`cat-8`), ciascuno con la variante `-dark`. Le prime tre sono le categorie predefinite delle task. Il colore di ogni categoria, delle task o delle note, lo sceglie l'utente quando la crea. Compaiono solo nel segno della categoria (forma da 16px), mai come sfondo o testo.
 
 ### Neutral
 - **Carta Lilla** (`surface`): sfondo di schermata, righe, barra in alto a riposo.
@@ -255,7 +255,7 @@ Lo schema baseline di Material 3 (viola) come riserva del colore dinamico, più 
 ### Named Rules
 **La Regola delle Tre Scadenze.** Una scadenza è neutra (`on-surface-variant`, icona `event`) oltre i 2 giorni; diventa `warn` (icona `schedule`) entro 2 giorni o se scade oggi; diventa `error` (icona `error`) quando è passata. Vale sia nella Giornata sia in Più avanti. La soglia dei 7 giorni non colora mai una riga: accende solo il pallino rosso sul pulsante menù e sulla voce "Più avanti" del menù.
 
-**La Regola del Pallino.** La categoria si mostra come pallino da 8px nel suo colore più il nome, dentro la riga di supporto. Mai chip colorati nelle righe, mai testo o sfondo nel colore di categoria. I chip di categoria esistono solo nel pannello "Nuova task" come selettore.
+**La Regola della Forma.** La categoria si mostra con il suo segno, una forma piena da 16px (stella, cerchio, quadrato, triangolo o esagono, Material Symbols `star`, `circle`, `square`, `change_history`, `hexagon`) nel suo colore, più il nome, dentro la riga di supporto. Forma e colore li sceglie l'utente; la forma di partenza è la stella. A 14px l'esagono si confonde con il cerchio, quindi mai sotto i 16px. Mai chip colorati nelle righe, mai testo o sfondo nel colore di categoria. I chip di categoria esistono solo nei pannelli della task e della nota, come selettore, e in cima alla schermata Note, come filtro.
 
 **La Regola delle Categorie Fisse.** I colori di categoria non seguono il colore dinamico: sono custom e armonizzati, e cambiano solo tra tema chiaro e scuro.
 
@@ -284,7 +284,7 @@ Una colonna a tutta larghezza, schermo fino ai bordi sotto le barre di sistema. 
 
 Ritmo: 4 / 8 / 12 / 16 / 24px. Margine laterale di 16px; colonna della casella da 56px con area di tocco di 48px; righe da almeno 56px; intestazioni di sezione da 48px. Quando il contenuto scorre, barra e tab passano a `surface-container`.
 
-Più avanti ha la stessa struttura senza tab: barra con freccia indietro, gruppi per categoria con intestazione (pallino, nome, conteggio a destra), righe senza casella con il pulsante "In oggi" a destra.
+Più avanti ha la stessa struttura senza tab: barra con freccia indietro, gruppi per categoria con intestazione (segno della categoria, nome, conteggio a destra; "Senza categoria" senza segno), righe senza casella con il pulsante "In oggi" a destra.
 
 ## Elevation & Depth
 
@@ -299,14 +299,14 @@ Profondità tonale prima di tutto: menù laterale e pannello dal basso stanno su
 
 ## Shapes
 
-La scala degli angoli M3, applicata per componente: 2px la casella; 4px campi, snackbar e riga sollevata; 8px chip; 12px riquadri e azioni del pannello; 16px FAB e bordo destro del menù laterale; 20px (pillola) pulsanti; 28px pannello dal basso (solo angoli in alto), dialog e voci del menù (pillola). Cerchi per pulsanti icona, giorni del selettore, pallini. L'indicatore della tab è alto 3px, largo quanto l'etichetta, con angoli superiori arrotondati.
+La scala degli angoli M3, applicata per componente: 2px la casella; 4px campi, snackbar e riga sollevata; 8px chip; 12px riquadri e azioni del pannello; 16px FAB e bordo destro del menù laterale; 20px (pillola) pulsanti; 28px pannello dal basso (solo angoli in alto), dialog e voci del menù (pillola). Cerchi per pulsanti icona, giorni del selettore, colori del pannello della categoria, pallini di avviso. L'indicatore della tab è alto 3px, largo quanto l'etichetta, con angoli superiori arrotondati.
 
 Le maniglie dello stato (passaggio 8%, pressione 12%) riempiono la stessa forma dell'elemento; sui pulsanti icona e sulla casella sono un cerchio da 40px.
 
 ## Components
 
 ### Riga della task (componente firma)
-Lista a due righe M3. A sinistra la casella (18px, bordo 2px `on-surface-variant`, angoli 2px) in una colonna da 56px; poi il titolo in body large, al massimo due righe; sotto la riga di supporto in body medium `on-surface-variant`, con gli elementi separati da "·": pallino e nome della categoria, scadenza con icona da 16px, riporto ("Da ieri", "Da N giorni", o "Riportata" nei giorni passati). Senza categoria non c'è etichetta.
+Lista a due righe M3. A sinistra la casella (18px, bordo 2px `on-surface-variant`, angoli 2px) in una colonna da 56px; poi il titolo in body large, al massimo due righe; sotto la riga di supporto in body medium `on-surface-variant`, con gli elementi separati da "·": segno e nome della categoria, scadenza con icona da 16px, riporto ("Da ieri", "Da N giorni", o "Riportata" nei giorni passati). Senza categoria non c'è etichetta.
 - **Riporto in viola:** l'etichetta del riporto è in `primary`. Portare avanti le task non finite è il lavoro dell'app, non un errore: si nota senza allarmare. Il rosso resta solo per una scadenza fissata e mancata.
 - **Spunta:** la casella si riempie di `primary` con il segno che cresce (250ms, enfatizzato), il titolo si barra con una linea da 1.5px (220ms), poi la riga scivola in "Completate" (260ms, enfatizzato).
 - **Fatta:** titolo `on-surface-variant` e barrato; niente scadenza né riporto.
@@ -316,8 +316,11 @@ Lista a due righe M3. A sinistra la casella (18px, bordo 2px `on-surface-variant
 ### Sezione "Completate (N)"
 Dopo un divisore, intestazione in label large con freccia che ruota (200ms): aperta di default, richiudibile. Se non resta nulla da fare, sopra la lista compare il riquadro `surface-container` (angoli 12px) "Hai finito tutto per oggi." con l'icona `done_all` in `primary`.
 
+### Riga della nota
+Con il titolo: il titolo in body large, sotto l'inizio del testo su una riga in body medium `on-surface-variant` (tagliato con "…"), poi segno e nome della categoria · data. Senza titolo: il testo su due righe al massimo, poi categoria · data. Una nota riservata mostra il titolo e, al posto del testo, otto punti fissi `••••••••`, senza lucchetto; si apre con impronta o PIN del telefono. Elenco filtrato vuoto: "Nessuna nota in questa categoria".
+
 ### Riga di Più avanti
-Stessa riga senza casella (16px a sinistra) e senza pallino (la categoria è nell'intestazione del gruppo); come azione diretta, a destra, il pulsante tonale "In oggi", che porta la task nella giornata e mostra la snackbar "Portata in oggi" con "Annulla".
+Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è nell'intestazione del gruppo); come azione diretta, a destra, il pulsante tonale "In oggi", che porta la task nella giornata e mostra la snackbar "Portata in oggi" con "Annulla".
 
 ### Buttons
 - **Shape:** pillola (20px), alti 40px, label large; area di tocco estesa a 48px dove serve.
@@ -330,8 +333,10 @@ Stessa riga senza casella (16px a sinistra) e senza pallino (la categoria è nel
 56px, angoli 16px, `primary-container`, icona `add`, ombra livello 3. Quando c'è la snackbar sale di 48px (250ms, enfatizzato).
 
 ### Chips
-- **Filtro (categoria, scadenza):** 32px, angoli 8px, bordo `outline`, testo `on-surface-variant`; selezionato senza bordo su `secondary-container`, con il segno di spunta a sinistra. I chip di categoria portano il pallino.
-- **Assist ("+ Nuova"):** testo `on-surface` con icona in `primary`.
+- **Filtro (categoria, scadenza):** 32px, angoli 8px, bordo `outline`, testo `on-surface-variant`; selezionato senza bordo su `secondary-container`, con il segno di spunta a sinistra. I chip di categoria portano il segno della categoria.
+- **Chip di categoria nei pannelli:** un tocco sceglie o toglie; la pressione lunga (450ms, annullata se il dito si sposta di più di 10px), il menù contestuale o Maiusc+F10 aprono il pannello della categoria. Sotto i chip, in body small `on-surface-variant`: "Tieni premuta una categoria per modificarla."
+- **Filtro della schermata Note:** sotto la barra, una fila che scorre di lato: "Tutte" e un chip per ogni categoria delle note. Non compare se non ci sono categorie delle note.
+- **Assist ("+ Nuova"):** testo `on-surface` con icona in `primary`; apre il pannello della categoria.
 
 ### Inputs / Fields
 - **Style:** campo con contorno, 56px, bordo 1px `outline`, angoli 4px, etichetta flottante che sale e si riduce al 75%.
@@ -341,11 +346,18 @@ Stessa riga senza casella (16px a sinistra) e senza pallino (la categoria è nel
 - **Barra in alto:** pulsante menù (o freccia indietro) e titolo in title large; pallino rosso da 6px sul menù quando una scadenza di Più avanti è entro 7 giorni. Nella Giornata, a destra, il pulsante del tema: la luna (`dark_mode`) passa al tema scuro, il cerchio pieno (`circle` riempito) torna al chiaro. Al primo avvio il tema segue il telefono, poi resta quello scelto.
 - **Tab primarie:** tre, "Lun 7 · Mar 8 · Mer 9": anche il giorno corrente si chiama con la sua data, a destra e selezionato all'apertura; il titolo della barra è la data intera ("Mercoledì 9"); selezionata in `primary` con indicatore da 3px; anche lo scorrimento orizzontale sul contenuto cambia giorno.
 - **Menù laterale modale:** largo 320px (massimo larghezza meno 56px), `surface-container-low`, angoli 16px a destra. Voci pillola da 56px: la voce attiva su `secondary-container` con l'icona riempita. Divisore prima di "Esporta" (con "Ultimo backup" in body small), "Impostazioni" in fondo.
+- **Icone di Giornata e Più avanti (stile Google Tasks):** Giornata è il cerchio con la spunta (`task_alt`), anche per "Porta in oggi". Più avanti è la stessa icona con una piccola freccia verso destra (`arrow_forward` in grassetto, 0,6 volte, su un dischetto del colore dello sfondo) in basso a destra, anche per "Rimanda a Più avanti" e per lo stato vuoto di Più avanti.
+- **Impostazioni:** Cestino, Importa backup, Pulizia automatica dell'Archivio, Informazioni. Le categorie non ci sono: si gestiscono dai chip.
 
 ### Pannello dal basso e dialog
 - **Pannello:** `surface-container-low`, angoli 28px in alto, maniglia 32×4px, titolo in title large, azioni a tutta larghezza da 56px separate da un divisore, piede con pulsanti a destra. Si apre con la tastiera già sul titolo.
+- **Pannello della categoria:** si apre sopra il pannello della task o della nota, che resta sotto con quello che c'era scritto; Indietro chiude prima lui. "Nuova categoria" o "Modifica categoria": campo "Nome" (24 caratteri), "Colore" (otto cerchi da 48px, nessuno scelto in una categoria nuova: "Salva" si attiva con nome e colore), "Forma" (cinque pulsanti da 48px, quello scelto su `secondary-container`, le forme disegnate nel colore scelto), "Elimina" solo in modifica, con conferma.
+- **Pannello della nota:** "Titolo" (facoltativo, 80 caratteri), "Nota", "Categoria" con i chip delle categorie delle note, l'interruttore "Riservata" (switch M3 su una riga da 56px che è tutta il pulsante), "Elimina" per una nota esistente. Una nota riservata vuole il titolo: sotto il campo compare "Serve un titolo per le note riservate" in `error`.
 - **Selettore di data:** dialog M3 da 328px su `surface-container-high`, angoli 28px; oggi con contorno `primary`, giorno scelto pieno `primary`.
 - **Snackbar:** `inverse-surface`, angoli 4px, a 8px dai bordi, azione "Annulla" in `inverse-primary`; resta 4.5 secondi.
+
+### Icona dell'app
+Icona adattiva: sfondo viola molto scuro (`#381E72`) e una lista di tre task con il segno della categoria (stella `#FFD8E4`, cerchio `#D0BCFF`, triangolo `#A8E6CF`) e righe `#EADDFF`, dentro la zona sicura di 66dp; versione monocromatica per le icone a tema di Android 13+. Lo stesso disegno sta al centro della schermata di avvio.
 
 ### Movimento
 - Easing: enfatizzato in entrata `cubic-bezier(.05,.7,.1,1)`, standard `cubic-bezier(.2,0,0,1)`, accelerato in uscita `cubic-bezier(.3,0,.8,.15)`.
@@ -359,7 +371,7 @@ Stessa riga senza casella (16px a sinistra) e senza pallino (la categoria è nel
 ### Do:
 - **Do** usare i componenti Material 3 di serie (tramite la libreria scelta per Vue) e i ruoli colore M3, lasciando che il colore dinamico sostituisca il viola baseline.
 - **Do** colorare le scadenze con la Regola delle Tre Scadenze: neutra oltre 2 giorni, `warn` entro 2 giorni o oggi, `error` se passata.
-- **Do** mostrare la categoria come pallino da 8px più nome nella riga di supporto.
+- **Do** mostrare la categoria con il suo segno (forma da 16px nel suo colore) più il nome nella riga di supporto.
 - **Do** spostare le task fatte in "Completate (N)", aperta di default e richiudibile.
 - **Do** offrire "Annulla" nella snackbar dopo ogni eliminazione, spostamento o spunta che tocca altri giorni.
 - **Do** tenere ogni area da toccare ad almeno 48px e il testo ad almeno 4.5:1, in entrambi i temi.

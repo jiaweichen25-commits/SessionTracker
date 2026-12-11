@@ -2,7 +2,7 @@
 
 | File | Cosa contiene |
 |---|---|
-| `index.html` | Il mockup cliccabile della Giornata, di Più avanti, del menù, del pannello della task e del selettore di data, con dati d'esempio inventati. È il riferimento per aspetto, testi e comportamento: l'app ne riprende markup, CSS e testi. Non fa parte dell'app. |
+| `index.html` | Il mockup cliccabile della Giornata, di Più avanti, delle Note (filtro per categoria, note riservate), del menù, dei pannelli della task, della nota e della categoria (aperto da «Nuova» o tenendo premuto un chip) e del selettore di data, con dati d'esempio inventati. È il riferimento per aspetto, testi e comportamento: l'app ne riprende markup, CSS e testi. Non fa parte dell'app. |
 
 Per aprirlo basta un server statico sulla cartella, per esempio la configurazione "mockup" in `.claude/launch.json` (porta 8765).
 
@@ -11,7 +11,7 @@ Alcuni parametri nell'indirizzo preparano uno stato preciso:
 - `tema=scuro`;
 - `stato=vuoto` o `stato=primo-avvio`;
 - `giorno=0|1|2`;
-- `vista=piu-avanti`;
+- `vista=piu-avanti` o `vista=note`;
 - `menu=1`;
 - `pannello=nuova|modifica`;
 - `data=1`;
