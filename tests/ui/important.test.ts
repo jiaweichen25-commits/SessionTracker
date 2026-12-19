@@ -163,3 +163,44 @@ test('Più avanti: la campanella nella riga, prima della scadenza', async () => 
   await vi.waitFor(() => expect(row().findAll('.meta').map(m => m.text())[0]).toMatch(/^notification_important\s*Importante$/))
   expect(row().findAll('.meta')).toHaveLength(2)
 })
+
+describe('scadenza scelta dal calendario e Importante si salvano insieme, in qualunque ordine', () => {
+  /** Sceglie il giorno `k` nel selettore di data e conferma con OK. */
+  async function pickDay(w: VueWrapper, k: string): Promise<void> {
+    await sheet(w).findAll('.chip').find(c => c.text().includes('Scegli data'))!.trigger('click')
+    await w.get(`.dp [data-k="${k}"]`).trigger('click')
+    await button(w.get('.dp'), 'OK').trigger('click')
+    await new Promise(resolve => setTimeout(resolve, 20))
+  }
+  /** Risponde «Non ora» al dialog di «Non disturbare». */
+  async function notNow(w: VueWrapper): Promise<void> {
+    await vi.waitFor(() => expect(w.find('.dialog').exists()).toBe(true))
+    await dialog(w).findAll('button').find(b => b.text() === 'Non ora')!.trigger('click')
+    await new Promise(resolve => setTimeout(resolve, 20))
+  }
+  const saved = async (repo: Awaited<ReturnType<typeof mountApp>>['repo']) =>
+    (await repo.dayEntries('2026-12-09')).find(v => v.task.title === 'Torta')?.task
+
+  test('prima la data, poi Importante', async () => {
+    const { wrapper, repo } = await mountApp()
+    await openNew(wrapper)
+    await sheet(wrapper).get('.field input').setValue('Torta')
+    await pickDay(wrapper, '2026-12-09')
+    await toggle(wrapper)
+    await notNow(wrapper)
+    await button(sheet(wrapper), 'Salva').trigger('click')
+    await vi.waitFor(async () => expect(await saved(repo)).toMatchObject({ due: '2026-12-09', important: true }))
+  })
+
+  test('prima Importante, poi la data', async () => {
+    const { wrapper, repo } = await mountApp()
+    await openNew(wrapper)
+    await sheet(wrapper).get('.field input').setValue('Torta')
+    await toggle(wrapper)
+    await notNow(wrapper)
+    await pickDay(wrapper, '2026-12-09')
+    expect(importantSwitch(wrapper).attributes('aria-checked')).toBe('true')
+    await button(sheet(wrapper), 'Salva').trigger('click')
+    await vi.waitFor(async () => expect(await saved(repo)).toMatchObject({ due: '2026-12-09', important: true }))
+  })
+})
