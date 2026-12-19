@@ -19,6 +19,21 @@ vi.mock('../../src/platform/files', () => ({ saveAndShare: vi.fn(async () => {})
 // Impronta e PIN finti: di base riconosciuti. vi.hoisted perché vi.mock sale in cima al file.
 const lock = vi.hoisted(() => ({ lockAvailable: vi.fn(async () => true), unlock: vi.fn(async () => true), setSecureScreen: vi.fn(async () => {}) }))
 vi.mock('../../src/platform/deviceLock', () => lock)
+// Gli avvisi finti: di base notifiche concesse e «Non disturbare» non autorizzato.
+const reminders = vi.hoisted(() => ({
+  notificationsAllowed: vi.fn(async () => true),
+  dndAllowed: vi.fn(async () => false),
+  openDndSettings: vi.fn(async () => {}),
+  openNotificationSettings: vi.fn(async () => {}),
+}))
+vi.mock('../../src/platform/reminders', () => ({
+  IMPORTANT_CHANNEL: 'important',
+  scheduleReminders: vi.fn(async () => {}),
+  onReminderTapped: () => () => {},
+  ensureChannel: vi.fn(async () => {}),
+  requestNotifications: vi.fn(async () => true),
+  ...reminders,
+}))
 
 // Dopo ogni test: smonta l'app, chiude livelli e snackbar (condivisi tra i test) e azzera le chiamate registrate dai finti.
 enableAutoUnmount(afterEach)
@@ -26,6 +41,8 @@ afterEach(() => {
   useLayers().closeAll()
   useSnackbar().hide()
   vi.clearAllMocks()
+  reminders.notificationsAllowed.mockResolvedValue(true)
+  reminders.dndAllowed.mockResolvedValue(false)
 })
 
 // La schermata con quell'aria-label.
@@ -61,11 +78,53 @@ describe('Impostazioni', () => {
     expect(stack()).toEqual(['settings'])
     const settings = screen(wrapper, 'Impostazioni')
     expect(settings.findAll('.subhead').map(h => h.text())).toEqual([
-      'Cestino', 'Importa backup', "Pulizia automatica dell'Archivio", 'Informazioni',
+      'Avvisi', 'Cestino', 'Importa backup', "Pulizia automatica dell'Archivio", 'Informazioni',
     ])
     expect(settings.find('.cat-row').exists()).toBe(false)
     // La versione è quella di package.json.
     expect(settings.text()).toContain('Versione 0.1.0')
+  })
+
+  test('orario degli avvisi: 09:00 di base, si cambia e si salva', async () => {
+    const { wrapper, repo } = await mountApp()
+    await openFromMenu(wrapper, 'Impostazioni')
+    const input = () => screen(wrapper, 'Impostazioni').get('input[type="time"]')
+    expect(input().attributes('aria-label')).toBe('Orario degli avvisi')
+    await vi.waitFor(() => expect((input().element as HTMLInputElement).value).toBe('09:00'))
+    expect(byText(screen(wrapper, 'Impostazioni'), '.set-row', 'Orario degli avvisi')).toBeDefined()
+    await input().setValue('08:30')
+    await vi.waitFor(async () => expect(await repo.getSetting('reminderTime', '09:00')).toBe('08:30'))
+    // un campo svuotato non cambia l'orario
+    await input().setValue('')
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(await repo.getSetting('reminderTime', '09:00')).toBe('08:30')
+  })
+
+  test('Non disturbare: stato e apertura delle impostazioni', async () => {
+    const { wrapper } = await mountApp()
+    await openFromMenu(wrapper, 'Impostazioni')
+    const row = () => byText(screen(wrapper, 'Impostazioni'), '.set-row', 'Avvisi con Non disturbare')
+    await vi.waitFor(() => expect(row().text()).toContain('Non consentiti'))
+    await row().trigger('click')
+    expect(reminders.openDndSettings).toHaveBeenCalled()
+    // tornando dalle Impostazioni di Android lo stato si rilegge
+    reminders.dndAllowed.mockResolvedValue(true)
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.waitFor(() => expect(row().text()).toMatch(/Consentiti$/))
+  })
+
+  test('Notifiche spente compare solo se le notifiche sono negate', async () => {
+    const { wrapper } = await mountApp()
+    await openFromMenu(wrapper, 'Impostazioni')
+    await vi.waitFor(() => expect(byText(screen(wrapper, 'Impostazioni'), '.set-row', 'Avvisi con Non disturbare').text()).toContain('Non consentiti'))
+    expect(byText(screen(wrapper, 'Impostazioni'), '.set-row', 'Notifiche spente')).toBeUndefined()
+    pressBack()
+    await nextTick()
+    reminders.notificationsAllowed.mockResolvedValue(false)
+    await openFromMenu(wrapper, 'Impostazioni')
+    await vi.waitFor(() => expect(byText(screen(wrapper, 'Impostazioni'), '.set-row', 'Notifiche spente')).toBeDefined())
+    await byText(screen(wrapper, 'Impostazioni'), '.set-row', 'Notifiche spente').trigger('click')
+    expect(reminders.openNotificationSettings).toHaveBeenCalled()
   })
 
   test('pulizia automatica dell\'Archivio: Mai di predefinito, poi la scelta resta salvata', async () => {

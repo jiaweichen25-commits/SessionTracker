@@ -1,22 +1,26 @@
 <!--
-  Schermata Impostazioni: Cestino, importazione di un backup, pulizia automatica dell'Archivio e versione dell'app.
+  Schermata Impostazioni: avvisi (orario, «Non disturbare», notifiche spente), Cestino, importazione di un backup,
+  pulizia automatica dell'Archivio e versione dell'app.
   Le categorie non stanno qui: si creano, modificano ed eliminano dai chip dei pannelli della task e della nota.
   Si apre dal menù laterale, voce "Impostazioni"; da qui si apre anche il Cestino.
 -->
 <script setup lang="ts">
-import { computed, shallowRef, useId, useTemplateRef } from 'vue'
+import { computed, onMounted, onUnmounted, shallowRef, useId, useTemplateRef } from 'vue'
 import { fullDate } from '../../core/dates'
 import { BackupError, parseBackup } from '../../core/export/backup'
 import type { ArchiveAutoClean } from '../../db/repo'
+import { onAppVisible } from '../../platform/appLifecycle'
+import { dndAllowed, notificationsAllowed, openDndSettings, openNotificationSettings } from '../../platform/reminders'
 import { bootstrap } from '../bootstrap'
 import TopBar from '../components/TopBar.vue'
 import { useConfirm } from '../confirm'
 import { useLayers } from '../layers'
+import { DEFAULT_REMINDER_TIME } from '../reminderSync'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
 import { useLiveQuery } from '../useLiveQuery'
 
-/** Cestino, importazione di un backup, pulizia automatica dell'Archivio e versione dell'app. */
+/** Avvisi, Cestino, importazione di un backup, pulizia automatica dell'Archivio e versione dell'app. */
 // Le scelte della pulizia automatica: [valore salvato nelle impostazioni, etichetta mostrata].
 const CLEAN_OPTIONS: ReadonlyArray<[ArchiveAutoClean, string]> = [
   ['off', 'Mai'], ['1m', 'Dopo 1 mese'], ['3m', 'Dopo 3 mesi'], ['1y', 'Dopo 1 anno'],
@@ -39,6 +43,42 @@ const trashCount = useLiveQuery(async () => (await repo.trash()).length, null as
 const autoClean = useLiveQuery(() => repo.getSetting<ArchiveAutoClean>('archiveAutoClean', 'off'), 'off' as ArchiveAutoClean)
 // Vero quando la pagina è scorsa in giù: la barra in alto cambia sfondo (classe `scrolled`).
 const scrolled = shallowRef(false)
+
+// L'orario degli avvisi ('HH:MM'); cambiandolo, gli avvisi si ricalcolano da soli (ui/reminderSync.ts).
+const reminderTime = useLiveQuery(() => repo.getSetting<string>('reminderTime', DEFAULT_REMINDER_TIME), DEFAULT_REMINDER_TIME)
+const timeInput = useTemplateRef<HTMLInputElement>('timeInput')
+/** Lo stato di «Non disturbare» e delle notifiche, dalle Impostazioni di Android; null finché non si sa. */
+const dnd = shallowRef<boolean | null>(null)
+const notificationsOn = shallowRef<boolean | null>(null)
+const dndLabel = computed(() => (dnd.value === null ? '' : dnd.value ? 'Consentiti' : 'Non consentiti'))
+
+/** Rilegge i due stati: all'apertura e a ogni ritorno nell'app, perché l'utente può averli cambiati nelle Impostazioni di Android. */
+async function readPermissions(): Promise<void> {
+  const [d, n] = await Promise.all([dndAllowed(), notificationsAllowed()])
+  dnd.value = d
+  notificationsOn.value = n
+}
+onMounted(() => void readPermissions())
+const offVisible = onAppVisible(() => void readPermissions())
+onUnmounted(offVisible)
+
+/** Salva l'orario scelto; un campo svuotato non cambia niente. */
+function saveTime(e: Event): void {
+  const value = (e.target as HTMLInputElement).value
+  if (/^\d{2}:\d{2}$/.test(value)) void repo.setSetting('reminderTime', value)
+}
+
+/** Un tocco sulla riga apre il selettore dell'ora del telefono, dove il browser lo sa fare; altrimenti porta il fuoco al campo. */
+function pickTime(e: MouseEvent): void {
+  const input = timeInput.value
+  if (!input || e.target === input) return
+  e.preventDefault()
+  try {
+    input.showPicker()
+  } catch {
+    input.focus()
+  }
+}
 
 const trashLabel = computed(() => {
   const n = trashCount.value
@@ -90,6 +130,21 @@ async function importFile(e: Event): Promise<void> {
     <TopBar title="Impostazioni" nav="back" @nav="layers.close()" />
     <div class="content" @scroll="onScroll">
       <div class="pane">
+        <h2 class="subhead">Avvisi</h2>
+        <label class="set-row" @click="pickTime">
+          <span class="ms" aria-hidden="true">schedule</span>
+          <span class="set-text">Orario degli avvisi<small>Il giorno prima della scadenza delle task importanti</small></span>
+          <input ref="timeInput" class="time" type="time" aria-label="Orario degli avvisi" :value="reminderTime" required @change="saveTime" />
+        </label>
+        <button class="set-row" @click="openDndSettings()">
+          <span class="ms" aria-hidden="true">do_not_disturb_on</span>
+          <span class="set-text">Avvisi con Non disturbare<small>{{ dndLabel }}</small></span>
+        </button>
+        <button v-if="notificationsOn === false" class="set-row" @click="openNotificationSettings()">
+          <span class="ms" aria-hidden="true">notifications_off</span>
+          <span class="set-text">Notifiche spente<small>Attivale per ricevere gli avvisi</small></span>
+        </button>
+
         <h2 class="subhead">Cestino</h2>
         <button class="set-row" @click="layers.open('trash')">
           <span class="ms" aria-hidden="true">delete</span>
@@ -122,6 +177,9 @@ async function importFile(e: Event): Promise<void> {
 </template>
 
 <style scoped>
+/* L'orario degli avvisi, a destra della riga: il valore attuale, toccabile */
+.time{margin-left:auto;padding:4px 8px;border:0;border-radius:8px;background:var(--surface-c-highest);font:500 16px/24px Roboto;color:var(--on-surface)}
+.time:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 /* La riga Informazioni non si tocca: niente cursore a mano né velo al tocco */
 .set-info{cursor:default}
 .set-info::before{display:none}

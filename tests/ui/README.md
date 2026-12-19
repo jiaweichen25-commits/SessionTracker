@@ -17,7 +17,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `category-sheet.test.ts` | Il pannello della categoria sopra quello della task: Nuova con colore obbligatorio e forma, pressione lunga per modificare ed eliminare, Indietro in ordine. |
 | `later.test.ts` | Più avanti. |
 | `notes-archive.test.ts` | Note e Archivio. |
-| `settings-export.test.ts` | Impostazioni, Cestino ed Esporta. |
+| `settings-export.test.ts` | Impostazioni (con la sezione Avvisi), Cestino ed Esporta. |
 | `marks.test.ts` | Il segno della categoria (forma e colore) al posto del pallino, e le icone di Giornata e Più avanti nel menù. |
 | `note-sheet.test.ts` | Il pannello della nota: titolo, categorie delle note, «Riservata» con il titolo obbligatorio, lo schermo protetto e il telefono senza blocco schermo. |
 | `important.test.ts` | «Importante»: l'interruttore nel pannello, la campanella nella riga della Giornata e di Più avanti, l'invito ad aggiungere la scadenza, «Notifiche spente» e il dialog di «Non disturbare» che compare una volta sola. |
