@@ -5,7 +5,7 @@ Data: 2026-12-19. Segue `handoff-2026-12-11-note.md`. Per le regole dell'utente 
 ## Stato
 
 - **Spec:** `docs/superpowers/specs/2026-12-19-categorie-speciali-avvisi-design.md`, approvata dall'utente. Dopo la revisione finale sono cambiati §7.4 e §8: c'è il campo `remindedAt`, segnato [builder, dalla revisione finale].
-- **Piano:** `docs/superpowers/plans/2026-12-19-categorie-speciali-avvisi.md`, 9 task. Fatti i Task 1–8 e i passi 1, 2 e 4 del Task 9. Manca il passo 3: le prove sul telefono con l'utente.
+- **Piano:** `docs/superpowers/plans/2026-12-19-categorie-speciali-avvisi.md`, 9 task, tutti fatti, comprese le prove sul telefono (vedi sotto).
 - **Esecuzione:** inline, con i test scritti prima del codice. Alla fine, la revisione di tutto il branch con un revisore dal contesto pulito.
 - **Branch:** `claude/v1-1-avvisi-db18bd`, partito da `main` a `1c6823e`. Nessun push, nessun merge.
 - **Verifiche:**
@@ -44,15 +44,23 @@ Data: 2026-12-19. Segue `handoff-2026-12-11-note.md`. Per le regole dell'utente 
   - icona `drawable/ic_stat_important.xml`;
   - nel manifest: `POST_NOTIFICATIONS`, `ACCESS_NOTIFICATION_POLICY`, `USE_EXACT_ALARM` e `SCHEDULE_EXACT_ALARM` fino all'API 32.
 
-## Prove sul telefono da fare (con l'utente)
+## Prove sul telefono (fatte con l'utente il 19/12)
 
-Installare sopra la versione già installata:
+Pixel 8a, Android 17, APK installato sopra la versione precedente.
+- **Permessi:** `USE_EXACT_ALARM` concesso all'installazione; notifiche concesse alla prima accensione di «Importante»; il canale «Importante» è creato con importanza alta.
+- **Avviso subito:** task con scadenza oggi, «Importante» acceso dopo l'orario → «Scade oggi» arriva subito. La scadenza risulta segnata come avvisata, quindi non si ripete.
+- **Avviso all'orario:** con un orario a pochi minuti, l'avviso arriva all'orario.
+- **Il resto:** l'utente riferisce che va tutto bene.
+- **Non provato:** il riavvio del telefono prima dell'avviso, per scelta dell'utente.
+- **Primo tentativo non riuscito, per l'uso:** le task con la scadenza non erano importanti, e quella importante non aveva scadenza. Il pannello salva bene (due test nuovi, `e8a0c97`). Spunto per dopo: «Orario degli avvisi» si può confondere con l'ora della scadenza, e tra i chip della scadenza manca «Oggi».
+
+Per reinstallare, sopra la versione già installata:
 
 ```
 "$LOCALAPPDATA/Android/Sdk/platform-tools/adb" install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Da controllare:
+Lista delle prove previste:
 - **Aggiornamento:** task, note e categorie di prima ci sono ancora.
 - **Avviso all'orario:** mettere un orario vicino nelle Impostazioni e una task importante che scade domani. L'avviso arriva all'orario, puntuale (allarmi esatti).
 - **Importante acceso dopo l'orario:** l'avviso arriva subito, una volta sola. Riaprire l'app non lo ripete.
