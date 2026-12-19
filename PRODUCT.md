@@ -44,6 +44,10 @@ Prima versione (v1), dalla spec approvata:
 - Menù laterale apribile: Più avanti, Note, Archivio, Esporta (con "Ultimo backup: N giorni fa"); ingranaggio delle Impostazioni in basso a sinistra.
 - Note brevi, Archivio dei giorni vecchi in sola lettura, Cestino che si svuota dopo 30 giorni, Esporta PDF/CSV/JSON, Importa backup.
 
+Aggiunto nella 1.1 (seconda parte), dalla spec `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`:
+
+- **Leggere:** importare PDF dal telefono e leggerli dentro l'app. Elenco diviso per categorie dei media (un elenco condiviso con le future Immagini, Audio e Video), lettura a scorrimento con le pagine una sotto l'altra, e schermo intero con una pagina alla volta che si gira trascinando il dito dentro la pagina (mai dal bordo: lì il gesto appartiene ad Android). Il file viene copiato nella cartella privata dell'app, a pezzi, senza limiti di dimensione; il backup JSON porta le schede, non i file.
+
 Vincoli: tutto offline; nessun server, hosting o chiamata di rete; backup automatico di Android su Google Drive disattivato; interfaccia in italiano; stesso codice Vue riusabile per la futura versione PC (web); dati pronti per una futura sincronizzazione.
 
 Fuori dalla v1: avvisi delle scadenze (v1.1), versione PC e sincronizzazione (v2), cronometro, widget, statistiche, account, iPhone, Play Store, task in giorni futuri.

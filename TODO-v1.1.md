@@ -5,8 +5,38 @@ I dettagli sono in `docs/superpowers/handoff-2026-12-19-avvisi.md`.
 
 ## Da provare sul telefono
 
+### Avvisi (1.1 prima parte)
+
 - [ ] Riavvio del telefono prima dell'avviso: l'avviso deve arrivare lo stesso.
 - [ ] M1 (vedi sotto): canale «Importante» personalizzato dall'utente e poi «Non disturbare» autorizzato.
+
+### Leggere (1.1 seconda parte) — da riportare con un numero, non con «funziona»
+
+Il branch è `claude/leggere-pdf-630305`, non ancora unito in `main`. L'APK di prova si compila così:
+
+```bash
+npm run build && npx cap sync android && cd android && ./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+- [ ] Importare un PDF vero, anche grande (una dispensa scannerizzata): **quanti secondi** ci mette, e se l'avanzamento sale fino in fondo.
+- [ ] Girare pagina a schermo intero **venti volte di fila**, partendo dentro la pagina: **quante volte il gesto non arriva** (deve essere **zero**) e quante volte Android torna indietro o esce dall'app (deve essere zero).
+- [ ] Uscire dallo schermo intero con il pulsantino in basso a destra, anche dopo averlo lasciato sparire (il primo tocco deve solo riaccendere i comandi).
+- [ ] Ruotare il telefono mentre si legge: stessa pagina, vista intera, e si gira ancora.
+- [ ] Ingrandire con due dita (o con un doppio tocco), spostare la pagina con un dito e verificare che **non** giri pagina; poi uscire con «Riduci».
+- [ ] Tenere premuta una riga dell'elenco: il pannello deve aprirsi **ogni volta** (è il punto che falliva nel mockup).
+- [ ] Un PDF protetto da password: deve dire «Questo PDF è protetto da password.» e non lasciare niente nell'elenco.
+- [ ] Esportare un backup e reimportarlo sullo stesso telefono: **nessun PDF deve sparire** né diventare «File mancante».
+
+### Crescita dell'APK (misurata, debug)
+
+| | Byte | Circa |
+|---|---|---|
+| `main` a `2cbff29`, prima di Leggere | 10.978.168 | 10,5 MiB |
+| con Leggere | 11.590.532 | 11,1 MiB |
+| **differenza** | **+612.364** | **+0,58 MiB** |
+
+PDF.js nell'APK pesa 1,70 MB da scompattato (`pdf.min.mjs` 430 KB più il worker 1,27 MB), ma l'APK li comprime: il worker scende a 446 KB e la libreria a 157 KB. Il sovrapprezzo vero è quindi di circa 0,6 MB, meno dei +1,7 MB previsti dalla spec. I caratteri di scorta di PDF.js **non** sono inclusi: si valuta solo se un PDF di prova si vede male (spec §11).
 
 ## Difetti minori (dalla revisione finale)
 
@@ -33,7 +63,7 @@ I dettagli sono in `docs/superpowers/handoff-2026-12-19-avvisi.md`.
 
 ## Le altre parti della 1.1 (ognuna con spec e piano propri)
 
-- [ ] Leggere (i PDF) — **spec approvata** il 2026-12-19 (`docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`), con il mockup `mockup/leggere.html`. Manca il piano, poi lo sviluppo.
+- [x] Leggere (i PDF) — spec, piano e sviluppo fatti il 2026-12-19, sul branch `claude/leggere-pdf-630305` (non ancora unito in `main`). Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Restano le prove sul telefono, qui sopra.
 - [ ] Immagini
 - [ ] Audio
 - [ ] Video
