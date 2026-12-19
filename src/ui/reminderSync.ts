@@ -35,10 +35,11 @@ export function useReminderSync(): void {
         again = false
         const [tasks, time] = await Promise.all([repo.reminderTasks(), repo.getSetting('reminderTime', DEFAULT_REMINDER_TIME)])
         const plan = planReminders(tasks, time, repo.now())
-        // Prima si programma, poi si segna: se la programmazione si interrompe, l'avviso non è perso.
+        // Si segna solo ciò che è stato davvero programmato: con le notifiche negate (o un errore del plugin) niente si segna,
+        // e un avviso «subito» resta da mandare al prossimo ricalcolo (per esempio al ritorno dalle Impostazioni di Android).
         // Segnare cambia le task e fa ripartire la query, ma al giro dopo non c'è più niente da segnare: il ciclo si ferma.
-        await scheduleReminders(plan.reminders, plan.keep)
-        if (plan.mark.length > 0) await repo.markReminded(plan.mark)
+        const scheduled = await scheduleReminders(plan.reminders, plan.keep)
+        if (scheduled && plan.mark.length > 0) await repo.markReminded(plan.mark)
       } while (again)
     } catch (err) {
       console.error(err)

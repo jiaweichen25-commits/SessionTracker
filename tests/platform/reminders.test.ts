@@ -142,7 +142,7 @@ test('se il plugin dà errore, nessuna eccezione', async () => {
   env.native = true
   const error = vi.spyOn(console, 'error').mockImplementation(() => {})
   env.notifications.schedule.mockRejectedValue(new Error('rotto'))
-  await expect(scheduleReminders([reminder()])).resolves.toBeUndefined()
+  await expect(scheduleReminders([reminder()])).resolves.toBe(false)
   env.notifications.checkPermissions.mockRejectedValue(new Error('rotto'))
   await expect(notificationsAllowed()).resolves.toBe(false)
   env.notifications.requestPermissions.mockRejectedValue(new Error('rotto'))
@@ -175,4 +175,17 @@ test('toccare un avviso chiama il callback; nel browser non si ascolta niente', 
   off()
   await Promise.resolve()
   expect(remove).toHaveBeenCalled()
+})
+
+test('Revisione I1: dice se gli avvisi sono davvero programmati', async () => {
+  env.native = true
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  await expect(scheduleReminders([reminder()])).resolves.toBe(true)
+  await expect(scheduleReminders([])).resolves.toBe(true)
+  env.notifications.checkPermissions.mockResolvedValue({ display: 'denied' })
+  await expect(scheduleReminders([reminder()])).resolves.toBe(false)
+  env.notifications.checkPermissions.mockResolvedValue({ display: 'granted' })
+  env.notifications.schedule.mockRejectedValue(new Error('rotto'))
+  await expect(scheduleReminders([reminder()])).resolves.toBe(false)
+  error.mockRestore()
 })

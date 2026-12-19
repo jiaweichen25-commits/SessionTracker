@@ -13,6 +13,8 @@ const env = vi.hoisted(() => ({
   last: undefined as PlannedReminder[] | undefined,
   keep: [] as number[],
   calls: 0,
+  // false: come se le notifiche fossero negate, scheduleReminders non programma niente
+  scheduled: true,
   visible: [] as Array<() => void>,
   tapped: [] as Array<() => void>,
 }))
@@ -22,6 +24,7 @@ vi.mock('../../src/platform/reminders', () => ({
     env.last = list
     env.keep = keep
     env.calls++
+    return env.scheduled
   }),
   onReminderTapped: (cb: () => void) => {
     env.tapped.push(cb)
@@ -46,6 +49,7 @@ beforeEach(() => {
   env.last = undefined
   env.keep = []
   env.calls = 0
+  env.scheduled = true
   env.visible.length = 0
   env.tapped.length = 0
 })
@@ -130,4 +134,21 @@ test('toccare un avviso chiude le schermate e torna alla Giornata', async () => 
   expect(stack()).toEqual(['settings'])
   env.tapped.forEach(cb => cb())
   expect(stack()).toEqual([])
+})
+
+test('Revisione I1: con le notifiche negate la scadenza non si segna, e l\'avviso «subito» arriva quando si concedono', async () => {
+  env.scheduled = false
+  let taskId = ''
+  // scadenza domani, le 9:00 di oggi sono passate: sarebbe un avviso «subito»
+  const { repo } = await mountApp(async db => {
+    taskId = (await putTask(db, 'Tesina', { important: true, location: 'later', due: '2026-12-10' })).id
+  })
+  await lastList(list => expect(list).toHaveLength(1))
+  await new Promise(resolve => setTimeout(resolve, 100))
+  expect((await repo.getTask(taskId))?.remindedDue).toBeNull()
+  // l'utente attiva le notifiche e torna nell'app
+  env.scheduled = true
+  env.visible.forEach(cb => cb())
+  await lastList(list => expect(list).toMatchObject([{ taskId, at: null, title: 'Scade domani' }]))
+  await vi.waitFor(async () => expect((await repo.getTask(taskId))?.remindedDue).toBe('2026-12-10'))
 })

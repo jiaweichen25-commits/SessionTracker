@@ -72,14 +72,17 @@ export async function requestNotifications(): Promise<boolean> {
  * (avvisi già gestiti che possono essere ancora in attesa, vedi core/reminders.ts), e programma i nuovi sul canale
  * «Importante». Senza il permesso delle notifiche non programma niente (e non lo chiede: il plugin lo farebbe da solo);
  * il prossimo ricalcolo, al ritorno in primo piano, li programma se l'utente lo ha concesso.
+ * Restituisce vero solo se la lista è davvero programmata (o è vuota): chi chiama segna le scadenze avvisate solo allora.
+ * Nel browser non c'è niente da programmare: vero.
  * Gli avvisi non sono «esatti»: Android li può spostare di qualche minuto, e così non serve il permesso delle sveglie (spec §11).
  */
-export async function scheduleReminders(list: PlannedReminder[], keep: number[] = []): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return
+export async function scheduleReminders(list: PlannedReminder[], keep: number[] = []): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return true
   try {
     const pending = (await LocalNotifications.getPending()).notifications.filter(n => !keep.includes(n.id))
     if (pending.length > 0) await LocalNotifications.cancel({ notifications: pending.map(n => ({ id: n.id })) })
-    if (list.length === 0 || !(await notificationsAllowed())) return
+    if (list.length === 0) return true
+    if (!(await notificationsAllowed())) return false
     await ensureChannel()
     const soon = new Date(Date.now() + NOW_DELAY_MS)
     await LocalNotifications.schedule({
@@ -92,8 +95,10 @@ export async function scheduleReminders(list: PlannedReminder[], keep: number[] 
         isExactNotification: false,
       })),
     })
+    return true
   } catch (err) {
     console.error(err)
+    return false
   }
 }
 
