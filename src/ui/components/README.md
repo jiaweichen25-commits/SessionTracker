@@ -6,7 +6,7 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 |---|---|
 | `TopBar.vue` | La barra in alto: pulsante del menù (con il pallino rosso) oppure freccia indietro, e il titolo. |
 | `ThemeButton.vue` | Il pulsante del tema nella barra della Giornata: la luna passa al tema scuro, il cerchio pieno torna al chiaro. |
-| `NavDrawer.vue` | Il menù laterale: Giornata, Più avanti, Note, Archivio, Esporta (con la data dell'ultimo backup) e Impostazioni. |
+| `NavDrawer.vue` | Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere (il gruppo dei media, tra due divisori), Esporta (con la data dell'ultimo backup) e Impostazioni. |
 | `DayTabs.vue` | Le tre tab dei giorni con l'indicatore sotto quella scelta; si usano anche con le frecce della tastiera. |
 | `TaskList.vue` | La lista di una giornata: le task da fare (riordinabili tenendo premuto) e la sezione "Completate (N)". |
 | `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (Importante con la campanella, categoria, scadenza, riporto). |

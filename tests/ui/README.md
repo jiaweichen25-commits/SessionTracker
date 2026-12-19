@@ -9,6 +9,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata; le barre di sistema di Android lo seguono. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
 | `bootstrap.test.ts` | I passi dell'avvio in ordine e la richiesta di archiviazione persistente. |
+| `read-menu.test.ts` | La voce «Leggere» nel menù: posto, icona, i due divisori, la schermata che apre e Indietro che la chiude. |
 | `page-turn.test.ts` | Il gesto per girare pagina: il puntatore catturato, un trascinamento che finisce fuori dalla pagina, la fascia del bordo ignorata, il gesto spento con la pagina ingrandita e un secondo dito che lo annulla. |
 | `day.test.ts` | La giornata: tab, scorrimento, righe, spunta, giorni passati, stati vuoti, "Completate". |
 | `dayClock.test.ts` | Il cambio di giorno a mezzanotte, al ritorno nell'app e quando Android riprende l'app. |

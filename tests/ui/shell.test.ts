@@ -47,7 +47,7 @@ test('il menù si apre col pulsante e si chiude col velo grigio e con Indietro',
 
 test('voci del menù in ordine, con la data dell\'ultimo backup sotto Esporta', async () => {
   const { wrapper } = await mountApp()
-  expect(wrapper.findAll('.nav-item').map(navLabel)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Esporta', 'Impostazioni'])
+  expect(wrapper.findAll('.nav-item').map(navLabel)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Leggere', 'Esporta', 'Impostazioni'])
   const backup = () => navItem(wrapper, 'Esporta').get('small')
   // Nei dati di esempio l'ultimo backup è di 3 giorni fa; la data arriva dal database, quindi vi.waitFor riprova finché c'è.
   await vi.waitFor(() => expect(backup().text()).toBe('Ultimo backup: 3 giorni fa'))

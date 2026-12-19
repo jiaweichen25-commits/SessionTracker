@@ -8,6 +8,7 @@ Le schermate intere dell'app. La Giornata è sempre sotto. Le altre si aprono so
 | `LaterScreen.vue` | Più avanti: task a lungo termine divise per categoria, ognuna con il pulsante "In oggi"; le importanti hanno la campanella. | Menù → Più avanti. |
 | `NotesScreen.vue` | Le note, dalla più recente, ognuna con la sua data: titolo, categoria, filtro in alto («Tutte», «Riservata» e le categorie); le riservate mostrano lo scudo e «Riservata» al posto del testo e si aprono con impronta o PIN. | Menù → Note. |
 | `ArchiveScreen.vue` | Le giornate più vecchie delle tab, con quante task erano fatte; toccandone una si apre in sola lettura. | Menù → Archivio. |
+| `ReadScreen.vue` | «Leggere»: i PDF importati, dal più recente, con i chip delle categorie dei media e il «+» che importa un PDF dal telefono. | Menù → Leggere. |
 | `ExportScreen.vue` | Export in PDF, CSV o backup JSON, da condividere o salvare. | Menù → Esporta. |
 | `SettingsScreen.vue` | Avvisi (orario, «Non disturbare», notifiche spente), Cestino, import di un backup, pulizia automatica dell'Archivio, versione dell'app. | Menù → Impostazioni. |
 | `TrashScreen.vue` | Gli elementi eliminati, da ripristinare o eliminare per sempre. | Impostazioni → Apri il Cestino. |

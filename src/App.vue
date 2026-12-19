@@ -1,6 +1,6 @@
 <!--
   Il componente radice, montato da main.ts. Mostra la giornata e, sopra, le schermate aperte dal menù
-  (Più avanti, Note, Archivio, Esporta, Impostazioni, Cestino), poi snackbar, menù, pannelli e dialog di conferma.
+  (Più avanti, Note, Archivio, Leggere, Esporta, Impostazioni, Cestino), poi snackbar, menù, pannelli e dialog di conferma.
   Solo il livello in cima riceve l'input (gli altri sono inert) e Indietro chiude il livello in cima.
 -->
 <script setup lang="ts">
@@ -20,6 +20,7 @@ import DayScreen from './ui/screens/DayScreen.vue'
 import ExportScreen from './ui/screens/ExportScreen.vue'
 import LaterScreen from './ui/screens/LaterScreen.vue'
 import NotesScreen from './ui/screens/NotesScreen.vue'
+import ReadScreen from './ui/screens/ReadScreen.vue'
 import SettingsScreen from './ui/screens/SettingsScreen.vue'
 import TrashScreen from './ui/screens/TrashScreen.vue'
 import { useConfirm } from './ui/confirm'
@@ -134,6 +135,9 @@ onUnmounted(() => offBack?.())
       </Transition>
       <Transition name="screen">
         <ArchiveScreen v-if="layers.isOpen('archive')" :today="today" :inert="topScreen !== 'archive'" />
+      </Transition>
+      <Transition name="screen">
+        <ReadScreen v-if="layers.isOpen('read')" :today="today" :inert="topScreen !== 'read'" />
       </Transition>
       <Transition name="screen">
         <ExportScreen v-if="layers.isOpen('export')" :today="today" :inert="topScreen !== 'export'" />
