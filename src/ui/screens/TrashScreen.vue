@@ -1,5 +1,5 @@
 <!--
-  Schermata Cestino: le task, le note e le giornate eliminate, dalla più recente, ognuna con il giorno in cui è stata eliminata.
+  Schermata Cestino: le task, le note, i PDF e le giornate eliminate, dalla più recente, ognuna con il giorno in cui è stata eliminata.
   Si apre dalle Impostazioni, riga "Apri il Cestino".
   Ogni elemento si può ripristinare o eliminare per sempre; dopo 30 giorni sparisce da solo.
 -->
@@ -7,6 +7,7 @@
 import { computed, shallowRef, useTemplateRef } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
 import type { TrashItem } from '../../db/repo'
+import { deleteDocuments } from '../../platform/documentFiles'
 import EmptyState from '../components/EmptyState.vue'
 import TopBar from '../components/TopBar.vue'
 import { useConfirm } from '../confirm'
@@ -61,8 +62,11 @@ async function restore(item: TrashItem): Promise<void> {
 }
 
 // L'icona a destra: elimina per sempre, solo se l'utente conferma nella finestra di dialogo.
+// Per un PDF il repository restituisce il nome del suo file: il file vero si cancella qui, perché src/db/ non tocca il filesystem.
 async function deleteForever(item: TrashItem): Promise<void> {
-  if (await confirm.ask('Eliminare per sempre? Non si può annullare.', 'Elimina')) await repo.deleteForever(item)
+  if (!(await confirm.ask('Eliminare per sempre? Non si può annullare.', 'Elimina'))) return
+  const fileNames = await repo.deleteForever(item)
+  if (fileNames.length > 0) await deleteDocuments(fileNames)
 }
 </script>
 

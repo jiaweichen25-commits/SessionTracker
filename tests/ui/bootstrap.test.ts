@@ -21,7 +21,13 @@ test('all\'avvio prepara i dati in ordine, un passo dopo l\'altro', async () => 
   // Repository finto, con i soli quattro metodi che bootstrap usa.
   const repo = {
     ensureDefaults: step('ensureDefaults'),
-    purgeTrash: step('purgeTrash'),
+    // purgeTrash restituisce quanti elementi ha eliminato e i file dei PDF da cancellare
+    purgeTrash: vi.fn(async () => {
+      log.push('purgeTrash:inizio')
+      await new Promise(resolve => setTimeout(resolve, 1))
+      log.push('purgeTrash:fine')
+      return { count: 0, fileNames: [] }
+    }),
     applyArchiveAutoClean: step('applyArchiveAutoClean'),
     runRollover: step('runRollover'),
   }

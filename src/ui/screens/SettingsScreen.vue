@@ -16,6 +16,7 @@ import TopBar from '../components/TopBar.vue'
 import { useConfirm } from '../confirm'
 import { useLayers } from '../layers'
 import { DEFAULT_REMINDER_TIME } from '../reminderSync'
+import { deleteDocuments } from '../../platform/documentFiles'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
 import { useLiveQuery } from '../useLiveQuery'
@@ -111,14 +112,18 @@ async function importFile(e: Event): Promise<void> {
   // " del 9 dicembre 2026", se il backup porta la sua data.
   const when = typeof data.exportedAt === 'number' ? ` del ${fullDate(data.exportedAt)}` : ''
   if (!(await confirm.ask(`Sostituire tutti i dati con quelli del backup${when}?`, 'Sostituisci'))) return
+  let orfani: string[]
   try {
     // L'import è una sola transazione: se la scrittura fallisce (per esempio record doppi), non cambia niente.
-    await repo.importData(data)
+    // Restituisce i file dei PDF che nessuna scheda nomina più: si cancellano DOPO aver scritto, mai prima,
+    // altrimenti un backup rifatto sullo stesso telefono si porterebbe via tutti i PDF (spec §8).
+    orfani = await repo.importData(data)
   } catch (err) {
     console.error(err)
     snackbar.show('Import non riuscito: i dati non sono cambiati.')
     return
   }
+  await deleteDocuments(orfani)
   // I dati del backup possono essere vecchi: si rifanno i passi dell'avvio (categorie, Cestino scaduto, riporto, pulizia dell'Archivio).
   await bootstrap(repo)
   snackbar.show('Backup importato')

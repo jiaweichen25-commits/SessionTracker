@@ -16,6 +16,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `document-sheet.test.ts` | Il pannello di un PDF: si apre tenendo premuta la riga, rinomina, «Nuova» tra le categorie dei media, elimina con «Annulla», e una riga «File mancante» che si elimina lo stesso. |
 | `reader.test.ts` | Il lettore a scorrimento: una pagina per ogni pagina del PDF, la pagina ricordata (e quella fuori dall'intervallo che riparte da 1), il salvataggio scorrendo, l'icona dello schermo intero e Indietro. |
 | `reader-fullscreen.test.ts` | Lo schermo intero: barre nascoste e rimesse, una pagina alla volta, il gesto che la gira, i comandi che spariscono e che spariti non ricevono tocchi, «Riduci» sempre visibile con l'ingrandimento, e l'uscita che resta sulla stessa pagina senza `scrollIntoView`. |
+| `trash-documents.test.ts` | I file dei PDF cancellati solo quando non servono: «Elimina per sempre», la pulizia dei 30 giorni e l'import di un backup, che riconcilia invece di cancellare prima (un backup rifatto sullo stesso telefono non perde nessun PDF). |
 | `page-turn.test.ts` | Il gesto per girare pagina: il puntatore catturato, un trascinamento che finisce fuori dalla pagina, la fascia del bordo ignorata, il gesto spento con la pagina ingrandita e un secondo dito che lo annulla. |
 | `day.test.ts` | La giornata: tab, scorrimento, righe, spunta, giorni passati, stati vuoti, "Completate". |
 | `dayClock.test.ts` | Il cambio di giorno a mezzanotte, al ritorno nell'app e quando Android riprende l'app. |
