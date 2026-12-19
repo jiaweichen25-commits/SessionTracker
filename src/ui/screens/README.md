@@ -6,7 +6,7 @@ Le schermate intere dell'app. La Giornata è sempre sotto. Le altre si aprono so
 |---|---|---|
 | `DayScreen.vue` | La giornata: tre tab (ultimi tre giorni), la lista delle task, il FAB per aggiungerne. Si cambia giorno toccando le tab o scorrendo di lato. | È la schermata principale. |
 | `LaterScreen.vue` | Più avanti: task a lungo termine divise per categoria, ognuna con il pulsante "In oggi"; le importanti hanno la campanella. | Menù → Più avanti. |
-| `NotesScreen.vue` | Le note, dalla più recente, ognuna con la sua data: titolo, categoria, filtro per categoria in alto; le riservate hanno il testo coperto e si aprono con impronta o PIN. | Menù → Note. |
+| `NotesScreen.vue` | Le note, dalla più recente, ognuna con la sua data: titolo, categoria, filtro in alto («Tutte», «Riservata» e le categorie); le riservate mostrano lo scudo e «Riservata» al posto del testo e si aprono con impronta o PIN. | Menù → Note. |
 | `ArchiveScreen.vue` | Le giornate più vecchie delle tab, con quante task erano fatte; toccandone una si apre in sola lettura. | Menù → Archivio. |
 | `ExportScreen.vue` | Export in PDF, CSV o backup JSON, da condividere o salvare. | Menù → Esporta. |
 | `SettingsScreen.vue` | Categorie, Cestino, import di un backup, pulizia automatica dell'Archivio, versione dell'app. | Menù → Impostazioni. |

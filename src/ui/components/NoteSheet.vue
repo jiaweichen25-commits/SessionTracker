@@ -18,10 +18,15 @@ import CategoryChips from './CategoryChips.vue'
 /**
  * Una nota nuova, o una esistente da modificare o eliminare.
  * `noteId`: la nota da modificare, null per una nuova; `categoryId`: la categoria di partenza di una nota nuova (il filtro
- * della schermata Note); `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo; con `force` App.vue
+ * della schermata Note); `reserved`: una nota nuova parte con «Riservata» acceso (il filtro «Riservata»); `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo; con `force` App.vue
  * chiude anche i livelli sopra (pannello della categoria, conferma), come serve alla regola del minuto.
  */
-const { noteId, categoryId = null, open } = defineProps<{ noteId: string | null; categoryId?: string | null; open: boolean }>()
+const { noteId, categoryId = null, reserved: startReserved = false, open } = defineProps<{
+  noteId: string | null
+  categoryId?: string | null
+  reserved?: boolean
+  open: boolean
+}>()
 const emit = defineEmits<{ close: [force?: boolean] }>()
 
 /** Una nota riservata aperta si richiude se si torna nell'app dopo più di un minuto (spec note-categorie-icone §7.5). */
@@ -35,7 +40,8 @@ const categoryLabelId = useId()
 const title = shallowRef('')
 const text = shallowRef('')
 const noteCategory = shallowRef<string | null>(categoryId)
-const reserved = shallowRef(false)
+// Una nota nuova dal filtro «Riservata» parte riservata, con le protezioni subito accese; senza blocco schermo si spegne al caricamento.
+const reserved = shallowRef(!noteId && startReserved)
 /** Vero dopo un tentativo di accendere «Riservata» su un telefono senza blocco schermo: il motivo compare sotto l'interruttore. */
 const noLock = shallowRef(false)
 /** La nota com'era caricata; null per una nota nuova. */
@@ -61,6 +67,10 @@ onMounted(async () => {
     text.value = note.text
     noteCategory.value = note.categoryId
     reserved.value = note.reserved
+  } else if (reserved.value && !(await lockAvailable())) {
+    // Come accendere l'interruttore a mano: senza blocco schermo non si può, e sotto compare il motivo.
+    reserved.value = false
+    noLock.value = true
   }
   // Il fuoco va al testo, come nella v1: il titolo è facoltativo e un pensiero veloce non ne ha bisogno.
   // Aspetta che il pannello sia comparso (prima è inert e non lo accetta); con le animazioni, un attimo dopo l'inizio della salita.

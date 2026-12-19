@@ -1,7 +1,8 @@
 <!--
   Schermata Note: osservazioni, pensieri e credenziali, dalla più recente, ognuna con la sua data.
-  Si apre dal menù laterale, voce "Note". In alto i chip filtrano per categoria; un tocco su una nota la apre nel pannello
-  (per una riservata, dopo impronta o PIN); il FAB ne crea una nuova, già nella categoria del filtro.
+  Si apre dal menù laterale, voce "Note". In alto i chip filtrano: «Tutte», «Riservata» (la categoria speciale, spec 1.1 §7.2)
+  e le categorie delle note; un tocco su una nota la apre nel pannello (per una riservata, dopo impronta o PIN); il FAB ne crea
+  una nuova, già nella categoria del filtro (o già riservata).
 -->
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef, watch } from 'vue'
@@ -22,8 +23,8 @@ import { useLiveQuery } from '../useLiveQuery'
 // Prop: `today`, la data di oggi; decide come scrivere la data delle note (con l'anno solo se non è quello in corso).
 const { today } = defineProps<{ today: DateKey }>()
 
-/** Al posto del testo di una nota riservata: sempre otto punti, così non si capisce quanto è lungo. */
-const COVERED = '••••••••'
+/** Il filtro della categoria speciale «Riservata»: non è un record delle categorie, solo un valore del filtro. */
+const RESERVED = 'reserved'
 /** Il nome di una nota riservata senza titolo (arriva solo da dati incoerenti): il testo non si mostra mai. */
 const RESERVED_LABEL = 'Nota riservata'
 
@@ -35,29 +36,29 @@ const noteSheet = useNoteSheet()
 const notes = useLiveQuery(() => repo.notes(), null as NoteSummary[] | null)
 // Le categorie delle note, per il filtro e per il segno nelle righe.
 const categories = useLiveQuery(() => repo.categories('note'), [] as Category[])
-/** La categoria del filtro; null = "Tutte". Riparte da "Tutte" ogni volta che la schermata si apre (si rimonta). */
+/** Il filtro: null = "Tutte", RESERVED = «Riservata», altrimenti l'id di una categoria. Riparte da "Tutte" ogni volta che la schermata si apre (si rimonta). */
 const filter = shallowRef<string | null>(null)
-// Se la categoria del filtro viene eliminata, il filtro torna a "Tutte".
+// Se la categoria del filtro viene eliminata, il filtro torna a "Tutte". «Riservata» non si elimina.
 watch(categories, list => {
-  if (filter.value && !list.some(c => c.id === filter.value)) filter.value = null
+  if (filter.value && filter.value !== RESERVED && !list.some(c => c.id === filter.value)) filter.value = null
 })
 
-/** I chip del filtro: "Tutte" e una per categoria, con il segno. */
+/** I chip delle categorie normali, con il segno; «Tutte» e «Riservata» stanno sempre prima, nel template. */
 const filterChips = computed(() => categories.value.map(c => ({ id: c.id, name: c.name, shape: c.shape, colorIndex: c.colorIndex, pressed: filter.value === c.id })))
 /**
  * Le righe da disegnare. Con il titolo: il titolo e sotto l'inizio del testo; senza: il testo. Una riservata mostra il titolo
- * (o "Nota riservata") e i punti al posto del testo. Poi il segno e il nome della categoria, se c'è, e la data ("mer 9 dic").
+ * (o "Nota riservata") e sotto lo scudo con «Riservata», mai il testo. Poi il segno e il nome della categoria, se c'è, e la data ("mer 9 dic").
  */
 const rows = computed(() => {
   if (!notes.value) return null
   const byId = new Map(categories.value.map(c => [c.id, c]))
   return notes.value
-    .filter(n => filter.value === null || n.categoryId === filter.value)
+    .filter(n => filter.value === null || (filter.value === RESERVED ? n.reserved : n.categoryId === filter.value))
     .map(n => ({
       id: n.id,
       reserved: n.reserved,
       headline: n.title || (n.reserved ? RESERVED_LABEL : n.preview),
-      preview: n.reserved ? COVERED : n.title ? n.preview : null,
+      preview: !n.reserved && n.title ? n.preview : null,
       category: (n.categoryId && byId.get(n.categoryId)) || null,
       date: noteDate(n.createdAt, today),
     }))
@@ -70,6 +71,12 @@ useFlip(pane, rows)
 
 function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
+}
+
+/** Il FAB: una nota nuova nella categoria del filtro, oppure già riservata (e senza categoria) con il filtro «Riservata». */
+function newNote(): void {
+  if (filter.value === RESERVED) noteSheet.open(null, { reserved: true })
+  else noteSheet.open(null, { categoryId: filter.value })
 }
 
 /** Vero mentre si aspetta la risposta a impronta o PIN: altri tocchi non chiedono di nuovo. */
@@ -95,8 +102,11 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
   <section class="screen" :class="{ scrolled }" aria-label="Note">
     <TopBar title="Note" nav="back" @nav="layers.close()" />
     <div class="content" @scroll="onScroll">
-      <div v-if="filterChips.length > 0" class="chips filter" role="group" aria-label="Filtra per categoria">
+      <div class="chips filter" role="group" aria-label="Filtra per categoria">
         <button class="chip" :aria-pressed="filter === null" @click="filter = null"><span class="ms chk" aria-hidden="true">check</span>Tutte</button>
+        <button class="chip" :aria-pressed="filter === RESERVED" @click="filter = RESERVED">
+          <span class="ms chk" aria-hidden="true">check</span><span class="ms special" aria-hidden="true">shield_lock</span>Riservata
+        </button>
         <button v-for="c in filterChips" :key="c.id" class="chip" :aria-pressed="c.pressed" @click="filter = c.id">
           <span class="ms chk" aria-hidden="true">check</span><CategoryMark :shape="c.shape" :color-index="c.colorIndex" />{{ c.name }}
         </button>
@@ -106,7 +116,8 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
           <li v-for="row in rows" :key="row.id" class="row note-row" :data-id="row.id">
             <button class="row-main" @click="openNote(row)">
               <span class="headline"><span>{{ row.headline }}</span></span>
-              <span v-if="row.preview !== null" class="preview">{{ row.preview }}</span>
+              <span v-if="row.reserved" class="preview reserved"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span>
+              <span v-else-if="row.preview !== null" class="preview">{{ row.preview }}</span>
               <span class="supporting">
                 <template v-if="row.category">
                   <span class="meta"><CategoryMark :shape="row.category.shape" :color-index="row.category.colorIndex" />{{ row.category.name }}</span>
@@ -121,7 +132,7 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
         <EmptyState v-else-if="rows" icon="sticky_note_2" title="Nessuna nota" text="Scrivi qui brevi osservazioni: restano solo sul telefono." />
       </div>
     </div>
-    <Fab label="Nuova nota" @click="noteSheet.open(null, { categoryId: filter })" />
+    <Fab label="Nuova nota" @click="newNote" />
   </section>
 </template>
 
@@ -132,4 +143,7 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
 .filter .chip{flex:none}
 /* L'inizio del testo sotto il titolo, su una riga sola */
 .preview{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+/* Una riservata: lo scudo e «Riservata» al posto del testo, nel colore dei testi secondari (spec 1.1 §7.1) */
+.preview.reserved{display:flex;align-items:center;gap:4px}
+.preview .ms,.chip .special{font-size:18px;color:var(--on-surface-variant)}
 </style>

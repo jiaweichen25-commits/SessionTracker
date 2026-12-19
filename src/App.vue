@@ -165,6 +165,7 @@ onUnmounted(() => offBack?.())
       :key="noteRequest.id"
       :note-id="noteRequest.noteId"
       :category-id="noteRequest.categoryId"
+      :reserved="noteRequest.reserved"
       :open="layers.isOpen('sheet')"
       @close="closeSheet"
     />
