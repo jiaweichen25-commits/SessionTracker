@@ -9,7 +9,7 @@ import { copyToPrivate, deleteDocuments, pickPdf } from '../../src/platform/docu
 import { openPdf, PdfPasswordError } from '../../src/platform/pdf'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
-import { mountApp, openFromMenu, screen } from './helpers'
+import { mountApp, openFromMenu, screen, stack } from './helpers'
 
 // Senza smontare l'app, i livelli (condivisi) aprirebbero la schermata anche in quelle rimaste montate.
 enableAutoUnmount(afterEach)
@@ -27,6 +27,7 @@ vi.mock('../../src/platform/documentFiles', () => ({
     onProgress(100, 100)
   }),
   readDocument: vi.fn(async () => new Uint8Array([1, 2, 3])),
+  documentSource: vi.fn(async (fileName: string) => ({ url: `https://localhost/_capacitor_file_/${fileName}`, data: async () => new Uint8Array([1, 2, 3]) })),
   deleteDocuments: vi.fn(async () => {}),
   DOCUMENTS_DIR: 'documents',
 }))
@@ -66,6 +67,30 @@ test('il «+» importa e il PDF compare nell\'elenco', async () => {
   expect(doc).toMatchObject({ name: 'Reti — lezione 4', pageCount: 32, size: 8, categoryId: null, lastPage: 1 })
   expect(doc.fileName).toBe(`${doc.id}.pdf`)
   await vi.waitFor(() => expect(readScreen(wrapper).text()).toContain('Reti — lezione 4'))
+})
+
+test('il PDF appena importato non dice «File mancante» e si apre', async () => {
+  // la cartella privata parte vuota: il file lo crea la copia, e l'elenco deve accorgersene subito
+  const { wrapper, repo } = await openRead()
+  await fab(wrapper).trigger('click')
+  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(1))
+  await vi.waitFor(() => expect(readScreen(wrapper).findAll('.row')).toHaveLength(1))
+  const riga = readScreen(wrapper).get('.row')
+  expect(riga.text()).not.toContain('File mancante')
+  expect(riga.text()).toContain('32 pagine')
+  await riga.get('.row-main').trigger('click')
+  expect(stack()).toContain('reader')
+  // aspetta che il lettore abbia finito di aprire il PDF, per non lasciarsi dietro una promessa in volo
+  await vi.waitFor(() => expect(openPdf).toHaveBeenCalledTimes(2))
+})
+
+test('se l\'import fallisce, la riga non resta nell\'elenco e il file non risulta presente', async () => {
+  vi.mocked(openPdf).mockRejectedValueOnce(new Error('Invalid PDF structure'))
+  const { wrapper, repo } = await openRead()
+  await fab(wrapper).trigger('click')
+  await vi.waitFor(() => expect(snack(wrapper)).toContain('Importazione non riuscita.'))
+  expect(await repo.documents()).toHaveLength(0)
+  expect(readScreen(wrapper).findAll('.row')).toHaveLength(0)
 })
 
 test('con un filtro attivo il PDF importato entra in quella categoria', async () => {

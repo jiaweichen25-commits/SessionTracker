@@ -523,6 +523,14 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return categoryId === undefined ? all : all.filter(d => d.categoryId === categoryId)
     },
 
+    /**
+     * I `fileName` di tutte le schede, anche di quelle nel Cestino: un file nel Cestino non è orfano,
+     * perché la scheda si può ancora ripristinare. Serve a riconoscere i file che nessuna scheda nomina più.
+     */
+    async documentFileNames(): Promise<string[]> {
+      return (await db.documents.toArray()).map(d => d.fileName)
+    },
+
     /** La scheda di un PDF, se non è eliminata. */
     async getDocument(id: string): Promise<Document | undefined> {
       const doc = await db.documents.get(id)

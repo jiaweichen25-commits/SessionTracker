@@ -10,9 +10,11 @@
   Lo monta App.vue sul livello 'reader'; quale PDF leggere lo dice ui/reader.ts.
 -->
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, shallowRef, triggerRef, useTemplateRef, watch } from 'vue'
 import type { Document } from '../../core/model'
-import { readDocument } from '../../platform/documentFiles'
+import { fitPage, renderScale } from '../../core/pdfRender'
+import { serialQueue } from '../../core/serial'
+import { documentSource } from '../../platform/documentFiles'
 import { enterFullscreen, exitFullscreen } from '../../platform/fullscreen'
 import { type OpenPdf, openPdf } from '../../platform/pdf'
 import TopBar from '../components/TopBar.vue'
@@ -28,6 +30,10 @@ const { documentId } = defineProps<{ documentId: string }>()
 const RENDER_MARGIN = 1
 /** Fin dove si può ingrandire con due dita, fuori dallo schermo intero. */
 const MAX_ZOOM = 3
+/** Quanto si aspetta, dopo l'ultima pizzicata, prima di ridisegnare le pagine alla nuova grandezza. */
+const ZOOM_REDRAW_MS = 180
+/** Oltre questo spostamento il dito stava trascinando, non toccando: il clic che segue non è un tocco. */
+const TAP_TOLERANCE = 8
 /** Quanto ingrandisce un doppio tocco a schermo intero. */
 const FULL_ZOOM = 1.9
 /** Dopo quanto, senza tocchi, i comandi dello schermo intero spariscono. */
@@ -49,8 +55,14 @@ const pageCount = shallowRef(0)
 const page = shallowRef(1)
 /** L'ingrandimento con due dita fuori dallo schermo intero: 1 = pagina larga quanto lo schermo. */
 const zoom = shallowRef(1)
-/** Quanto è alta una pagina rispetto alla sua larghezza, letta dal PDF; finché non si sa, quella di un A4. */
-const ratio = shallowRef(A4_RATIO)
+/**
+ * Quanto è alta ogni pagina rispetto alla sua larghezza, letta dal PDF man mano che serve.
+ * Le pagine di un PDF non hanno tutte la stessa forma (una tavola orizzontale in mezzo a una dispensa),
+ * e dare a tutte quella della pagina 1 le schiaccerebbe.
+ */
+const ratios = shallowRef(new Map<number, number>())
+/** La forma della pagina `n`, o quella di un A4 finché non si sa. */
+const ratioOf = (n: number) => ratios.value.get(n) ?? A4_RATIO
 /** Vero a schermo intero. */
 const full = shallowRef(false)
 /** Vero quando i comandi dello schermo intero sono spariti: così non ricevono nemmeno i tocchi. */
@@ -69,6 +81,11 @@ const wrap = useTemplateRef<HTMLElement>('wrap')
 const fullCanvas = useTemplateRef<HTMLCanvasElement>('fullCanvas')
 
 let pdf: OpenPdf | null = null
+/**
+ * Tutti i disegni passano di qui, uno alla volta: PDF.js rifiuta due `render()` insieme sullo stesso canvas,
+ * e girando pagina in fretta o pizzicando ne partirebbero decine insieme.
+ */
+const draw = serialQueue()
 /** Vero dopo che la schermata è stata chiusa: il caricamento, che è asincrono, si ferma invece di scrivere su un componente che non c'è più. */
 let gone = false
 /** Le pagine già disegnate nell'elenco, per non rifarle a ogni scorrimento. */
@@ -76,7 +93,7 @@ const drawn = new Set<number>()
 /** La pagina salvata per ultima: non si riscrive la stessa. */
 let savedPage = 1
 
-const pageStyle = computed(() => ({ aspectRatio: `1 / ${ratio.value}` }))
+const pageStyle = (n: number) => ({ aspectRatio: `1 / ${ratioOf(n)}` })
 const fullPageStyle = computed(() => ({ width: `${fullSize.value.width}px`, height: `${fullSize.value.height}px` }))
 /** La pagina segue il dito; ingrandita, resta ingrandita e si sposta. */
 const wrapStyle = computed(() =>
@@ -88,6 +105,17 @@ const wrapStyle = computed(() =>
 const arrowGlyph = computed(() => (turn.dx.value < 0 ? 'chevron_left' : 'chevron_right'))
 const arrowShown = computed(() => (Math.abs(turn.dx.value) > 8 ? turn.side.value : null))
 
+/**
+ * Dove comincia la pagina `n` dentro il lettore. `offsetTop` è misurato rispetto a `.screen`, che è l'elemento
+ * posizionato più vicino, quindi comprende anche la barra in alto: va tolto l'inizio del lettore, altrimenti
+ * aprendo un PDF alla pagina 1 lo scorrimento partirebbe già un centinaio di pixel più in basso.
+ */
+function topOf(n: number): number {
+  const el = pageEls.value?.[n - 1]
+  if (!el || !box.value) return 0
+  return el.offsetTop - box.value.offsetTop
+}
+
 /** La pagina che occupa l'alto della finestra: l'ultima che comincia prima della riga di scorrimento. */
 function pageAtTop(): number {
   const els = pageEls.value
@@ -95,7 +123,7 @@ function pageAtTop(): number {
   if (!els?.length) return page.value
   let found = 1
   for (let i = 0; i < els.length; i++) {
-    if (els[i].offsetTop <= top + 1) found = i + 1
+    if (topOf(i + 1) <= top + 1) found = i + 1
   }
   return found
 }
@@ -107,17 +135,32 @@ function savePage(n: number): void {
   void repo.updateDocument(documentId, { lastPage: n })
 }
 
-/** Disegna le pagine vicine a quella in vista e libera quelle lontane. */
+/** La misura della pagina `n`, ricordando la sua forma: così ogni pagina tiene la propria. */
+async function sizeOf(n: number): Promise<{ width: number; height: number }> {
+  const size = await pdf!.pageSize(n)
+  if (size.width > 0 && ratios.value.get(n) !== size.height / size.width) {
+    ratios.value.set(n, size.height / size.width)
+    triggerRef(ratios)
+  }
+  return size
+}
+
+/**
+ * Disegna le pagine vicine a quella in vista e libera quelle lontane.
+ * I disegni passano tutti dalla stessa coda: PDF.js rifiuta due `render()` insieme sullo stesso canvas.
+ */
 async function drawNearby(): Promise<void> {
   const els = pageEls.value
   if (!pdf || !els?.length) return
-  const width = els[0].clientWidth
-  // Nei test (e prima che il browser impagini) la larghezza è zero: non c'è niente da disegnare.
-  if (width <= 0) return
   const first = Math.max(1, page.value - RENDER_MARGIN - 1)
   const last = Math.min(pageCount.value, page.value + RENDER_MARGIN + 1)
   const wanted = new Set<number>()
   for (let n = first; n <= last; n++) wanted.add(n)
+  // La forma si legge comunque: serve a dare a ogni pagina il suo posto, anche prima di disegnarla.
+  for (const n of wanted) await sizeOf(n)
+  const width = els[0].clientWidth
+  // Nei test (e prima che il browser impagini) la larghezza è zero: non c'è niente da disegnare.
+  if (width <= 0) return
   for (const n of [...drawn]) {
     if (wanted.has(n)) continue
     // Liberare il canvas restituisce la memoria: una dispensa intera disegnata tutta non ci starebbe.
@@ -132,8 +175,8 @@ async function drawNearby(): Promise<void> {
     if (drawn.has(n) || !pdf) continue
     const canvas = els[n - 1]?.querySelector('canvas')
     if (!canvas) continue
-    const size = await pdf.pageSize(n)
-    await pdf.renderPage(n, canvas, (width * (window.devicePixelRatio || 1)) / size.width)
+    const size = await sizeOf(n)
+    await pdf.renderPage(n, canvas, renderScale(width, size.width, size.height, window.devicePixelRatio))
     drawn.add(n)
   }
 }
@@ -143,14 +186,13 @@ function onScroll(): void {
   const now = pageAtTop()
   if (now === page.value) return
   page.value = now
-  void drawNearby()
+  void draw(drawNearby)
   savePage(now)
 }
 
 /** Porta in vista la pagina `n` muovendo SOLO l'elenco delle pagine (mai scrollIntoView: porterebbe via la barra in alto, spec §7.5). */
 function scrollToPage(n: number): void {
-  const el = pageEls.value?.[n - 1]
-  if (el && box.value) box.value.scrollTop = el.offsetTop
+  if (box.value) box.value.scrollTop = topOf(n)
 }
 
 /* ---------- Schermo intero ---------- */
@@ -159,20 +201,24 @@ function scrollToPage(n: number): void {
  * Fa stare la pagina intera nello schermo, qualunque sia la forma del PDF e l'orientamento del telefono:
  * si lega al lato che tocca per primo e l'altro viene di conseguenza (spec §7.5).
  */
-function fitFullPage(): void {
+async function fitFullPage(): Promise<void> {
+  if (!pdf) return
+  // La misura è quella della pagina mostrata, non della prima: un PDF con una tavola orizzontale in mezzo
+  // deve farla vedere intera, non schiacciata nella forma della pagina 1.
+  const size = await sizeOf(page.value)
   const rect = fullBox.value?.getBoundingClientRect()
-  if (!rect || rect.width <= 0 || rect.height <= 0) return
-  const w = rect.width - FULL_PAD * 2
-  const h = rect.height - FULL_PAD * 2
-  fullSize.value = ratio.value > h / w ? { width: h / ratio.value, height: h } : { width: w, height: w * ratio.value }
+  if (!rect) return
+  fullSize.value = fitPage(rect.width, rect.height, size.width, size.height, FULL_PAD)
 }
 
 /** Disegna la pagina a schermo intero alla grandezza che ci sta. */
 async function drawFullPage(): Promise<void> {
   const canvas = fullCanvas.value
-  if (!pdf || !canvas || fullSize.value.width <= 0) return
-  const size = await pdf.pageSize(page.value)
-  await pdf.renderPage(page.value, canvas, (fullSize.value.width * (window.devicePixelRatio || 1)) / size.width)
+  if (!pdf || !canvas) return
+  await fitFullPage()
+  if (fullSize.value.width <= 0) return
+  const size = await sizeOf(page.value)
+  await pdf.renderPage(page.value, canvas, renderScale(fullSize.value.width, size.width, size.height, window.devicePixelRatio))
 }
 
 let idleTimer: ReturnType<typeof setTimeout> | undefined
@@ -199,8 +245,7 @@ async function enterFull(): Promise<void> {
   // La pagina si misura quando lo schermo intero esiste già.
   await new Promise(resolve => requestAnimationFrame(resolve))
   if (gone) return
-  fitFullPage()
-  await drawFullPage()
+  await draw(drawFullPage)
 }
 
 /** Esce dallo schermo intero. Spariti i comandi, il primo tocco li riaccende e basta: altrimenti si uscirebbe per sbaglio (spec §7.5). */
@@ -217,7 +262,7 @@ async function exitFull(): Promise<void> {
   await new Promise(resolve => requestAnimationFrame(resolve))
   if (gone) return
   scrollToPage(page.value)
-  await drawNearby()
+  await draw(drawNearby)
 }
 
 /** Cambia pagina a schermo intero: l'ingrandimento torna a posto e la pagina nuova si disegna. */
@@ -225,7 +270,7 @@ function turnTo(n: number): void {
   page.value = n
   unzoom()
   savePage(n)
-  void drawFullPage()
+  void draw(drawFullPage)
 }
 
 // Il gesto che gira pagina: parte dentro la pagina, e con la pagina ingrandita è spento (allora un dito la sposta).
@@ -238,8 +283,11 @@ const turn = usePageTurn(wrap, {
 
 /* Lo spostamento della pagina ingrandita, con un dito: il gesto che gira pagina è spento, questo prende il suo posto. */
 let pan: { id: number; x: number; from: number } | null = null
+/** Dove il dito ha appoggiato, per sapere se quello che segue è un tocco o la coda di un trascinamento. */
+let downAt: number | null = null
 function onFullPointerdown(e: PointerEvent): void {
   wake()
+  downAt = e.clientX
   if (!zoomed.value) return
   pan = { id: e.pointerId, x: e.clientX, from: panX.value }
 }
@@ -247,8 +295,12 @@ function onFullPointermove(e: PointerEvent): void {
   if (!pan || e.pointerId !== pan.id) return
   panX.value = pan.from + (e.clientX - pan.x)
 }
-function onFullPointerup(): void {
+function onFullPointerup(e: PointerEvent): void {
   pan = null
+  // Un trascinamento si porta dietro un clic: non deve valere come tocco, o due pagine girate
+  // in fretta farebbero scattare il doppio tocco e ingrandirebbero la pagina (come nel mockup).
+  if (downAt !== null && Math.abs(e.clientX - downAt) > TAP_TOLERANCE) lastTap = 0
+  downAt = null
 }
 
 /** Due tocchi vicini ingrandiscono, o rimettono a posto se si era già ingrandito. */
@@ -270,8 +322,7 @@ function onFullClick(): void {
 /* Girando il telefono la pagina si rimisura: si resta sulla stessa e si continua a vederla intera. */
 function onResize(): void {
   if (!full.value) return
-  fitFullPage()
-  void drawFullPage()
+  void draw(drawFullPage)
 }
 
 /* ---------- Caricamento ---------- */
@@ -286,7 +337,7 @@ onMounted(async () => {
       return
     }
     name.value = doc.name
-    pdf = await openPdf(await readDocument(doc.fileName))
+    pdf = await openPdf(await documentSource(doc.fileName))
   } catch (err) {
     console.error(err)
     snackbar.show('Questo PDF non si apre.')
@@ -304,9 +355,8 @@ onMounted(async () => {
   const start = doc.lastPage >= 1 && doc.lastPage <= pdf.pageCount ? doc.lastPage : 1
   page.value = start
   savedPage = start
-  const size = await pdf.pageSize(1)
+  await sizeOf(start)
   if (gone) return
-  if (size.width > 0) ratio.value = size.height / size.width
   // Aspetta che le pagine siano nel documento, poi va a quella giusta e disegna.
   await new Promise(resolve => requestAnimationFrame(resolve))
   if (gone) return
@@ -317,6 +367,7 @@ onMounted(async () => {
 onUnmounted(() => {
   gone = true
   clearTimeout(idleTimer)
+  clearTimeout(zoomTimer)
   window.removeEventListener('resize', onResize)
   // Le barre di sistema tornano anche se si esce dal lettore mentre si è a schermo intero.
   if (full.value) void exitFullscreen()
@@ -324,10 +375,18 @@ onUnmounted(() => {
   pdf = null
 })
 
-// Cambiando ingrandimento le pagine dell'elenco vanno ridisegnate alla nuova grandezza.
+/**
+ * Cambiando ingrandimento le pagine vanno ridisegnate alla nuova grandezza, ma `zoom` cambia a ogni
+ * movimento delle dita: si aspetta che la pizzicata sia finita, altrimenti partirebbero decine di disegni.
+ * Nel frattempo il CSS allarga le pagine già disegnate, che restano visibili, solo più sgranate.
+ */
+let zoomTimer: ReturnType<typeof setTimeout> | undefined
 watch(zoom, () => {
-  drawn.clear()
-  void drawNearby()
+  clearTimeout(zoomTimer)
+  zoomTimer = setTimeout(() => {
+    drawn.clear()
+    void draw(drawNearby)
+  }, ZOOM_REDRAW_MS)
 })
 
 /* Lo zoom con due dita nell'elenco: due puntatori allargano o stringono le pagine; con un dito si scorre come sempre. */
@@ -374,7 +433,7 @@ function onPointerup(e: PointerEvent): void {
       @pointercancel="onPointerup"
     >
       <div class="pages" :style="{ width: `${zoom * 100}%` }">
-        <div v-for="n in pageCount" :key="n" ref="pageEls" class="page" :style="pageStyle"><canvas></canvas></div>
+        <div v-for="n in pageCount" :key="n" ref="pageEls" class="page" :style="pageStyle(n)"><canvas></canvas></div>
       </div>
     </div>
 

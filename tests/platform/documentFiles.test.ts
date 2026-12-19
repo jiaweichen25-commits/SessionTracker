@@ -4,7 +4,14 @@
  * Il Filesystem di Capacitor è finto: qui si controlla come l'app lo usa, non che Android scriva davvero.
  */
 import { Filesystem } from '@capacitor/filesystem'
-import { copyToPrivate, deleteDocuments, DOCUMENTS_DIR, listDocumentFiles, pickPdf, readDocument } from '../../src/platform/documentFiles'
+import { copyToPrivate, deleteDocuments, DOCUMENTS_DIR, documentSource, listDocumentFiles, pickPdf, readDocument } from '../../src/platform/documentFiles'
+
+// Se fingere di essere su Android; vi.hoisted perché i vi.mock salgono in cima al file.
+const env = vi.hoisted(() => ({ native: false }))
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { isNativePlatform: () => env.native, convertFileSrc: (uri: string) => uri.replace('file://', 'https://localhost/_capacitor_file_') },
+}))
+vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn(async () => ({})) } }))
 
 // Filesystem finto: annota le chiamate e risponde come farebbe Android.
 vi.mock('@capacitor/filesystem', () => ({
@@ -16,10 +23,12 @@ vi.mock('@capacitor/filesystem', () => ({
     readFile: vi.fn(async () => ({ data: btoa('%PDF-1.4') })),
     readdir: vi.fn(async () => ({ files: [{ name: 'd1.pdf' }, { name: 'd2.pdf' }] })),
     deleteFile: vi.fn(async () => {}),
+    getUri: vi.fn(async ({ path }: { path: string }) => ({ uri: `file:///data/user/0/app/files/${path}` })),
   },
 }))
 
 afterEach(() => {
+  env.native = false
   vi.clearAllMocks()
   vi.restoreAllMocks()
 })
@@ -95,4 +104,27 @@ test('pickPdf dà null se l\'utente annulla', async () => {
     this.dispatchEvent(new Event('cancel'))
   })
   expect(await pickPdf()).toBeNull()
+})
+
+test('su Android la sorgente per PDF.js è un indirizzo, non i byte del file', async () => {
+  // Leggere in memoria una dispensa scannerizzata da 100 MB farebbe fuori la WebView (spec §7.3):
+  // con l'indirizzo è la WebView a leggere il file dal disco.
+  env.native = true
+  const source = await documentSource('d1.pdf')
+  expect(source.url).toBe(`https://localhost/_capacitor_file_/data/user/0/app/files/${DOCUMENTS_DIR}/d1.pdf`)
+  expect(Filesystem.readFile).not.toHaveBeenCalled()
+})
+
+test('nel browser la sorgente sono i byte, perché quell\'indirizzo non esiste', async () => {
+  const source = await documentSource('d1.pdf')
+  expect(source.url).toBeUndefined()
+  expect(new TextDecoder().decode(await source.data())).toBe('%PDF-1.4')
+})
+
+test('anche su Android i byte restano disponibili come ripiego, ma solo se qualcuno li chiede', async () => {
+  env.native = true
+  const source = await documentSource('d1.pdf')
+  expect(Filesystem.readFile).not.toHaveBeenCalled()
+  expect(new TextDecoder().decode(await source.data())).toBe('%PDF-1.4')
+  expect(Filesystem.readFile).toHaveBeenCalledOnce()
 })

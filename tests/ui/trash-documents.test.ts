@@ -17,6 +17,7 @@ vi.mock('../../src/platform/documentFiles', () => ({
   pickPdf: vi.fn(async () => null),
   copyToPrivate: vi.fn(async () => {}),
   readDocument: vi.fn(async () => new Uint8Array()),
+  documentSource: vi.fn(async (fileName: string) => ({ url: `https://localhost/_capacitor_file_/${fileName}`, data: async () => new Uint8Array() })),
   deleteDocuments: vi.fn(async () => {}),
   DOCUMENTS_DIR: 'documents',
 }))

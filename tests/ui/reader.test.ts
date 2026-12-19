@@ -4,20 +4,26 @@
  * il pulsante dello schermo intero con l'icona a quattro angoli e Indietro che torna all'elenco.
  */
 import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
-import { readDocument } from '../../src/platform/documentFiles'
+import { documentSource } from '../../src/platform/documentFiles'
 import { openPdf } from '../../src/platform/pdf'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
 import { putDocumentRow } from '../db/helpers'
 import { mountApp, openFromMenu, pressBack, screen, stack } from './helpers'
 
-const env = vi.hoisted(() => ({ pageCount: 18 }))
+const env = vi.hoisted(() => ({
+  pageCount: 18,
+  // la misura di una pagina: di base un A4, ma la 3 può essere una tavola orizzontale
+  sizes: {} as Record<number, { width: number; height: number }>,
+  chieste: [] as number[],
+}))
 
 vi.mock('../../src/platform/documentFiles', () => ({
   listDocumentFiles: vi.fn(async () => ['d1.pdf']),
   pickPdf: vi.fn(async () => null),
   copyToPrivate: vi.fn(async () => {}),
   readDocument: vi.fn(async () => new Uint8Array([1, 2, 3])),
+  documentSource: vi.fn(async (fileName: string) => ({ url: `https://localhost/_capacitor_file_/${fileName}`, data: async () => new Uint8Array([1, 2, 3]) })),
   deleteDocuments: vi.fn(async () => {}),
   DOCUMENTS_DIR: 'documents',
 }))
@@ -30,7 +36,10 @@ vi.mock('../../src/platform/pdf', () => {
     PdfPasswordError,
     openPdf: vi.fn(async () => ({
       pageCount: env.pageCount,
-      pageSize: vi.fn(async () => ({ width: 595, height: 842 })),
+      pageSize: vi.fn(async (n: number) => {
+        env.chieste.push(n)
+        return env.sizes[n] ?? { width: 595, height: 842 }
+      }),
       renderPage: vi.fn(async () => {}),
       close: vi.fn(),
     })),
@@ -40,6 +49,8 @@ vi.mock('../../src/platform/pdf', () => {
 enableAutoUnmount(afterEach)
 afterEach(() => {
   env.pageCount = 18
+  env.sizes = {}
+  env.chieste = []
   useLayers().closeAll()
   useSnackbar().hide()
   vi.clearAllMocks()
@@ -64,8 +75,8 @@ async function openReader(over: Parameters<typeof putDocumentRow>[1] = {}) {
 test('un tocco su un PDF apre il lettore con il suo nome', async () => {
   const { wrapper } = await openReader()
   await vi.waitFor(() => expect(reader(wrapper).get('.title').text()).toBe('Dispensa di Analisi'))
-  // il file viene letto dalla cartella privata e dato a PDF.js
-  expect(readDocument).toHaveBeenCalledWith('d1.pdf')
+  // il file della cartella privata viene dato a PDF.js come sorgente (un indirizzo su Android, i byte nel browser)
+  expect(documentSource).toHaveBeenCalledWith('d1.pdf')
   expect(openPdf).toHaveBeenCalled()
 })
 
@@ -104,6 +115,31 @@ test('scorrendo salva la pagina raggiunta', async () => {
   box.dispatchEvent(new Event('scroll'))
   await vi.waitFor(() => expect(paginaInVista(wrapper)).toBe(3))
   await vi.waitFor(async () => expect((await repo.documents())[0].lastPage).toBe(3))
+})
+
+test('la pagina in vista si conta rispetto al lettore, non alla barra in alto', async () => {
+  const { wrapper } = await openReader()
+  await vi.waitFor(() => expect(reader(wrapper).findAll('.page')).toHaveLength(18))
+  const box = reader(wrapper).get('.reader').element as HTMLElement
+  // la barra in alto sposta tutto di 100px: le pagine cominciano da lì, ma lo scorrimento parte da zero
+  Object.defineProperty(box, 'offsetTop', { value: 100, configurable: true })
+  reader(wrapper).findAll('.page').forEach((pagina, i) => {
+    Object.defineProperty(pagina.element, 'offsetTop', { value: 100 + i * 100, configurable: true })
+  })
+  box.scrollTop = 200
+  box.dispatchEvent(new Event('scroll'))
+  await vi.waitFor(() => expect(paginaInVista(wrapper)).toBe(3))
+})
+
+test('ogni pagina prende la sua forma, non quella della prima', async () => {
+  // una dispensa con una tavola orizzontale in mezzo: quella pagina non deve uscire schiacciata
+  env.sizes = { 3: { width: 842, height: 595 } }
+  const { wrapper } = await openReader()
+  await vi.waitFor(() => expect(env.chieste).toContain(3))
+  const forme = reader(wrapper).findAll('.page').map(pagina => pagina.attributes('style') ?? '')
+  // la 1 è alta (A4), la 3 è larga
+  expect(forme[0]).toContain('1 / 1.41')
+  expect(forme[2]).toContain('1 / 0.70')
 })
 
 test('il pulsante in alto a destra ha l\'icona a quattro angoli', async () => {

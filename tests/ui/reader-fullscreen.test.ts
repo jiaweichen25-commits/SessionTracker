@@ -10,7 +10,7 @@ import { useSnackbar } from '../../src/ui/snackbar'
 import { putDocumentRow } from '../db/helpers'
 import { mountApp, openFromMenu, screen } from './helpers'
 
-const env = vi.hoisted(() => ({ native: true }))
+const env = vi.hoisted(() => ({ native: true, chieste: [] as number[] }))
 
 vi.mock('@capacitor/core', async importOriginal => {
   const actual = await importOriginal<typeof import('@capacitor/core')>()
@@ -26,6 +26,7 @@ vi.mock('../../src/platform/documentFiles', () => ({
   pickPdf: vi.fn(async () => null),
   copyToPrivate: vi.fn(async () => {}),
   readDocument: vi.fn(async () => new Uint8Array([1, 2, 3])),
+  documentSource: vi.fn(async (fileName: string) => ({ url: `https://localhost/_capacitor_file_/${fileName}`, data: async () => new Uint8Array([1, 2, 3]) })),
   deleteDocuments: vi.fn(async () => {}),
   DOCUMENTS_DIR: 'documents',
 }))
@@ -38,7 +39,10 @@ vi.mock('../../src/platform/pdf', () => {
     PdfPasswordError,
     openPdf: vi.fn(async () => ({
       pageCount: 32,
-      pageSize: vi.fn(async () => ({ width: 595, height: 842 })),
+      pageSize: vi.fn(async (n: number) => {
+        env.chieste.push(n)
+        return { width: 595, height: 842 }
+      }),
       renderPage: vi.fn(async () => {}),
       close: vi.fn(),
     })),
@@ -48,6 +52,7 @@ vi.mock('../../src/platform/pdf', () => {
 enableAutoUnmount(afterEach)
 afterEach(() => {
   env.native = true
+  env.chieste = []
   vi.useRealTimers()
   useLayers().closeAll()
   useSnackbar().hide()
@@ -199,6 +204,27 @@ test('a schermo intero la pagina si rimisura quando la finestra cambia', async (
   await wrapper.vm.$nextTick()
   expect(reader(wrapper).get('.pgCount').text()).toBe('1 / 32')
   expect(full(wrapper).findAll('.page')).toHaveLength(1)
+})
+
+test('a schermo intero chiede la misura della pagina che sta mostrando', async () => {
+  // un PDF con pagine di forma diversa non deve essere misurato una volta sola sulla pagina 1
+  const { wrapper, el } = await enterFullscreen({ lastPage: 4 })
+  await vi.waitFor(() => expect(env.chieste).toContain(4))
+  drag(el, 300, 100)
+  await vi.waitFor(() => expect(reader(wrapper).get('.pgCount').text()).toBe('5 / 32'))
+  await vi.waitFor(() => expect(env.chieste).toContain(5))
+})
+
+test('due pagine girate in fretta non fanno scattare il doppio tocco', async () => {
+  const { wrapper, el } = await enterFullscreen({ lastPage: 4 })
+  // ogni trascinamento si porta dietro un clic: due di fila non devono ingrandire la pagina
+  drag(el, 300, 100)
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  drag(el, 300, 100)
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  await wrapper.vm.$nextTick()
+  expect(full(wrapper).classes()).not.toContain('zoomed')
+  expect(riduci(wrapper).exists()).toBe(false)
 })
 
 test('alla fine del PDF il gesto non va oltre', async () => {

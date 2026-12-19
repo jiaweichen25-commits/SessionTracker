@@ -1,10 +1,12 @@
 /**
  * I file dei PDF importati in «Leggere»: scegliere un file dal telefono, copiarlo nella cartella privata dell'app
- * (a pezzi, senza tenerlo tutto in memoria), rileggerlo, elencare i file che ci sono e cancellarli.
+ * (a pezzi, senza tenerlo tutto in memoria), darne la sorgente a PDF.js, elencare i file che ci sono e cancellarli.
  * Li usano la schermata Leggere, il lettore, il Cestino e l'import di un backup. Il database non passa mai di qui.
  */
+import { Capacitor } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { toBase64 } from './files'
+import type { PdfSource } from './pdf'
 
 /** La sottocartella della cartella privata (Directory.Data) in cui stanno i PDF. */
 export const DOCUMENTS_DIR = 'documents'
@@ -93,4 +95,18 @@ export async function deleteDocuments(fileNames: string[]): Promise<void> {
       // Il file non c'era: va bene lo stesso, l'obiettivo era che non ci fosse.
     }
   }
+}
+
+/**
+ * La sorgente da dare a PDF.js per leggere un PDF della cartella privata.
+ * Su Android è un indirizzo che la WebView legge direttamente dal disco: così una dispensa scannerizzata
+ * da cento MB non viene portata tutta in memoria, che è lo stesso motivo per cui la copia va a pezzi (spec §7.3).
+ * Nel browser quell'indirizzo non esiste (il ripiego web di Capacitor tiene i file dove può), quindi restano i byte,
+ * che su Android servono solo come ripiego se l'indirizzo non si legge: `data()` non fa niente finché non lo si chiama.
+ */
+export async function documentSource(fileName: string): Promise<PdfSource> {
+  const data = () => readDocument(fileName)
+  if (!Capacitor.isNativePlatform()) return { data }
+  const { uri } = await Filesystem.getUri({ path: pathOf(fileName), directory: Directory.Data })
+  return { url: Capacitor.convertFileSrc(uri), data }
 }

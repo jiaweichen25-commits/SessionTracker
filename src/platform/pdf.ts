@@ -6,9 +6,28 @@
 // Solo l'indirizzo del worker, non il suo codice: Vite lo copia nella build e lo serve dall'APK.
 import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
+/**
+ * Le cartelle che PDF.js carica a parte, copiate nell'app dal plugin `pdfjs-assets` di vite.config.ts.
+ * `wasm/` tiene i decodificatori delle immagini delle scansioni (CCITT e JBIG2, cioè quasi ogni dispensa
+ * fotocopiata, e JPEG2000); `iccs/` il profilo colore di scorta. Senza questi indirizzi PDF.js cerca
+ * «nulljbig2.wasm», non lo trova, e quelle pagine restano vuote.
+ * PDF.js pretende la barra finale, e vuole indirizzi interi: si costruiscono sulla pagina dell'app,
+ * quindi restano sempre dentro l'APK (`https://localhost/...`), mai su internet.
+ */
+const assetUrl = (dir: string) => new URL(`pdfjs/${dir}/`, document.baseURI).href
+
 /** Un PDF chiuso a chiave: l'import lo rifiuta con un messaggio suo, perché un file cifrato non è un file rotto. */
 export class PdfPasswordError extends Error {
   override name = 'PdfPasswordError'
+}
+
+/**
+ * Da dove leggere un PDF: un indirizzo che la WebView legge dal disco (su Android), oppure i byte.
+ * `data()` è anche il ripiego quando l'indirizzo c'è ma non si legge; non viene chiamata finché non serve.
+ */
+export interface PdfSource {
+  url?: string
+  data: () => Promise<Uint8Array>
 }
 
 /** Un PDF aperto: quante pagine ha, come disegnarne una e come chiuderlo. */
@@ -21,25 +40,46 @@ export interface OpenPdf {
   close(): void
 }
 
+/** Vero per l'errore che PDF.js lancia su un PDF cifrato. */
+const isPasswordError = (err: unknown) => err instanceof Error && err.name === 'PasswordException'
+
 /**
- * Apre un PDF dai suoi byte. Lancia PdfPasswordError se è protetto da password, un Error('PDF senza pagine')
- * se non ha nemmeno una pagina, e lascia passare gli altri errori di PDF.js per un file illeggibile.
+ * Apre un PDF. Prova prima l'indirizzo, se c'è, così la WebView legge il file dal disco invece di portarselo
+ * tutto in memoria; se quell'indirizzo non si legge, ripiega sui byte. Lancia PdfPasswordError se il PDF è
+ * protetto da password, un Error('PDF senza pagine') se non ha nemmeno una pagina, e lascia passare gli altri
+ * errori di PDF.js per un file illeggibile.
  */
-export async function openPdf(bytes: Uint8Array): Promise<OpenPdf> {
+export async function openPdf(source: PdfSource): Promise<OpenPdf> {
   const pdfjs = await import('pdfjs-dist')
   pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
+  const options = { wasmUrl: assetUrl('wasm'), iccUrl: assetUrl('iccs') }
   // Il "loading task" è anche ciò che si chiude: destroy() sta lì, non sul documento.
-  const task = pdfjs.getDocument({ data: bytes })
+  let task = source.url ? pdfjs.getDocument({ url: source.url, ...options }) : null
   let doc
-  try {
-    doc = await task.promise
-  } catch (err) {
-    void task.destroy()
-    if (err instanceof Error && err.name === 'PasswordException') throw new PdfPasswordError('PDF protetto da password')
-    throw err
+  if (task) {
+    try {
+      doc = await task.promise
+    } catch (err) {
+      void task.destroy()
+      if (isPasswordError(err)) throw new PdfPasswordError('PDF protetto da password')
+      // L'indirizzo non si legge (permessi, WebView che non lo serve): si riprova con i byte.
+      console.error(err)
+      task = null
+    }
   }
+  if (!doc) {
+    task = pdfjs.getDocument({ data: await source.data(), ...options })
+    try {
+      doc = await task.promise
+    } catch (err) {
+      void task.destroy()
+      if (isPasswordError(err)) throw new PdfPasswordError('PDF protetto da password')
+      throw err
+    }
+  }
+  const loading = task as NonNullable<typeof task>
   if (doc.numPages < 1) {
-    await task.destroy()
+    await loading.destroy()
     throw new Error('PDF senza pagine')
   }
   return {
@@ -56,7 +96,7 @@ export async function openPdf(bytes: Uint8Array): Promise<OpenPdf> {
       await page.render({ canvas, viewport }).promise
     },
     close() {
-      void task.destroy()
+      void loading.destroy()
     },
   }
 }

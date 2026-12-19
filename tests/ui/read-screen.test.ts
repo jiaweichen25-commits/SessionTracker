@@ -4,11 +4,11 @@
  */
 import { nextTick } from 'vue'
 import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
-import { listDocumentFiles } from '../../src/platform/documentFiles'
+import { deleteDocuments, listDocumentFiles } from '../../src/platform/documentFiles'
 import { docRow, putDocumentRow } from '../db/helpers'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
-import { mountApp, openFromMenu, screen, stack } from './helpers'
+import { mountApp, openFromMenu, screen, settle, stack } from './helpers'
 
 // La cartella privata è finta: di base contiene tutti i file che le schede nominano.
 const env = vi.hoisted(() => ({ files: null as string[] | null }))
@@ -18,6 +18,7 @@ vi.mock('../../src/platform/documentFiles', () => ({
   copyToPrivate: vi.fn(async () => {}),
   deleteDocuments: vi.fn(async () => {}),
   readDocument: vi.fn(async () => new Uint8Array()),
+  documentSource: vi.fn(async (fileName: string) => ({ url: `https://localhost/_capacitor_file_/${fileName}`, data: async () => new Uint8Array() })),
   DOCUMENTS_DIR: 'documents',
 }))
 
@@ -120,6 +121,29 @@ test('i file si controllano una volta sola all\'apertura, non a ogni ridisegno',
   await readScreen(wrapper).findAll('.chip')[1].trigger('click')
   await nextTick()
   expect(listDocumentFiles).toHaveBeenCalledTimes(1)
+})
+
+test("all'apertura cancella i file che nessuna scheda nomina più", async () => {
+  // Review Focus 3: un import ucciso da Android lascia una copia senza scheda, invisibile e pesante
+  env.files = ['d1.pdf', 'd2.pdf', 'd3.pdf', 'orfano.pdf']
+  await withDocs()
+  await vi.waitFor(() => expect(deleteDocuments).toHaveBeenCalledWith(['orfano.pdf']))
+})
+
+test('un file di una scheda nel Cestino non è orfano', async () => {
+  env.files = ['d1.pdf', 'd2.pdf', 'd3.pdf', 'cestino.pdf']
+  const { wrapper, db } = await mountApp()
+  await putDocumentRow(db, { id: 'z', fileName: 'cestino.pdf', name: 'Nel Cestino', deletedAt: 9 })
+  await openFromMenu(wrapper, 'Leggere')
+  await vi.waitFor(() => expect(listDocumentFiles).toHaveBeenCalled())
+  await settle(50)
+  expect(deleteDocuments).not.toHaveBeenCalledWith(['cestino.pdf'])
+})
+
+test('senza file orfani non cancella niente', async () => {
+  await withDocs()
+  await settle(50)
+  expect(deleteDocuments).not.toHaveBeenCalled()
 })
 
 test('il FAB dice cosa fa', async () => {

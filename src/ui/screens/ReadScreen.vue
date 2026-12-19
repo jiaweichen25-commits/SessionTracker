@@ -8,7 +8,7 @@
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
 import type { Category, Document } from '../../core/model'
-import { copyToPrivate, deleteDocuments, listDocumentFiles, pickPdf, readDocument } from '../../platform/documentFiles'
+import { copyToPrivate, deleteDocuments, documentSource, listDocumentFiles, pickPdf } from '../../platform/documentFiles'
 import { openPdf, PdfPasswordError } from '../../platform/pdf'
 import CategoryMark from '../components/CategoryMark.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -48,10 +48,19 @@ watch(categories, list => {
 /**
  * I file che ci sono davvero nella cartella privata, letti una volta sola all'apertura: `useLiveQuery` rilegge spesso,
  * e un controllo sul filesystem per riga a ogni ridisegno costerebbe troppo (spec §7.2). null = non ancora letti.
+ * Da lì in poi lo tiene aggiornato l'import, che sa quali file crea e quali toglie.
  */
 const files = shallowRef<Set<string> | null>(null)
+
 onMounted(async () => {
-  files.value = new Set(await listDocumentFiles())
+  const presenti = await listDocumentFiles()
+  files.value = new Set(presenti)
+  // Pulizia al contrario: i file che nessuna scheda nomina più sono avanzi di un import interrotto
+  // (l'app mandata in secondo piano a metà copia). Occupano spazio e l'utente non li vede da nessuna parte.
+  // Le schede nel Cestino contano: il loro file deve restare finché il Cestino non si svuota.
+  const nominati = new Set(await repo.documentFileNames())
+  const orfani = presenti.filter(f => !nominati.has(f))
+  if (orfani.length > 0) await deleteDocuments(orfani)
 })
 
 const filterChips = computed(() => categories.value.map(c => ({ id: c.id, name: c.name, shape: c.shape, colorIndex: c.colorIndex, pressed: filter.value === c.id })))
@@ -112,14 +121,24 @@ async function importPdf(): Promise<void> {
     await copyToPrivate(file, fileName, (done, total) => {
       progress.value = total === 0 ? 1 : done / total
     })
-    const pdf = await openPdf(await readDocument(fileName))
+    const pdf = await openPdf(await documentSource(fileName))
     const pageCount = pdf.pageCount
     pdf.close()
     await repo.addDocument({ id, name: file.name.replace(/\.pdf$/i, ''), fileName, size: file.size, pageCount, categoryId: filter.value })
+    // L'elenco dei file si legge una volta sola: senza questa riga il PDF appena importato comparirebbe
+    // subito come «File mancante», e non si aprirebbe finché non si riapre la schermata.
+    if (files.value) files.value = new Set(files.value).add(fileName)
     snackbar.show('PDF importato.')
   } catch (err) {
     console.error(err)
-    if (started) await deleteDocuments([fileName])
+    if (started) {
+      await deleteDocuments([fileName])
+      if (files.value?.has(fileName)) {
+        const rimasti = new Set(files.value)
+        rimasti.delete(fileName)
+        files.value = rimasti
+      }
+    }
     snackbar.show(err instanceof PdfPasswordError ? 'Questo PDF è protetto da password.' : 'Importazione non riuscita.')
   } finally {
     importing.value = false

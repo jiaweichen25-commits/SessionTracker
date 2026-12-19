@@ -125,3 +125,11 @@ test('addDocument può prendere l\'id già deciso, così la scheda e il suo file
   expect(d.id).toBe('d-scelto')
   expect((await repo.documents())[0].id).toBe('d-scelto')
 })
+
+test('documentFileNames elenca i file di tutte le schede, anche quelle nel Cestino', async () => {
+  const { db, repo } = await freshRepo()
+  await putDocumentRow(db, { id: 'a', fileName: 'a.pdf' })
+  await putDocumentRow(db, { id: 'b', fileName: 'b.pdf', deletedAt: 9 })
+  // serve a riconoscere i file orfani: un file nel Cestino non è orfano, si riapre ancora
+  expect((await repo.documentFileNames()).sort()).toEqual(['a.pdf', 'b.pdf'])
+})
