@@ -33,7 +33,7 @@ I dettagli sono in `docs/superpowers/handoff-2026-12-19-avvisi.md`.
 
 ## Le altre parti della 1.1 (ognuna con spec e piano propri)
 
-- [ ] Leggere (i PDF)
+- [ ] Leggere (i PDF) — **spec approvata** il 2026-12-19 (`docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`), con il mockup `mockup/leggere.html`. Manca il piano, poi lo sviluppo.
 - [ ] Immagini
 - [ ] Audio
 - [ ] Video

@@ -74,19 +74,17 @@ Niente server, niente account, niente rete. I dati escono dal telefono solo con 
 
 L'utente ha chiesto queste funzioni, ancora da progettare. Ordine deciso: prima **Leggere**, poi **Immagini, Audio e Video**, che si somigliano e conviene progettare insieme.
 
-**1. Leggere (PDF)**, una voce nuova del menù, **sopra Esporta**, separata da un divisore.
-- Un elenco dei PDF e il **«+» in basso a destra**, come per note e task, per importare un PDF dal telefono.
-- Nel lettore, un pulsante **⛶** (le due frecce diagonali opposte, come su YouTube) porta allo **schermo intero**, che mostra **una pagina alla volta** e copre tutto lo schermo. L'utente ha accennato anche a un menù di opzioni che si apre da sinistra, in alto.
-- **Cambiare pagina:** si trascina **partendo dentro la pagina**, non dal bordo, perché il gesto dal bordo è l'Indietro di Android. Mentre trascini compare una **freccia che segue il dito**, come nel gesto Indietro del Pixel; se lasci vicino al bordo vai avanti (destra) o indietro (sinistra). [utente]
-- **Cosa è emerso nel brainstorming:**
-  - **libreria:** la scelta naturale è **PDF.js** di Mozilla, inclusa nell'app e tutta offline, che però aggiunge qualche MB all'APK. Oggi l'app sa solo *creare* PDF con `jsPDF`;
-  - **file:** i PDF importati vanno **copiati nella cartella privata dell'app**, non tenuti come collegamento ai file del telefono, che Android può revocare. [proposta, non ancora confermata]
-- **Domanda aperta, la prima da fare:** fuori dallo schermo intero, il PDF si legge **scorrendo** le pagine una sotto l'altra (A, la proposta), o **sempre una pagina alla volta** (B)?
-- **Proposta, non ancora confermata:** il lettore ricorda a che pagina eri.
-- **Scopo:** si pensa che serva per rileggere slide e dispense di studio sul telefono. È un'ipotesi da confermare con l'utente.
+**1. Leggere (PDF): progettata il 2026-12-19.** Non cercare qui le decisioni: stanno nella spec `specs/2026-12-19-leggere-pdf-design.md`, che vale su tutto quello che segue.
+
+Quello che c'era scritto qui è stato superato su due punti, utili da sapere perché spiegano il perché della spec:
+- **Il gesto dal bordo.** Qui si diceva di far partire il trascinamento **dentro** la pagina «perché il gesto dal bordo è l'Indietro di Android». La conclusione è giusta, il motivo era incompleto: a schermo intero Android disattiva l'Indietro, quindi il gesto dal bordo in teoria sarebbe libero. È stato provato sul Pixel 8a con un APK da buttare (branch `spike/gesto-dal-bordo`): dal bordo arriva intero 4 volte su 5, anche con le zone riservate (`setSystemGestureExclusionRects`) accese, perché quando le barre di sistema ricompaiono Android si riprende il gesto e ignora le zone. Partendo dentro la pagina: 8 su 8. Vedi §6 della spec per i numeri.
+- **Il peso di PDF.js.** Qui si diceva «qualche MB». Misurato: i due file che servono pesano **1,7 MB** (`pdf.min.mjs` 463 KB + `pdf.worker.min.mjs` 1242 KB). Il pacchetto `pdfjs-dist` ne pesa 37, ma sono source map, build vecchie e il visualizzatore dimostrativo, che non finiscono nell'app.
+
+Deciso anche: il PDF si legge **scorrendo** fuori dallo schermo intero (era la domanda aperta); i PDF si **dividono per categorie**, con **una sola lista condivisa** con immagini, audio e video; il menù di opzioni da sinistra è **messo da parte**, al suo posto c'è il pulsantino che riporta allo schermo normale.
 
 **2. Immagini, Audio, Video**, tre voci sotto Leggere, nello stesso gruppo del menù.
 - Si importano file (per esempio screenshot) con il «+» e si **dividono per categorie**.
+- **Le categorie le costruisce già la spec di Leggere** (§7.8): una sola lista condivisa da tutti e quattro, con `kind: 'media'`. Qui non c'è altro da decidere.
 - Le icone delle voci del menù sono ancora da decidere.
 
 **3. Backup dei file pesanti.** Il backup JSON di oggi non può contenere PDF, immagini, audio e video. L'utente vuole **qualcosa che affianchi il JSON**, da decidere dopo.

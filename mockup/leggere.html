@@ -1,0 +1,695 @@
+<!doctype html>
+<!--
+  Mockup cliccabile di «Leggere» (SessionTracker 1.1, seconda parte): l'elenco dei PDF, il lettore a scorrimento
+  e lo schermo intero con il gesto per girare pagina. Serve a provare l'aspetto e il comportamento prima di costruire,
+  con documenti finti disegnati in CSS: non apre PDF veri e non fa parte dell'app.
+  Riferimento: docs/superpowers/specs/2026-12-19-leggere-pdf-design.md. Si apre con un server statico sulla cartella.
+-->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leggere · mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..700,0..1,0&display=block">
+<style>
+/* I token di Material 3, gli stessi di mockup/index.html */
+:root{
+  color-scheme:light;
+  --primary:#6750A4;--on-primary:#FFFFFF;--primary-container:#EADDFF;--on-primary-container:#4F378B;
+  --secondary-container:#E8DEF8;--on-secondary-container:#4A4458;
+  --error:#B3261E;--warn:#8A5100;
+  --surface:#FEF7FF;--on-surface:#1D1B20;--on-surface-variant:#49454F;
+  --surface-c-low:#F7F2FA;--surface-c:#F3EDF7;--surface-c-high:#ECE6F0;--surface-c-highest:#E6E0E9;
+  --outline:#79747E;--outline-variant:#CAC4D0;
+  --inverse-surface:#322F35;--inverse-on-surface:#F5EFF7;--inverse-primary:#D0BCFF;
+  --scrim:rgba(0,0,0,.32);
+  --cat-1:#2E7D32;--cat-2:#1A73E8;--cat-3:#C75D00;--cat-4:#00796B;--cat-5:#C2185B;--cat-6:#7B5800;--cat-7:#3F51B5;--cat-8:#6D4C41;
+  --stage:#E4DEE8;
+  --ease-emph:cubic-bezier(.05,.7,.1,1);--ease-std:cubic-bezier(.2,0,0,1);
+  --nav-h:24px;--bar-bg:var(--surface);
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --primary:#D0BCFF;--on-primary:#381E72;--primary-container:#4F378B;--on-primary-container:#EADDFF;
+  --secondary-container:#4A4458;--on-secondary-container:#E8DEF8;
+  --error:#F2B8B5;--warn:#FFB869;
+  --surface:#141218;--on-surface:#E6E0E9;--on-surface-variant:#CAC4D0;
+  --surface-c-low:#1D1B20;--surface-c:#211F26;--surface-c-high:#2B2930;--surface-c-highest:#36343B;
+  --outline:#938F99;--outline-variant:#49454F;
+  --inverse-surface:#E6E0E9;--inverse-on-surface:#322F35;--inverse-primary:#6750A4;
+  --scrim:rgba(0,0,0,.5);
+  --cat-1:#81C995;--cat-2:#8AB4F8;--cat-3:#FCAD70;--cat-4:#4DD0C4;--cat-5:#F48FB1;--cat-6:#E2C36B;--cat-7:#9FA8DA;--cat-8:#BCAAA4;
+  --stage:#0C0B0F;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:400 14px/20px Roboto,system-ui,sans-serif;background:var(--stage);color:var(--on-surface);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:24px;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+[hidden]{display:none!important}
+.no-motion *,.no-motion *::before,.no-motion *::after{transition:none!important;animation:none!important}
+
+/* Il telefono sul desktop, a tutto schermo sul telefono */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:64px;padding:16px 32px}
+.device{position:relative;flex:none;width:406px;height:860px;padding:8px;border-radius:44px;background:#1B1A1E;box-shadow:0 30px 60px -18px rgba(29,27,32,.45),0 2px 8px rgba(29,27,32,.14),inset 0 0 0 1px rgba(255,255,255,.06)}
+.screen-clip{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden}
+.controls{width:300px;flex:none}
+.controls h1{margin:0 0 8px;font:400 28px/36px Roboto}
+.controls p{margin:0 0 24px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.grp{margin:0 0 22px;padding:0;border:0}
+.lbl{display:block;margin:0 0 10px;font:500 14px/20px Roboto}
+.seg{display:flex}
+.seg button{flex:1;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--outline);margin-left:-1px;font:500 13px/18px Roboto}
+.seg button:first-child{margin-left:0;border-radius:20px 0 0 20px}
+.seg button:last-child{border-radius:0 20px 20px 0}
+.seg button[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container)}
+.hint{margin:0;font:400 13px/18px Roboto;color:var(--on-surface-variant)}
+.hint b{font-weight:500;color:var(--on-surface)}
+@media (max-width:860px){.controls{display:none}}
+/* A tutto schermo sul telefono, anche girato: in orizzontale la larghezza supera i 500px ma l'altezza no */
+@media (max-width:500px),(max-height:500px){
+  :root{--nav-h:0px}
+  .stage{display:block;padding:0}
+  .device{width:100vw;height:100vh;height:100dvh;padding:0;border-radius:0;background:none;box-shadow:none}
+  .screen-clip{border-radius:0}
+  .statusbar,.navbar{display:none!important}
+}
+
+/* Guscio dell'app */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface);color:var(--on-surface);overflow:hidden}
+.statusbar{flex:none;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 26px;font:500 14px/20px Roboto;background:var(--bar-bg);transition:opacity .2s}
+.sb-icons{display:flex;gap:4px}
+.sb-icons .ms{font-size:16px}
+.screens{position:relative;flex:1;min-height:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface)}
+.navbar{flex:none;height:var(--nav-h);display:grid;place-items:center;background:var(--surface);transition:opacity .2s}
+.navbar span{width:108px;height:4px;border-radius:2px;background:var(--on-surface)}
+.topbar{flex:none;height:64px;display:flex;align-items:center;gap:4px;padding:0 4px;background:var(--bar-bg)}
+.title{flex:1;min-width:0;margin:0 0 0 4px;font:400 22px/28px Roboto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-surface)}
+.icon-btn::before{content:"";position:absolute;inset:4px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .15s}
+.icon-btn:hover::before{opacity:.08}
+.icon-btn:active::before{opacity:.12}
+
+/* Elenco */
+.content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.pane{padding:8px 0 104px;min-height:100%}
+.list{list-style:none;margin:0;padding:0}
+.row{position:relative;display:flex;align-items:center;min-height:56px;background:var(--surface)}
+.row::after{content:"";position:absolute;inset:0;background:var(--on-surface);opacity:0;pointer-events:none;transition:opacity .15s}
+.row:hover::after{opacity:.05}
+.row-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:8px 16px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.headline{font:400 16px/24px Roboto}
+.supporting{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;margin-top:2px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.meta{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.meta .ms{font-size:16px}
+.mark{font-size:16px;line-height:1;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20}
+.meta .mark{margin-right:2px}
+.missing{color:var(--error)}
+.chips{display:flex;gap:8px;margin:0;padding:8px 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{position:relative;flex:none;height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--outline);border-radius:8px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.chip::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.chip:hover::before{opacity:.08}
+.chip .ms{font-size:18px}
+.chip .chk{display:none}
+.chip[aria-pressed=true]{padding-left:8px;border-color:transparent;background:var(--secondary-container);color:var(--on-secondary-container)}
+.chip[aria-pressed=true] .chk{display:inline-block}
+.empty{display:grid;justify-items:center;gap:8px;padding:112px 40px 0;text-align:center;color:var(--on-surface-variant)}
+.empty .ms{font-size:40px}
+.empty h2{margin:8px 0 0;font:400 22px/28px Roboto;color:var(--on-surface)}
+.empty p{margin:0;max-width:30ch}
+.fab{position:absolute;right:16px;bottom:16px;z-index:5;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15)}
+.fab::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.fab:active::before{opacity:.12}
+
+/* Il lettore: pagine finte disegnate in CSS */
+.reader{flex:1;min-height:0;overflow-y:auto;background:var(--surface-c-highest);padding:12px 0 24px}
+.page{position:relative;margin:0 auto 12px;background:#fff;color:#1b1b1b;box-shadow:0 1px 3px rgba(0,0,0,.25);overflow:hidden}
+.page.a4{width:86%;aspect-ratio:1/1.414}
+.page.slide{width:94%;aspect-ratio:16/9}
+.page .pg-num{position:absolute;right:10px;bottom:7px;font:400 10px/14px Roboto;color:#9a9a9a}
+.pg-body{position:absolute;inset:0;display:flex;flex-direction:column;padding:9% 10%}
+.pg-title{font:500 1.05em/1.3 Roboto;margin-bottom:.8em;color:#222}
+.slide .pg-title{font-size:1.5em;color:#2a2a5a}
+.pg-line{height:.42em;border-radius:.21em;background:#d8d8e0;margin-bottom:.62em}
+.pg-bullet{display:flex;align-items:center;gap:.6em;margin-bottom:.9em}
+.pg-bullet::before{content:"";flex:none;width:.45em;height:.45em;border-radius:50%;background:#6750A4}
+.pg-bullet .pg-line{flex:1;margin:0}
+.pg-fig{flex:1;min-height:0;margin:.4em 0;border-radius:4px;background:repeating-linear-gradient(135deg,#eceaf4,#eceaf4 7px,#e2dff0 7px,#e2dff0 14px)}
+
+/* Schermo intero */
+.full{position:absolute;inset:0;z-index:40;background:#000;display:none;touch-action:none;overflow:hidden}
+.full.on{display:block}
+/* A schermo intero si vede sempre la pagina intera, anche girando il telefono (spec §7.5).
+   La misura la calcola fitPage() in JS: il solo CSS non riesce a far stare una pagina dentro
+   due limiti insieme senza stirarla. */
+.full .page{margin:0;width:auto;height:auto;aspect-ratio:auto}
+.sheetWrap{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+.sheetWrap.snap{transition:transform .22s var(--ease-emph)}
+/* La freccia che segue il dito, come nel gesto Indietro del Pixel */
+.arrow{position:absolute;top:50%;z-index:3;width:44px;height:60px;margin-top:-30px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#1b1b1b;opacity:0;pointer-events:none;transition:opacity .12s}
+.arrow.l{left:0;border-radius:0 30px 30px 0}
+.arrow.r{right:0;border-radius:30px 0 0 30px}
+.arrow.show{opacity:1}
+.arrow .ms{font-size:26px}
+/* I comandi: spariscono da soli, tornano a un tocco */
+.fullBar{position:absolute;right:14px;bottom:14px;z-index:4;display:flex;align-items:center;gap:10px;transition:opacity .3s}
+/* Spariti, i comandi non ricevono tocchi: il primo tocco li riaccende e basta, non fa uscire per sbaglio */
+.fullBar.idle{opacity:0;pointer-events:none}
+.pgCount{padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
+.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.17);color:#fff;backdrop-filter:blur(8px)}
+.fullBtn:active{background:rgba(255,255,255,.3)}
+/* Mentre la pagina è ingrandita questo pulsante resta sempre visibile: è l'unico modo sicuro di tornare indietro,
+   e un doppio tocco da solo non si vede (il difetto trovato provando il mockup). */
+.zoomTag{position:absolute;left:14px;bottom:14px;z-index:4;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(255,255,255,.92);color:#1b1b1b;font:500 13px/18px Roboto}
+.zoomTag .ms{font-size:18px}
+.zoomTag:active{background:#fff}
+.full.zoomed .sheetWrap{transform:scale(1.9)}
+.full.zoomed .sheetWrap.snap{transition:transform .25s var(--ease-emph)}
+
+/* Menù */
+.scrim{position:absolute;inset:0;z-index:20;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.scrim.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+.drawer{position:absolute;top:0;bottom:0;left:0;z-index:21;width:320px;max-width:calc(100% - 56px);display:flex;flex-direction:column;padding:12px 12px calc(var(--nav-h) + 12px);background:var(--surface-c-low);border-radius:0 16px 16px 0;transform:translateX(-100%);visibility:hidden;transition:transform .25s var(--ease-emph),visibility 0s linear .25s}
+.drawer.open{transform:none;visibility:visible;transition:transform .3s var(--ease-emph),visibility 0s}
+.drawer-head{padding:20px 16px 16px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.nav-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 24px 0 16px;border-radius:28px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.nav-item::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.nav-item:hover::before{opacity:.08}
+.nav-item.active{background:var(--secondary-container);color:var(--on-secondary-container)}
+.nav-label{flex:1;min-width:0;display:flex;flex-direction:column}
+.nav-label small{font:400 12px/16px Roboto;color:var(--on-surface-variant)}
+.divider{height:1px;margin:8px 12px;background:var(--outline-variant)}
+.grow{flex:1}
+
+/* Pannello del PDF e snackbar */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;padding:0 16px calc(var(--nav-h) + 8px);background:var(--surface-c-low);border-radius:28px 28px 0 0;transform:translateY(100%);visibility:hidden;transition:transform .25s var(--ease-std),visibility 0s linear .25s}
+.sheet.open{transform:none;visibility:visible;transition:transform .35s var(--ease-emph),visibility 0s}
+.sheet-grab{width:32px;height:4px;margin:16px auto 8px;border-radius:2px;background:var(--outline-variant)}
+.sheet h2{margin:4px 8px 16px;font:400 22px/28px Roboto}
+.act{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:0 8px;border-radius:12px;font:400 16px/24px Roboto}
+.act:hover{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+.act .ms{color:var(--on-surface-variant)}
+.act.danger,.act.danger .ms{color:var(--error)}
+.snackbar{position:absolute;left:8px;right:8px;bottom:calc(var(--nav-h) + 8px);z-index:25;min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-radius:4px;background:var(--inverse-surface);color:var(--inverse-on-surface);box-shadow:0 2px 6px 2px rgba(0,0,0,.15);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s linear .25s}
+.snackbar.show{transform:none;opacity:1;visibility:visible;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s}
+.snack-action{flex:none;margin-left:auto;height:40px;padding:0 12px;border-radius:20px;font:500 14px/20px Roboto;color:var(--inverse-primary)}
+/* Importazione in corso */
+.prog{margin:0 16px 8px;padding:12px 16px;border-radius:12px;background:var(--surface-c)}
+.prog-bar{height:4px;margin-top:8px;border-radius:2px;background:var(--surface-c-highest);overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s linear}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="device">
+   <div class="screen-clip">
+    <div class="app" id="app">
+      <div class="statusbar" id="statusbar" aria-hidden="true"><span>10:24</span><span class="sb-icons"><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+      <div class="screens">
+
+        <!-- Elenco dei PDF -->
+        <section class="screen" id="screenList" aria-label="Leggere">
+          <header class="topbar">
+            <button class="icon-btn" id="menuBtn" aria-label="Apri il menù"><span class="ms" aria-hidden="true">menu</span></button>
+            <h1 class="title">Leggere</h1>
+            <button class="icon-btn" id="themeBtn" aria-label="Cambia tema"><span class="ms" aria-hidden="true">dark_mode</span></button>
+          </header>
+          <div class="content">
+            <div class="chips" id="chips" role="group" aria-label="Filtra per categoria"></div>
+            <div id="progWrap"></div>
+            <div class="pane" id="listPane"></div>
+          </div>
+          <button class="fab" id="fab" aria-label="Importa un PDF"><span class="ms" aria-hidden="true">add</span></button>
+        </section>
+
+        <!-- Lettore, fuori dallo schermo intero -->
+        <section class="screen" id="screenReader" aria-label="Lettore" hidden>
+          <header class="topbar">
+            <button class="icon-btn" id="readerBack" aria-label="Indietro"><span class="ms" aria-hidden="true">arrow_back</span></button>
+            <h1 class="title" id="readerTitle">—</h1>
+            <button class="icon-btn" id="fullBtn" aria-label="Schermo intero"><span class="ms" aria-hidden="true">fullscreen</span></button>
+          </header>
+          <div class="reader" id="reader"></div>
+        </section>
+      </div>
+      <div class="navbar" id="navbar" aria-hidden="true"><span></span></div>
+
+      <!-- Schermo intero -->
+      <div class="full" id="full">
+        <div class="sheetWrap" id="sheetWrap"></div>
+        <div class="arrow l" id="arrowL" aria-hidden="true"><span class="ms" id="arrowLIcon">chevron_left</span></div>
+        <div class="arrow r" id="arrowR" aria-hidden="true"><span class="ms" id="arrowRIcon">chevron_right</span></div>
+        <button class="zoomTag" id="zoomTag" hidden><span class="ms" aria-hidden="true">zoom_out</span>Riduci</button>
+        <div class="fullBar" id="fullBar">
+          <span class="pgCount" id="pgCount">1 / 32</span>
+          <button class="fullBtn" id="exitFull" aria-label="Torna allo schermo normale"><span class="ms" aria-hidden="true">fullscreen_exit</span></button>
+        </div>
+      </div>
+
+      <!-- Menù -->
+      <div class="scrim" id="scrim"></div>
+      <nav class="drawer" id="drawer" aria-label="Menù">
+        <div class="drawer-head">SessionTracker</div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">task_alt</span><span class="nav-label">Giornata</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">checklist</span><span class="nav-label">Più avanti</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">sticky_note_2</span><span class="nav-label">Note</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">inventory_2</span><span class="nav-label">Archivio</span></button>
+        <div class="divider" role="separator"></div>
+        <button class="nav-item active"><span class="ms" aria-hidden="true">menu_book</span><span class="nav-label">Leggere</span></button>
+        <div class="divider" role="separator"></div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">ios_share</span><span class="nav-label">Esporta<small>Ultimo backup: 2 giorni fa</small></span></button>
+        <div class="grow"></div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">settings</span><span class="nav-label">Impostazioni</span></button>
+      </nav>
+
+      <!-- Pannello del PDF (pressione lunga) -->
+      <div class="sheet" id="sheet">
+        <div class="sheet-grab"></div>
+        <h2 id="sheetTitle">—</h2>
+        <button class="act"><span class="ms" aria-hidden="true">edit</span>Rinomina</button>
+        <button class="act"><span class="ms" aria-hidden="true">label</span>Categoria</button>
+        <button class="act danger" id="sheetDelete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>
+      </div>
+
+      <div class="snackbar" id="snackbar"><span id="snackText"></span><button class="snack-action" id="snackAction">Annulla</button></div>
+    </div>
+   </div>
+  </div>
+
+  <aside class="controls">
+    <h1>Leggere</h1>
+    <p>Mockup per provare il lettore prima di costruirlo. I PDF sono finti, disegnati in CSS.</p>
+
+    <fieldset class="grp"><span class="lbl">Tema</span>
+      <div class="seg"><button id="tLight" aria-pressed="true">Chiaro</button><button id="tDark" aria-pressed="false">Scuro</button></div>
+    </fieldset>
+
+    <fieldset class="grp"><span class="lbl">Stato dell'elenco</span>
+      <div class="seg"><button id="sFull" aria-pressed="true">Con PDF</button><button id="sEmpty" aria-pressed="false">Vuoto</button></div>
+    </fieldset>
+
+    <fieldset class="grp"><span class="lbl">Prove</span>
+      <div class="seg" style="margin-bottom:8px"><button id="doImport">Importa un PDF</button></div>
+      <div class="seg"><button id="doMissing">File mancante</button></div>
+    </fieldset>
+
+    <p class="hint">
+      <b>Da provare per primo:</b> apri «Reti — lezione 4», tocca il pulsante <b>schermo intero</b> in alto a destra, poi trascina <b>partendo dentro la pagina</b>.
+      La freccia esce dal bordo da cui parti; <b>comanda la direzione</b>, non la metà.
+      Oltre un terzo di schermo la pagina cambia, sotto torna indietro.
+      <br><br>
+      <b>Doppio tocco</b> ingrandisce: da ingrandita un dito sposta e non gira più pagina. Si torna indietro con <b>«Riduci»</b> in basso a sinistra, che resta sempre visibile.
+      <br><br>
+      I comandi in basso spariscono da soli; un tocco li riporta, e mentre sono spariti non si toccano per sbaglio.
+      <br><br>
+      <b>Per rinominare, cambiare categoria o eliminare</b> un PDF: <b>tieni premuta</b> la sua riga nell'elenco, come per i chip delle categorie.
+      <br><br>
+      <b>Gira la finestra</b> (o il telefono): la pagina resta intera. Prova con «Reti — lezione 4», che è larga come una slide, e con «Dispensa di Analisi», che è alta come un A4.
+      <br><br>
+      <b>Sul telefono</b> apri questa pagina e prova con il dito vero: partendo dal bordo vedrai Chrome prendersi il gesto, che è il motivo della scelta.
+    </p>
+  </aside>
+</main>
+
+<script>
+'use strict'
+// Dati finti: due documenti di forma diversa, per vedere come si comportano slide larghe e dispense alte.
+const CATS = [
+  { id: 'net', name: 'Networking', color: 2, shape: 'square' },
+  { id: 'ana', name: 'Analisi', color: 5, shape: 'star' },
+]
+const SHAPE_GLYPH = { square: 'square', star: 'star', circle: 'circle', triangle: 'change_history', hexagon: 'hexagon' }
+
+let docs = [
+  { id: 'd1', name: 'Reti — lezione 4', cat: 'net', pages: 32, date: 'mer 17 dic', shape: 'slide', missing: false },
+  { id: 'd2', name: 'Dispensa di Analisi', cat: 'ana', pages: 18, date: 'lun 15 dic', shape: 'a4', missing: false },
+  { id: 'd3', name: 'Appunti sparsi', cat: null, pages: 5, date: 'ven 12 dic', shape: 'a4', missing: false },
+]
+let filter = null
+let current = null
+let page = 1
+let empty = false
+
+const $ = id => document.getElementById(id)
+const params = new URLSearchParams(location.search)
+if (params.get('tema') === 'scuro') document.documentElement.dataset.theme = 'dark'
+if (params.has('statico')) document.body.classList.add('no-motion')
+if (params.get('stato') === 'vuoto') empty = true
+
+/* ---------- Elenco ---------- */
+
+function catOf(id) { return CATS.find(c => c.id === id) || null }
+
+function drawChips() {
+  const chips = [{ id: null, name: 'Tutti' }, ...CATS]
+  $('chips').innerHTML = chips.map(c => {
+    const cat = c.id ? catOf(c.id) : null
+    const mark = cat ? `<span class="ms mark" style="color:var(--cat-${cat.color})" aria-hidden="true">${SHAPE_GLYPH[cat.shape]}</span>` : ''
+    return `<button class="chip" data-cat="${c.id ?? ''}" aria-pressed="${filter === c.id}"><span class="ms chk" aria-hidden="true">check</span>${mark}${c.name}</button>`
+  }).join('')
+}
+
+function drawList() {
+  const pane = $('listPane')
+  if (empty) {
+    pane.innerHTML = `<div class="empty"><span class="ms" aria-hidden="true">menu_book</span><h2>Nessun PDF</h2><p>Importa una dispensa o delle slide: restano solo sul telefono.</p></div>`
+    return
+  }
+  const rows = docs.filter(d => filter === null || d.cat === filter)
+  if (rows.length === 0) {
+    pane.innerHTML = `<div class="empty"><span class="ms" aria-hidden="true">filter_list</span><h2>Nessun PDF in questa categoria</h2></div>`
+    return
+  }
+  pane.innerHTML = `<ul class="list">` + rows.map(d => {
+    const cat = catOf(d.cat)
+    const catBit = cat ? `<span class="meta"><span class="ms mark" style="color:var(--cat-${cat.color})" aria-hidden="true">${SHAPE_GLYPH[cat.shape]}</span>${cat.name}</span><span aria-hidden="true">·</span>` : ''
+    const state = d.missing
+      ? `<span class="meta missing"><span class="ms" aria-hidden="true">error</span>File mancante</span>`
+      : `<span class="meta">${d.pages} pagine</span><span aria-hidden="true">·</span><span class="meta">${d.date}</span>`
+    return `<li class="row"><button class="row-main" data-id="${d.id}"><span class="headline">${d.name}</span><span class="supporting">${catBit}${state}</span></button></li>`
+  }).join('') + `</ul>`
+}
+
+/* ---------- Pagine finte ---------- */
+
+function pageHtml(doc, n) {
+  const slide = doc.shape === 'slide'
+  const body = slide
+    ? `<div class="pg-title">Argomento ${n}</div><div class="pg-bullet"><span class="pg-line"></span></div><div class="pg-bullet"><span class="pg-line" style="width:72%"></span></div><div class="pg-fig"></div>`
+    : `<div class="pg-title">Capitolo ${Math.ceil(n / 3)} · sezione ${n}</div>` + Array.from({ length: 11 }, (_, i) =>
+        `<div class="pg-line" style="width:${[100, 96, 99, 88, 100, 93, 70, 100, 97, 85, 60][i]}%"></div>`).join('') + `<div class="pg-fig"></div>`
+  return `<div class="page ${doc.shape}" style="font-size:${slide ? 15 : 12}px"><div class="pg-body">${body}</div><span class="pg-num">${n}</span></div>`
+}
+
+function drawReader() {
+  $('readerTitle').textContent = current.name
+  // Fuori dallo schermo intero: le pagine una sotto l'altra, si scorre (scelta A dell'utente)
+  $('reader').innerHTML = Array.from({ length: current.pages }, (_, i) => pageHtml(current, i + 1)).join('')
+}
+
+// Quanto è alta una pagina rispetto alla sua larghezza
+const PAGE_RATIO = { a4: 1.414, slide: 9 / 16 }
+
+/**
+ * Fa stare la pagina intera nello schermo, qualunque sia la forma del documento e l'orientamento
+ * del telefono (spec §7.5): si lega al lato che tocca per primo e l'altro viene di conseguenza.
+ */
+function fitPage() {
+  const el = $('sheetWrap').querySelector('.page')
+  if (!el) return
+  const r = $('full').getBoundingClientRect()
+  const pad = 8
+  const W = r.width - pad * 2
+  const H = r.height - pad * 2
+  const ratio = PAGE_RATIO[current.shape]
+  if (ratio > H / W) { el.style.height = H + 'px'; el.style.width = H / ratio + 'px' }
+  else { el.style.width = W + 'px'; el.style.height = W * ratio + 'px' }
+  // Il testo finto cresce con la pagina, così resta leggibile come su un PDF vero
+  el.style.fontSize = Math.max(9, el.getBoundingClientRect().width / (current.shape === 'slide' ? 26 : 32)) + 'px'
+}
+
+function drawFullPage() {
+  $('sheetWrap').innerHTML = pageHtml(current, page)
+  $('pgCount').textContent = `${page} / ${current.pages}`
+  fitPage()
+}
+
+// Girando il telefono la pagina si rimisura: si resta sulla stessa e si continua a vederla intera
+addEventListener('resize', () => { if ($('full').classList.contains('on')) fitPage() })
+
+/* ---------- Navigazione ---------- */
+
+function openDoc(id) {
+  const d = docs.find(x => x.id === id)
+  if (!d) return
+  if (d.missing) { snack('Il file non c\'è più. Reimporta il PDF.', false); return }
+  current = d
+  page = 1
+  drawReader()
+  $('screenList').hidden = true
+  $('screenReader').hidden = false
+}
+
+function closeDoc() {
+  $('screenReader').hidden = true
+  $('screenList').hidden = false
+}
+
+function enterFull() {
+  // Prima si accende, poi si disegna: fitPage() deve poter misurare uno schermo che esiste già
+  $('full').classList.add('on')
+  drawFullPage()
+  $('statusbar').style.opacity = '0'
+  $('navbar').style.opacity = '0'
+  wake()
+}
+
+function exitFull() {
+  $('full').classList.remove('on', 'zoomed')
+  $('zoomTag').hidden = true
+  wrap.style.transform = ''
+  $('statusbar').style.opacity = ''
+  $('navbar').style.opacity = ''
+  // Si resta sulla stessa pagina: si scorre il lettore fin lì, muovendo SOLO il lettore.
+  // Con scrollIntoView() il browser scorre anche i contenitori sopra, e la barra in alto
+  // con la freccia Indietro finiva fuori dallo schermo.
+  const reader = $('reader')
+  const target = reader.children[page - 1]
+  if (target) reader.scrollTop += target.getBoundingClientRect().top - reader.getBoundingClientRect().top
+}
+
+/* ---------- I comandi che spariscono ---------- */
+
+let idleTimer
+function wake() {
+  $('fullBar').classList.remove('idle')
+  clearTimeout(idleTimer)
+  idleTimer = setTimeout(() => $('fullBar').classList.add('idle'), 2500)
+  // «Riduci» non sparisce mai: finché la pagina è ingrandita deve restare una via d'uscita visibile
+}
+
+/** Rimette l'ingrandimento a posto. */
+function unzoom() {
+  $('full').classList.remove('zoomed')
+  $('zoomTag').hidden = true
+  wrap.classList.add('snap')
+  wrap.style.transform = ''
+  wake()
+}
+
+/* ---------- Il gesto: si parte DENTRO la pagina, comanda la direzione ---------- */
+
+// Quanto vale la fascia esterna che su Android appartiene al sistema: lì il gesto non si prende (spec §7.6).
+const EDGE = 24
+const wrap = $('sheetWrap')
+let g = null
+
+function arrowFor(side) { return side === 'l' ? $('arrowL') : $('arrowR') }
+
+function onDown(e) {
+  wake()
+  if (e.isPrimary === false) return
+  const r = $('full').getBoundingClientRect()
+  const x = e.clientX - r.left
+  // La fascia del bordo non riceve il gesto: è di Android
+  if (x <= EDGE || x >= r.width - EDGE) { g = null; return }
+  g = { id: e.pointerId, x0: x, dx: 0, w: r.width, side: x < r.width / 2 ? 'l' : 'r', zoom: $('full').classList.contains('zoomed'), moved: false }
+  // Si cattura il puntatore: così i movimenti e il rilascio arrivano qui anche se il dito (o il mouse)
+  // esce dalla pagina. Senza, con il mouse il trascinamento si perdeva a metà e la pagina non cambiava.
+  try { wrap.setPointerCapture(e.pointerId) } catch { /* la cattura è solo un di più */ }
+  wrap.classList.remove('snap')
+}
+
+function onMove(e) {
+  if (!g || e.pointerId !== g.id) return
+  const r = $('full').getBoundingClientRect()
+  g.dx = (e.clientX - r.left) - g.x0
+  if (Math.abs(g.dx) > 8) g.moved = true
+  // A pagina ingrandita un dito sposta e non gira (spec §7.5)
+  if (g.zoom) { wrap.style.transform = `scale(1.9) translateX(${g.dx / 1.9}px)`; return }
+  wrap.style.transform = `translateX(${g.dx}px)`
+  // La freccia esce dal bordo da cui è partito il dito; la direzione del dito decide il verso
+  const a = arrowFor(g.side)
+  const other = arrowFor(g.side === 'l' ? 'r' : 'l')
+  other.classList.remove('show')
+  const far = Math.min(Math.abs(g.dx) / (g.w / 3), 1)
+  a.classList.toggle('show', Math.abs(g.dx) > 8)
+  a.style.transform = `translateX(${(g.side === 'l' ? 1 : -1) * far * 14}px)`
+  a.querySelector('.ms').textContent = g.dx < 0 ? 'chevron_left' : 'chevron_right'
+}
+
+function onUp(e) {
+  if (!g || e.pointerId !== g.id) return
+  const { dx, w, zoom, moved } = g
+  g = null
+  // Un trascinamento non deve valere anche come tocco (sennò farebbe scattare lo zoom del doppio tocco)
+  if (moved) lastTap = 0
+  $('arrowL').classList.remove('show')
+  $('arrowR').classList.remove('show')
+  wrap.classList.add('snap')
+  if (zoom) { wrap.style.transform = 'scale(1.9)'; return }
+  wrap.style.transform = ''
+  // Oltre un terzo della larghezza si cambia pagina; comanda la direzione, non la metà di partenza
+  if (Math.abs(dx) > w / 3) {
+    const next = dx < 0 ? page + 1 : page - 1
+    if (next >= 1 && next <= current.pages) { page = next; drawFullPage() }
+  }
+  wake()
+}
+
+wrap.addEventListener('pointerdown', onDown)
+wrap.addEventListener('pointermove', onMove)
+wrap.addEventListener('pointerup', onUp)
+wrap.addEventListener('pointercancel', onUp)
+
+// Doppio tocco: ingrandisce. Da ingrandita un dito sposta invece di girare, e si esce con «Riduci».
+let lastTap = 0
+wrap.addEventListener('click', () => {
+  const now = Date.now()
+  if (now - lastTap < 350) {
+    if ($('full').classList.contains('zoomed')) { unzoom(); lastTap = 0; return }
+    $('full').classList.add('zoomed')
+    $('zoomTag').hidden = false
+    wrap.classList.add('snap')
+    wrap.style.transform = 'scale(1.9)'
+  }
+  lastTap = now
+  wake()
+})
+$('zoomTag').addEventListener('click', unzoom)
+
+/* ---------- Snackbar ---------- */
+
+let snackTimer
+function snack(text, undo) {
+  $('snackText').textContent = text
+  $('snackAction').hidden = !undo
+  $('snackbar').classList.add('show')
+  clearTimeout(snackTimer)
+  snackTimer = setTimeout(() => $('snackbar').classList.remove('show'), 3200)
+}
+
+/* ---------- Eventi ---------- */
+
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip')
+  if (!b) return
+  filter = b.dataset.cat || null
+  drawChips(); drawList()
+})
+
+/** Apre il pannello con rinomina, categoria ed elimina. */
+function openSheet(id) {
+  const d = docs.find(x => x.id === id)
+  if (!d) return
+  $('sheetTitle').textContent = d.name
+  $('sheet').dataset.id = d.id
+  $('sheet').classList.add('open')
+  $('scrim').classList.add('show')
+}
+
+/*
+ * Un tocco apre il lettore, una pressione lunga apre il pannello.
+ * La pressione lunga si annulla solo se il dito (o il mouse) si sposta davvero o se la lista scorre:
+ * NON su `pointercancel`, che il browser manda appena sospetta un trascinamento e che faceva fallire il gesto.
+ */
+let pressTimer, pressed = false, pressFrom = null
+function cancelPress() { clearTimeout(pressTimer); pressFrom = null }
+
+$('listPane').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.row-main')
+  if (!b) return
+  pressed = false
+  pressFrom = { x: e.clientX, y: e.clientY }
+  pressTimer = setTimeout(() => {
+    pressed = true
+    pressFrom = null
+    openSheet(b.dataset.id)
+  }, 450)
+})
+$('listPane').addEventListener('pointermove', e => {
+  if (!pressFrom) return
+  if (Math.hypot(e.clientX - pressFrom.x, e.clientY - pressFrom.y) > 10) cancelPress()
+})
+$('listPane').addEventListener('pointerup', e => {
+  cancelPress()
+  const b = e.target.closest('.row-main')
+  if (b && !pressed) openDoc(b.dataset.id)
+})
+// Se la lista scorre, la pressione non è più una pressione lunga
+document.querySelector('#screenList .content').addEventListener('scroll', cancelPress)
+// Su Android la pressione lunga aprirebbe il menù del browser: non serve
+$('listPane').addEventListener('contextmenu', e => e.preventDefault())
+
+$('sheetDelete').addEventListener('click', () => {
+  const id = $('sheet').dataset.id
+  docs = docs.filter(d => d.id !== id)
+  closeSheet(); drawList()
+  snack('PDF nel Cestino.', true)
+})
+
+function closeSheet() {
+  $('sheet').classList.remove('open')
+  $('drawer').classList.remove('open')
+  $('scrim').classList.remove('show')
+}
+$('scrim').addEventListener('click', closeSheet)
+
+$('menuBtn').addEventListener('click', () => { $('drawer').classList.add('open'); $('scrim').classList.add('show') })
+$('readerBack').addEventListener('click', closeDoc)
+$('fullBtn').addEventListener('click', enterFull)
+$('exitFull').addEventListener('click', exitFull)
+$('full').addEventListener('pointerdown', wake)
+
+$('themeBtn').addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'dark'))
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  $('tDark').setAttribute('aria-pressed', String(dark))
+  $('tLight').setAttribute('aria-pressed', String(!dark))
+}
+$('tDark').addEventListener('click', () => setTheme(true))
+$('tLight').addEventListener('click', () => setTheme(false))
+
+$('sEmpty').addEventListener('click', () => { empty = true; $('sEmpty').setAttribute('aria-pressed', 'true'); $('sFull').setAttribute('aria-pressed', 'false'); drawList() })
+$('sFull').addEventListener('click', () => { empty = false; $('sFull').setAttribute('aria-pressed', 'true'); $('sEmpty').setAttribute('aria-pressed', 'false'); drawList() })
+
+// «Importazione in corso…» con l'avanzamento, come nella spec §7.3 (la copia va a pezzi)
+$('fab').addEventListener('click', doImport)
+$('doImport').addEventListener('click', () => { empty = false; drawList(); doImport() })
+function doImport() {
+  $('progWrap').innerHTML = `<div class="prog">Importazione in corso… <span id="progPct">0%</span><div class="prog-bar"><i id="progBar"></i></div></div>`
+  let p = 0
+  const t = setInterval(() => {
+    p += 7
+    if (p >= 100) {
+      clearInterval(t)
+      $('progWrap').innerHTML = ''
+      docs.unshift({ id: 'n' + Date.now(), name: 'Sistemi operativi — cap. 2', cat: filter, pages: 24, date: 'oggi', shape: 'a4', missing: false })
+      drawList()
+      snack('PDF importato.', false)
+      return
+    }
+    $('progPct').textContent = p + '%'
+    $('progBar').style.width = p + '%'
+  }, 90)
+}
+
+$('doMissing').addEventListener('click', () => {
+  empty = false
+  docs = docs.map(d => (d.id === 'd2' ? { ...d, missing: true } : d))
+  drawList()
+  snack('Backup importato: un file non c\'è più.', false)
+})
+
+drawChips()
+drawList()
+</script>
+</body>
+</html>
