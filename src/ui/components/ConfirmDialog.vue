@@ -1,5 +1,5 @@
 <!--
-  Il dialog di conferma (Material 3), sopra uno scrim: la domanda, "Annulla" e il pulsante dell'azione.
+  Il dialog di conferma (Material 3), sopra uno scrim: la domanda, "Annulla" (o un altro «no») e il pulsante dell'azione.
   Lo monta App.vue quando useConfirm().ask() fa una domanda; la risposta torna a confirm.ts.
   Lo scrim usa la classe dp-scrim, nata per il selettore di data, perché deve stare sopra il pannello.
 -->
@@ -8,10 +8,11 @@ import { nextTick, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 
 /**
  * Un dialog M3 che chiede di confermare un'azione che non si può annullare (o che sostituisce i dati).
- * `text`: la domanda; `confirmLabel`: il testo del pulsante che conferma (es. "Elimina"); `open`: livello 'dialog' aperto.
- * Emette `answer`: true se si conferma, false con "Annulla" o con un tocco sullo scrim.
+ * `text`: la domanda; `confirmLabel`: il testo del pulsante che conferma (es. "Elimina"); `cancelLabel`: quello del «no»
+ * (di base "Annulla"); `open`: livello 'dialog' aperto.
+ * Emette `answer`: true se si conferma, false con il pulsante del «no» o con un tocco sullo scrim.
  */
-const { text, confirmLabel, open } = defineProps<{ text: string; confirmLabel: string; open: boolean }>()
+const { text, confirmLabel, cancelLabel = 'Annulla', open } = defineProps<{ text: string; confirmLabel: string; cancelLabel?: string; open: boolean }>()
 const emit = defineEmits<{ answer: [ok: boolean] }>()
 
 const textId = useId()
@@ -43,7 +44,7 @@ onMounted(async () => {
   >
     <p :id="textId" class="dialog-text">{{ text }}</p>
     <div class="dialog-foot">
-      <button class="btn text" @click="emit('answer', false)">Annulla</button>
+      <button class="btn text" @click="emit('answer', false)">{{ cancelLabel }}</button>
       <button class="btn text" @click="emit('answer', true)">{{ confirmLabel }}</button>
     </div>
   </section>

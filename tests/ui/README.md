@@ -20,5 +20,6 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `settings-export.test.ts` | Impostazioni, Cestino ed Esporta. |
 | `marks.test.ts` | Il segno della categoria (forma e colore) al posto del pallino, e le icone di Giornata e Più avanti nel menù. |
 | `note-sheet.test.ts` | Il pannello della nota: titolo, categorie delle note, «Riservata» con il titolo obbligatorio, lo schermo protetto e il telefono senza blocco schermo. |
+| `important.test.ts` | «Importante»: l'interruttore nel pannello, la campanella nella riga della Giornata e di Più avanti, l'invito ad aggiungere la scadenza, «Notifiche spente» e il dialog di «Non disturbare» che compare una volta sola. |
 | `reminders.test.ts` | Il ricalcolo automatico degli avvisi: dopo «Importante», spunta e Annulla (senza ripetere un avviso già partito), cambio dell'orario e ritorno in primo piano; il tocco sull'avviso riporta alla Giornata. |
 | `notes-screen.test.ts` | La schermata Note: righe con titolo, senza titolo e riservate (testo coperto), filtro per categoria, il + nella categoria del filtro, l'apertura di una riservata con impronta o PIN e il doppio tocco. |

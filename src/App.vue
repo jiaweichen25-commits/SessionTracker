@@ -182,6 +182,7 @@ onUnmounted(() => offBack?.())
       :key="question.id"
       :text="question.text"
       :confirm-label="question.confirmLabel"
+      :cancel-label="question.cancelLabel"
       :open="layers.isOpen('dialog')"
       @answer="confirm.answer"
     />

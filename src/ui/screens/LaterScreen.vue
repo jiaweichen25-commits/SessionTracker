@@ -90,6 +90,10 @@ function add(): void {
                 <button class="row-main" @click="edit(task)">
                   <span class="headline"><span>{{ task.title }}</span></span>
                   <span class="supporting">
+                    <template v-if="task.important">
+                      <span class="meta important"><span class="ms" aria-hidden="true">notification_important</span>Importante</span>
+                      <span aria-hidden="true">·</span>
+                    </template>
                     <span v-if="due" class="meta" :class="tone"><span class="ms" aria-hidden="true">{{ due.icon }}</span>{{ due.text }}</span>
                     <span v-else class="meta">Senza scadenza</span>
                   </span>

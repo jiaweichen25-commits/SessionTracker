@@ -88,6 +88,8 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .late{color:var(--error)}
 /* L'etichetta del riporto ("Da ieri", "Riportata"): viola, perché portare avanti le task è il lavoro dell'app */
 .carried{color:var(--primary)}
+/* «Importante» con la campanella: nel colore dei testi secondari, per distinguersi dalle forme colorate delle categorie (spec 1.1 §7.1) */
+.important{color:var(--on-surface-variant)}
 .divider{height:1px;margin:8px 0;background:var(--outline-variant)}
 .sec-head{display:flex;align-items:center;gap:16px;width:100%;height:48px;padding:0 16px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
 .sec-head .ms{transition:transform .2s var(--ease-std)}
@@ -145,8 +147,10 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .scrim.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
 /* Mentre sfuma il velo non prende i tocchi: arrivano al pannello che resta sotto */
 .scrim:not(.show){pointer-events:none}
-/* Il motivo sotto l'interruttore «Riservata» */
+/* Il motivo sotto l'interruttore «Riservata» o «Importante» */
 .switch-help{margin-top:-4px}
+/* Un suggerimento, non un errore: nel colore dei testi secondari (sotto «Importante», senza scadenza) */
+.field-help.hint{color:var(--on-surface-variant)}
 /* Il velo del pannello della categoria sta sopra il pannello della task o della nota (stesso z-index, viene dopo nella pagina) */
 .cat-scrim{z-index:21}
 .dp-scrim{z-index:30}

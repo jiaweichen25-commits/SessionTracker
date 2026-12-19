@@ -1,11 +1,14 @@
 <!--
-  Il pannello di una task: crearla o modificarla (titolo, categoria, scadenza), spostarla tra giornata e Più avanti, eliminarla.
+  Il pannello di una task: crearla o modificarla (titolo, categoria, scadenza, «Importante»), spostarla tra giornata e Più avanti, eliminarla.
+  Accendere «Importante» chiede il permesso delle notifiche e, la prima volta, propone di autorizzare «Non disturbare».
   Si apre da DayScreen e LaterScreen (useTaskSheet) e lo monta App.vue.
 -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { type DateKey, dayTitle } from '../../core/dates'
 import type { Undo } from '../../core/model'
+import { dndAllowed, notificationsAllowed, openDndSettings, requestNotifications } from '../../platform/reminders'
+import { useConfirm } from '../confirm'
 import { useLayers } from '../layers'
 import { reducedMotion } from '../motion'
 import { useRepo } from '../repo'
@@ -41,6 +44,11 @@ const dueLabelId = useId()
 const title = shallowRef('')
 const categoryId = shallowRef<string | null>(null)
 const due = shallowRef<DateKey | null>(null)
+/** «Importante»: la task ha un avviso il giorno prima della scadenza. */
+const important = shallowRef(false)
+/** Le notifiche dell'app sono spente: «Importante» resta acceso, ma l'avviso non arriverebbe. */
+const notificationsOff = shallowRef(false)
+const confirm = useConfirm()
 const titleInput = useTemplateRef<HTMLInputElement>('titleInput')
 
 /** "Nuova task", "Nuova task per martedì 8", "Nuova task in Più avanti" o "Modifica task". */
@@ -75,19 +83,40 @@ onMounted(async () => {
     title.value = task.title
     categoryId.value = task.categoryId
     due.value = task.due
+    important.value = task.important
+    if (task.important) notificationsOff.value = !(await notificationsAllowed())
   }
   await nextTick()
   setTimeout(() => titleInput.value?.focus({ preventScroll: true }), reducedMotion() ? 0 : 120)
 })
 
+/** Il testo del dialog che propone di autorizzare «Non disturbare» (spec 1.1 §7.5). */
+const DND_TEXT = "Per ricevere l'avviso anche con Non disturbare, autorizza SessionTracker nelle Impostazioni di Android."
+
+/**
+ * Accende o spegne «Importante». All'accensione: il permesso delle notifiche (chiesto se manca; se l'utente lo nega
+ * l'interruttore resta acceso e compare «Notifiche spente»); poi, una volta sola e solo con le notifiche concesse,
+ * il dialog che propone di autorizzare «Non disturbare», se non è già autorizzato.
+ */
+async function toggleImportant(): Promise<void> {
+  important.value = !important.value
+  if (!important.value) return
+  const allowed = (await notificationsAllowed()) || (await requestNotifications())
+  notificationsOff.value = !allowed
+  if (!allowed || (await repo.getSetting('dndPromptShown', false)) || (await dndAllowed())) return
+  // Segnato prima di chiedere: un secondo tocco mentre il dialog è aperto non lo ripropone.
+  await repo.setSetting('dndPromptShown', true)
+  if (await confirm.ask(DND_TEXT, 'Apri Impostazioni', 'Non ora')) await openDndSettings()
+}
+
 /** Il pannello si chiude subito, poi si scrive; una task nuova va nel giorno del pannello o in Più avanti. */
 async function save(): Promise<void> {
   const t = title.value.trim()
   if (!t) return
-  const data = { title: t, categoryId: categoryId.value, due: due.value }
+  const data = { title: t, categoryId: categoryId.value, due: due.value, important: important.value }
   emit('close')
   if (mode === 'edit' && taskId) await repo.updateTask(taskId, data)
-  else await repo.addTask({ ...data, important: false }, dest === 'later' ? 'later' : { day: date })
+  else await repo.addTask(data, dest === 'later' ? 'later' : { day: date })
 }
 
 /** Azioni su una task esistente: ognuna chiude il pannello e offre Annulla. */
@@ -114,6 +143,11 @@ async function act(kind: 'later' | 'today' | 'delete'): Promise<void> {
     <CategoryChips v-model="categoryId" kind="task" :labelledby="categoryLabelId" />
     <div :id="dueLabelId" class="label">Scadenza</div>
     <DueChips v-model="due" :today="today" :labelledby="dueLabelId" @pick="pickDate" />
+    <button class="switch-row" role="switch" :aria-checked="important" @click="toggleImportant">
+      Importante<span class="switch" aria-hidden="true"><span class="thumb"></span></span>
+    </button>
+    <p v-if="important && !due" class="field-help switch-help hint">Aggiungi una scadenza per ricevere l'avviso</p>
+    <p v-if="important && notificationsOff" class="field-help switch-help">Notifiche spente: attivale per ricevere l'avviso</p>
     <div v-if="mode === 'edit'" class="sheet-acts">
       <button v-if="dest === 'later'" class="act" @click="act('today')"><span class="ms" aria-hidden="true">task_alt</span>Porta in oggi</button>
       <button v-else class="act" @click="act('later')"><LaterIcon />Rimanda a Più avanti</button>

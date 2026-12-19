@@ -1,6 +1,6 @@
 /**
  * Il dialog di conferma, uno solo per tutta l'app: chiede un sì o un no prima di un'azione che non si può annullare.
- * Lo usano CategorySheet, TrashScreen e SettingsScreen con `ask()`; App.vue mostra la domanda con ConfirmDialog
+ * Lo usano CategorySheet, TrashScreen, SettingsScreen e TaskSheet (il dialog di «Non disturbare») con `ask()`; App.vue mostra la domanda con ConfirmDialog
  * e passa la risposta ad `answer()`.
  */
 
@@ -12,6 +12,7 @@ interface Question {
   id: number
   text: string
   confirmLabel: string
+  cancelLabel: string
   resolve: (ok: boolean) => void
 }
 
@@ -36,11 +37,12 @@ export function useConfirm() {
   return {
     /** La domanda da mostrare, o null: la legge App.vue. */
     question: readonly(question),
-    ask(text: string, confirmLabel: string): Promise<boolean> {
+    /** `cancelLabel` è il pulsante del «no»: di base «Annulla», «Non ora» per un invito che si può rimandare. */
+    ask(text: string, confirmLabel: string, cancelLabel = 'Annulla'): Promise<boolean> {
       // Una domanda nuova chiude con «no» quella rimasta in sospeso.
       question.value?.resolve(false)
       return new Promise(resolve => {
-        question.value = { id: nextId++, text, confirmLabel, resolve }
+        question.value = { id: nextId++, text, confirmLabel, cancelLabel, resolve }
         layers.open('dialog')
       })
     },

@@ -9,18 +9,18 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `NavDrawer.vue` | Il menù laterale: Giornata, Più avanti, Note, Archivio, Esporta (con la data dell'ultimo backup) e Impostazioni. |
 | `DayTabs.vue` | Le tre tab dei giorni con l'indicatore sotto quella scelta; si usano anche con le frecce della tastiera. |
 | `TaskList.vue` | La lista di una giornata: le task da fare (riordinabili tenendo premuto) e la sezione "Completate (N)". |
-| `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (categoria, scadenza, riporto). |
+| `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (Importante con la campanella, categoria, scadenza, riporto). |
 | `EmptyState.vue` | Icona, titolo e testo quando una lista è vuota. |
 | `Fab.vue` | Il pulsante tondo "+" in basso a destra. |
 | `Snackbar.vue` | Il messaggio in basso con "Annulla". |
 | `BottomSheet.vue` | Il contenitore dei pannelli che salgono dal basso. |
-| `TaskSheet.vue` | Il pannello per creare o modificare una task, con Rimanda, Porta in oggi ed Elimina. |
+| `TaskSheet.vue` | Il pannello per creare o modificare una task, con l'interruttore «Importante» (permesso delle notifiche e, una volta, il dialog di «Non disturbare»), Rimanda, Porta in oggi ed Elimina. |
 | `CategoryChips.vue` | Le chip della categoria nei pannelli della task e della nota: un tocco sceglie, la pressione lunga modifica o elimina, "Nuova" crea. |
 | `DueChips.vue` | Le chip della scadenza: Domani, il prossimo lunedì, Scegli data. |
 | `DatePickerDialog.vue` | Il calendario per scegliere la scadenza (settimana da lunedì, giorni passati disattivati). |
 | `NoteSheet.vue` | Il pannello per scrivere, modificare o eliminare una nota: titolo, testo, categoria delle note e «Riservata» (schermo protetto mentre è aperta). |
 | `CategorySheet.vue` | Il pannello della categoria, sopra quello della task o della nota: crearne una (nome, colore, forma) o modificarla ed eliminarla. |
-| `ConfirmDialog.vue` | La finestra di conferma per le azioni che non si possono annullare. |
+| `ConfirmDialog.vue` | La finestra di conferma per le azioni che non si possono annullare, e per l'invito ad autorizzare «Non disturbare» («Non ora» / «Apri Impostazioni»). |
 | `CategoryMark.vue` | Il segno di una categoria: la sua forma piena nel suo colore, al posto del pallino. |
 | `LaterIcon.vue` | L'icona di Più avanti: il cerchio con la spunta e una piccola freccia in basso a destra. |
 | `ArchiveDay.vue` | Una giornata dell'Archivio in sola lettura. |

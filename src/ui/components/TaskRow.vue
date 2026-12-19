@@ -1,5 +1,5 @@
 <!--
-  Una riga della lista di una giornata: la casella per spuntare, il titolo e la riga di supporto (categoria, scadenza, riporto).
+  Una riga della lista di una giornata: la casella per spuntare, il titolo e la riga di supporto (Importante, categoria, scadenza, riporto).
   La usa TaskList. Un tocco sulla casella spunta la task, un tocco sul resto della riga la apre.
 -->
 <script setup lang="ts">
@@ -27,9 +27,13 @@ const checked = computed(() => entry.done || completing)
 const checkLabel = computed(() => `${checked.value ? 'Segna da fare' : 'Segna come fatta'}: ${entry.task.title}`)
 const rowClass = computed(() => ({ 'done-row': entry.done, completing }))
 
-/** La riga di supporto: categoria, scadenza e riporto; una task fatta tiene solo la categoria. */
+/**
+ * La riga di supporto: Importante (con la campanella), categoria, scadenza e riporto; una task fatta tiene solo la categoria.
+ * «Importante» resta salvato anche sulla task fatta: togliendo la spunta ricompare (spec 1.1 §7.3).
+ */
 const bits = computed(() => {
   const out: Array<{ key: string; text: string; category?: Category; icon?: string; tone?: string }> = []
+  if (entry.task.important && !entry.done) out.push({ key: 'important', text: 'Importante', icon: 'notification_important', tone: 'important' })
   if (entry.category) out.push({ key: 'cat', text: entry.category.name, category: entry.category })
   if (entry.done) return out
   const due = dueInfo(entry.task.due, today)
