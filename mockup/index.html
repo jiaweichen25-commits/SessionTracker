@@ -175,14 +175,21 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .switch-row[aria-checked=true] .switch{background:var(--primary);border-color:var(--primary)}
 .switch-row[aria-checked=true] .thumb{left:22px;width:24px;height:24px;background:var(--on-primary)}
 .field-help{margin:-12px 16px 16px;font:400 12px/16px Roboto;color:var(--error)}
+/* Sotto un interruttore; un suggerimento (non un errore) è nel colore dei testi secondari */
+.switch-help{margin-top:-4px}
+.field-help.hint{color:var(--on-surface-variant)}
 /* Schermata Note: il filtro che scorre di lato e l'inizio del testo sotto il titolo */
 .chips.filter{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:8px 16px;scrollbar-width:none}
 .chips.filter .chip{flex:none}
 .note-row .row-main{padding-left:16px}
 .preview{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+/* Categorie speciali (1.1): lo scudo di «Riservata» e la campanella di «Importante», a linee, nel colore dei testi secondari */
+.preview.reserved{display:flex;align-items:center;gap:4px}
+.preview .ms,.chip .special{font-size:18px;color:var(--on-surface-variant)}
 .warn{color:var(--warn)}
 .late{color:var(--error)}
 .carried{color:var(--primary)}
+.important{color:var(--on-surface-variant)}
 .divider{height:1px;margin:8px 0;background:var(--outline-variant)}
 .sec-head{display:flex;align-items:center;gap:16px;width:100%;height:48px;padding:0 16px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
 .sec-head .ms{transition:transform .2s var(--ease-std)}
@@ -362,6 +369,8 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
         <div class="chips" id="catChips" role="group" aria-labelledby="catLbl"></div>
         <div class="label" id="dueLbl">Scadenza</div>
         <div class="chips" id="dueChips" role="group" aria-labelledby="dueLbl"></div>
+        <button class="switch-row" id="fImportant" role="switch" aria-checked="false">Importante<span class="switch" aria-hidden="true"><span class="thumb"></span></span></button>
+        <p class="field-help switch-help hint" id="fImpHelp" hidden>Aggiungi una scadenza per ricevere l'avviso</p>
         <div class="sheet-acts" id="sheetActs"></div>
         <div class="sheet-foot"><button class="btn text" id="sheetCancel">Annulla</button><button class="btn filled" id="sheetSave" disabled>Salva</button></div>
       </section>
@@ -464,12 +473,12 @@ const seedNotes = () => ({
   ],
 });
 function seed() {
-  const T = (title, cat, due = null) => ({ title, cat, due });
+  const T = (title, cat, due = null, important = false) => ({ title, cat, due, important });
   return {
     cats: baseCats(),
     tasks: {
       t1: T('Relazione di laboratorio', 'studio', '2026-12-08'),
-      t2: T('Esercizi di matematica p. 112', 'studio', '2026-12-10'),
+      t2: T('Esercizi di matematica p. 112', 'studio', '2026-12-10', true),
       t3: T('Slide di storia, cap. 4', 'studio', '2026-12-14'),
       t4: T('ProgettoArcieri2: schermata di login con validazione dei campi e messaggi di errore', 'progetti'),
       t5: T('Finire il video su Rust', 'distrazioni'),
@@ -482,7 +491,7 @@ function seed() {
       t12: T('Lettura cap. 3 di storia', 'studio'),
       t13: T('Database di ProgettoArcieri2', 'progetti'),
       t14: T('Esercizi di inglese, unit 5', 'studio', '2026-12-07'),
-      l1: T("Iscrizione all'esame di inglese", 'studio', '2026-12-13'),
+      l1: T("Iscrizione all'esame di inglese", 'studio', '2026-12-13', true),
       l2: T('Tesina di fine anno', 'studio', '2027-03-03'),
       l3: T('Ripasso per Basi di dati', 'studio', '2027-05-20'),
       l4: T('ProgettoArcieri2: versione 1.0', 'progetti', '2027-01-31'),
@@ -512,6 +521,8 @@ const insertOpen = (list, entry) => { const i = list.findIndex(x => x.done); lis
 /* ---------- Day ---------- */
 function supportingHTML(t, e, key, warnDays) {
   const bits = [], cat = catById(t.cat);
+  // «Importante» con la campanella apre la riga; su una task fatta sparisce (ma resta salvato)
+  if (t.important && !(e && e.done)) bits.push('<span class="meta important"><span class="ms" aria-hidden="true">notification_important</span>Importante</span>');
   if (cat) bits.push(`<span class="meta">${markHTML(cat)}${esc(cat.name)}</span>`);
   const due = (!e || !e.done) ? dueInfo(t.due, warnDays) : null;
   if (due) bits.push(`<span class="meta ${due.cls}"><span class="ms" aria-hidden="true">${due.icon}</span>${due.text}</span>`);
@@ -698,7 +709,7 @@ addEventListener('keydown', e => {
 /* ---------- Sheet ---------- */
 function openSheet(mode, o) {
   const t = o.tid ? S.tasks[o.tid] : null;
-  ui.sheet = { mode, dest: o.dest, key: o.key || TODAY, tid: o.tid || null, cat: t ? t.cat : null, due: t ? t.due : null };
+  ui.sheet = { mode, dest: o.dest, key: o.key || TODAY, tid: o.tid || null, cat: t ? t.cat : null, due: t ? t.due : null, important: t ? !!t.important : false };
   const d = parse(ui.sheet.key);
   $('#sheetTitle').textContent = mode === 'edit' ? 'Modifica task' : o.dest === 'later' ? 'Nuova task in Più avanti' : ui.sheet.key === TODAY ? 'Nuova task' : 'Nuova task per ' + WDL[d.getDay()] + ' ' + d.getDate();
   $('#fTitle').value = t ? t.title : '';
@@ -714,6 +725,8 @@ function renderChips() {
     + (custom
       ? `<button class="chip" data-pick="1" aria-pressed="true"><span class="ms chk" aria-hidden="true">check</span>${esc(custom < TODAY ? 'Scaduta ' + shortDate(custom) : 'Entro ' + shortDate(custom))}</button>`
       : '<button class="chip assist" data-pick="1"><span class="ms" aria-hidden="true">calendar_month</span>Scegli data</button>');
+  $('#fImportant').setAttribute('aria-checked', String(s.important));
+  $('#fImpHelp').hidden = !(s.important && !s.due);
 }
 /* I chip di categoria di un pannello (task o nota), con "Nuova" e, se ci sono categorie, la riga di aiuto sotto */
 function catChipsHTML(cats, sel) {
@@ -732,12 +745,12 @@ function saveSheet() {
   const s = ui.sheet, title = $('#fTitle').value.trim();
   if (!s || !title) return;
   if (s.mode === 'edit') {
-    Object.assign(S.tasks[s.tid], { title, cat: s.cat, due: s.due });
+    Object.assign(S.tasks[s.tid], { title, cat: s.cat, due: s.due, important: s.important });
     closeLayers(1); renderDay(); if (top('later')) renderLater();
     return;
   }
   const tid = 'n' + (ui.nextId++);
-  S.tasks[tid] = { title, cat: s.cat, due: s.due };
+  S.tasks[tid] = { title, cat: s.cat, due: s.due, important: s.important };
   if (s.dest === 'later') { S.later.push(tid); closeLayers(1); flip(laterPane, renderLater); flashRow(laterPane, tid); }
   else { insertOpen(dayList(s.key), { tid, done: false, since: s.key }); closeLayers(1); flip(pane, renderDay); flashRow(pane, tid); }
 }
@@ -828,22 +841,25 @@ $('#catSave').addEventListener('click', saveCat);
 /* ---------- Note: filtro per categoria, righe con titolo, note riservate (impronta o PIN) ---------- */
 function renderNotes() {
   const cats = S.noteCats, f = ui.noteFilter;
-  if (f && !cats.some(c => c.id === f)) ui.noteFilter = null;
-  $('#noteFilter').hidden = !cats.length;
+  if (f && f !== 'reserved' && !cats.some(c => c.id === f)) ui.noteFilter = null;
+  // La fila c'è sempre: «Tutte», poi la categoria speciale «Riservata», poi le categorie delle note
   $('#noteFilter').innerHTML = `<button class="chip" data-filter="" aria-pressed="${!ui.noteFilter}"><span class="ms chk" aria-hidden="true">check</span>Tutte</button>`
+    + `<button class="chip" data-filter="reserved" aria-pressed="${ui.noteFilter === 'reserved'}"><span class="ms chk" aria-hidden="true">check</span><span class="ms special" aria-hidden="true">shield_lock</span>Riservata</button>`
     + cats.map(c => `<button class="chip" data-filter="${c.id}" aria-pressed="${ui.noteFilter === c.id}"><span class="ms chk" aria-hidden="true">check</span>${markHTML(c)}${esc(c.name)}</button>`).join('');
-  const rows = S.notes.filter(n => !ui.noteFilter || n.cat === ui.noteFilter);
+  const rows = S.notes.filter(n => !ui.noteFilter || (ui.noteFilter === 'reserved' ? n.reserved : n.cat === ui.noteFilter));
   $('#notesPane').innerHTML = rows.length
     ? '<ul class="list">' + rows.map(n => {
       const cat = cats.find(c => c.id === n.cat), head = n.title || (n.reserved ? 'Nota riservata' : n.text);
-      const prev = n.reserved ? '••••••••' : n.title ? n.text : null;
-      return `<li class="row note-row" data-nid="${n.id}"><button class="row-main"><div class="headline"><span>${esc(head)}</span></div>${prev === null ? '' : `<span class="preview">${esc(prev)}</span>`}`
+      const prev = n.reserved ? '<span class="preview reserved"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span>' : n.title ? `<span class="preview">${esc(n.text)}</span>` : '';
+      return `<li class="row note-row" data-nid="${n.id}"><button class="row-main"><div class="headline"><span>${esc(head)}</span></div>${prev}`
         + `<div class="supporting">${cat ? `<span class="meta">${markHTML(cat)}${esc(cat.name)}</span><span aria-hidden="true">·</span>` : ''}<span class="meta">${n.date}</span></div></button></li>`;
     }).join('') + '</ul>'
     : ui.noteFilter ? emptyHTML('filter_list', 'Nessuna nota in questa categoria', '') : emptyHTML('sticky_note_2', 'Nessuna nota', 'Scrivi qui brevi osservazioni: restano solo sul telefono.');
 }
 function openNoteSheet(n) {
-  ui.note = { id: n ? n.id : null, cat: n ? n.cat : ui.noteFilter, reserved: n ? n.reserved : false };
+  // Dal filtro «Riservata» una nota nuova parte già riservata, senza categoria normale
+  const fromReserved = !n && ui.noteFilter === 'reserved';
+  ui.note = { id: n ? n.id : null, cat: n ? n.cat : fromReserved ? null : ui.noteFilter, reserved: n ? n.reserved : fromReserved };
   $('#noteTitle').textContent = n ? 'Modifica nota' : 'Nuova nota';
   $('#nTitle').value = n ? n.title : ''; $('#nText').value = n ? n.text : '';
   renderNoteChips(); updateNote(); openLayer('note');
@@ -1027,6 +1043,8 @@ $('#dueChips').addEventListener('click', e => {
 $('#sheetActs').addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (a) sheetAction(a.dataset.act); });
 $('#sheetCancel').addEventListener('click', () => closeLayers(1));
 $('#sheetSave').addEventListener('click', saveSheet);
+/* Sul telefono, la prima accensione chiede il permesso delle notifiche e propone di autorizzare «Non disturbare»; nel mockup no */
+$('#fImportant').addEventListener('click', () => { ui.sheet.important = !ui.sheet.important; renderChips(); });
 $('#dpGrid').addEventListener('click', e => { const d = e.target.closest('.dp-day'); if (!d || d.disabled) return; ui.dpSel = d.dataset.k; renderDP(); $(`.dp-day[data-k="${ui.dpSel}"]`).focus(); });
 $('#dpPrev').addEventListener('click', () => { ui.dpMonth = new Date(ui.dpMonth.getFullYear(), ui.dpMonth.getMonth() - 1, 1); renderDP(); });
 $('#dpNext').addEventListener('click', () => { ui.dpMonth = new Date(ui.dpMonth.getFullYear(), ui.dpMonth.getMonth() + 1, 1); renderDP(); });

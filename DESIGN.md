@@ -312,15 +312,19 @@ Lista a due righe M3. A sinistra la casella (18px, bordo 2px `on-surface-variant
 - **Fatta:** titolo `on-surface-variant` e barrato; niente scadenza né riporto.
 - **Tocco sulla riga:** apre il pannello di modifica. **Pressione lunga (450ms):** solleva la riga per riordinarla.
 - **Eliminazione:** solo dal pannello della task ("Elimina", in `error`), seguita dalla snackbar "Task eliminata" con "Annulla".
+- **Importante:** una task importante apre la riga di supporto con la campanella `notification_important` (16px, a linee) e la parola "Importante", in `on-surface-variant`, prima della categoria. Sulla task fatta sparisce, ma resta salvato.
+
+### Categorie speciali
+Due categorie fisse, che non si creano, non si modificano e non si eliminano: **Riservata** per le note e **Importante** per le task. Si mettono e si tolgono con un interruttore nel pannello e convivono con una categoria normale (al massimo due categorie). Il loro segno è un'icona a linee di Material Symbols, non una forma colorata, sempre in `on-surface-variant`: lo scudo con il lucchetto (`shield_lock`) per Riservata, la campanella con il "!" (`notification_important`) per Importante. Non compaiono tra i chip delle categorie normali dei pannelli.
 
 ### Sezione "Completate (N)"
 Dopo un divisore, intestazione in label large con freccia che ruota (200ms): aperta di default, richiudibile. Se non resta nulla da fare, sopra la lista compare il riquadro `surface-container` (angoli 12px) "Hai finito tutto per oggi." con l'icona `done_all` in `primary`.
 
 ### Riga della nota
-Con il titolo: il titolo in body large, sotto l'inizio del testo su una riga in body medium `on-surface-variant` (tagliato con "…"), poi segno e nome della categoria · data. Senza titolo: il testo su due righe al massimo, poi categoria · data. Una nota riservata mostra il titolo e, al posto del testo, otto punti fissi `••••••••`, senza lucchetto; si apre con impronta o PIN del telefono. Elenco filtrato vuoto: "Nessuna nota in questa categoria".
+Con il titolo: il titolo in body large, sotto l'inizio del testo su una riga in body medium `on-surface-variant` (tagliato con "…"), poi segno e nome della categoria · data. Senza titolo: il testo su due righe al massimo, poi categoria · data. Una nota riservata mostra il titolo (o "Nota riservata") e, al posto del testo, lo scudo `shield_lock` da 18px con la parola "Riservata" in `on-surface-variant`; poi, come le altre, categoria · data. Si apre con impronta o PIN del telefono. Elenco filtrato vuoto: "Nessuna nota in questa categoria".
 
 ### Riga di Più avanti
-Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è nell'intestazione del gruppo); come azione diretta, a destra, il pulsante tonale "In oggi", che porta la task nella giornata e mostra la snackbar "Portata in oggi" con "Annulla".
+Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è nell'intestazione del gruppo); una task importante ha la campanella e "Importante" prima della scadenza, senza un gruppo suo; come azione diretta, a destra, il pulsante tonale "In oggi", che porta la task nella giornata e mostra la snackbar "Portata in oggi" con "Annulla".
 
 ### Buttons
 - **Shape:** pillola (20px), alti 40px, label large; area di tocco estesa a 48px dove serve.
@@ -335,7 +339,7 @@ Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è ne
 ### Chips
 - **Filtro (categoria, scadenza):** 32px, angoli 8px, bordo `outline`, testo `on-surface-variant`; selezionato senza bordo su `secondary-container`, con il segno di spunta a sinistra. I chip di categoria portano il segno della categoria.
 - **Chip di categoria nei pannelli:** un tocco sceglie o toglie; la pressione lunga (450ms, annullata se il dito si sposta di più di 10px), il menù contestuale o Maiusc+F10 aprono il pannello della categoria. Sotto i chip, in body small `on-surface-variant`: "Tieni premuta una categoria per modificarla."
-- **Filtro della schermata Note:** sotto la barra, una fila che scorre di lato: "Tutte" e un chip per ogni categoria delle note. Non compare se non ci sono categorie delle note.
+- **Filtro della schermata Note:** sotto la barra, una fila che scorre di lato e c'è sempre: "Tutte", "Riservata" con lo scudo in `on-surface-variant`, poi un chip per ogni categoria delle note. Con "Riservata" il + crea una nota già riservata, senza categoria normale.
 - **Assist ("+ Nuova"):** testo `on-surface` con icona in `primary`; apre il pannello della categoria.
 
 ### Inputs / Fields
@@ -347,12 +351,15 @@ Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è ne
 - **Tab primarie:** tre, "Lun 7 · Mar 8 · Mer 9": anche il giorno corrente si chiama con la sua data, a destra e selezionato all'apertura; il titolo della barra è la data intera ("Mercoledì 9"); selezionata in `primary` con indicatore da 3px; anche lo scorrimento orizzontale sul contenuto cambia giorno.
 - **Menù laterale modale:** largo 320px (massimo larghezza meno 56px), `surface-container-low`, angoli 16px a destra. Voci pillola da 56px: la voce attiva su `secondary-container` con l'icona riempita. Divisore prima di "Esporta" (con "Ultimo backup" in body small), "Impostazioni" in fondo.
 - **Icone di Giornata e Più avanti (stile Google Tasks):** Giornata è il cerchio con la spunta (`task_alt`), anche per "Porta in oggi". Più avanti è la stessa icona con una piccola freccia verso destra (`arrow_forward` in grassetto, 0,6 volte, su un dischetto del colore dello sfondo) in basso a destra, anche per "Rimanda a Più avanti" e per lo stato vuoto di Più avanti.
-- **Impostazioni:** Cestino, Importa backup, Pulizia automatica dell'Archivio, Informazioni. Le categorie non ci sono: si gestiscono dai chip.
+- **Impostazioni:** Avvisi, Cestino, Importa backup, Pulizia automatica dell'Archivio, Informazioni. Le categorie non ci sono: si gestiscono dai chip. **Avvisi:** "Orario degli avvisi" (icona `schedule`) con il campo dell'ora a destra su `surface-container-highest`, che apre il selettore dell'ora del telefono; "Avvisi con Non disturbare" (`do_not_disturb_on`) con "Consentiti" o "Non consentiti", che apre l'impostazione di Android; "Notifiche spente" (`notifications_off`) solo se le notifiche dell'app sono negate.
 
 ### Pannello dal basso e dialog
 - **Pannello:** `surface-container-low`, angoli 28px in alto, maniglia 32×4px, titolo in title large, azioni a tutta larghezza da 56px separate da un divisore, piede con pulsanti a destra. Si apre con la tastiera già sul titolo.
 - **Pannello della categoria:** si apre sopra il pannello della task o della nota, che resta sotto con quello che c'era scritto; Indietro chiude prima lui. "Nuova categoria" o "Modifica categoria": campo "Nome" (24 caratteri), "Colore" (otto cerchi da 48px, nessuno scelto in una categoria nuova: "Salva" si attiva con nome e colore), "Forma" (cinque pulsanti da 48px, quello scelto su `secondary-container`, le forme disegnate nel colore scelto), "Elimina" solo in modifica, con conferma.
 - **Pannello della nota:** "Titolo" (facoltativo, 80 caratteri), "Nota", "Categoria" con i chip delle categorie delle note, l'interruttore "Riservata" (switch M3 su una riga da 56px che è tutta il pulsante), "Elimina" per una nota esistente. Una nota riservata vuole il titolo: sotto il campo compare "Serve un titolo per le note riservate" in `error`.
+- **Pannello della task:** "Titolo", "Categoria", "Scadenza", poi l'interruttore "Importante" (come "Riservata": switch M3 su una riga da 56px che è tutta il pulsante). Acceso e senza scadenza, sotto compare "Aggiungi una scadenza per ricevere l'avviso" in body small `on-surface-variant` (un suggerimento, non un errore); con le notifiche negate, "Notifiche spente: attivale per ricevere l'avviso" in `error`.
+- **Dialog di «Non disturbare»:** la prima volta che si accende "Importante" (con le notifiche concesse e senza autorizzazione), il dialog di conferma dice "Per ricevere l'avviso anche con Non disturbare, autorizza SessionTracker nelle Impostazioni di Android." con "Non ora" e "Apri Impostazioni". Compare una volta sola.
+- **Avviso:** notifica di Android sul canale "Importante", con la campanella come icona piccola: titolo "Scade domani" (o "Scade oggi"), testo = titolo della task, niente altro. Toccarlo apre la Giornata.
 - **Selettore di data:** dialog M3 da 328px su `surface-container-high`, angoli 28px; oggi con contorno `primary`, giorno scelto pieno `primary`.
 - **Snackbar:** `inverse-surface`, angoli 4px, a 8px dai bordi, azione "Annulla" in `inverse-primary`; resta 4.5 secondi.
 
@@ -372,6 +379,7 @@ Icona adattiva: sfondo viola molto scuro (`#381E72`) e una lista di tre task con
 - **Do** usare i componenti Material 3 di serie (tramite la libreria scelta per Vue) e i ruoli colore M3, lasciando che il colore dinamico sostituisca il viola baseline.
 - **Do** colorare le scadenze con la Regola delle Tre Scadenze: neutra oltre 2 giorni, `warn` entro 2 giorni o oggi, `error` se passata.
 - **Do** mostrare la categoria con il suo segno (forma da 16px nel suo colore) più il nome nella riga di supporto.
+- **Do** disegnare le categorie speciali (Riservata, Importante) con la loro icona a linee in `on-surface-variant`, mai con una forma colorata.
 - **Do** spostare le task fatte in "Completate (N)", aperta di default e richiudibile.
 - **Do** offrire "Annulla" nella snackbar dopo ogni eliminazione, spostamento o spunta che tocca altri giorni.
 - **Do** tenere ogni area da toccare ad almeno 48px e il testo ad almeno 4.5:1, in entrambi i temi.

@@ -13,7 +13,8 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 - **Più avanti:** le cose a lungo termine, divise per categoria; "In oggi" le porta nella giornata.
 - **Categorie:** due elenchi separati, per le task e per le note. Ognuna ha un colore e una forma (stella, cerchio, quadrato, triangolo, esagono) scelti da te. Si creano con "Nuova" e si modificano o eliminano tenendo premuto il loro chip.
 - **Note:** titolo facoltativo, categoria e filtro per categoria.
-- **Note riservate:** il testo resta coperto e si apre solo con l'impronta o il PIN del telefono. Mentre sono aperte non si possono fare screenshot, e si richiudono dopo un minuto fuori dall'app. Non finiscono nel PDF.
+- **Note riservate:** «Riservata» è una categoria speciale delle note, con lo scudo e un suo chip di filtro; la nota tiene anche la sua categoria normale. Il testo non compare nell'elenco e si apre solo con l'impronta o il PIN del telefono. Mentre sono aperte non si possono fare screenshot, e si richiudono dopo un minuto fuori dall'app. Non finiscono nel PDF.
+- **Task importanti e avvisi:** «Importante» è una categoria speciale delle task, con la campanella nella riga. Una task importante con scadenza manda un avviso il giorno prima, all'orario scelto nelle Impostazioni (di base le 9:00), anche con «Non disturbare» se lo autorizzi nelle Impostazioni di Android. Gli avvisi sono locali: niente server né rete.
 - **Archivio e Cestino:** i giorni passati in sola lettura; ciò che elimini resta 30 giorni nel Cestino, con "Annulla" subito dopo.
 - **Esporta:** PDF da leggere, CSV per Excel e Fogli Google, JSON come backup completo, da condividere con il menù di Android. "Importa backup" ripristina tutto.
 - **Tema chiaro e scuro, colore dinamico** di Android 12+.
@@ -53,7 +54,7 @@ Gradle vuole il JDK di Android Studio: `JAVA_HOME` deve puntare alla sua cartell
 | `npm run build` | Controlla i tipi e crea la versione finale in `dist/`. |
 | `npx cap sync android` | Copia `dist/` e i plugin nel progetto Android. |
 
-Nel browser le funzioni del telefono hanno una versione di ripiego: i file si scaricano invece di passare dal menù Condividi, e le note riservate si aprono senza impronta.
+Nel browser le funzioni del telefono hanno una versione di ripiego: i file si scaricano invece di passare dal menù Condividi, le note riservate si aprono senza impronta e gli avvisi non esistono.
 
 Ogni cartella ha un `README.md` che spiega a cosa serve, e ogni file si apre con un commento che dice cosa fa.
 
