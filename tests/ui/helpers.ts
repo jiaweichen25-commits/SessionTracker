@@ -68,7 +68,7 @@ export async function openNew(w: VueWrapper): Promise<void> {
 }
 
 /** Una pressione lunga come la fa un dito: giù, fermo più di LONG_PRESS_MS (con un orologio finto), su, e il clic che il browser manda dopo. */
-export async function longPress(el: DOMWrapper<Element>): Promise<void> {
+export async function longPress(el: Pick<DOMWrapper<Element>, 'trigger'>): Promise<void> {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   try {
     await el.trigger('pointerdown', { clientX: 10, clientY: 10 })

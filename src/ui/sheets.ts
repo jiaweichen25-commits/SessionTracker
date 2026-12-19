@@ -1,5 +1,5 @@
 /**
- * Apre il pannello dal basso con il contenuto richiesto: una task o una nota (useTaskSheet, useNoteSheet).
+ * Apre il pannello dal basso con il contenuto richiesto: una task, una nota o un PDF (useTaskSheet, useNoteSheet, useDocumentSheet).
  * Il pannello della categoria (useCategorySheet) è a parte: si apre sopra quello della task o della nota, dai chip.
  * App.vue legge le richieste e monta i pannelli giusti.
  */
@@ -21,8 +21,11 @@ export interface SheetRequest {
   taskId: string | null
 }
 
-/** Una richiesta per il pannello, di uno dei due tipi; per la nota, null vuol dire una nota nuova. */
-type Request = ({ kind: 'task' } & SheetRequest) | { kind: 'note'; noteId: string | null; categoryId: string | null; reserved: boolean }
+/** Una richiesta per il pannello, di uno dei tre tipi; per la nota, null vuol dire una nota nuova. */
+type Request =
+  | ({ kind: 'task' } & SheetRequest)
+  | { kind: 'note'; noteId: string | null; categoryId: string | null; reserved: boolean }
+  | { kind: 'document'; documentId: string }
 
 /**
  * Il pannello dal basso dell'app: una task o una nota. Ogni apertura ha un id nuovo, così i campi ripartono da zero.
@@ -53,6 +56,13 @@ export function useNoteSheet() {
   return {
     open: (noteId: string | null, opts: { categoryId?: string | null; reserved?: boolean } = {}): void =>
       openSheet({ kind: 'note', noteId, categoryId: opts.categoryId ?? null, reserved: opts.reserved ?? false }),
+  }
+}
+
+/** Il pannello di un PDF (dalla pressione lunga su una riga di «Leggere»): rinomina, categoria, elimina. */
+export function useDocumentSheet() {
+  return {
+    open: (documentId: string): void => openSheet({ kind: 'document', documentId }),
   }
 }
 

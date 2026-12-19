@@ -12,6 +12,8 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `read-menu.test.ts` | La voce «Leggere» nel menù: posto, icona, i due divisori, la schermata che apre e Indietro che la chiude. |
 | `read-screen.test.ts` | L'elenco dei PDF: ordine, categoria, pagine e data, i chip che filtrano, gli stati vuoti, la riga «File mancante» che non si apre e il controllo dei file fatto una volta sola. |
 | `read-import.test.ts` | L'import di un PDF: l'avanzamento, la categoria del filtro, il nome del file dall'id, e i casi storti (password, PDF illeggibile o senza pagine, copia interrotta, doppio tocco sul «+»). |
+| `long-press.test.ts` | La pressione lunga sulle righe: non si annulla su `pointercancel`, si annulla su uno spostamento vero o sullo scorrimento, ferma il menù contestuale e non lascia passare il clic che segue. |
+| `document-sheet.test.ts` | Il pannello di un PDF: si apre tenendo premuta la riga, rinomina, «Nuova» tra le categorie dei media, elimina con «Annulla», e una riga «File mancante» che si elimina lo stesso. |
 | `page-turn.test.ts` | Il gesto per girare pagina: il puntatore catturato, un trascinamento che finisce fuori dalla pagina, la fascia del bordo ignorata, il gesto spento con la pagina ingrandita e un secondo dito che lo annulla. |
 | `day.test.ts` | La giornata: tab, scorrimento, righe, spunta, giorni passati, stati vuoti, "Completate". |
 | `dayClock.test.ts` | Il cambio di giorno a mezzanotte, al ritorno nell'app e quando Android riprende l'app. |

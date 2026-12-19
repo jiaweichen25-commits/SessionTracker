@@ -16,7 +16,9 @@ import Fab from '../components/Fab.vue'
 import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
 import { useRepo } from '../repo'
+import { useDocumentSheet } from '../sheets'
 import { useSnackbar } from '../snackbar'
+import { useLongPress } from '../useLongPress'
 import { useFlip } from '../useFlip'
 import { useLiveQuery } from '../useLiveQuery'
 
@@ -27,6 +29,8 @@ const { today } = defineProps<{ today: DateKey }>()
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
+// Il pannello del PDF: rinomina, categoria, elimina. Si apre tenendo premuta la riga.
+const documentSheet = useDocumentSheet()
 // Le schede dei PDF; null finché il database non risponde (intanto niente stato vuoto).
 const documents = useLiveQuery(() => repo.documents(), null as Document[] | null)
 // Le categorie dei media, per il filtro e per il segno nelle righe.
@@ -68,6 +72,9 @@ const rows = computed(() => {
 // Vero quando la lista è scorsa in giù: la barra in alto cambia sfondo (classe `scrolled`).
 const scrolled = shallowRef(false)
 const pane = useTemplateRef<HTMLElement>('pane')
+const content = useTemplateRef<HTMLElement>('content')
+// La pressione lunga apre il pannello del PDF; se la lista scorre, non è più una pressione lunga.
+const press = useLongPress({ onLongPress: id => documentSheet.open(id), scroller: () => content.value })
 // Animazione delle righe (useFlip): quando i PDF cambiano, le righe ([data-id]) scivolano al nuovo posto.
 useFlip(pane, rows)
 
@@ -119,6 +126,8 @@ async function importPdf(): Promise<void> {
 
 /** Un tocco apre il lettore; una riga senza il suo file non si apre e lo dice. */
 function openDoc(row: { id: string; missing: boolean }): void {
+  // Il clic che segue una pressione lunga non deve aprire anche il lettore.
+  if (press.swallowClick()) return
   if (row.missing) {
     snackbar.show("Il file non c'è più. Reimporta il PDF.")
     return
@@ -130,7 +139,7 @@ function openDoc(row: { id: string; missing: boolean }): void {
 <template>
   <section class="screen" :class="{ scrolled }" aria-label="Leggere">
     <TopBar title="Leggere" nav="back" @nav="layers.close()" />
-    <div class="content" @scroll="onScroll">
+    <div ref="content" class="content" @scroll="onScroll">
       <div class="chips filter" role="group" aria-label="Filtra per categoria">
         <button class="chip" :aria-pressed="filter === null" @click="filter = null"><span class="ms chk" aria-hidden="true">check</span>Tutti</button>
         <button v-for="c in filterChips" :key="c.id" class="chip" :aria-pressed="c.pressed" @click="filter = c.id">
@@ -144,7 +153,17 @@ function openDoc(row: { id: string; missing: boolean }): void {
       <div ref="pane" class="pane">
         <ul v-if="rows && rows.length > 0" class="list">
           <li v-for="row in rows" :key="row.id" class="row" :data-id="row.id">
-            <button class="row-main" @click="openDoc(row)">
+            <button
+              class="row-main"
+              aria-description="Tieni premuto per rinominare, cambiare categoria o eliminare"
+              @click="openDoc(row)"
+              @pointerdown="press.onPointerdown($event, row.id)"
+              @pointermove="press.onPointermove"
+              @pointerup="press.onPointerup"
+              @pointercancel="press.onPointercancel"
+              @contextmenu="press.onContextmenu($event, row.id)"
+              @keydown="press.onKeydown($event, row.id)"
+            >
               <span class="headline"><span>{{ row.name }}</span></span>
               <span class="supporting">
                 <template v-if="row.category">
@@ -174,6 +193,8 @@ function openDoc(row: { id: string; missing: boolean }): void {
 .filter{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:8px 16px;scrollbar-width:none}
 .filter::-webkit-scrollbar{display:none}
 .filter .chip{flex:none}
+/* Niente menù di Android "copia/seleziona" sulla pressione lunga: la pressione lunga apre il pannello del PDF. */
+.row-main{-webkit-touch-callout:none;user-select:none}
 /* Un file sparito: il motivo si legge nella riga, nel colore degli errori (come nel mockup) */
 .missing{color:var(--error)}
 /* «Importazione in corso…»: una copia pesante ci mette qualche secondo e l'utente deve vederlo (spec §7.3) */

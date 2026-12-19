@@ -10,6 +10,7 @@ import { onBack } from './platform/backButton'
 import CategorySheet from './ui/components/CategorySheet.vue'
 import ConfirmDialog from './ui/components/ConfirmDialog.vue'
 import NavDrawer from './ui/components/NavDrawer.vue'
+import DocumentSheet from './ui/components/DocumentSheet.vue'
 import NoteSheet from './ui/components/NoteSheet.vue'
 import Snackbar from './ui/components/Snackbar.vue'
 import TaskSheet from './ui/components/TaskSheet.vue'
@@ -82,6 +83,10 @@ const taskRequest = computed(() => {
 const noteRequest = computed(() => {
   const r = sheetRequest.value
   return r?.kind === 'note' ? r : null
+})
+const documentRequest = computed(() => {
+  const r = sheetRequest.value
+  return r?.kind === 'document' ? r : null
 })
 // Il pannello della categoria ha la sua richiesta: si apre sopra quello della task o della nota.
 const categorySheet = useCategorySheet()
@@ -170,6 +175,13 @@ onUnmounted(() => offBack?.())
       :note-id="noteRequest.noteId"
       :category-id="noteRequest.categoryId"
       :reserved="noteRequest.reserved"
+      :open="layers.isOpen('sheet')"
+      @close="closeSheet"
+    />
+    <DocumentSheet
+      v-if="documentRequest"
+      :key="documentRequest.id"
+      :document-id="documentRequest.documentId"
       :open="layers.isOpen('sheet')"
       @close="closeSheet"
     />
