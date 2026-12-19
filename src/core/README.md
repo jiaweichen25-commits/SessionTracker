@@ -8,6 +8,7 @@ Funzioni in TypeScript che non usano né Vue né Capacitor né il database. Rice
 | `model.ts` | I tipi dei dati salvati: categoria (delle task o delle note, con colore e forma), task, voce del giorno (la presenza di una task in un giorno), nota (titolo, testo, categoria, riservata), impostazione; più `EntryView` (voce con task e categoria), `NoteSummary` (nota per l'elenco, senza il testo delle riservate) e `Undo` (la funzione "Annulla"). |
 | `upgrade.ts` | I valori di partenza per i dati delle versioni vecchie (dalla v1: categorie delle task con la stella, note senza titolo, senza categoria, non riservate; dalla 1.0: task non importanti e senza avviso gestito), usati dall'aggiornamento del database e dall'import dei backup vecchi. |
 | `rollover.ts` | Il piano del riporto: quali task non fatte dell'ultimo giorno passano a oggi, e in che ordine. |
+| `reminders.ts` | Gli avvisi delle task importanti: quali programmare (il giorno prima della scadenza, all'orario scelto, oppure subito) e quali scadenze segnare come già avvisate, così un avviso non si ripete. |
 | `later.ts` | I gruppi di Più avanti: per categoria, scadenza più vicina in alto, "Senza categoria" in fondo. |
 | `theme.ts` | Il colore dinamico: dal colore dello sfondo del telefono ricava lo schema di Material 3 (le variabili CSS di `tokens.css`), chiaro o scuro. Le categorie, `--warn` ed `--error` restano fisse. Da non confondere con `ui/theme.ts`, che sceglie tra tema chiaro e scuro. |
 | `export/` | Backup JSON, CSV e PDF (vedi il README della cartella). |

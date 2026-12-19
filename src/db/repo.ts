@@ -6,6 +6,7 @@
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
 import { type BackupData, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
 import type { Category, CategoryKind, ColorIndex, Entry, EntryView, Note, NoteSummary, SettingKey, Shape, Task, Undo } from '../core/model'
+import type { ReminderTask } from '../core/reminders'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
 
@@ -246,6 +247,32 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       const open = views.filter(v => !v.done).sort((a, b) => a.position - b.position)
       const done = views.filter(v => v.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0))
       return [...open, ...done]
+    },
+
+    /**
+     * Le task non eliminate, una per task, con quello che serve al calcolo degli avvisi (core/reminders.ts).
+     * Una task della Giornata è fatta se la sua voce non eliminata più recente è fatta, o se non ha più voci; in Più avanti non si spunta.
+     */
+    async reminderTasks(): Promise<ReminderTask[]> {
+      const tasks = (await db.tasks.toArray()).filter(alive)
+      const latest = new Map<string, Entry>()
+      for (const e of await db.entries.toArray()) {
+        if (!alive(e)) continue
+        const seen = latest.get(e.taskId)
+        if (!seen || e.date > seen.date) latest.set(e.taskId, e)
+      }
+      return tasks.map(t => {
+        const entry = latest.get(t.id)
+        const done = t.location === 'day' && (!entry || entry.done)
+        return { id: t.id, title: t.title, due: t.due, important: t.important, done, remindedDue: t.remindedDue }
+      })
+    },
+
+    /** Segna la scadenza già avvisata di alcune task. Non tocca updatedAt: non è una modifica dell'utente. */
+    async markReminded(items: Array<{ taskId: string; due: DateKey }>): Promise<void> {
+      await db.transaction('rw', db.tasks, async () => {
+        for (const { taskId, due } of items) await db.tasks.update(taskId, { remindedDue: due })
+      })
     },
 
     /** Le task di "Più avanti", non eliminate. */

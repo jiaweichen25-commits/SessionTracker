@@ -5,7 +5,7 @@ I dati stanno in IndexedDB, il database del browser (dentro l'app Android è que
 | File | Cosa contiene |
 |---|---|
 | `schema.ts` | Le tabelle (`categories`, `tasks`, `entries`, `notes`, `settings`) e gli indici per cercarle in fretta. Versione 3 (1.1): le task hanno `important` e `remindedDue`. |
-| `repo.ts` | Il repository: l'unico punto da cui l'app legge e scrive. Crea le categorie predefinite, fa il riporto, spunta, riordina, sposta in Più avanti, elimina, gestisce Cestino e Archivio, esporta e importa. |
+| `repo.ts` | Il repository: l'unico punto da cui l'app legge e scrive. Crea le categorie predefinite, fa il riporto, spunta, riordina, sposta in Più avanti, elimina, gestisce Cestino e Archivio, esporta e importa. Per gli avvisi legge le task (`reminderTasks`) e segna le scadenze già avvisate (`markReminded`). |
 
 Regole comuni:
 

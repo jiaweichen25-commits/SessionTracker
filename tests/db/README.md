@@ -7,6 +7,7 @@ Provano `src/db/repo.ts` su un database finto e nuovo per ogni test (`fake-index
 | `helpers.ts` | Strumenti per i test: `freshRepo` crea un database vuoto con l'orologio fissato; `putTask`, `putEntry` e `putNoteRow` scrivono direttamente righe che l'app non saprebbe creare in un passo (giorni passati, task fatte, riportate, note riservate). |
 | `migration.test.ts` | L'aggiornamento del database dalla versione 1 alla 2 (categorie e note prendono i valori nuovi, il resto non cambia) e dalla 2 alla 3 (le task diventano non importanti, senza avviso gestito). |
 | `repo-basics.test.ts` | Categorie predefinite, nuove task, Più avanti, lettura di una task. |
+| `reminders.test.ts` | Le task per gli avvisi: una per task anche se riportata, «fatta» dalla voce più recente, e `markReminded` che non cambia `updatedAt`. |
 | `rollover.test.ts` | Il riporto da ieri, e dopo settimane di assenza direttamente a oggi. |
 | `actions.test.ts` | Spunta, riordino, Rimanda, Porta in oggi, Elimina e categorie, ognuno con il suo Annulla. |
 | `notes.test.ts` | Note con titolo, categoria e riservate: l'elenco non porta mai il testo di una riservata, che si legge solo con `getNote`. |
