@@ -1,0 +1,98 @@
+/**
+ * I file dei PDF nella cartella privata dell'app (src/platform/documentFiles.ts): scelta del file,
+ * copia a pezzi con l'avanzamento, lettura, elenco e cancellazione.
+ * Il Filesystem di Capacitor è finto: qui si controlla come l'app lo usa, non che Android scriva davvero.
+ */
+import { Filesystem } from '@capacitor/filesystem'
+import { copyToPrivate, deleteDocuments, DOCUMENTS_DIR, listDocumentFiles, pickPdf, readDocument } from '../../src/platform/documentFiles'
+
+// Filesystem finto: annota le chiamate e risponde come farebbe Android.
+vi.mock('@capacitor/filesystem', () => ({
+  Directory: { Data: 'DATA' },
+  Encoding: { UTF8: 'utf8' },
+  Filesystem: {
+    writeFile: vi.fn(async () => ({ uri: 'file:///data/x' })),
+    appendFile: vi.fn(async () => {}),
+    readFile: vi.fn(async () => ({ data: btoa('%PDF-1.4') })),
+    readdir: vi.fn(async () => ({ files: [{ name: 'd1.pdf' }, { name: 'd2.pdf' }] })),
+    deleteFile: vi.fn(async () => {}),
+  },
+}))
+
+afterEach(() => {
+  vi.clearAllMocks()
+  vi.restoreAllMocks()
+})
+
+/** Un file finto di `size` byte, come quello che il selettore restituisce. */
+const fileDa = (size: number) => new File([new Uint8Array(size)], 'Reti — lezione 4.pdf', { type: 'application/pdf' })
+
+test('copyToPrivate scrive a pezzi, non tutto in una volta', async () => {
+  await copyToPrivate(fileDa(300_000), 'd1.pdf', () => {})
+  // il primo pezzo crea il file, gli altri si aggiungono in coda
+  expect(Filesystem.writeFile).toHaveBeenCalledTimes(1)
+  expect(Filesystem.appendFile).toHaveBeenCalled()
+  expect(Filesystem.writeFile).toHaveBeenCalledWith(expect.objectContaining({ path: `${DOCUMENTS_DIR}/d1.pdf`, directory: 'DATA', recursive: true }))
+})
+
+test('copyToPrivate racconta l\'avanzamento fino alla fine', async () => {
+  const visti: number[] = []
+  await copyToPrivate(fileDa(300_000), 'd1.pdf', (done, total) => visti.push(done / total))
+  expect(visti.length).toBeGreaterThan(1)
+  expect(visti.at(-1)).toBe(1)
+  // l'avanzamento non torna mai indietro
+  expect([...visti].sort((a, b) => a - b)).toEqual(visti)
+})
+
+test('copyToPrivate non tiene mai in memoria tutto il file', async () => {
+  // ogni pezzo scritto è al massimo qualche centinaio di KB, anche per un file da 5 MB
+  await copyToPrivate(fileDa(5_000_000), 'd1.pdf', () => {})
+  const scritti = [...vi.mocked(Filesystem.writeFile).mock.calls, ...vi.mocked(Filesystem.appendFile).mock.calls]
+  for (const [arg] of scritti) expect((arg as { data: string }).data.length).toBeLessThanOrEqual(700_000)
+})
+
+test('readDocument restituisce i byte del file', async () => {
+  const bytes = await readDocument('d1.pdf')
+  expect(new TextDecoder().decode(bytes)).toBe('%PDF-1.4')
+  expect(Filesystem.readFile).toHaveBeenCalledWith(expect.objectContaining({ path: `${DOCUMENTS_DIR}/d1.pdf`, directory: 'DATA' }))
+})
+
+test('listDocumentFiles legge la cartella una volta sola', async () => {
+  expect(await listDocumentFiles()).toEqual(['d1.pdf', 'd2.pdf'])
+  expect(Filesystem.readdir).toHaveBeenCalledTimes(1)
+})
+
+test('listDocumentFiles dà un elenco vuoto se la cartella non c\'è ancora', async () => {
+  vi.mocked(Filesystem.readdir).mockRejectedValueOnce(new Error('Directory does not exist'))
+  expect(await listDocumentFiles()).toEqual([])
+})
+
+test('deleteDocuments non si ferma su un file che non c\'è', async () => {
+  vi.mocked(Filesystem.deleteFile).mockRejectedValueOnce(new Error('File does not exist'))
+  await expect(deleteDocuments(['manca.pdf', 'c-e.pdf'])).resolves.toBeUndefined()
+  expect(Filesystem.deleteFile).toHaveBeenCalledTimes(2)
+})
+
+test('deleteDocuments con la lista vuota non tocca niente', async () => {
+  await deleteDocuments([])
+  expect(Filesystem.deleteFile).not.toHaveBeenCalled()
+})
+
+test('pickPdf chiede un PDF solo e restituisce il file scelto', async () => {
+  const file = fileDa(10)
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+    expect(this.accept).toBe('application/pdf')
+    Object.defineProperty(this, 'files', { value: [file], configurable: true })
+    this.dispatchEvent(new Event('change'))
+  })
+  expect(await pickPdf()).toBe(file)
+  // il campo nascosto non resta nella pagina
+  expect(document.querySelector('input[type="file"]')).toBeNull()
+})
+
+test('pickPdf dà null se l\'utente annulla', async () => {
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+    this.dispatchEvent(new Event('cancel'))
+  })
+  expect(await pickPdf()).toBeNull()
+})

@@ -5,7 +5,8 @@ Qui sta solo ciò che cambia tra l'app Android (Capacitor) e il browser del PC. 
 | File | Cosa contiene |
 |---|---|
 | `backButton.ts` | Il tasto Indietro. Su Android chiude il livello più in alto (pannello, menù, schermata) e, se non c'è niente da chiudere, mette l'app in secondo piano. Nel browser fanno lo stesso il tasto Esc e il tasto Indietro del browser. |
-| `files.ts` | `saveAndShare`: su Android salva il file nella cache dell'app e apre il menù Condividi; nel browser lo scarica. |
+| `files.ts` | `saveAndShare`: su Android salva il file nella cache dell'app e apre il menù Condividi; nel browser lo scarica. `toBase64` converte un Blob, e la usa anche `documentFiles.ts`. |
+| `documentFiles.ts` | I PDF di «Leggere» nella cartella privata (`documents/` dentro `Directory.Data`): `pickPdf` apre il selettore file, `copyToPrivate` copia a fette di 256 KB raccontando l'avanzamento, `readDocument` rilegge i byte, `listDocumentFiles` elenca i file presenti in una lettura sola, `deleteDocuments` cancella senza fermarsi su un file già sparito. |
 | `textZoom.ts` | Su Android il testo segue la dimensione del carattere scelta nelle impostazioni del telefono. |
 | `systemBars.ts` | Su Android le icone della barra di stato e della barra dei gesti seguono il tema dell'app (anche quello scelto con il pulsante), non quello del telefono. |
 | `dynamicColor.ts` | Su Android 12 e successivi i colori seguono lo sfondo del telefono (il plugin Java `DynamicColor` dà il colore di base), sia nel tema chiaro sia in quello scuro. Altrove restano i colori di riserva di `tokens.css`. |
