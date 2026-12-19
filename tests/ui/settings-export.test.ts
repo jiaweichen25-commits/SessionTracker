@@ -82,7 +82,7 @@ describe('Impostazioni', () => {
   test('importare un backup valido sostituisce i dati, dopo la conferma', async () => {
     // Prepara il backup da un altro database, con una sola task oggi.
     const other = await freshRepo()
-    await other.repo.addTask({ title: 'Dal backup', categoryId: null, due: null }, { day: '2026-12-09' })
+    await other.repo.addTask({ title: 'Dal backup', categoryId: null, due: null, important: false }, { day: '2026-12-09' })
     const backup = toJson(await other.repo.exportData())
     const { wrapper, repo } = await mountApp()
     await openFromMenu(wrapper, 'Impostazioni')
@@ -96,7 +96,7 @@ describe('Impostazioni', () => {
 
   test('se la scrittura del backup fallisce lo dice, e i dati restano quelli di prima', async () => {
     const other = await freshRepo()
-    await other.repo.addTask({ title: 'Dal backup', categoryId: null, due: null }, 'later')
+    await other.repo.addTask({ title: 'Dal backup', categoryId: null, due: null, important: false }, 'later')
     const data = await other.repo.exportData()
     // due task con lo stesso id: il file passa i controlli, ma il database rifiuta la scrittura
     const backup = toJson({ ...data, tasks: [...data.tasks, ...data.tasks] })

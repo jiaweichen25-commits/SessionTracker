@@ -85,7 +85,7 @@ test('porta in oggi: in fondo alle non fatte, da oggi; annulla', async () => {
   const { db, repo } = await freshRepo()
   // A è già in oggi; Tesina sta in Più avanti
   await putEntry(db, await putTask(db, 'A'), '2026-12-09')
-  const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03' }, 'later')
+  const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03', important: false }, 'later')
   const undo = await repo.bringToday(T.id)
   const view = await repo.dayEntries('2026-12-09')
   expect(view.map(v => v.task.title)).toEqual(['A', 'Tesina'])
@@ -99,7 +99,7 @@ test('porta in oggi: in fondo alle non fatte, da oggi; annulla', async () => {
 
 test('Porta in oggi toccato due volte (doppio tocco) mette la task in oggi una volta sola', async () => {
   const { repo } = await freshRepo()
-  const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: null }, 'later')
+  const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: null, important: false }, 'later')
   const undoFirst = await repo.bringToday(T.id)
   const undoSecond = await repo.bringToday(T.id)
   expect(await titles(repo, '2026-12-09')).toEqual(['Tesina'])
@@ -143,7 +143,7 @@ test('togliere la spunta in un giorno passato a una task ora in Più avanti la l
 
 test('una task da fare aggiunta in un giorno passato arriva anche in oggi', async () => {
   const { repo } = await freshRepo()
-  await repo.addTask({ title: 'Dimenticata', categoryId: null, due: null }, { day: '2026-12-08' })
+  await repo.addTask({ title: 'Dimenticata', categoryId: null, due: null, important: false }, { day: '2026-12-08' })
   expect(await titles(repo, '2026-12-08')).toEqual(['Dimenticata'])
   const today = await repo.dayEntries('2026-12-09')
   expect(today.map(v => v.task.title)).toEqual(['Dimenticata'])
@@ -194,7 +194,7 @@ test('eliminare una categoria delle note lascia le note, senza categoria', async
 test('eliminare una categoria in uso (Review Focus 5)', async () => {
   const { repo } = await freshRepo()
   const [studio] = await repo.categories('task')
-  await repo.addTask({ title: 'Tesina', categoryId: studio.id, due: '2027-03-03' }, 'later')
+  await repo.addTask({ title: 'Tesina', categoryId: studio.id, due: '2027-03-03', important: false }, 'later')
   await repo.deleteCategory(studio.id)
   // la task resta, senza categoria
   const t = (await repo.laterTasks()).find(x => x.title === 'Tesina')!
@@ -202,4 +202,28 @@ test('eliminare una categoria in uso (Review Focus 5)', async () => {
   expect((await repo.categories('task')).map(c => c.name)).toEqual(['Progetti', 'Distrazioni'])
   // in Più avanti finisce nell'ultimo gruppo, "Senza categoria"
   expect(groupLater(await repo.laterTasks(), await repo.categories('task')).at(-1)!.label).toBe('Senza categoria')
+})
+
+test('una task importante resta importante dopo Rimanda, Porta in oggi e il riporto', async () => {
+  let now = new Date(2026, 11, 9, 10)
+  const { repo } = await freshRepo(() => now)
+  const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: '2026-12-10', important: true }, { day: '2026-12-09' })
+  expect(await repo.getTask(T.id)).toMatchObject({ important: true, remindedDue: null })
+  await repo.moveToLater(T.id, '2026-12-09')
+  expect(await repo.getTask(T.id)).toMatchObject({ important: true, location: 'later' })
+  await repo.bringToday(T.id)
+  expect(await repo.getTask(T.id)).toMatchObject({ important: true, location: 'day' })
+  // il giorno dopo la task si riporta: la task è la stessa, ancora importante
+  now = new Date(2026, 11, 10, 10)
+  expect(await repo.runRollover()).toBe(1)
+  expect((await repo.dayEntries('2026-12-10'))[0].task).toMatchObject({ title: 'Tesina', important: true })
+})
+
+test('updateTask accende e spegne Importante', async () => {
+  const { repo } = await freshRepo()
+  const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: null, important: false }, 'later')
+  await repo.updateTask(T.id, { important: true })
+  expect((await repo.getTask(T.id))?.important).toBe(true)
+  await repo.updateTask(T.id, { important: false })
+  expect((await repo.getTask(T.id))?.important).toBe(false)
 })

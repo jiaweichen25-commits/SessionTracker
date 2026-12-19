@@ -3,13 +3,20 @@
  * Lo usano il repository (exportData, importData), Esporta (toJson) e Impostazioni → Importa backup (parseBackup).
  */
 import type { Category, Entry, Note, Setting, Task } from '../model'
-import { upgradeCategory, upgradeNote } from '../upgrade'
+import { upgradeCategory, upgradeNote, upgradeTask } from '../upgrade'
 
 /**
  * La versione del formato: va alzata quando cambia la forma dei dati, così un'app vecchia rifiuta i backup più nuovi.
- * 2: categorie con tipo e forma, note con titolo, categoria e "riservata". I backup 1 si leggono ancora.
+ * 2: categorie con tipo e forma, note con titolo, categoria e "riservata".
+ * 3: task con "importante" e la scadenza già avvisata. I backup 1 e 2 si leggono ancora.
  */
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
+
+/** Le impostazioni che restano sul telefono: non si esportano e un backup non le porta. Il permesso di «Non disturbare» non viaggia con i dati, quindi il suo dialog deve ricomparire. */
+export const LOCAL_SETTINGS: ReadonlyArray<string> = ['dndPromptShown']
+
+/** Le impostazioni senza quelle che restano sul telefono. */
+export const portableSettings = (settings: Setting[]): Setting[] => settings.filter(s => !LOCAL_SETTINGS.includes(s.key))
 
 /** Un backup: tutte le tabelle, record eliminati compresi. */
 export interface BackupData {
@@ -39,7 +46,8 @@ export function toJson(data: BackupData): string {
 /**
  * Controlla, in ordine: JSON valido, la nostra app, uno schema che questa versione sa leggere, tutte le tabelle presenti.
  * Al primo problema lancia BackupError; i singoli record non vengono controllati.
- * Un backup 1 esce aggiornato alla versione 2, con i valori di partenza di core/upgrade.ts.
+ * Un backup 1 o 2 esce aggiornato alla versione 3, con i valori di partenza di core/upgrade.ts.
+ * Le impostazioni che restano sul telefono (LOCAL_SETTINGS) si scartano, di qualunque versione sia il backup.
  */
 export function parseBackup(text: string): BackupData {
   let raw: unknown
@@ -55,12 +63,16 @@ export function parseBackup(text: string): BackupData {
   if (typeof record.schemaVersion !== 'number' || record.schemaVersion < 1) throw new BackupError(DAMAGED)
   if (record.schemaVersion > SCHEMA_VERSION) throw new BackupError("Questo backup viene da una versione più nuova dell'app.")
   if (!TABLES.every(table => Array.isArray(record[table]))) throw new BackupError(DAMAGED)
-  if (record.schemaVersion === SCHEMA_VERSION) return record as unknown as BackupData
+  const data = record as unknown as BackupData
+  const settings = portableSettings(data.settings)
+  if (record.schemaVersion === SCHEMA_VERSION) return { ...data, settings }
   return {
-    ...(record as unknown as BackupData),
+    ...data,
     schemaVersion: SCHEMA_VERSION,
     categories: (record.categories as Array<Record<string, unknown>>).map(upgradeCategory),
     notes: (record.notes as Array<Record<string, unknown>>).map(upgradeNote),
+    tasks: (record.tasks as Array<Record<string, unknown>>).map(upgradeTask),
+    settings,
   }
 }
 

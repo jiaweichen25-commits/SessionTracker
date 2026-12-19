@@ -47,10 +47,10 @@ test('dopo 30 giorni il cestino si svuota da solo', async () => {
   // 'Vecchia' finisce nel Cestino 31 giorni prima di NOW, 'Recente' 29 giorni prima; poi l'orologio torna a NOW
   const clock = { now: NOW - 31 * DAY }
   const { db, repo } = await freshRepo(() => new Date(clock.now))
-  const old = await repo.addTask({ title: 'Vecchia', categoryId: null, due: null }, 'later')
+  const old = await repo.addTask({ title: 'Vecchia', categoryId: null, due: null, important: false }, 'later')
   await repo.deleteTask(old.id, null)
   clock.now = NOW - 29 * DAY
-  const recent = await repo.addTask({ title: 'Recente', categoryId: null, due: null }, 'later')
+  const recent = await repo.addTask({ title: 'Recente', categoryId: null, due: null, important: false }, 'later')
   await repo.deleteTask(recent.id, null)
   clock.now = NOW
   // purgeTrash elimina per sempre solo ciò che è nel Cestino da più di 30 giorni
@@ -170,7 +170,7 @@ test('una task eliminata in un giorno passato, se ripristinata, torna anche in o
   const { db, repo } = await freshRepo()
   const task = await putTask(db, 'Relazione')
   await putEntry(db, task, '2026-12-07')
-  await repo.addTask({ title: 'Già oggi', categoryId: null, due: null }, { day: '2026-12-09' })
+  await repo.addTask({ title: 'Già oggi', categoryId: null, due: null, important: false }, { day: '2026-12-09' })
   await repo.deleteTask(task.id, '2026-12-07')
   await repo.restore((await repo.trash())[0])
   const today = await repo.dayEntries('2026-12-09')

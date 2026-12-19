@@ -4,7 +4,7 @@
  * Lo crea main.ts; l'interfaccia lo prende con useRepo() (ui/repo.ts).
  */
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
-import { type BackupData, SCHEMA_VERSION } from '../core/export/backup'
+import { type BackupData, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
 import type { Category, CategoryKind, ColorIndex, Entry, EntryView, Note, NoteSummary, SettingKey, Shape, Task, Undo } from '../core/model'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
@@ -45,11 +45,12 @@ export interface NewNote {
   reserved: boolean
 }
 
-/** Una nuova task come la compila il pannello. */
+/** Una nuova task come la compila il pannello, con l'interruttore «Importante». */
 export interface NewTask {
   title: string
   categoryId: string | null
   due: DateKey | null
+  important: boolean
 }
 
 /** Una nuova categoria come la compila il pannello della categoria: tipo, nome, colore e forma. */
@@ -203,6 +204,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         categoryId: input.categoryId,
         due: input.due,
         location: where === 'later' ? 'later' : 'day',
+        important: input.important,
+        remindedDue: null,
       }
       await db.transaction('rw', db.tasks, db.entries, async () => {
         await db.tasks.add(task)
@@ -221,8 +224,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return alive(task) ? task : undefined
     },
 
-    /** Cambia titolo, categoria o scadenza di una task. */
-    async updateTask(id: string, patch: Partial<Pick<Task, 'title' | 'categoryId' | 'due'>>): Promise<void> {
+    /** Cambia titolo, categoria, scadenza o «Importante» di una task. */
+    async updateTask(id: string, patch: Partial<Pick<Task, 'title' | 'categoryId' | 'due' | 'important'>>): Promise<void> {
       await db.tasks.update(id, { ...patch, updatedAt: now() })
     },
 
@@ -501,7 +504,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** Tutti i dati per il backup, record eliminati compresi, così importandolo torna tutto esattamente com'era. */
+    /** Tutti i dati per il backup, record eliminati compresi, così importandolo torna tutto esattamente com'era. Le impostazioni che restano sul telefono non ci sono. */
     async exportData(): Promise<BackupData> {
       return {
         app: 'SessionTracker',
@@ -511,7 +514,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         tasks: await db.tasks.toArray(),
         entries: await db.entries.toArray(),
         notes: await db.notes.toArray(),
-        settings: await db.settings.toArray(),
+        settings: portableSettings(await db.settings.toArray()),
       }
     },
 

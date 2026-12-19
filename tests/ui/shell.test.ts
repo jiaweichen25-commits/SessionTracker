@@ -161,12 +161,12 @@ test('useLiveQuery segue il database e smette all\'unmount', async () => {
     },
   })
   const wrapper = mount(Titles)
-  await repo.addTask({ title: 'A', categoryId: null, due: null }, 'later')
+  await repo.addTask({ title: 'A', categoryId: null, due: null, important: false }, 'later')
   await vi.waitFor(() => expect(wrapper.text()).toBe('A'))
   // Dopo lo smontaggio, un cambiamento nel database non deve più rieseguire la query.
   wrapper.unmount()
   const calls = query.mock.calls.length
-  await repo.addTask({ title: 'B', categoryId: null, due: null }, 'later')
+  await repo.addTask({ title: 'B', categoryId: null, due: null, important: false }, 'later')
   // Non c'è nulla da aspettare: si lascia solo a Dexie il tempo di rispondere, se lo facesse.
   await settle()
   expect(query).toHaveBeenCalledTimes(calls)

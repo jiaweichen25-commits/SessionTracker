@@ -13,12 +13,12 @@ test('backup: andata e ritorno, sostituendo i dati che c\'erano', async () => {
   // database A con un po' di tutto: una task fatta ieri, una in Più avanti, una nota, un'impostazione
   const { db, repo: repoA } = await freshRepo()
   await putEntry(db, await putTask(db, 'A'), '2026-12-08', { done: true, doneAt: 5 })
-  await repoA.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03' }, 'later')
+  await repoA.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03', important: false }, 'later')
   await repoA.addNote({ title: '', text: 'Una nota', categoryId: null, reserved: false })
   await repoA.setSetting('archiveAutoClean', '3m')
   // database B con una task che l'import deve cancellare
   const { repo: repoB } = await freshRepo()
-  await repoB.addTask({ title: 'Da sostituire', categoryId: null, due: null }, 'later')
+  await repoB.addTask({ title: 'Da sostituire', categoryId: null, due: null, important: false }, 'later')
 
   const data = await repoA.exportData()
   // da A a B passando per il testo JSON, come con un file vero
@@ -29,13 +29,13 @@ test('backup: andata e ritorno, sostituendo i dati che c\'erano', async () => {
 
 test('file sbagliati rifiutati, dati intatti (Review Focus 3)', async () => {
   const { repo } = await freshRepo()
-  await repo.addTask({ title: 'Tesina', categoryId: null, due: null }, 'later')
+  await repo.addTask({ title: 'Tesina', categoryId: null, due: null, important: false }, 'later')
   const before = (await repo.exportData()).tasks.length
   // nell'ordine: JSON rotto, un'altra app, un numero invece di un oggetto, una versione più nuova, tabelle mancanti
   expect(() => parseBackup('{')).toThrow('Il file è danneggiato.')
   expect(() => parseBackup('{"app":"Altro"}')).toThrow('Questo file non è un backup di SessionTracker.')
   expect(() => parseBackup('42')).toThrow('Questo file non è un backup di SessionTracker.')
-  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 3 }))).toThrow("Questo backup viene da una versione più nuova dell'app.")
+  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 4 }))).toThrow("Questo backup viene da una versione più nuova dell'app.")
   expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 1, tasks: [] }))).toThrow('Il file è danneggiato.')
   // il database non è cambiato
   expect((await repo.exportData()).tasks.length).toBe(before)
@@ -50,7 +50,7 @@ test('segna la data dell\'ultimo backup', async () => {
 
 test('un backup che passa i controlli ma non si può scrivere non cambia nulla', async () => {
   const { repo } = await freshRepo()
-  await repo.addTask({ title: 'Tesina', categoryId: null, due: null }, 'later')
+  await repo.addTask({ title: 'Tesina', categoryId: null, due: null, important: false }, 'later')
   const before = await repo.exportData()
   // due task con lo stesso id: parseBackup non guarda i record, la scrittura invece fallisce
   const broken = { ...before, tasks: [...before.tasks, ...before.tasks] }
@@ -70,7 +70,7 @@ test('un backup della v1 si importa: note e categorie, anche nel Cestino, prendo
     notes: [{ id: 'n1', text: 'Nel Cestino', createdAt: 1, updatedAt: 2, deletedAt: new Date(2026, 11, 8).getTime() }],
   }
   const data = parseBackup(JSON.stringify(v1))
-  expect(data.schemaVersion).toBe(2)
+  expect(data.schemaVersion).toBe(3)
   expect(data.categories[1]).toMatchObject({ kind: 'task', shape: 'star', deletedAt: 2 })
   await repo.importData(data)
   expect((await repo.categories('task')).map(c => [c.name, c.kind, c.shape])).toEqual([['Studio', 'task', 'star']])
@@ -78,4 +78,44 @@ test('un backup della v1 si importa: note e categorie, anche nel Cestino, prendo
   expect(item).toMatchObject({ kind: 'note', label: 'Nel Cestino' })
   await repo.restore(item)
   expect((await repo.notes())[0]).toMatchObject({ title: '', categoryId: null, reserved: false, preview: 'Nel Cestino' })
+})
+
+test('Review Focus 5: un backup della 1.0 (schema 2) si importa con important false, senza dndPromptShown', async () => {
+  const stamp = { createdAt: 1, updatedAt: 1, deletedAt: null }
+  const v2 = {
+    app: 'SessionTracker', schemaVersion: 2, exportedAt: 1,
+    categories: [], entries: [], notes: [],
+    tasks: [{ id: 't1', title: 'Slide', categoryId: null, due: '2026-12-11', location: 'day', ...stamp }],
+    settings: [{ key: 'reminderTime', value: '08:00' }, { key: 'dndPromptShown', value: true }],
+  }
+  const data = parseBackup(JSON.stringify(v2))
+  expect(data.schemaVersion).toBe(3)
+  expect(data.tasks[0]).toEqual({ ...v2.tasks[0], important: false, remindedDue: null })
+  // reminderTime viaggia con il backup, dndPromptShown no: su un altro telefono il dialog deve ricomparire
+  expect(data.settings).toEqual([{ key: 'reminderTime', value: '08:00' }])
+})
+
+test('Review Focus 5: anche un backup 3 non porta dndPromptShown all\'import', async () => {
+  const data = parseBackup(JSON.stringify({
+    app: 'SessionTracker', schemaVersion: 3, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [],
+    settings: [{ key: 'dndPromptShown', value: true }],
+  }))
+  expect(data.settings).toEqual([])
+})
+
+test('Review Focus 5: l\'export non porta dndPromptShown', async () => {
+  const { repo } = await freshRepo()
+  await repo.setSetting('dndPromptShown', true)
+  await repo.setSetting('reminderTime', '08:00')
+  const keys = (await repo.exportData()).settings.map(s => s.key)
+  expect(keys).toContain('reminderTime')
+  expect(keys).not.toContain('dndPromptShown')
+})
+
+test('una task importante va e torna con il backup', async () => {
+  const { repo: a } = await freshRepo()
+  await a.addTask({ title: 'Tesina', categoryId: null, due: '2026-12-11', important: true }, 'later')
+  const { repo: b } = await freshRepo()
+  await b.importData(parseBackup(toJson(await a.exportData())))
+  expect((await b.laterTasks())[0]).toMatchObject({ important: true, remindedDue: null })
 })

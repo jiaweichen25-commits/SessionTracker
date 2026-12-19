@@ -87,7 +87,7 @@ async function save(): Promise<void> {
   const data = { title: t, categoryId: categoryId.value, due: due.value }
   emit('close')
   if (mode === 'edit' && taskId) await repo.updateTask(taskId, data)
-  else await repo.addTask(data, dest === 'later' ? 'later' : { day: date })
+  else await repo.addTask({ ...data, important: false }, dest === 'later' ? 'later' : { day: date })
 }
 
 /** Azioni su una task esistente: ognuna chiude il pannello e offre Annulla. */

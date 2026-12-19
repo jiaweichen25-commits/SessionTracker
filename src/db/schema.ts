@@ -4,7 +4,7 @@
  */
 import Dexie, { type Table } from 'dexie'
 import type { Category, Entry, Note, Setting, Task } from '../core/model'
-import { upgradeCategory, upgradeNote } from '../core/upgrade'
+import { upgradeCategory, upgradeNote, upgradeTask } from '../core/upgrade'
 
 /** Il database: categorie, task, voci del giorno, note e impostazioni. */
 export class SessionDb extends Dexie {
@@ -37,6 +37,14 @@ export class SessionDb extends Dexie {
         })
         await tx.table('notes').toCollection().modify((n: Record<string, unknown>) => {
           Object.assign(n, upgradeNote(n))
+        })
+      })
+    // Versione 3 (1.1): le task hanno "importante" e la scadenza già avvisata. Nessun indice nuovo, solo i valori di partenza.
+    this.version(3)
+      .stores({})
+      .upgrade(async tx => {
+        await tx.table('tasks').toCollection().modify((t: Record<string, unknown>) => {
+          Object.assign(t, upgradeTask(t))
         })
       })
   }

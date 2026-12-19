@@ -31,6 +31,23 @@ test('aggiornare dalla v1: categorie e note prendono i valori nuovi, il resto no
   expect(await db.categories.where('kind').equals('task').count()).toBe(1)
 })
 
+test('aggiornare dalla 2 alla 3: le task prendono important false e remindedDue null', async () => {
+  const name = 't-' + crypto.randomUUID()
+  // Lo schema della versione 2 (note, categorie e icone), come è sul telefono con la 1.0.
+  const old = new Dexie(name)
+  old.version(2).stores({ categories: 'id, order, kind', tasks: 'id, location, categoryId', entries: 'id, date, taskId', notes: 'id, createdAt, categoryId', settings: 'key' })
+  const stamp = { createdAt: 1, updatedAt: 1, deletedAt: null }
+  await old.table('tasks').bulkAdd([
+    { id: 't1', title: 'Slide', categoryId: null, due: '2026-12-11', location: 'day', ...stamp },
+    { id: 't2', title: 'Nel Cestino', categoryId: null, due: null, location: 'later', createdAt: 1, updatedAt: 2, deletedAt: 2 },
+  ])
+  old.close()
+
+  const db = new SessionDb(name)
+  expect(await db.tasks.get('t1')).toEqual({ id: 't1', title: 'Slide', categoryId: null, due: '2026-12-11', location: 'day', important: false, remindedDue: null, ...stamp })
+  expect(await db.tasks.get('t2')).toMatchObject({ important: false, remindedDue: null, deletedAt: 2 })
+})
+
 test('un database nuovo crea le predefinite come categorie delle task, con la stella', async () => {
   const { db } = await freshRepo()
   expect((await db.categories.orderBy('order').toArray()).map(c => [c.name, c.kind, c.shape])).toEqual([

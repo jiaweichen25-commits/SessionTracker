@@ -5,10 +5,10 @@ Provano `src/db/repo.ts` su un database finto e nuovo per ogni test (`fake-index
 | File | Cosa controlla |
 |---|---|
 | `helpers.ts` | Strumenti per i test: `freshRepo` crea un database vuoto con l'orologio fissato; `putTask`, `putEntry` e `putNoteRow` scrivono direttamente righe che l'app non saprebbe creare in un passo (giorni passati, task fatte, riportate, note riservate). |
-| `migration.test.ts` | L'aggiornamento del database dalla versione 1 alla 2: categorie e note prendono i valori nuovi, il resto non cambia. |
+| `migration.test.ts` | L'aggiornamento del database dalla versione 1 alla 2 (categorie e note prendono i valori nuovi, il resto non cambia) e dalla 2 alla 3 (le task diventano non importanti, senza avviso gestito). |
 | `repo-basics.test.ts` | Categorie predefinite, nuove task, Più avanti, lettura di una task. |
 | `rollover.test.ts` | Il riporto da ieri, e dopo settimane di assenza direttamente a oggi. |
 | `actions.test.ts` | Spunta, riordino, Rimanda, Porta in oggi, Elimina e categorie, ognuno con il suo Annulla. |
 | `notes.test.ts` | Note con titolo, categoria e riservate: l'elenco non porta mai il testo di una riservata, che si legge solo con `getNote`. |
 | `trash.test.ts` | Archivio, Cestino, ripristino, eliminazione dopo 30 giorni, pulizia automatica dell'Archivio. |
-| `backup.test.ts` | Export e import del backup, e file sbagliati rifiutati senza toccare i dati. |
+| `backup.test.ts` | Export e import del backup, file sbagliati rifiutati senza toccare i dati, backup vecchi aggiornati e `dndPromptShown` che non viaggia con il backup. |

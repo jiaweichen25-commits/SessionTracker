@@ -20,8 +20,8 @@ test('categorie predefinite, una volta sola', async () => {
 })
 
 test('nuove task in fondo alle non fatte del giorno', async () => {
-  const a = await repo.addTask({ title: 'A', categoryId: null, due: null }, { day: '2026-12-09' })
-  await repo.addTask({ title: 'B', categoryId: null, due: null }, { day: '2026-12-09' })
+  const a = await repo.addTask({ title: 'A', categoryId: null, due: null, important: false }, { day: '2026-12-09' })
+  await repo.addTask({ title: 'B', categoryId: null, due: null, important: false }, { day: '2026-12-09' })
   const v = await repo.dayEntries('2026-12-09')
   expect(v.map(e => e.task.title)).toEqual(['A', 'B'])
   // since: il giorno in cui la task è comparsa; carriedForward: se è stata riportata a un giorno dopo
@@ -31,13 +31,13 @@ test('nuove task in fondo alle non fatte del giorno', async () => {
 })
 
 test('Più avanti non crea voci del giorno', async () => {
-  const t = await repo.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03' }, 'later')
+  const t = await repo.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03', important: false }, 'later')
   expect((await repo.laterTasks()).map(x => x.id)).toEqual([t.id])
   expect(await repo.dayEntries('2026-12-09')).toEqual([])
 })
 
 test('getTask legge una task, non una eliminata', async () => {
-  const t = await repo.addTask({ title: 'Tesina', categoryId: null, due: null }, 'later')
+  const t = await repo.addTask({ title: 'Tesina', categoryId: null, due: null, important: false }, 'later')
   expect((await repo.getTask(t.id))?.title).toBe('Tesina')
   // null: nessun giorno da cui togliere voci, perché la task sta in Più avanti
   await repo.deleteTask(t.id, null)

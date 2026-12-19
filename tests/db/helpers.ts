@@ -22,7 +22,7 @@ export async function freshRepo(clock: () => Date = () => new Date(2026, 11, 9, 
  * Di base è una task della giornata, senza categoria né scadenza; `over` cambia i campi che servono.
  */
 export async function putTask(db: SessionDb, title: string, over: Partial<Task> = {}): Promise<Task> {
-  const task: Task = { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, title, categoryId: null, due: null, location: 'day', ...over }
+  const task: Task = { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, title, categoryId: null, due: null, location: 'day', important: false, remindedDue: null, ...over }
   await db.tasks.add(task)
   return task
 }

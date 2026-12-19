@@ -37,6 +37,10 @@ export interface Task extends Stamped {
   categoryId: string | null
   due: DateKey | null
   location: 'day' | 'later'
+  /** Importante: la categoria speciale delle task; la task ha un avviso il giorno prima della scadenza. */
+  important: boolean
+  /** La scadenza per cui l'avviso è già stato programmato o mandato, così non si ripete (spec 1.1 §7.4); null se nessuna. */
+  remindedDue: DateKey | null
 }
 
 /** La presenza di una task in un giorno ("voce del giorno"): posto nella lista, fatta o da fare. */
@@ -70,8 +74,11 @@ export interface Note extends Stamped {
 /** Una nota pronta per l'elenco: senza il testo intero. `preview` è il testo, oppure '' per una nota riservata. */
 export type NoteSummary = Omit<Note, 'text'> & { preview: string }
 
-/** Le impostazioni salvate: giorno dell'ultimo riporto, ora dell'ultimo backup JSON, pulizia automatica dell'Archivio. */
-export type SettingKey = 'lastRolloverDate' | 'lastBackupAt' | 'archiveAutoClean'
+/**
+ * Le impostazioni salvate: giorno dell'ultimo riporto, ora dell'ultimo backup JSON, pulizia automatica dell'Archivio,
+ * orario degli avvisi ('HH:MM') e se il dialog di «Non disturbare» è già comparso (questa non va nel backup).
+ */
+export type SettingKey = 'lastRolloverDate' | 'lastBackupAt' | 'archiveAutoClean' | 'reminderTime' | 'dndPromptShown'
 
 /** Una riga della tabella delle impostazioni. */
 export interface Setting {
