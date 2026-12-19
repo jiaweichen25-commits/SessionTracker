@@ -3,8 +3,8 @@
  * tutti i dati, che arrivano identici. Un file sbagliato (JSON rotto, di un'altra app, di una versione
  * più nuova o con tabelle mancanti) è rifiutato con un messaggio chiaro e i dati restano intatti (Review Focus 3).
  */
-import { parseBackup, toJson } from '../../src/core/export/backup'
-import { freshRepo, putEntry, putTask } from './helpers'
+import { type BackupData, parseBackup, SCHEMA_VERSION, toJson } from '../../src/core/export/backup'
+import { docRow, freshRepo, putEntry, putTask } from './helpers'
 
 // l'ora dell'orologio di freshRepo (9 dicembre 2026, 10:00) in millisecondi
 const NOW = new Date(2026, 11, 9, 10).getTime()
@@ -35,7 +35,7 @@ test('file sbagliati rifiutati, dati intatti (Review Focus 3)', async () => {
   expect(() => parseBackup('{')).toThrow('Il file è danneggiato.')
   expect(() => parseBackup('{"app":"Altro"}')).toThrow('Questo file non è un backup di SessionTracker.')
   expect(() => parseBackup('42')).toThrow('Questo file non è un backup di SessionTracker.')
-  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 4 }))).toThrow("Questo backup viene da una versione più nuova dell'app.")
+  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 5 }))).toThrow("Questo backup viene da una versione più nuova dell'app.")
   expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 1, tasks: [] }))).toThrow('Il file è danneggiato.')
   // il database non è cambiato
   expect((await repo.exportData()).tasks.length).toBe(before)
@@ -70,7 +70,7 @@ test('un backup della v1 si importa: note e categorie, anche nel Cestino, prendo
     notes: [{ id: 'n1', text: 'Nel Cestino', createdAt: 1, updatedAt: 2, deletedAt: new Date(2026, 11, 8).getTime() }],
   }
   const data = parseBackup(JSON.stringify(v1))
-  expect(data.schemaVersion).toBe(3)
+  expect(data.schemaVersion).toBe(4)
   expect(data.categories[1]).toMatchObject({ kind: 'task', shape: 'star', deletedAt: 2 })
   await repo.importData(data)
   expect((await repo.categories('task')).map(c => [c.name, c.kind, c.shape])).toEqual([['Studio', 'task', 'star']])
@@ -89,7 +89,7 @@ test('Review Focus 5: un backup della 1.0 (schema 2) si importa con important fa
     settings: [{ key: 'reminderTime', value: '08:00' }, { key: 'dndPromptShown', value: true }],
   }
   const data = parseBackup(JSON.stringify(v2))
-  expect(data.schemaVersion).toBe(3)
+  expect(data.schemaVersion).toBe(4)
   expect(data.tasks[0]).toEqual({ ...v2.tasks[0], important: false, remindedDue: null, remindedAt: null })
   // reminderTime viaggia con il backup, dndPromptShown no: su un altro telefono il dialog deve ricomparire
   expect(data.settings).toEqual([{ key: 'reminderTime', value: '08:00' }])
@@ -118,4 +118,47 @@ test('una task importante va e torna con il backup', async () => {
   const { repo: b } = await freshRepo()
   await b.importData(parseBackup(toJson(await a.exportData())))
   expect((await b.laterTasks())[0]).toMatchObject({ important: true, remindedDue: null, remindedAt: null })
+})
+
+// un backup vuoto della versione corrente, da cui partono i test dell'import
+const emptyBackup: BackupData = { app: 'SessionTracker', schemaVersion: SCHEMA_VERSION, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [], documents: [], settings: [] }
+
+test('un backup 3 si importa con documents vuoto', () => {
+  const parsed = parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 3, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [], settings: [] }))
+  expect(parsed.schemaVersion).toBe(4)
+  expect(parsed.documents).toEqual([])
+})
+
+test('un backup 4 conserva le schede dei PDF', () => {
+  const doc = docRow({ id: 'd1', name: 'Reti — lezione 4', fileName: 'd1.pdf' })
+  const parsed = parseBackup(JSON.stringify({ ...emptyBackup, documents: [doc] }))
+  expect(parsed.documents).toHaveLength(1)
+  expect(parsed.documents[0]).toMatchObject({ id: 'd1', name: 'Reti — lezione 4', fileName: 'd1.pdf' })
+})
+
+test('un backup 4 senza la tabella documents è danneggiato', () => {
+  const { documents: _, ...senzaDocuments } = emptyBackup
+  expect(() => parseBackup(JSON.stringify(senzaDocuments))).toThrow('Il file è danneggiato.')
+})
+
+test('importData restituisce i file rimasti senza scheda', async () => {
+  const { repo, db } = await freshRepo()
+  await db.documents.add(docRow({ id: 'vecchio', fileName: 'vecchio.pdf' }))
+  const orfani = await repo.importData({ ...emptyBackup, documents: [docRow({ id: 'nuovo', fileName: 'nuovo.pdf' })] })
+  expect(orfani).toEqual(['vecchio.pdf'])
+})
+
+test('importData non segnala come orfano un file che il backup nomina ancora', async () => {
+  const { repo, db } = await freshRepo()
+  await db.documents.add(docRow({ id: 'a', fileName: 'a.pdf' }))
+  const orfani = await repo.importData({ ...emptyBackup, documents: [docRow({ id: 'a', fileName: 'a.pdf' })] })
+  expect(orfani).toEqual([])
+})
+
+test('una scheda di PDF va e torna con il backup', async () => {
+  const { repo: a, db: dbA } = await freshRepo()
+  await dbA.documents.add(docRow({ id: 'd1', name: 'Reti — lezione 4', fileName: 'd1.pdf', lastPage: 7 }))
+  const { repo: b } = await freshRepo()
+  await b.importData(parseBackup(toJson(await a.exportData())))
+  expect((await b.exportData()).documents[0]).toMatchObject({ id: 'd1', name: 'Reti — lezione 4', fileName: 'd1.pdf', lastPage: 7 })
 })

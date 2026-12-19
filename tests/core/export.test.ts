@@ -26,6 +26,7 @@ function withTitle(title: string): BackupData {
     schemaVersion: SCHEMA_VERSION,
     exportedAt: 0,
     categories: [studio],
+    documents: [],
     tasks: [
       task('t1', title, { categoryId: 'c1', due: '2026-12-14' }),
       task('t2', 'Esercizi'),
@@ -73,7 +74,7 @@ test('PDF valido anche con emoji', async () => {
 
 /** Un backup vuoto, a cui `over` sostituisce le tabelle che servono. */
 const backupWith = (over: Partial<BackupData>): BackupData => ({
-  app: 'SessionTracker', schemaVersion: SCHEMA_VERSION, exportedAt: 0, categories: [], tasks: [], entries: [], notes: [], settings: [], ...over,
+  app: 'SessionTracker', schemaVersion: SCHEMA_VERSION, exportedAt: 0, categories: [], tasks: [], entries: [], notes: [], documents: [], settings: [], ...over,
 })
 
 test('righe delle note: titolo e categoria, senza riservate né eliminate', () => {

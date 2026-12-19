@@ -2,15 +2,16 @@
  * Il formato del backup JSON: cosa contiene, come si scrive e come si controlla un file prima di importarlo.
  * Lo usano il repository (exportData, importData), Esporta (toJson) e Impostazioni → Importa backup (parseBackup).
  */
-import type { Category, Entry, Note, Setting, Task } from '../model'
-import { upgradeCategory, upgradeNote, upgradeTask } from '../upgrade'
+import type { Category, Document, Entry, Note, Setting, Task } from '../model'
+import { upgradeCategory, upgradeDocument, upgradeNote, upgradeTask } from '../upgrade'
 
 /**
  * La versione del formato: va alzata quando cambia la forma dei dati, così un'app vecchia rifiuta i backup più nuovi.
  * 2: categorie con tipo e forma, note con titolo, categoria e "riservata".
- * 3: task con "importante" e la scadenza già avvisata. I backup 1 e 2 si leggono ancora.
+ * 3: task con "importante" e la scadenza già avvisata.
+ * 4: le schede dei PDF di «Leggere» (i file veri non viaggiano con il backup). I backup 1, 2 e 3 si leggono ancora.
  */
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 /** Le impostazioni che restano sul telefono: non si esportano e un backup non le porta. Il permesso di «Non disturbare» non viaggia con i dati, quindi il suo dialog deve ricomparire. */
 export const LOCAL_SETTINGS: ReadonlyArray<string> = ['dndPromptShown']
@@ -27,6 +28,8 @@ export interface BackupData {
   tasks: Task[]
   entries: Entry[]
   notes: Note[]
+  /** Le schede dei PDF: solo i dati, non i file, che restano sul telefono. */
+  documents: Document[]
   settings: Setting[]
 }
 
@@ -36,7 +39,10 @@ export class BackupError extends Error {
 }
 
 const DAMAGED = 'Il file è danneggiato.'
+/** Le tabelle che ogni backup deve avere, da sempre. */
 const TABLES = ['categories', 'tasks', 'entries', 'notes', 'settings'] as const
+/** Le tabelle arrivate dopo: un backup le deve avere solo se dichiara quella versione dello schema o una più nuova. */
+const TABLES_SINCE: ReadonlyArray<readonly [number, string]> = [[4, 'documents']]
 
 /** Il backup come testo JSON, indentato perché resti leggibile. */
 export function toJson(data: BackupData): string {
@@ -46,7 +52,7 @@ export function toJson(data: BackupData): string {
 /**
  * Controlla, in ordine: JSON valido, la nostra app, uno schema che questa versione sa leggere, tutte le tabelle presenti.
  * Al primo problema lancia BackupError; i singoli record non vengono controllati.
- * Un backup 1 o 2 esce aggiornato alla versione 3, con i valori di partenza di core/upgrade.ts.
+ * Un backup 1, 2 o 3 esce aggiornato alla versione 4, con i valori di partenza di core/upgrade.ts.
  * Le impostazioni che restano sul telefono (LOCAL_SETTINGS) si scartano, di qualunque versione sia il backup.
  */
 export function parseBackup(text: string): BackupData {
@@ -63,6 +69,10 @@ export function parseBackup(text: string): BackupData {
   if (typeof record.schemaVersion !== 'number' || record.schemaVersion < 1) throw new BackupError(DAMAGED)
   if (record.schemaVersion > SCHEMA_VERSION) throw new BackupError("Questo backup viene da una versione più nuova dell'app.")
   if (!TABLES.every(table => Array.isArray(record[table]))) throw new BackupError(DAMAGED)
+  // Le tabelle nate dopo si pretendono solo dai backup abbastanza nuovi da averle: quelli vecchi le ricevono vuote qui sotto.
+  for (const [since, table] of TABLES_SINCE) {
+    if (record.schemaVersion >= since && !Array.isArray(record[table])) throw new BackupError(DAMAGED)
+  }
   const data = record as unknown as BackupData
   const settings = portableSettings(data.settings)
   if (record.schemaVersion === SCHEMA_VERSION) return { ...data, settings }
@@ -72,6 +82,7 @@ export function parseBackup(text: string): BackupData {
     categories: (record.categories as Array<Record<string, unknown>>).map(upgradeCategory),
     notes: (record.notes as Array<Record<string, unknown>>).map(upgradeNote),
     tasks: (record.tasks as Array<Record<string, unknown>>).map(upgradeTask),
+    documents: ((record.documents as Array<Record<string, unknown>> | undefined) ?? []).map(upgradeDocument),
     settings,
   }
 }

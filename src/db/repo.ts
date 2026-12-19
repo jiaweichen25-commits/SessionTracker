@@ -545,19 +545,29 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         tasks: await db.tasks.toArray(),
         entries: await db.entries.toArray(),
         notes: await db.notes.toArray(),
+        documents: await db.documents.toArray(),
         settings: portableSettings(await db.settings.toArray()),
       }
     },
 
-    /** Sostituisce tutti i dati con quelli del backup, in un'unica transazione: o cambia tutto o non cambia niente. */
-    async importData(data: BackupData): Promise<void> {
-      await db.transaction('rw', [db.categories, db.tasks, db.entries, db.notes, db.settings], async () => {
-        await Promise.all([db.categories.clear(), db.tasks.clear(), db.entries.clear(), db.notes.clear(), db.settings.clear()])
+    /**
+     * Sostituisce tutti i dati con quelli del backup, in un'unica transazione: o cambia tutto o non cambia niente.
+     * Restituisce i `fileName` dei PDF che nessuna scheda nomina più: i file veri li cancella chi chiama (platform/documentFiles.ts),
+     * perché il repository non tocca il filesystem. Si guarda dopo aver scritto, non prima: un backup rifatto sullo stesso
+     * telefono nomina ancora gli stessi file, e nessun PDF deve andare perso.
+     */
+    async importData(data: BackupData): Promise<string[]> {
+      return db.transaction('rw', [db.categories, db.tasks, db.entries, db.notes, db.documents, db.settings], async () => {
+        const prima = (await db.documents.toArray()).map(d => d.fileName)
+        await Promise.all([db.categories.clear(), db.tasks.clear(), db.entries.clear(), db.notes.clear(), db.documents.clear(), db.settings.clear()])
         await db.categories.bulkAdd(data.categories)
         await db.tasks.bulkAdd(data.tasks)
         await db.entries.bulkAdd(data.entries)
         await db.notes.bulkAdd(data.notes)
+        await db.documents.bulkAdd(data.documents)
         await db.settings.bulkAdd(data.settings)
+        const nominati = new Set(data.documents.map(d => d.fileName))
+        return prima.filter(f => !nominati.has(f))
       })
     },
 
