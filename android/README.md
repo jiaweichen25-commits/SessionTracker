@@ -4,10 +4,10 @@ Il progetto Android Studio che contiene l'app. L'ha generato Capacitor (`npx cap
 
 | Cosa | A cosa serve |
 |---|---|
-| `app/src/main/AndroidManifest.xml` | Le regole dell'app per Android. L'unica modifica a mano è `android:allowBackup="false"`: niente backup automatico su Google Drive, i dati escono dal telefono solo con l'export. |
+| `app/src/main/AndroidManifest.xml` | Le regole dell'app per Android. Modifiche a mano: `android:allowBackup="false"` (niente backup automatico su Google Drive, i dati escono dal telefono solo con l'export); i permessi degli avvisi (`POST_NOTIFICATIONS`, `ACCESS_NOTIFICATION_POLICY`) e la rimozione di `SCHEDULE_EXACT_ALARM`, perché gli avvisi non sono esatti. |
 | `app/src/main/assets/public/` | La copia del sito, scritta da `npx cap sync`; git la ignora. |
-| `app/src/main/java/com/sessiontracker/app/` | `MainActivity.java`, la schermata dell'app, `DynamicColorPlugin.java`, il plugin che dà all'app il colore dello sfondo del telefono (Android 12 e successivi), e `DeviceLockPlugin.java`, il plugin delle note riservate (impronta o PIN, schermo protetto). Sono gli unici file Java scritti a mano. |
-| `app/src/main/res/` | Le risorse scritte a mano: l'icona adattiva dell'app (`mipmap-anydpi-v26/`, con sfondo, disegno e versione monocromatica in `drawable/` e `values/ic_launcher_background.xml`) e la schermata di avvio (`drawable/splash.xml`), tutte vettoriali. |
+| `app/src/main/java/com/sessiontracker/app/` | `MainActivity.java`, la schermata dell'app, `DynamicColorPlugin.java`, il plugin che dà all'app il colore dello sfondo del telefono (Android 12 e successivi), `DeviceLockPlugin.java`, il plugin delle note riservate (impronta o PIN, schermo protetto), e `ImportantChannelPlugin.java`, il canale di notifica «Importante» degli avvisi, che può scavalcare «Non disturbare», con le pagine delle Impostazioni di Android. Sono gli unici file Java scritti a mano. |
+| `app/src/main/res/` | Le risorse scritte a mano: l'icona adattiva dell'app (`mipmap-anydpi-v26/`, con sfondo, disegno e versione monocromatica in `drawable/` e `values/ic_launcher_background.xml`) la schermata di avvio (`drawable/splash.xml`) e l'icona degli avvisi nella barra di stato (`drawable/ic_stat_important.xml`), tutte vettoriali. |
 | `variables.gradle` | Versioni di Android: minima 8.0 (`minSdkVersion 26`), compilazione e target 37. |
 | `gradlew`, `gradle/` | Gradle, che compila l'APK. |
 

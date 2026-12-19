@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Backup automatico di Android su Google Drive spento: i dati escono dal telefono solo con l'export (spec §8).
          Da Android 12 il trasferimento diretto a un telefono nuovo resta possibile. -->
@@ -40,4 +41,11 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Avvisi delle task importanti (spec 1.1 §7.5): il permesso per le notifiche (Android 13+) e l'accesso a «Non disturbare»,
+         che l'utente concede nelle Impostazioni di Android. Il riavvio e la sveglia li dichiara il plugin @capacitor/local-notifications. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Gli avvisi non sono «esatti» (isExactNotification: false in src/platform/reminders.ts): qualche minuto di ritardo va bene,
+         quindi il permesso delle sveglie esatte che il plugin dichiara si toglie. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>
