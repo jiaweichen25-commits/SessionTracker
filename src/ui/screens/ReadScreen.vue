@@ -15,6 +15,7 @@ import EmptyState from '../components/EmptyState.vue'
 import Fab from '../components/Fab.vue'
 import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
+import { useReader } from '../reader'
 import { useRepo } from '../repo'
 import { useDocumentSheet } from '../sheets'
 import { useSnackbar } from '../snackbar'
@@ -31,6 +32,8 @@ const layers = useLayers()
 const snackbar = useSnackbar()
 // Il pannello del PDF: rinomina, categoria, elimina. Si apre tenendo premuta la riga.
 const documentSheet = useDocumentSheet()
+// Il lettore: open(id) apre quel PDF sul livello 'reader'.
+const reader = useReader()
 // Le schede dei PDF; null finché il database non risponde (intanto niente stato vuoto).
 const documents = useLiveQuery(() => repo.documents(), null as Document[] | null)
 // Le categorie dei media, per il filtro e per il segno nelle righe.
@@ -132,7 +135,7 @@ function openDoc(row: { id: string; missing: boolean }): void {
     snackbar.show("Il file non c'è più. Reimporta il PDF.")
     return
   }
-  layers.open('reader')
+  reader.open(row.id)
 }
 </script>
 

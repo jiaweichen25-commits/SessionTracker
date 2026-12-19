@@ -3,9 +3,11 @@
  * i chip che filtrano, gli stati vuoti, e la riga «File mancante» che non si apre.
  */
 import { nextTick } from 'vue'
-import type { VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
 import { listDocumentFiles } from '../../src/platform/documentFiles'
 import { docRow, putDocumentRow } from '../db/helpers'
+import { useLayers } from '../../src/ui/layers'
+import { useSnackbar } from '../../src/ui/snackbar'
 import { mountApp, openFromMenu, screen, stack } from './helpers'
 
 // La cartella privata è finta: di base contiene tutti i file che le schede nominano.
@@ -19,8 +21,12 @@ vi.mock('../../src/platform/documentFiles', () => ({
   DOCUMENTS_DIR: 'documents',
 }))
 
+// Senza smontare l'app, i livelli (che sono condivisi da tutta l'app) aprirebbero la schermata anche in quelle rimaste montate.
+enableAutoUnmount(afterEach)
 afterEach(() => {
   env.files = null
+  useLayers().closeAll()
+  useSnackbar().hide()
   vi.clearAllMocks()
 })
 

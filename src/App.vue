@@ -15,12 +15,14 @@ import NoteSheet from './ui/components/NoteSheet.vue'
 import Snackbar from './ui/components/Snackbar.vue'
 import TaskSheet from './ui/components/TaskSheet.vue'
 import { type Destination, isDestination, isScreen, type ScreenLayer, useLayers } from './ui/layers'
+import { useReader } from './ui/reader'
 import { useRepo } from './ui/repo'
 import ArchiveScreen from './ui/screens/ArchiveScreen.vue'
 import DayScreen from './ui/screens/DayScreen.vue'
 import ExportScreen from './ui/screens/ExportScreen.vue'
 import LaterScreen from './ui/screens/LaterScreen.vue'
 import NotesScreen from './ui/screens/NotesScreen.vue'
+import PdfReaderScreen from './ui/screens/PdfReaderScreen.vue'
 import ReadScreen from './ui/screens/ReadScreen.vue'
 import SettingsScreen from './ui/screens/SettingsScreen.vue'
 import TrashScreen from './ui/screens/TrashScreen.vue'
@@ -56,6 +58,8 @@ const backup = computed(() =>
 )
 
 /** La schermata che il menù segna come attuale: l'ultima aperta dal menù, oppure la giornata. */
+// Il PDF aperto nel lettore (schermata 'reader').
+const reader = useReader()
 const current = computed<Destination>(() => [...layers.stack.value].reverse().find(isDestination) ?? 'day')
 /** La schermata in cima: solo lei riceve l'input, le altre sono inert. */
 const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].reverse().find(isScreen) ?? 'day')
@@ -143,6 +147,9 @@ onUnmounted(() => offBack?.())
       </Transition>
       <Transition name="screen">
         <ReadScreen v-if="layers.isOpen('read')" :today="today" :inert="topScreen !== 'read'" />
+      </Transition>
+      <Transition name="screen">
+        <PdfReaderScreen v-if="layers.isOpen('reader') && reader.documentId.value" :key="reader.documentId.value" :document-id="reader.documentId.value" :inert="topScreen !== 'reader'" />
       </Transition>
       <Transition name="screen">
         <ExportScreen v-if="layers.isOpen('export')" :today="today" :inert="topScreen !== 'export'" />

@@ -14,6 +14,8 @@ export class PdfPasswordError extends Error {
 /** Un PDF aperto: quante pagine ha, come disegnarne una e come chiuderlo. */
 export interface OpenPdf {
   pageCount: number
+  /** La misura della pagina `n` (da 1) a grandezza naturale: serve a darle la sua forma prima di disegnarla e a scegliere la scala. */
+  pageSize(n: number): Promise<{ width: number; height: number }>
   /** Disegna la pagina `n` (da 1) sul canvas, alla scala data; il canvas prende la misura della pagina. */
   renderPage(n: number, canvas: HTMLCanvasElement, scale: number): Promise<void>
   close(): void
@@ -42,6 +44,10 @@ export async function openPdf(bytes: Uint8Array): Promise<OpenPdf> {
   }
   return {
     pageCount: doc.numPages,
+    async pageSize(n) {
+      const { width, height } = (await doc.getPage(n)).getViewport({ scale: 1 })
+      return { width, height }
+    },
     async renderPage(n, canvas, scale) {
       const page = await doc.getPage(n)
       const viewport = page.getViewport({ scale })

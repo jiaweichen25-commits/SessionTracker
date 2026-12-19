@@ -86,6 +86,12 @@ test('renderPage disegna alla scala chiesta e dà al canvas la misura della pagi
   expect([canvas.width, canvas.height]).toEqual([200, 400])
 })
 
+test('pageSize dà la misura della pagina a grandezza naturale', async () => {
+  const pdf = await openPdf(bytes())
+  // serve a dare alla pagina la sua forma prima di disegnarla, e a scegliere la scala del disegno
+  expect(await pdf.pageSize(1)).toEqual({ width: 100, height: 200 })
+})
+
 test('close chiude il documento', async () => {
   const pdf = await openPdf(bytes())
   pdf.close()

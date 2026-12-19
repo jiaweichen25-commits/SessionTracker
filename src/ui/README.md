@@ -16,6 +16,7 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `useLiveQuery.ts` | Legge dal database e si aggiorna da solo quando i dati cambiano. |
 | `useDayClock.ts` | Il giorno di oggi: cambia a mezzanotte e quando riapri l'app, e fa partire il riporto. |
 | `useDaySwipe.ts` | Lo scorrimento di lato sulla giornata per cambiare giorno. |
+| `reader.ts` | Quale PDF sta leggendo il lettore: `open(id)` apre il livello 'reader' su quel PDF. |
 | `useLongPress.ts` | La pressione lunga su una riga di elenco: apre il pannello di quella riga. Non si annulla su `pointercancel`; solo se il dito si sposta davvero o se la lista scorre. |
 | `usePageTurn.ts` | Il gesto che gira pagina a schermo intero: parte dentro la pagina, cattura il puntatore, dà `dx` e `side` per muovere la pagina e la freccia, e un secondo dito lo annulla. |
 | `useFlip.ts` | L'animazione delle righe che scivolano al loro nuovo posto (tecnica FLIP). |

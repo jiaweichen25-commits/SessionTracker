@@ -4,10 +4,20 @@
  * PDF protetto da password, PDF illeggibile, PDF senza pagine (Review Focus 1), copia interrotta (Review Focus 3),
  * doppio tocco sul «+» (Review Focus 4) e il nome del file ricavato dall'id (Review Focus 5).
  */
-import type { VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
 import { copyToPrivate, deleteDocuments, pickPdf } from '../../src/platform/documentFiles'
 import { openPdf, PdfPasswordError } from '../../src/platform/pdf'
+import { useLayers } from '../../src/ui/layers'
+import { useSnackbar } from '../../src/ui/snackbar'
 import { mountApp, openFromMenu, screen } from './helpers'
+
+// Senza smontare l'app, i livelli (condivisi) aprirebbero la schermata anche in quelle rimaste montate.
+enableAutoUnmount(afterEach)
+afterEach(() => {
+  useLayers().closeAll()
+  useSnackbar().hide()
+  vi.clearAllMocks()
+})
 
 vi.mock('../../src/platform/documentFiles', () => ({
   listDocumentFiles: vi.fn(async () => [] as string[]),
