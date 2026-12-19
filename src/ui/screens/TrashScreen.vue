@@ -24,6 +24,7 @@ const { today } = defineProps<{ today: DateKey }>()
 const KIND: Record<TrashItem['kind'], { icon: string; label: string }> = {
   task: { icon: 'task_alt', label: 'Task' },
   note: { icon: 'sticky_note_2', label: 'Nota' },
+  document: { icon: 'picture_as_pdf', label: 'PDF' },
   day: { icon: 'event', label: 'Giornata' },
 }
 

@@ -5,14 +5,14 @@
  */
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
 import { type BackupData, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
-import type { Category, CategoryKind, ColorIndex, Entry, EntryView, Note, NoteSummary, SettingKey, Shape, Task, Undo } from '../core/model'
+import type { Category, CategoryKind, ColorIndex, Document, Entry, EntryView, Note, NoteSummary, SettingKey, Shape, Task, Undo } from '../core/model'
 import type { ReminderTask } from '../core/reminders'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
 
-/** Una riga del Cestino: una task, una nota o una giornata intera. */
+/** Una riga del Cestino: una task, una nota, un PDF o una giornata intera. */
 export interface TrashItem {
-  kind: 'task' | 'note' | 'day'
+  kind: 'task' | 'note' | 'document' | 'day'
   /** L'id del record, oppure la data per una giornata intera. */
   id: string
   label: string
@@ -26,6 +26,8 @@ const DAY_MS = 86_400_000
 /** Dopo 30 giorni nel Cestino un elemento si elimina per sempre. */
 const TRASH_DAYS = 30
 const NOTE_LABEL_MAX = 40
+/** Il nome di un PDF si taglia qui: è un'etichetta, e l'elenco non deve diventare illeggibile per un nome di file assurdo. */
+const DOCUMENT_NAME_MAX = 80
 /** I mesi di ogni scelta della pulizia automatica; 0 = spenta. */
 const AUTO_CLEAN_MONTHS: Record<ArchiveAutoClean, number> = { off: 0, '1m': 1, '3m': 3, '1y': 12 }
 
@@ -52,6 +54,15 @@ export interface NewTask {
   categoryId: string | null
   due: DateKey | null
   important: boolean
+}
+
+/** La scheda di un PDF appena importato: il nome mostrato, il file nella cartella privata, quanto occupa, quante pagine ha e la categoria. */
+export interface NewDocument {
+  name: string
+  fileName: string
+  size: number
+  pageCount: number
+  categoryId: string | null
 }
 
 /** Una nuova categoria come la compila il pannello della categoria: tipo, nome, colore e forma. */
@@ -142,13 +153,16 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     const notes: TrashItem[] = (await db.notes.toArray())
       .filter(n => n.deletedAt !== null)
       .map(n => ({ kind: 'note', id: n.id, label: noteTrashLabel(n), deletedAt: n.deletedAt as number }))
+    const documents: TrashItem[] = (await db.documents.toArray())
+      .filter(d => d.deletedAt !== null)
+      .map(d => ({ kind: 'document', id: d.id, label: d.name, deletedAt: d.deletedAt as number }))
     // Una giornata compare una volta sola, con l'eliminazione più recente tra le sue voci.
     const days = new Map<DateKey, number>()
     for (const e of await db.entries.toArray()) {
       if (e.trashedAsDay && e.deletedAt !== null) days.set(e.date, Math.max(days.get(e.date) ?? 0, e.deletedAt))
     }
     const dayItems: TrashItem[] = [...days].map(([date, deletedAt]) => ({ kind: 'day', id: date, label: `Giornata di ${longDate(date)}`, deletedAt }))
-    return [...tasks, ...notes, ...dayItems].sort((a, b) => b.deletedAt - a.deletedAt)
+    return [...tasks, ...notes, ...documents, ...dayItems].sort((a, b) => b.deletedAt - a.deletedAt)
   }
 
   /** Le voci di una giornata finita nel Cestino come giornata intera. */
@@ -156,14 +170,22 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     return (await db.entries.where('date').equals(date).toArray()).filter(e => e.trashedAsDay && e.deletedAt !== null)
   }
 
-  /** Elimina per sempre un elemento del Cestino: una task con tutte le sue voci, una nota, o le voci di una giornata. */
-  async function deleteForever(item: TrashItem): Promise<void> {
-    await db.transaction('rw', db.tasks, db.entries, db.notes, async () => {
+  /**
+   * Elimina per sempre un elemento del Cestino: una task con tutte le sue voci, una nota, un PDF, o le voci di una giornata.
+   * Restituisce i `fileName` dei PDF spariti: il file vero lo cancella chi chiama (platform/documentFiles.ts),
+   * perché il repository non tocca il filesystem.
+   */
+  async function deleteForever(item: TrashItem): Promise<string[]> {
+    return db.transaction('rw', db.tasks, db.entries, db.notes, db.documents, async () => {
       if (item.kind === 'task') {
         await db.tasks.delete(item.id)
         await db.entries.where('taskId').equals(item.id).delete()
       } else if (item.kind === 'note') {
         await db.notes.delete(item.id)
+      } else if (item.kind === 'document') {
+        const doc = await db.documents.get(item.id)
+        await db.documents.delete(item.id)
+        return doc ? [doc.fileName] : []
       } else {
         const entries = await trashedDayEntries(item.id)
         await db.entries.bulkDelete(entries.map(e => e.id))
@@ -175,6 +197,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
           if (alive(task) && task.location === 'day' && left === 0) await db.tasks.delete(taskId)
         }
       }
+      return []
     })
   }
 
@@ -413,9 +436,9 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       await db.categories.update(id, { ...patch, updatedAt: now() })
     },
 
-    /** La categoria se ne va; le sue task, o le sue note se è una categoria delle note, restano, senza categoria. */
+    /** La categoria se ne va; ciò che ce l'aveva — task, note o PDF, secondo il tipo della categoria — resta, senza categoria. */
     async deleteCategory(id: string): Promise<void> {
-      await db.transaction('rw', db.categories, db.tasks, db.notes, async () => {
+      await db.transaction('rw', db.categories, db.tasks, db.notes, db.documents, async () => {
         const category = await db.categories.get(id)
         if (!category) return
         const t = now()
@@ -423,6 +446,9 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         if (category.kind === 'note') {
           const notes = await db.notes.where('categoryId').equals(id).toArray()
           await db.notes.bulkPut(notes.map(note => ({ ...note, categoryId: null, updatedAt: t })))
+        } else if (category.kind === 'media') {
+          const documents = await db.documents.where('categoryId').equals(id).toArray()
+          await db.documents.bulkPut(documents.map(doc => ({ ...doc, categoryId: null, updatedAt: t })))
         } else {
           const tasks = await db.tasks.where('categoryId').equals(id).toArray()
           await db.tasks.bulkPut(tasks.map(task => ({ ...task, categoryId: null, updatedAt: t })))
@@ -486,11 +512,50 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       }
     },
 
+    /**
+     * Le schede dei PDF non eliminate, dalla più recente importata.
+     * `categoryId` non passato = tutte; una categoria = solo quelle; `null` = solo quelle senza categoria.
+     */
+    async documents(categoryId?: string | null): Promise<Document[]> {
+      const all = (await db.documents.orderBy('createdAt').reverse().toArray()).filter(alive)
+      return categoryId === undefined ? all : all.filter(d => d.categoryId === categoryId)
+    },
+
+    /** La scheda di un PDF, se non è eliminata. */
+    async getDocument(id: string): Promise<Document | undefined> {
+      const doc = await db.documents.get(id)
+      return alive(doc) ? doc : undefined
+    },
+
+    /** Crea la scheda di un PDF appena copiato nella cartella privata. Il nome si taglia a 80 caratteri; il file lo nomina chi chiama, a partire dall'id. */
+    async addDocument(input: NewDocument): Promise<Document> {
+      const doc: Document = { ...stamp(), kind: 'pdf', ...input, name: input.name.slice(0, DOCUMENT_NAME_MAX), lastPage: 1 }
+      await db.documents.add(doc)
+      return doc
+    },
+
+    /** Cambia nome, categoria o pagina raggiunta di un PDF. Il nome si taglia come all'import. */
+    async updateDocument(id: string, patch: Partial<Pick<Document, 'name' | 'categoryId' | 'lastPage'>>): Promise<void> {
+      const name = patch.name === undefined ? {} : { name: patch.name.slice(0, DOCUMENT_NAME_MAX) }
+      await db.documents.update(id, { ...patch, ...name, updatedAt: now() })
+    },
+
+    /** Manda il PDF nel Cestino; il file vero resta finché il Cestino non si svuota. L'Undo rimette la scheda com'era. */
+    async deleteDocument(id: string): Promise<Undo> {
+      const doc = await db.documents.get(id)
+      if (!alive(doc)) throw new Error(`Document ${id} not found`)
+      const t = now()
+      await db.documents.put({ ...doc, deletedAt: t, updatedAt: t })
+      return async () => {
+        await db.documents.put(doc)
+      }
+    },
+
     trash,
 
     /** Ripristina un elemento del Cestino. Per una task tornano anche le voci eliminate insieme a lei (stesso deletedAt); per una giornata, tutte le sue voci. */
     async restore(item: TrashItem): Promise<void> {
-      await db.transaction('rw', db.tasks, db.entries, db.notes, async () => {
+      await db.transaction('rw', db.tasks, db.entries, db.notes, db.documents, async () => {
         const t = now()
         if (item.kind === 'task') {
           await db.tasks.update(item.id, { deletedAt: null, updatedAt: t })
@@ -500,6 +565,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
           await carryToToday(item.id)
         } else if (item.kind === 'note') {
           await db.notes.update(item.id, { deletedAt: null, updatedAt: t })
+        } else if (item.kind === 'document') {
+          await db.documents.update(item.id, { deletedAt: null, updatedAt: t })
         } else {
           const entries = await trashedDayEntries(item.id)
           await db.entries.bulkPut(entries.map(e => ({ ...e, deletedAt: null, trashedAsDay: false, keptFromAutoClean: true, updatedAt: t })))
@@ -509,15 +576,19 @@ export function createRepo(db: SessionDb, clock: () => Date) {
 
     deleteForever,
 
-    /** Elimina per sempre ciò che sta nel Cestino da più di 30 giorni, e gli avanzi nascosti delle azioni passate. Restituisce quanti elementi del Cestino ha eliminato. */
-    async purgeTrash(): Promise<number> {
+    /**
+     * Elimina per sempre ciò che sta nel Cestino da più di 30 giorni, e gli avanzi nascosti delle azioni passate.
+     * Restituisce quanti elementi del Cestino ha eliminato e i `fileName` dei PDF spariti, da cancellare da chi chiama.
+     */
+    async purgeTrash(): Promise<{ count: number; fileNames: string[] }> {
       const cutoff = now() - TRASH_DAYS * DAY_MS
       const expired = (await trash()).filter(i => i.deletedAt < cutoff)
-      for (const item of expired) await deleteForever(item)
+      const fileNames: string[] = []
+      for (const item of expired) fileNames.push(...(await deleteForever(item)))
       // Avanzi: voci eliminate che il Cestino non mostra, per esempio le copie tolte da una spunta o da "Rimanda a Più avanti".
       const leftovers = (await db.entries.toArray()).filter(e => e.deletedAt !== null && e.deletedAt < cutoff && !e.trashedAsDay)
       await db.entries.bulkDelete(leftovers.map(e => e.id))
-      return expired.length
+      return { count: expired.length, fileNames }
     },
 
     /** Con l'opzione accesa, le giornate archiviate più vecchie di 1, 3 o 12 mesi vanno nel Cestino come giornate intere. Restituisce quante sono. */

@@ -54,7 +54,7 @@ test('dopo 30 giorni il cestino si svuota da solo', async () => {
   await repo.deleteTask(recent.id, null)
   clock.now = NOW
   // purgeTrash elimina per sempre solo ciò che è nel Cestino da più di 30 giorni
-  expect(await repo.purgeTrash()).toBe(1)
+  expect(await repo.purgeTrash()).toEqual({ count: 1, fileNames: [] })
   expect(await db.tasks.get(old.id)).toBeUndefined()
   expect((await repo.trash()).map(i => i.label)).toEqual(['Recente'])
 })

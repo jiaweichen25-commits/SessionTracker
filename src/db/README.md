@@ -5,7 +5,7 @@ I dati stanno in IndexedDB, il database del browser (dentro l'app Android è que
 | File | Cosa contiene |
 |---|---|
 | `schema.ts` | Le tabelle (`categories`, `tasks`, `entries`, `notes`, `documents`, `settings`) e gli indici per cercarle in fretta. Versione 4 (1.1): `documents` tiene le schede dei PDF di «Leggere»; i file veri stanno nella cartella privata, non qui. |
-| `repo.ts` | Il repository: l'unico punto da cui l'app legge e scrive. Crea le categorie predefinite, fa il riporto, spunta, riordina, sposta in Più avanti, elimina, gestisce Cestino e Archivio, esporta e importa. Per gli avvisi legge le task (`reminderTasks`) e segna le scadenze già avvisate (`markReminded`). |
+| `repo.ts` | Il repository: l'unico punto da cui l'app legge e scrive. Crea le categorie predefinite, fa il riporto, spunta, riordina, sposta in Più avanti, elimina, gestisce Cestino e Archivio, esporta e importa. Tiene anche le schede dei PDF di «Leggere» (elenco, import, rinomina, Cestino, ripristino) e, poiché non tocca il filesystem, restituisce i `fileName` da cancellare a chi lo chiama. Per gli avvisi legge le task (`reminderTasks`) e segna le scadenze già avvisate (`markReminded`). |
 
 Regole comuni:
 
