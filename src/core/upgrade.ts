@@ -1,10 +1,10 @@
 /**
  * I valori di partenza per i dati scritti da una versione più vecchia dell'app: dalla v1 le categorie diventano
  * categorie delle task con la stella e le note restano senza titolo, senza categoria e non riservate; dalla 1.0 le task
- * non sono importanti e non hanno avvisi già gestiti.
+ * non sono importanti e non hanno avvisi già gestiti; dalla 1.1 prima parte non ci sono PDF.
  * Li usano l'aggiornamento del database (db/schema.ts, versioni 2 e 3) e l'import di un backup vecchio (export/backup.ts).
  */
-import type { Category, Note, Task } from './model'
+import type { Category, Document, Note, Task } from './model'
 
 /** Una categoria con tipo e forma: quelli che mancano diventano 'task' e 'star'; il resto resta com'è. */
 export function upgradeCategory(c: Record<string, unknown>): Category {
@@ -19,4 +19,9 @@ export function upgradeNote(n: Record<string, unknown>): Note {
 /** Una task con "importante" e l'avviso gestito: quelli che mancano diventano false, null e null; il resto resta com'è. */
 export function upgradeTask(t: Record<string, unknown>): Task {
   return { important: false, remindedDue: null, remindedAt: null, ...t } as Task
+}
+
+/** La scheda di un PDF con i campi che un backup vecchio non aveva: quelli che mancano prendono i valori di partenza; il resto resta com'è. */
+export function upgradeDocument(d: Record<string, unknown>): Document {
+  return { kind: 'pdf', size: 0, pageCount: 0, lastPage: 1, categoryId: null, ...d } as Document
 }

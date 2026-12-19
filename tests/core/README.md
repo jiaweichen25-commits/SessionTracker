@@ -9,4 +9,5 @@ Provano le funzioni di `src/core/` con dati scritti a mano, senza database né i
 | `rollover.test.ts` | Quali task passano a oggi: solo le non fatte, nell'ordine, senza doppioni, senza quelle spostate o eliminate. |
 | `later.test.ts` | I gruppi di Più avanti e l'ordine dentro ogni gruppo. |
 | `theme.test.ts` | Lo schema di colori dal colore del telefono: 18 variabili in `#rrggbb`, diverse tra chiaro e scuro, senza toccare categorie, avvisi e scadenze. |
+| `upgrade.test.ts` | I valori di partenza delle schede dei PDF nei backup vecchi: quelli che mancano, e quelli già presenti che non si toccano. |
 | `export.test.ts` | CSV con caratteri difficili (`;`, virgolette, a capo, emoji) e PDF valido anche con le emoji. |

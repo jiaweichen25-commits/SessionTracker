@@ -56,3 +56,25 @@ test('un database nuovo crea le predefinite come categorie delle task, con la st
     ['Distrazioni', 'task', 'star'],
   ])
 })
+
+test('aggiornare dalla 3 alla 4: nasce la tabella documents, vuota, e le categorie non cambiano', async () => {
+  const name = 't-' + crypto.randomUUID()
+  // Lo schema della versione 3 (categorie speciali e avvisi), come è sul telefono con la 1.1 prima parte.
+  const old = new Dexie(name)
+  old.version(3).stores({ categories: 'id, order, kind', tasks: 'id, location, categoryId', entries: 'id, date, taskId', notes: 'id, createdAt, categoryId', settings: 'key' })
+  const stamp = { createdAt: 1, updatedAt: 1, deletedAt: null }
+  await old.table('categories').add({ id: 'c1', name: 'Appunti', colorIndex: 4, order: 0, kind: 'note', shape: 'circle', ...stamp })
+  old.close()
+
+  const db = new SessionDb(name)
+  expect(db.verno).toBe(4)
+  expect(await db.documents.count()).toBe(0)
+  // le categorie hanno già il loro kind: l'aggiornamento non le tocca
+  expect(await db.categories.get('c1')).toEqual({ id: 'c1', name: 'Appunti', colorIndex: 4, order: 0, kind: 'note', shape: 'circle', ...stamp })
+})
+
+test('un database nuovo ha la tabella documents, vuota', async () => {
+  const { db } = await freshRepo()
+  expect(db.verno).toBe(4)
+  expect(await db.documents.count()).toBe(0)
+})

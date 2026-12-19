@@ -3,16 +3,17 @@
  * Lo crea main.ts e lo passa a createRepo (db/repo.ts); i test ne creano uno nuovo, con un altro nome, per ogni prova.
  */
 import Dexie, { type Table } from 'dexie'
-import type { Category, Entry, Note, Setting, Task } from '../core/model'
+import type { Category, Document, Entry, Note, Setting, Task } from '../core/model'
 import { upgradeCategory, upgradeNote, upgradeTask } from '../core/upgrade'
 
-/** Il database: categorie, task, voci del giorno, note e impostazioni. */
+/** Il database: categorie, task, voci del giorno, note, schede dei PDF e impostazioni. */
 export class SessionDb extends Dexie {
   // `declare` dà solo il tipo a TypeScript (la chiave è una stringa): le tabelle le crea Dexie da stores() qui sotto.
   declare categories: Table<Category, string>
   declare tasks: Table<Task, string>
   declare entries: Table<Entry, string>
   declare notes: Table<Note, string>
+  declare documents: Table<Document, string>
   declare settings: Table<Setting, string>
 
   // Il nome cambia solo nei test, per avere ogni volta un database vuoto.
@@ -47,5 +48,7 @@ export class SessionDb extends Dexie {
           Object.assign(t, upgradeTask(t))
         })
       })
+    // Versione 4 (1.1, «Leggere»): la tabella delle schede dei PDF, che nasce vuota. Le categorie hanno già il loro kind, quindi non serve nessun upgrade().
+    this.version(4).stores({ documents: 'id, createdAt, categoryId, kind' })
   }
 }

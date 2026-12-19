@@ -7,8 +7,8 @@ import type { DateKey } from './dates'
 /** Uno degli otto colori delle categorie: --cat-1 … --cat-8 in styles/tokens.css. */
 export type ColorIndex = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
-/** Di cosa è una categoria: delle task o delle note. I due elenchi sono separati. */
-export type CategoryKind = 'task' | 'note'
+/** Di cosa è una categoria: delle task, delle note o dei media (PDF, e poi immagini, audio e video). I tre elenchi sono separati. */
+export type CategoryKind = 'task' | 'note' | 'media'
 
 /** La forma del segno di una categoria, che prende il posto del pallino (i glifi sono in ui/shapes.ts). */
 export type Shape = 'star' | 'circle' | 'square' | 'triangle' | 'hexagon'
@@ -71,6 +71,27 @@ export interface Note extends Stamped {
   categoryId: string | null
   /** Riservata: il testo si legge solo dopo impronta o PIN del telefono, e non va nel PDF. */
   reserved: boolean
+}
+
+/** Che tipo di media è un documento: per ora solo un PDF; immagini, audio e video arriveranno dopo. */
+export type DocumentKind = 'pdf'
+
+/** Un file importato nella cartella privata dell'app e la sua scheda: il PDF che si legge in «Leggere». */
+export interface Document extends Stamped {
+  /** Che tipo di media è: per ora sempre 'pdf'. */
+  kind: DocumentKind
+  /** Il nome mostrato, di partenza il nome del file senza estensione; si cambia con «Rinomina». */
+  name: string
+  /** Il nome del file nella cartella privata (ricavato dall'id, mai dal nome scelto dall'utente). */
+  fileName: string
+  /** Quanto occupa, in byte. */
+  size: number
+  /** Quante pagine ha, lette all'import. */
+  pageCount: number
+  /** La pagina in cui si era, così il lettore riapre il PDF lì; parte da 1. */
+  lastPage: number
+  /** Una categoria dei media, o null. */
+  categoryId: string | null
 }
 
 /** Una nota pronta per l'elenco: senza il testo intero. `preview` è il testo, oppure '' per una nota riservata. */
