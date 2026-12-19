@@ -11,6 +11,7 @@ type Module = typeof import('../../src/platform/reminders')
 let dndAllowed: Module['dndAllowed'], ensureChannel: Module['ensureChannel'], notificationsAllowed: Module['notificationsAllowed']
 let openDndSettings: Module['openDndSettings'], openNotificationSettings: Module['openNotificationSettings']
 let requestNotifications: Module['requestNotifications'], scheduleReminders: Module['scheduleReminders'], IMPORTANT_CHANNEL: string
+let onReminderTapped: Module['onReminderTapped']
 
 // Se fingere di essere su Android, l'ordine delle chiamate e i due plugin finti; vi.hoisted perché i vi.mock salgono in cima al file.
 const env = vi.hoisted(() => {
@@ -22,6 +23,7 @@ const env = vi.hoisted(() => {
     track,
     notifications: {
       checkPermissions: vi.fn(), requestPermissions: vi.fn(), getPending: vi.fn(), cancel: vi.fn(), schedule: vi.fn(),
+      addListener: vi.fn(),
     },
     channel: { createChannel: vi.fn(), isDndAllowed: vi.fn(), openDndSettings: vi.fn(), openNotificationSettings: vi.fn() },
   }
@@ -37,7 +39,7 @@ const reminder = (over: Partial<PlannedReminder> = {}): PlannedReminder => ({ id
 
 beforeEach(async () => {
   vi.resetModules()
-  ;({ dndAllowed, ensureChannel, notificationsAllowed, openDndSettings, openNotificationSettings, requestNotifications, scheduleReminders, IMPORTANT_CHANNEL } =
+  ;({ dndAllowed, ensureChannel, notificationsAllowed, openDndSettings, openNotificationSettings, requestNotifications, scheduleReminders, IMPORTANT_CHANNEL, onReminderTapped } =
     await import('../../src/platform/reminders'))
   env.calls.length = 0
   env.notifications.checkPermissions.mockResolvedValue({ display: 'granted' })
@@ -110,6 +112,16 @@ test('senza il permesso delle notifiche cancella i pendenti ma non programma, e 
   expect(env.notifications.requestPermissions).not.toHaveBeenCalled()
 })
 
+test('gli avvisi da tenere non si cancellano', async () => {
+  env.native = true
+  await scheduleReminders([reminder({ id: 9 })], [4])
+  expect(env.notifications.cancel).toHaveBeenCalledWith({ notifications: [{ id: 3 }] })
+  env.notifications.getPending.mockResolvedValue({ notifications: [{ id: 4 }] })
+  env.notifications.cancel.mockClear()
+  await scheduleReminders([], [4])
+  expect(env.notifications.cancel).not.toHaveBeenCalled()
+})
+
 test('permessi e «Non disturbare» su Android passano dai plugin', async () => {
   env.native = true
   env.notifications.checkPermissions.mockResolvedValue({ display: 'denied' })
@@ -142,4 +154,25 @@ test('se il plugin dà errore, nessuna eccezione', async () => {
   env.channel.openNotificationSettings.mockRejectedValue(new Error('rotto'))
   await expect(openNotificationSettings()).resolves.toBeUndefined()
   expect(error).toHaveBeenCalled()
+})
+
+test('toccare un avviso chiama il callback; nel browser non si ascolta niente', async () => {
+  const remove = vi.fn()
+  let handler: (() => void) | undefined
+  env.notifications.addListener.mockImplementation(async (_event: string, cb: () => void) => {
+    handler = cb
+    return { remove }
+  })
+  const cb = vi.fn()
+  onReminderTapped(cb)()
+  expect(env.notifications.addListener).not.toHaveBeenCalled()
+  env.native = true
+  const off = onReminderTapped(cb)
+  expect(env.notifications.addListener).toHaveBeenCalledWith('localNotificationActionPerformed', expect.any(Function))
+  await Promise.resolve()
+  handler?.()
+  expect(cb).toHaveBeenCalledTimes(1)
+  off()
+  await Promise.resolve()
+  expect(remove).toHaveBeenCalled()
 })

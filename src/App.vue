@@ -25,6 +25,7 @@ import TrashScreen from './ui/screens/TrashScreen.vue'
 import { useConfirm } from './ui/confirm'
 import { useSnackbar } from './ui/snackbar'
 import { useCategorySheet, useTaskSheet } from './ui/sheets'
+import { useReminderSync } from './ui/reminderSync'
 import { useDayClock } from './ui/useDayClock'
 import { useLiveQuery } from './ui/useLiveQuery'
 
@@ -40,6 +41,8 @@ const question = computed(() => confirm.question.value)
 
 // Oggi, aggiornato a mezzanotte. Nel template è anche la :key di DayScreen: al cambio di giorno la giornata riparte da zero.
 const today = useDayClock()
+// Gli avvisi delle task importanti si ricalcolano da soli quando cambiano le task o l'orario, e al ritorno in primo piano.
+useReminderSync()
 // Per il menù: il pallino delle scadenze vicine in "Più avanti" e la scritta dell'ultimo backup.
 const laterDues = useLiveQuery(async () => (await repo.laterTasks()).map(t => t.due), [] as Array<string | null>)
 // undefined finché il database non risponde: intanto la scritta resta vuota, invece di un "Nessun backup ancora" provvisorio.

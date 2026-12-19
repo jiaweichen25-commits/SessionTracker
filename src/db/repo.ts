@@ -182,6 +182,9 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     /** Il giorno di oggi secondo l'orologio. */
     today: (): DateKey => todayKey(clock()),
 
+    /** L'ora attuale secondo l'orologio: quella vera nell'app, fissa nei test. */
+    now: (): Date => clock(),
+
     /** Al primo avvio crea le categorie predefinite. Conta anche quelle eliminate: se l'utente le toglie tutte, non ricompaiono. */
     async ensureDefaults(): Promise<void> {
       await db.transaction('rw', db.categories, async () => {

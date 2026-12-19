@@ -22,7 +22,8 @@ test('Review Focus 1: scadenza domani, le 9:00 di oggi sono passate: subito, una
   expect(first.reminders[0]).toMatchObject({ at: null, title: 'Scade domani' })
   expect(first.mark).toEqual([{ taskId: 't', due: '2026-12-10' }])
   const again = planReminders([{ ...T('2026-12-10'), remindedDue: '2026-12-10' }], '09:00', now)
-  expect(again).toEqual({ reminders: [], mark: [] })
+  // niente di nuovo, ma l'avviso già partito (o ancora in attesa) non si cancella
+  expect(again).toEqual({ reminders: [], mark: [], keep: [reminderId('t')] })
 })
 
 test('scadenza oggi e mai avvisata: subito, «Scade oggi»', () => {
@@ -31,7 +32,7 @@ test('scadenza oggi e mai avvisata: subito, «Scade oggi»', () => {
 
 test('scadenza passata, task fatta, non importante o senza scadenza: niente', () => {
   const none = [T('2026-12-08'), { ...T('2026-12-11'), done: true }, { ...T('2026-12-11'), important: false }, { ...T('2026-12-11'), due: null }]
-  expect(planReminders(none, '09:00', now)).toEqual({ reminders: [], mark: [] })
+  expect(planReminders(none, '09:00', now)).toEqual({ reminders: [], mark: [], keep: [] })
 })
 
 test('Review Focus 3: un avviso futuro si sposta con l\'orario; uno passato non si ripete', () => {
@@ -56,4 +57,15 @@ test('reminderId è stabile, positivo e diverso tra due id', () => {
   const uuid = '3f1c2a9e-8b7d-4c6e-9f10-2a3b4c5d6e7f'
   expect(Number.isInteger(reminderId(uuid))).toBe(true)
   expect(reminderId(uuid)).toBeLessThanOrEqual(0x7fffffff)
+})
+
+test('un avviso il cui momento è passato non si cancella finché la task resta da fare', () => {
+  // programmato «subito» un attimo fa, o alle 9:00 ma Android lo ha spostato: il ricalcolo non deve toglierlo
+  const reminded = { ...T('2026-12-10'), remindedDue: '2026-12-10' }
+  expect(planReminders([reminded], '09:00', now).keep).toEqual([reminderId('t')])
+  // fatta o non più importante: si cancella
+  expect(planReminders([{ ...reminded, done: true }], '09:00', now).keep).toEqual([])
+  expect(planReminders([{ ...reminded, important: false }], '09:00', now).keep).toEqual([])
+  // un avviso futuro si riprogramma, non si tiene
+  expect(planReminders([{ ...T('2026-12-11'), remindedDue: '2026-12-11' }], '09:00', now).keep).toEqual([])
 })

@@ -68,15 +68,16 @@ export async function requestNotifications(): Promise<boolean> {
 }
 
 /**
- * Sostituisce gli avvisi programmati con `list`: cancella tutti quelli in attesa dell'app e programma i nuovi sul canale
+ * Sostituisce gli avvisi programmati con `list`: cancella quelli in attesa dell'app, tranne gli id in `keep`
+ * (avvisi già gestiti che possono essere ancora in attesa, vedi core/reminders.ts), e programma i nuovi sul canale
  * «Importante». Senza il permesso delle notifiche non programma niente (e non lo chiede: il plugin lo farebbe da solo);
  * il prossimo ricalcolo, al ritorno in primo piano, li programma se l'utente lo ha concesso.
  * Gli avvisi non sono «esatti»: Android li può spostare di qualche minuto, e così non serve il permesso delle sveglie (spec §11).
  */
-export async function scheduleReminders(list: PlannedReminder[]): Promise<void> {
+export async function scheduleReminders(list: PlannedReminder[], keep: number[] = []): Promise<void> {
   if (!Capacitor.isNativePlatform()) return
   try {
-    const pending = (await LocalNotifications.getPending()).notifications
+    const pending = (await LocalNotifications.getPending()).notifications.filter(n => !keep.includes(n.id))
     if (pending.length > 0) await LocalNotifications.cancel({ notifications: pending.map(n => ({ id: n.id })) })
     if (list.length === 0 || !(await notificationsAllowed())) return
     await ensureChannel()
@@ -126,4 +127,11 @@ export async function openNotificationSettings(): Promise<void> {
   } catch (err) {
     console.error(err)
   }
+}
+
+/** `cb` parte quando l'utente tocca un avviso (l'app si apre o torna in primo piano); restituisce la funzione che smette di ascoltare. Nel browser non c'è niente da ascoltare. */
+export function onReminderTapped(cb: () => void): () => void {
+  if (!Capacitor.isNativePlatform()) return () => {}
+  const handle = LocalNotifications.addListener('localNotificationActionPerformed', () => cb())
+  return () => void handle.then(h => h.remove()).catch(err => console.error(err))
 }

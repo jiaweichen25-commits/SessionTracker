@@ -24,10 +24,15 @@ export interface PlannedReminder {
   body: string
 }
 
-/** Il risultato del calcolo: gli avvisi da programmare e le task da segnare con `remindedDue = due`. */
+/**
+ * Il risultato del calcolo: gli avvisi da programmare, le task da segnare con `remindedDue = due`, e gli id degli avvisi
+ * da non cancellare (`keep`): quelli già gestiti il cui momento è passato, per task ancora da fare. Uno così può essere
+ * ancora in attesa (programmato «subito» un attimo prima, o spostato di qualche minuto da Android): il ricalcolo non lo deve togliere.
+ */
 export interface ReminderPlan {
   reminders: PlannedReminder[]
   mark: Array<{ taskId: string; due: DateKey }>
+  keep: number[]
 }
 
 /**
@@ -53,12 +58,13 @@ function parseTime(time: string): [number, number] {
 /**
  * Per ogni task importante, con scadenza e non fatta: il momento dell'avviso è il giorno prima della scadenza all'orario
  * `reminderTime`. Se è nel futuro si programma (e si segna se non era già segnata); se è passato parte subito, ma solo
- * se quella scadenza non è già stata avvisata; se la scadenza è prima di oggi non succede niente.
+ * se quella scadenza non è già stata avvisata (altrimenti il suo avviso si tiene, `keep`); se la scadenza è prima di oggi
+ * non succede niente.
  */
 export function planReminders(tasks: ReminderTask[], reminderTime: string, now: Date): ReminderPlan {
   const today = todayKey(now)
   const [hours, minutes] = parseTime(reminderTime)
-  const plan: ReminderPlan = { reminders: [], mark: [] }
+  const plan: ReminderPlan = { reminders: [], mark: [], keep: [] }
   for (const task of tasks) {
     const due = task.due
     if (!task.important || !due || task.done || due < today) continue
@@ -70,6 +76,7 @@ export function planReminders(tasks: ReminderTask[], reminderTime: string, now: 
     } else if (fresh) {
       plan.reminders.push({ id: reminderId(task.id), taskId: task.id, at: null, title: due === today ? 'Scade oggi' : 'Scade domani', body: task.title })
     } else {
+      plan.keep.push(reminderId(task.id))
       continue
     }
     if (fresh) plan.mark.push({ taskId: task.id, due })
