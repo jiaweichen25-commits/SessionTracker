@@ -23,7 +23,7 @@ const env = vi.hoisted(() => {
     track,
     notifications: {
       checkPermissions: vi.fn(), requestPermissions: vi.fn(), getPending: vi.fn(), cancel: vi.fn(), schedule: vi.fn(),
-      addListener: vi.fn(),
+      addListener: vi.fn(), checkExactNotificationSetting: vi.fn(),
     },
     channel: { createChannel: vi.fn(), isDndAllowed: vi.fn(), openDndSettings: vi.fn(), openNotificationSettings: vi.fn() },
   }
@@ -44,6 +44,7 @@ beforeEach(async () => {
   env.calls.length = 0
   env.notifications.checkPermissions.mockResolvedValue({ display: 'granted' })
   env.notifications.requestPermissions.mockResolvedValue({ display: 'granted' })
+  env.notifications.checkExactNotificationSetting.mockResolvedValue({ exact_alarm: 'granted' })
   env.notifications.getPending.mockImplementation(env.track('getPending', { notifications: [{ id: 3 }, { id: 4 }] }))
   env.notifications.cancel.mockImplementation(env.track('cancel'))
   env.notifications.schedule.mockImplementation(env.track('schedule'))
@@ -77,8 +78,8 @@ test('su Android: cancella i pendenti e programma sul canale important, con at n
   expect(env.notifications.cancel).toHaveBeenCalledWith({ notifications: [{ id: 3 }, { id: 4 }] })
   expect(env.notifications.schedule).toHaveBeenCalledWith({
     notifications: [
-      { id: 7, title: 'Scade domani', body: 'Tesina', channelId: IMPORTANT_CHANNEL, schedule: { at: new Date(NOW + 1000), allowWhileIdle: true }, isExactNotification: false },
-      { id: 8, title: 'Scade domani', body: 'Slide', channelId: 'important', schedule: { at, allowWhileIdle: true }, isExactNotification: false },
+      { id: 7, title: 'Scade domani', body: 'Tesina', channelId: IMPORTANT_CHANNEL, schedule: { at: new Date(NOW + 1000), allowWhileIdle: true }, isExactNotification: true },
+      { id: 8, title: 'Scade domani', body: 'Slide', channelId: 'important', schedule: { at, allowWhileIdle: true }, isExactNotification: true },
     ],
   })
 })
@@ -187,5 +188,20 @@ test('Revisione I1: dice se gli avvisi sono davvero programmati', async () => {
   env.notifications.checkPermissions.mockResolvedValue({ display: 'granted' })
   env.notifications.schedule.mockRejectedValue(new Error('rotto'))
   await expect(scheduleReminders([reminder()])).resolves.toBe(false)
+  error.mockRestore()
+})
+
+test('Revisione I3: avvisi esatti solo se Android li concede, così il plugin non apre mai «Sveglie e promemoria»', async () => {
+  env.native = true
+  const exact = () => env.notifications.schedule.mock.calls.at(-1)![0].notifications[0].isExactNotification
+  await scheduleReminders([reminder()])
+  expect(exact()).toBe(true)
+  env.notifications.checkExactNotificationSetting.mockResolvedValue({ exact_alarm: 'denied' })
+  await scheduleReminders([reminder()])
+  expect(exact()).toBe(false)
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  env.notifications.checkExactNotificationSetting.mockRejectedValue(new Error('rotto'))
+  await expect(scheduleReminders([reminder()])).resolves.toBe(true)
+  expect(exact()).toBe(false)
   error.mockRestore()
 })

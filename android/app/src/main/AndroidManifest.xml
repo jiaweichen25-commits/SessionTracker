@@ -45,7 +45,10 @@
          che l'utente concede nelle Impostazioni di Android. Il riavvio e la sveglia li dichiara il plugin @capacitor/local-notifications. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-    <!-- Gli avvisi non sono «esatti» (isExactNotification: false in src/platform/reminders.ts): qualche minuto di ritardo va bene,
-         quindi il permesso delle sveglie esatte che il plugin dichiara si toglie. -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- Avvisi all'ora giusta: un allarme inesatto può arrivare fino a un'ora dopo. L'app non è sul Play Store, quindi può usare
+         USE_EXACT_ALARM (Android 13+, concesso all'installazione, nessuna richiesta all'utente). Su Android 12 basta
+         SCHEDULE_EXACT_ALARM, concesso di base: il plugin lo dichiara senza limite, qui lo si ferma all'API 32.
+         Se Android non concede gli allarmi esatti, src/platform/reminders.ts li programma inesatti. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" tools:node="replace" />
 </manifest>

@@ -65,6 +65,16 @@ export async function requestNotifications(): Promise<boolean> {
   }
 }
 
+/** Vero se Android permette gli allarmi esatti (sempre, prima di Android 12). Se il plugin non risponde, falso: avvisi inesatti. */
+async function exactAllowed(): Promise<boolean> {
+  try {
+    return (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted'
+  } catch (err) {
+    console.error(err)
+    return false
+  }
+}
+
 /**
  * Sostituisce gli avvisi programmati con `list`: cancella quelli in attesa dell'app, tranne gli id in `keep`
  * (avvisi già gestiti che possono essere ancora in attesa, vedi core/reminders.ts), e programma i nuovi sul canale
@@ -72,7 +82,9 @@ export async function requestNotifications(): Promise<boolean> {
  * il prossimo ricalcolo, al ritorno in primo piano, li programma se l'utente lo ha concesso.
  * Restituisce vero solo se la lista è davvero programmata (o è vuota): chi chiama segna le scadenze avvisate solo allora.
  * Nel browser non c'è niente da programmare: vero.
- * Gli avvisi non sono «esatti»: Android li può spostare di qualche minuto, e così non serve il permesso delle sveglie (spec §11).
+ * Gli avvisi sono «esatti» quando Android lo concede (USE_EXACT_ALARM nel manifest, da Android 13; di base su Android 12):
+ * altrimenti Android può spostare un avviso inesatto fino a un'ora. Se non lo concede si programmano inesatti, così il plugin
+ * non apre mai da solo la pagina «Sveglie e promemoria».
  */
 export async function scheduleReminders(list: PlannedReminder[], keep: number[] = []): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return true
@@ -82,6 +94,7 @@ export async function scheduleReminders(list: PlannedReminder[], keep: number[] 
     if (list.length === 0) return true
     if (!(await notificationsAllowed())) return false
     await ensureChannel()
+    const exact = await exactAllowed()
     const soon = new Date(Date.now() + REMINDER_SOON_MS)
     await LocalNotifications.schedule({
       notifications: list.map(r => ({
@@ -90,7 +103,7 @@ export async function scheduleReminders(list: PlannedReminder[], keep: number[] 
         body: r.body,
         channelId: IMPORTANT_CHANNEL,
         schedule: { at: r.at ?? soon, allowWhileIdle: true },
-        isExactNotification: false,
+        isExactNotification: exact,
       })),
     })
     return true
