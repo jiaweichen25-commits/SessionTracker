@@ -118,3 +118,10 @@ test('docRow serve anche a controllare che una scheda scritta a mano si legga', 
   await db.documents.add(docRow({ id: 'd9', name: 'A mano' }))
   expect((await repo.documents()).map(d => d.name)).toEqual(['A mano'])
 })
+
+test('addDocument può prendere l\'id già deciso, così la scheda e il suo file si chiamano uguale', async () => {
+  const { repo } = await freshRepo()
+  const d = await repo.addDocument({ ...nuovo, id: 'd-scelto', fileName: 'd-scelto.pdf' })
+  expect(d.id).toBe('d-scelto')
+  expect((await repo.documents())[0].id).toBe('d-scelto')
+})

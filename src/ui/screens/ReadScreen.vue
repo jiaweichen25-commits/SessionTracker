@@ -1,14 +1,15 @@
 <!--
   Schermata «Leggere»: i PDF importati, dal più recente, con il segno e il nome della categoria, il numero di pagine
   e la data di import. Si apre dal menù laterale, voce "Leggere". In alto i chip filtrano per categoria dei media;
-  un tocco apre il lettore, il FAB importa un PDF dal telefono. Una riga il cui file non c'è più dice «File mancante»
+  un tocco apre il lettore, il FAB importa un PDF dal telefono (copiandolo a pezzi, con l'avanzamento). Una riga il cui file non c'è più dice «File mancante»
   e non si apre: succede dopo l'import di un backup fatto su un altro telefono (spec §7.2).
 -->
 <script setup lang="ts">
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
 import type { Category, Document } from '../../core/model'
-import { listDocumentFiles } from '../../platform/documentFiles'
+import { copyToPrivate, deleteDocuments, listDocumentFiles, pickPdf, readDocument } from '../../platform/documentFiles'
+import { openPdf, PdfPasswordError } from '../../platform/pdf'
 import CategoryMark from '../components/CategoryMark.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Fab from '../components/Fab.vue'
@@ -74,6 +75,48 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
+/**
+ * L'import in corso: `importing` impedisce due import insieme (un doppio tocco sul «+»),
+ * `progress` è la frazione già copiata, null quando non si sta copiando.
+ */
+const importing = shallowRef(false)
+const progress = shallowRef<number | null>(null)
+
+/**
+ * Importa un PDF: si decide l'id (che dà il nome al file, mai il nome scelto dall'utente), si sceglie il file,
+ * lo si copia a pezzi mostrando l'avanzamento, si contano le pagine e solo allora nasce la scheda.
+ * Se qualcosa va storto dopo la copia, il file copiato viene cancellato: niente file orfani né schede a metà (spec §7.3).
+ */
+async function importPdf(): Promise<void> {
+  if (importing.value) return
+  importing.value = true
+  const id = crypto.randomUUID()
+  const fileName = `${id}.pdf`
+  // Vero appena la copia comincia: da lì in poi un errore può aver lasciato sul telefono un file, anche solo a metà.
+  let started = false
+  try {
+    const file = await pickPdf()
+    if (!file) return
+    progress.value = 0
+    started = true
+    await copyToPrivate(file, fileName, (done, total) => {
+      progress.value = total === 0 ? 1 : done / total
+    })
+    const pdf = await openPdf(await readDocument(fileName))
+    const pageCount = pdf.pageCount
+    pdf.close()
+    await repo.addDocument({ id, name: file.name.replace(/\.pdf$/i, ''), fileName, size: file.size, pageCount, categoryId: filter.value })
+    snackbar.show('PDF importato.')
+  } catch (err) {
+    console.error(err)
+    if (started) await deleteDocuments([fileName])
+    snackbar.show(err instanceof PdfPasswordError ? 'Questo PDF è protetto da password.' : 'Importazione non riuscita.')
+  } finally {
+    importing.value = false
+    progress.value = null
+  }
+}
+
 /** Un tocco apre il lettore; una riga senza il suo file non si apre e lo dice. */
 function openDoc(row: { id: string; missing: boolean }): void {
   if (row.missing) {
@@ -93,6 +136,10 @@ function openDoc(row: { id: string; missing: boolean }): void {
         <button v-for="c in filterChips" :key="c.id" class="chip" :aria-pressed="c.pressed" @click="filter = c.id">
           <span class="ms chk" aria-hidden="true">check</span><CategoryMark :shape="c.shape" :color-index="c.colorIndex" />{{ c.name }}
         </button>
+      </div>
+      <div v-if="progress !== null" class="prog">
+        Importazione in corso… <span>{{ Math.round(progress * 100) }}%</span>
+        <div class="prog-bar"><i :style="{ width: `${Math.round(progress * 100)}%` }"></i></div>
       </div>
       <div ref="pane" class="pane">
         <ul v-if="rows && rows.length > 0" class="list">
@@ -118,7 +165,7 @@ function openDoc(row: { id: string; missing: boolean }): void {
         <EmptyState v-else-if="rows" icon="menu_book" title="Nessun PDF" text="Importa una dispensa o delle slide: restano solo sul telefono." />
       </div>
     </div>
-    <Fab label="Importa un PDF" />
+    <Fab label="Importa un PDF" @click="importPdf" />
   </section>
 </template>
 
@@ -129,4 +176,8 @@ function openDoc(row: { id: string; missing: boolean }): void {
 .filter .chip{flex:none}
 /* Un file sparito: il motivo si legge nella riga, nel colore degli errori (come nel mockup) */
 .missing{color:var(--error)}
+/* «Importazione in corso…»: una copia pesante ci mette qualche secondo e l'utente deve vederlo (spec §7.3) */
+.prog{margin:0 16px 8px;padding:12px 16px;border-radius:12px;background:var(--surface-c)}
+.prog-bar{height:4px;margin-top:8px;border-radius:2px;background:var(--surface-c-highest);overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s linear}
 </style>

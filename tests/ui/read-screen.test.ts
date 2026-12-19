@@ -90,11 +90,13 @@ test('con un filtro e nessun PDF dentro, lo dice', async () => {
 test('una scheda senza file dice «File mancante» e non si apre', async () => {
   env.files = ['d1.pdf', 'd3.pdf']
   const { wrapper } = await withDocs()
-  const analisi = rows(wrapper).find(r => r.get('.headline').text() === 'Dispensa di Analisi')!
-  expect(analisi.text()).toContain('File mancante')
+  const analisi = () => rows(wrapper).find(r => r.get('.headline').text() === 'Dispensa di Analisi')!
+  // la lettura della cartella è asincrona: la riga diventa «File mancante» appena arriva
+  await vi.waitFor(() => expect(analisi().text()).toContain('File mancante'))
+  const analisiRow = analisi()
   // la riga non mostra più pagine e data: non c'è niente da aprire
-  expect(analisi.text()).not.toContain('18 pagine')
-  await analisi.get('.row-main').trigger('click')
+  expect(analisiRow.text()).not.toContain('18 pagine')
+  await analisiRow.get('.row-main').trigger('click')
   await nextTick()
   expect(stack()).not.toContain('reader')
 })

@@ -58,6 +58,8 @@ export interface NewTask {
 
 /** La scheda di un PDF appena importato: il nome mostrato, il file nella cartella privata, quanto occupa, quante pagine ha e la categoria. */
 export interface NewDocument {
+  /** L'id, quando chi importa l'ha già deciso per dare il nome al file (`<id>.pdf`); altrimenti lo genera il repository. */
+  id?: string
   name: string
   fileName: string
   size: number
@@ -529,7 +531,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
 
     /** Crea la scheda di un PDF appena copiato nella cartella privata. Il nome si taglia a 80 caratteri; il file lo nomina chi chiama, a partire dall'id. */
     async addDocument(input: NewDocument): Promise<Document> {
-      const doc: Document = { ...stamp(), kind: 'pdf', ...input, name: input.name.slice(0, DOCUMENT_NAME_MAX), lastPage: 1 }
+      const base = stamp()
+      const doc: Document = { ...base, kind: 'pdf', ...input, id: input.id ?? base.id, name: input.name.slice(0, DOCUMENT_NAME_MAX), lastPage: 1 }
       await db.documents.add(doc)
       return doc
     },
