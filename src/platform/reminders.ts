@@ -7,12 +7,10 @@
  */
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
-import type { PlannedReminder } from '../core/reminders'
+import { type PlannedReminder, REMINDER_SOON_MS } from '../core/reminders'
 
 /** L'id del canale di notifica degli avvisi: lo stesso nel plugin Java. */
 export const IMPORTANT_CHANNEL = 'important'
-/** «Subito» vuol dire tra un secondo: Android vuole un momento nel futuro. */
-const NOW_DELAY_MS = 1000
 
 /** Il plugin Java. */
 interface ImportantChannelPlugin {
@@ -84,7 +82,7 @@ export async function scheduleReminders(list: PlannedReminder[], keep: number[] 
     if (list.length === 0) return true
     if (!(await notificationsAllowed())) return false
     await ensureChannel()
-    const soon = new Date(Date.now() + NOW_DELAY_MS)
+    const soon = new Date(Date.now() + REMINDER_SOON_MS)
     await LocalNotifications.schedule({
       notifications: list.map(r => ({
         id: r.id,

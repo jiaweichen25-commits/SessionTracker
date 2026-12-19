@@ -13,7 +13,7 @@ import type { Category, Entry, Note, Task } from '../../src/core/model'
 const stamp = { createdAt: 0, updatedAt: 0, deletedAt: null }
 const studio: Category = { id: 'c1', kind: 'task', name: 'Studio', colorIndex: 1, shape: 'star', order: 0, ...stamp }
 // una task della giornata, senza categoria né scadenza; `over` cambia i campi che servono
-const task = (id: string, title: string, over: Partial<Task> = {}): Task => ({ id, title, categoryId: null, due: null, location: 'day', important: false, remindedDue: null, ...stamp, ...over })
+const task = (id: string, title: string, over: Partial<Task> = {}): Task => ({ id, title, categoryId: null, due: null, location: 'day', important: false, remindedDue: null, remindedAt: null, ...stamp, ...over })
 // una voce del giorno da fare, comparsa quel giorno stesso (since = date)
 const entry = (id: string, taskId: string, date: string, over: Partial<Entry> = {}): Entry =>
   ({ id, taskId, date, position: 0, done: false, doneAt: null, since: date, ...stamp, ...over })

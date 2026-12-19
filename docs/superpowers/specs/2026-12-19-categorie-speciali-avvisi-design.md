@@ -137,10 +137,14 @@ Valgono quelli delle spec precedenti:
   - quando cambia l'orario nelle Impostazioni.
 
   Un ricalcolo cancella gli avvisi programmati dall'app e li riprogramma. È lo stesso calcolo ovunque, quindi un'azione dimenticata al massimo si sistema al ritorno in primo piano.
-- **Un avviso per scadenza, mai ripetuto.** Ogni task ricorda per quale scadenza l'avviso è già stato gestito (`remindedDue`, §8). Il calcolo segue tre regole [proposta del progettista, dalla revisione]:
-  - un avviso il cui momento è **nel futuro** si programma sempre, e la task segna `remindedDue = due`;
-  - un avviso il cui momento è **già passato** parte subito solo se `remindedDue` è diverso da `due`, e poi la task segna `remindedDue = due`;
-  - altrimenti non succede niente.
+  Un avviso già partito, per una task ancora importante e da fare, non si cancella: Android può non averlo ancora mostrato. [builder]
+- **Un avviso per scadenza, mai ripetuto.** Ogni task ricorda per quale scadenza l'avviso è già stato gestito (`remindedDue`, §8) e in quale momento parte o è partito (`remindedAt`). Il calcolo segue quattro regole [proposta del progettista, dalla revisione; `remindedAt` dalla revisione finale del codice]:
+  - un avviso **già partito** (`remindedDue = due` e `remindedAt` passato) non si ripete mai;
+  - un avviso il cui momento è **nel futuro** si programma, e la task segna `remindedDue = due` e `remindedAt` = quel momento;
+  - un avviso il cui momento è **già passato** parte subito se `remindedDue` è diverso da `due`, e poi la task segna `remindedDue = due` e `remindedAt` = adesso;
+  - un avviso **in attesa** (`remindedDue = due` e `remindedAt` futuro, ma il momento nuovo è già passato) resta al suo momento, o parte subito se era più tardi.
+
+  Senza `remindedAt` non si distinguerebbe un avviso programmato da uno partito: spostare l'orario più tardi dopo l'invio lo ripeterebbe, e una spunta seguita da «Annulla» prima dell'invio lo perderebbe. Si segna solo un avviso davvero programmato: con le notifiche spente niente si segna, e l'avviso arriva quando l'utente le riattiva.
 
   Quindi:
   - l'avviso torna solo se **cambia la scadenza**;
@@ -168,13 +172,13 @@ Nel browser (sviluppo) la sezione c'è, ma non ha effetto: gli avvisi non esisto
 ## 8. Dati
 
 - **Task:** si aggiunge `important: boolean`.
-- **Task:** si aggiunge anche `remindedDue: DateKey | null`, la scadenza per cui l'avviso è già stato programmato o mandato (§7.4). Va nel backup: su un altro telefono un avviso già gestito non si ripete.
+- **Task:** si aggiunge anche `remindedDue: DateKey | null`, la scadenza per cui l'avviso è già stato programmato o mandato (§7.4), e `remindedAt: number | null`, il momento di quell'avviso. Vanno nel backup: su un altro telefono un avviso già gestito non si ripete.
 - **Nota:** non cambia. «Riservata» è il campo `reserved` che c'è già. La categoria speciale è un concetto dell'interfaccia, non un record nella tabella delle categorie. [proposta]
 - **Impostazioni:**
   - `reminderTime` (`'HH:MM'`, di base `'09:00'`);
   - `dndPromptShown` (booleano), per mostrare il dialog di «Non disturbare» una volta sola.
-- **Database:** versione 3 di Dexie. L'aggiornamento porta le task esistenti a `important: false` e `remindedDue: null` (in `core/upgrade.ts`, come per la versione 2).
-- **Backup JSON:** `SCHEMA_VERSION` 3. `parseBackup` accetta 1, 2 e 3; i backup 1 e 2 ricevono `important: false` e `remindedDue: null`.
+- **Database:** versione 3 di Dexie. L'aggiornamento porta le task esistenti a `important: false`, `remindedDue: null` e `remindedAt: null` (in `core/upgrade.ts`, come per la versione 2).
+- **Backup JSON:** `SCHEMA_VERSION` 3. `parseBackup` accetta 1, 2 e 3; i backup 1 e 2 ricevono `important: false`, `remindedDue: null` e `remindedAt: null`.
 - **`dndPromptShown` non viaggia con il backup:** all'export non si scrive, e all'import si ignora. Su un telefono nuovo l'autorizzazione per «Non disturbare» non c'è, e il dialog deve ricomparire. `reminderTime` invece viaggia. [proposta del progettista, dalla revisione]
 - **PDF e CSV:** non cambiano. [utente]
 

@@ -41,6 +41,8 @@ export interface Task extends Stamped {
   important: boolean
   /** La scadenza per cui l'avviso è già stato programmato o mandato, così non si ripete (spec 1.1 §7.4); null se nessuna. */
   remindedDue: DateKey | null
+  /** Il momento (ms) in cui parte l'avviso di `remindedDue`: se è passato, l'avviso è partito e non si ripete; null se nessuno. */
+  remindedAt: number | null
 }
 
 /** La presenza di una task in un giorno ("voce del giorno"): posto nella lista, fatta o da fare. */

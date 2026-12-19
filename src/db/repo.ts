@@ -210,6 +210,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         location: where === 'later' ? 'later' : 'day',
         important: input.important,
         remindedDue: null,
+        remindedAt: null,
       }
       await db.transaction('rw', db.tasks, db.entries, async () => {
         await db.tasks.add(task)
@@ -267,14 +268,14 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return tasks.map(t => {
         const entry = latest.get(t.id)
         const done = t.location === 'day' && (!entry || entry.done)
-        return { id: t.id, title: t.title, due: t.due, important: t.important, done, remindedDue: t.remindedDue }
+        return { id: t.id, title: t.title, due: t.due, important: t.important, done, remindedDue: t.remindedDue, remindedAt: t.remindedAt }
       })
     },
 
-    /** Segna la scadenza già avvisata di alcune task. Non tocca updatedAt: non è una modifica dell'utente. */
-    async markReminded(items: Array<{ taskId: string; due: DateKey }>): Promise<void> {
+    /** Segna la scadenza avvisata di alcune task e il momento del loro avviso. Non tocca updatedAt: non è una modifica dell'utente. */
+    async markReminded(items: Array<{ taskId: string; due: DateKey; at: number }>): Promise<void> {
       await db.transaction('rw', db.tasks, async () => {
-        for (const { taskId, due } of items) await db.tasks.update(taskId, { remindedDue: due })
+        for (const { taskId, due, at } of items) await db.tasks.update(taskId, { remindedDue: due, remindedAt: at })
       })
     },
 

@@ -11,7 +11,7 @@ test('Review Focus 4: una task riportata su tre giorni dà una sola ReminderTask
   await putEntry(db, t, '2026-12-07')
   await putEntry(db, t, '2026-12-08', { since: '2026-12-07' })
   await putEntry(db, t, '2026-12-09', { since: '2026-12-07' })
-  expect(await repo.reminderTasks()).toEqual([{ id: t.id, title: 'Tesina', due: '2026-12-11', important: true, done: false, remindedDue: null }])
+  expect(await repo.reminderTasks()).toEqual([{ id: t.id, title: 'Tesina', due: '2026-12-11', important: true, done: false, remindedDue: null, remindedAt: null }])
 })
 
 test('fatta nel giorno più recente → done: true; in Più avanti → done: false', async () => {
@@ -35,9 +35,10 @@ test('la voce eliminata non conta, e le task eliminate non ci sono', async () =>
   expect((await repo.reminderTasks()).map(r => [r.title, r.done])).toEqual([['Fatta ieri', true]])
 })
 
-test('markReminded scrive remindedDue e non cambia updatedAt', async () => {
+test('markReminded scrive remindedDue e remindedAt e non cambia updatedAt', async () => {
   const { db, repo } = await freshRepo()
   const t = await putTask(db, 'Tesina', { important: true, due: '2026-12-11', updatedAt: 5 })
-  await repo.markReminded([{ taskId: t.id, due: '2026-12-11' }])
-  expect(await db.tasks.get(t.id)).toMatchObject({ remindedDue: '2026-12-11', updatedAt: 5 })
+  await repo.markReminded([{ taskId: t.id, due: '2026-12-11', at: 1234 }])
+  expect(await db.tasks.get(t.id)).toMatchObject({ remindedDue: '2026-12-11', remindedAt: 1234, updatedAt: 5 })
+  expect((await repo.reminderTasks())[0]).toMatchObject({ remindedDue: '2026-12-11', remindedAt: 1234 })
 })

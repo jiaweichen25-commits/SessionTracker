@@ -90,7 +90,7 @@ test('Review Focus 5: un backup della 1.0 (schema 2) si importa con important fa
   }
   const data = parseBackup(JSON.stringify(v2))
   expect(data.schemaVersion).toBe(3)
-  expect(data.tasks[0]).toEqual({ ...v2.tasks[0], important: false, remindedDue: null })
+  expect(data.tasks[0]).toEqual({ ...v2.tasks[0], important: false, remindedDue: null, remindedAt: null })
   // reminderTime viaggia con il backup, dndPromptShown no: su un altro telefono il dialog deve ricomparire
   expect(data.settings).toEqual([{ key: 'reminderTime', value: '08:00' }])
 })
@@ -117,5 +117,5 @@ test('una task importante va e torna con il backup', async () => {
   await a.addTask({ title: 'Tesina', categoryId: null, due: '2026-12-11', important: true }, 'later')
   const { repo: b } = await freshRepo()
   await b.importData(parseBackup(toJson(await a.exportData())))
-  expect((await b.laterTasks())[0]).toMatchObject({ important: true, remindedDue: null })
+  expect((await b.laterTasks())[0]).toMatchObject({ important: true, remindedDue: null, remindedAt: null })
 })

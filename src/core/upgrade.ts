@@ -16,7 +16,7 @@ export function upgradeNote(n: Record<string, unknown>): Note {
   return { title: '', categoryId: null, reserved: false, ...n } as Note
 }
 
-/** Una task con "importante" e l'avviso gestito: quelli che mancano diventano false e null; il resto resta com'è. */
+/** Una task con "importante" e l'avviso gestito: quelli che mancano diventano false, null e null; il resto resta com'è. */
 export function upgradeTask(t: Record<string, unknown>): Task {
-  return { important: false, remindedDue: null, ...t } as Task
+  return { important: false, remindedDue: null, remindedAt: null, ...t } as Task
 }

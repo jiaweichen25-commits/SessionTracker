@@ -208,7 +208,7 @@ test('una task importante resta importante dopo Rimanda, Porta in oggi e il ripo
   let now = new Date(2026, 11, 9, 10)
   const { repo } = await freshRepo(() => now)
   const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: '2026-12-10', important: true }, { day: '2026-12-09' })
-  expect(await repo.getTask(T.id)).toMatchObject({ important: true, remindedDue: null })
+  expect(await repo.getTask(T.id)).toMatchObject({ important: true, remindedDue: null, remindedAt: null })
   await repo.moveToLater(T.id, '2026-12-09')
   expect(await repo.getTask(T.id)).toMatchObject({ important: true, location: 'later' })
   await repo.bringToday(T.id)

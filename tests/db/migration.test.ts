@@ -44,8 +44,8 @@ test('aggiornare dalla 2 alla 3: le task prendono important false e remindedDue 
   old.close()
 
   const db = new SessionDb(name)
-  expect(await db.tasks.get('t1')).toEqual({ id: 't1', title: 'Slide', categoryId: null, due: '2026-12-11', location: 'day', important: false, remindedDue: null, ...stamp })
-  expect(await db.tasks.get('t2')).toMatchObject({ important: false, remindedDue: null, deletedAt: 2 })
+  expect(await db.tasks.get('t1')).toEqual({ id: 't1', title: 'Slide', categoryId: null, due: '2026-12-11', location: 'day', important: false, remindedDue: null, remindedAt: null, ...stamp })
+  expect(await db.tasks.get('t2')).toMatchObject({ important: false, remindedDue: null, remindedAt: null, deletedAt: 2 })
 })
 
 test('un database nuovo crea le predefinite come categorie delle task, con la stella', async () => {

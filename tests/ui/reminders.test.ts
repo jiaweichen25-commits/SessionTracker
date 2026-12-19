@@ -90,21 +90,42 @@ test('Review Focus 2: spuntare toglie l\'avviso, Annulla lo rimette', async () =
 test('Review Focus 2: Annulla dopo un avviso già partito non lo ripete', async () => {
   let entryId = ''
   let taskId = ''
+  // un orologio che si può far avanzare: parte mercoledì 9 alle 10:00
+  let now = new Date(2026, 11, 9, 10)
   // la scadenza è domani e le 9:00 di oggi sono passate: l'avviso parte subito, una volta sola
   const { repo } = await mountApp(async db => {
     const t = await putTask(db, 'Tesina', { important: true, due: '2026-12-10' })
     taskId = t.id
     entryId = (await putEntry(db, t, '2026-12-09')).id
-  })
+  }, () => now)
   await vi.waitFor(async () => expect((await repo.getTask(taskId))?.remindedDue).toBe('2026-12-10'))
-  // il primo giro lo ha programmato «subito»; quelli dopo non lo ripetono, ma non lo cancellano
-  await lastList(list => expect(list).toEqual([]))
-  expect(env.keep).toEqual([reminderId(taskId)])
+  // cinque secondi dopo l'avviso è partito: il ricalcolo non lo ripete, ma non lo cancella
+  now = new Date(now.getTime() + 5000)
+  env.visible.forEach(cb => cb())
+  await vi.waitFor(() => expect(env.keep).toEqual([reminderId(taskId)]))
+  expect(env.last).toEqual([])
   const undo = await repo.setDone(entryId, true)
   await vi.waitFor(() => expect(env.keep).toEqual([]))
   await undo()
   await vi.waitFor(() => expect(env.keep).toEqual([reminderId(taskId)]))
   expect(env.last).toEqual([])
+})
+
+test('Revisione I2: spunta e Annulla prima che l\'avviso «subito» parta: torna, allo stesso momento', async () => {
+  let entryId = ''
+  let taskId = ''
+  // l'orologio resta fermo alle 10:00: l'avviso «subito» (tra un secondo) non è ancora partito
+  const { repo } = await mountApp(async db => {
+    const t = await putTask(db, 'Tesina', { important: true, due: '2026-12-10' })
+    taskId = t.id
+    entryId = (await putEntry(db, t, '2026-12-09')).id
+  })
+  await vi.waitFor(async () => expect((await repo.getTask(taskId))?.remindedAt).not.toBeNull())
+  const at = (await repo.getTask(taskId))!.remindedAt as number
+  const undo = await repo.setDone(entryId, true)
+  await lastList(list => expect(list).toEqual([]))
+  await undo()
+  await lastList(list => expect(list).toEqual([{ id: reminderId(taskId), taskId, at: new Date(at), title: 'Scade domani', body: 'Tesina' }]))
 })
 
 test('cambio dell\'orario: l\'avviso si sposta', async () => {

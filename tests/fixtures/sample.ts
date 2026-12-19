@@ -72,7 +72,7 @@ export async function loadSample(db: SessionDb): Promise<void> {
     return {
       id, createdAt: i, updatedAt: i, deletedAt: null,
       title: t.title, categoryId: categoryId.get(t.cat) ?? null, due: t.due, location: key.startsWith('l') ? 'later' : 'day',
-      important: false, remindedDue: null,
+      important: false, remindedDue: null, remindedAt: null,
     }
   })
   const entries: Entry[] = Object.entries(DAYS).flatMap(([date, rows]) => {

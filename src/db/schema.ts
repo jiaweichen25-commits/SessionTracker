@@ -39,7 +39,7 @@ export class SessionDb extends Dexie {
           Object.assign(n, upgradeNote(n))
         })
       })
-    // Versione 3 (1.1): le task hanno "importante" e la scadenza già avvisata. Nessun indice nuovo, solo i valori di partenza.
+    // Versione 3 (1.1): le task hanno "importante", la scadenza già avvisata e il momento del suo avviso. Nessun indice nuovo, solo i valori di partenza.
     this.version(3)
       .stores({})
       .upgrade(async tx => {
