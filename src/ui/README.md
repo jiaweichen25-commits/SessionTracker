@@ -16,6 +16,7 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `useLiveQuery.ts` | Legge dal database e si aggiorna da solo quando i dati cambiano. |
 | `useDayClock.ts` | Il giorno di oggi: cambia a mezzanotte e quando riapri l'app, e fa partire il riporto. |
 | `useDaySwipe.ts` | Lo scorrimento di lato sulla giornata per cambiare giorno. |
+| `usePageTurn.ts` | Il gesto che gira pagina a schermo intero: parte dentro la pagina, cattura il puntatore, dà `dx` e `side` per muovere la pagina e la freccia, e un secondo dito lo annulla. |
 | `useFlip.ts` | L'animazione delle righe che scivolano al loro nuovo posto (tecnica FLIP). |
 | `theme.ts` | Il tema chiaro o scuro: segue il telefono finché non ne scegli uno con il pulsante della Giornata, poi ricorda la scelta. |
 | `shapes.ts` | Le cinque forme del segno di una categoria (stella, cerchio, quadrato, triangolo, esagono): glifo Material Symbols e nome letto a voce. |

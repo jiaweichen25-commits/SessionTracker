@@ -1,0 +1,117 @@
+/**
+ * Il gesto per girare pagina a schermo intero (src/ui/usePageTurn.ts): il puntatore si cattura,
+ * un trascinamento che finisce fuori dalla pagina vale lo stesso, la fascia del bordo è di Android,
+ * con la pagina ingrandita non si gira e un secondo dito annulla il gesto (lo zoom ha la precedenza).
+ */
+import { defineComponent, h, ref } from 'vue'
+import { mount } from '@vue/test-utils'
+import { usePageTurn } from '../../src/ui/usePageTurn'
+
+// la larghezza finta dell'elemento: la soglia è un terzo, cioè 133px
+const W = 400
+
+/** Monta un elemento con il gesto attaccato, con larghezza e misure finte (happy-dom non ne ha). */
+function mountTurn(over: Partial<{ page: number; pageCount: number; enabled: boolean }> = {}) {
+  const onTurn = vi.fn()
+  const state = { page: over.page ?? 4, pageCount: over.pageCount ?? 32, enabled: over.enabled ?? true }
+  let api!: ReturnType<typeof usePageTurn>
+  const Host = defineComponent({
+    setup() {
+      const el = ref<HTMLElement | null>(null)
+      api = usePageTurn(el, { pageCount: () => state.pageCount, page: () => state.page, enabled: () => state.enabled, onTurn })
+      return () => h('div', { ref: el, class: 'wrap' })
+    },
+  })
+  const wrapper = mount(Host, { attachTo: document.body })
+  const el = wrapper.get('.wrap').element as HTMLElement
+  el.getBoundingClientRect = () => ({ left: 0, top: 0, width: W, height: 600, right: W, bottom: 600, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+  el.setPointerCapture = vi.fn()
+  el.releasePointerCapture = vi.fn()
+  return { wrapper, el, onTurn, state, api }
+}
+
+/** Manda un evento pointer all'elemento, come farebbe il dito. */
+const fire = (el: HTMLElement, type: string, x: number, over: Record<string, unknown> = {}) =>
+  el.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: 300, pointerId: 1, isPrimary: true, button: 0, bubbles: true, ...over }))
+
+test('un trascinamento oltre la soglia gira pagina', () => {
+  const { el, onTurn } = mountTurn()
+  fire(el, 'pointerdown', 300)
+  fire(el, 'pointermove', 100)
+  fire(el, 'pointerup', 100)
+  expect(onTurn).toHaveBeenCalledWith(5)
+})
+
+test("un trascinamento che finisce fuori dall'elemento cambia pagina lo stesso", () => {
+  const { el, onTurn } = mountTurn()
+  // il dito esce dalla pagina: grazie a setPointerCapture gli eventi arrivano ancora qui
+  fire(el, 'pointerdown', 300)
+  fire(el, 'pointermove', -80)
+  fire(el, 'pointerup', -120)
+  expect(onTurn).toHaveBeenCalledWith(5)
+})
+
+test('cattura il puntatore appena comincia il trascinamento', () => {
+  const { el } = mountTurn()
+  fire(el, 'pointerdown', 300)
+  expect(el.setPointerCapture).toHaveBeenCalledWith(1)
+})
+
+test('un gesto che parte nella fascia del bordo viene ignorato', () => {
+  const { el, onTurn } = mountTurn()
+  fire(el, 'pointerdown', 10)
+  fire(el, 'pointermove', 300)
+  fire(el, 'pointerup', 300)
+  expect(onTurn).not.toHaveBeenCalled()
+  expect(el.setPointerCapture).not.toHaveBeenCalled()
+})
+
+test('con enabled() falso (pagina ingrandita) non gira pagina', () => {
+  const { el, onTurn } = mountTurn({ enabled: false })
+  fire(el, 'pointerdown', 300)
+  fire(el, 'pointermove', 100)
+  fire(el, 'pointerup', 100)
+  expect(onTurn).not.toHaveBeenCalled()
+})
+
+test('un secondo dito annulla il trascinamento', () => {
+  const { el, onTurn } = mountTurn()
+  fire(el, 'pointerdown', 300)
+  fire(el, 'pointermove', 100)
+  fire(el, 'pointerdown', 150, { pointerId: 2, isPrimary: false })
+  fire(el, 'pointerup', 100)
+  expect(onTurn).not.toHaveBeenCalled()
+})
+
+test('pointercancel annulla il gesto senza girare pagina', () => {
+  const { el, onTurn } = mountTurn()
+  fire(el, 'pointerdown', 300)
+  fire(el, 'pointermove', 100)
+  fire(el, 'pointercancel', 100)
+  expect(onTurn).not.toHaveBeenCalled()
+})
+
+test('dx segue il dito e torna a zero quando si stacca; side dice da che bordo esce la freccia', () => {
+  const { el, api } = mountTurn()
+  expect(api.side.value).toBeNull()
+  fire(el, 'pointerdown', 300)
+  // partito nella metà destra
+  expect(api.side.value).toBe('r')
+  fire(el, 'pointermove', 220)
+  expect(api.dx.value).toBe(-80)
+  fire(el, 'pointerup', 220)
+  expect(api.dx.value).toBe(0)
+  expect(api.side.value).toBeNull()
+  // partendo nella metà sinistra la freccia esce da sinistra
+  fire(el, 'pointerdown', 100)
+  expect(api.side.value).toBe('l')
+})
+
+test('alla prima pagina il gesto si muove ma non cambia pagina', () => {
+  const { el, onTurn, api } = mountTurn({ page: 1 })
+  fire(el, 'pointerdown', 100)
+  fire(el, 'pointermove', 300)
+  expect(api.dx.value).toBe(200)
+  fire(el, 'pointerup', 300)
+  expect(onTurn).not.toHaveBeenCalled()
+})
