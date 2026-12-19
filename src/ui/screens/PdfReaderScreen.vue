@@ -42,6 +42,8 @@ const box = useTemplateRef<HTMLElement>('box')
 const pageEls = useTemplateRef<HTMLElement[]>('pageEls')
 
 let pdf: OpenPdf | null = null
+/** Vero dopo che la schermata è stata chiusa: il caricamento, che è asincrono, si ferma invece di scrivere su un componente che non c'è più. */
+let gone = false
 /** Le pagine già disegnate, per non rifarle a ogni scorrimento. */
 const drawn = new Set<number>()
 /** La pagina salvata per ultima: non si riscrive la stessa. */
@@ -129,6 +131,11 @@ onMounted(async () => {
     layers.close()
     return
   }
+  if (gone) {
+    pdf.close()
+    pdf = null
+    return
+  }
   pageCount.value = pdf.pageCount
   // Una scheda può indicare una pagina che non esiste (backup, file reimportato più corto): si riparte da 1,
   // non dall'ultima pagina — portare l'utente in fondo a un PDF che non ha mai letto sarebbe peggio.
@@ -136,6 +143,7 @@ onMounted(async () => {
   page.value = start
   savedPage = start
   const size = await pdf.pageSize(1)
+  if (gone) return
   if (size.width > 0) ratio.value = size.height / size.width
   // Aspetta che le pagine siano nel documento, poi va a quella giusta e disegna.
   await new Promise(resolve => requestAnimationFrame(resolve))
@@ -144,6 +152,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  gone = true
   pdf?.close()
   pdf = null
 })

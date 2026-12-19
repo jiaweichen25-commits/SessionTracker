@@ -37,7 +37,12 @@ vi.mock('../../src/platform/pdf', () => {
   }
   return {
     PdfPasswordError,
-    openPdf: vi.fn(async () => ({ pageCount: 32, renderPage: vi.fn(async () => {}), close: vi.fn() })),
+    openPdf: vi.fn(async () => ({
+      pageCount: 32,
+      pageSize: vi.fn(async () => ({ width: 595, height: 842 })),
+      renderPage: vi.fn(async () => {}),
+      close: vi.fn(),
+    })),
   }
 })
 
