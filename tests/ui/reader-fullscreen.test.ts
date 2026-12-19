@@ -1,0 +1,209 @@
+/**
+ * Lo schermo intero del lettore (spec §7.5 e §7.6): una pagina alla volta, il gesto che la gira,
+ * i comandi che spariscono da soli e che, spariti, non ricevono tocchi, «Riduci» che resta sempre visibile
+ * con la pagina ingrandita, e l'uscita che resta sulla stessa pagina senza portare via la barra in alto.
+ */
+import { SystemBars } from '@capacitor/core'
+import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
+import { useLayers } from '../../src/ui/layers'
+import { useSnackbar } from '../../src/ui/snackbar'
+import { putDocumentRow } from '../db/helpers'
+import { mountApp, openFromMenu, screen } from './helpers'
+
+const env = vi.hoisted(() => ({ native: true }))
+
+vi.mock('@capacitor/core', async importOriginal => {
+  const actual = await importOriginal<typeof import('@capacitor/core')>()
+  return {
+    ...actual,
+    Capacitor: { ...actual.Capacitor, isNativePlatform: () => env.native },
+    SystemBars: { ...actual.SystemBars, hide: vi.fn(async () => {}), show: vi.fn(async () => {}), setStyle: vi.fn(async () => {}) },
+  }
+})
+
+vi.mock('../../src/platform/documentFiles', () => ({
+  listDocumentFiles: vi.fn(async () => ['d1.pdf']),
+  pickPdf: vi.fn(async () => null),
+  copyToPrivate: vi.fn(async () => {}),
+  readDocument: vi.fn(async () => new Uint8Array([1, 2, 3])),
+  deleteDocuments: vi.fn(async () => {}),
+  DOCUMENTS_DIR: 'documents',
+}))
+
+vi.mock('../../src/platform/pdf', () => {
+  class PdfPasswordError extends Error {
+    override name = 'PdfPasswordError'
+  }
+  return {
+    PdfPasswordError,
+    openPdf: vi.fn(async () => ({
+      pageCount: 32,
+      pageSize: vi.fn(async () => ({ width: 595, height: 842 })),
+      renderPage: vi.fn(async () => {}),
+      close: vi.fn(),
+    })),
+  }
+})
+
+enableAutoUnmount(afterEach)
+afterEach(() => {
+  env.native = true
+  vi.useRealTimers()
+  useLayers().closeAll()
+  useSnackbar().hide()
+  vi.clearAllMocks()
+})
+
+// la larghezza finta dello schermo intero: la soglia del gesto è un terzo, cioè 133px
+const W = 400
+const reader = (w: VueWrapper) => screen(w, 'Lettore')
+const full = (w: VueWrapper) => reader(w).get('.full')
+const wrap = (w: VueWrapper) => reader(w).get('.sheetWrap')
+const bar = (w: VueWrapper) => reader(w).get('.fullBar')
+const esci = (w: VueWrapper) => reader(w).get('[aria-label="Torna allo schermo normale"]')
+const riduci = (w: VueWrapper) => reader(w).find('.zoomTag')
+
+/** Apre «Leggere», tocca il PDF, entra a schermo intero e dà misure finte alla pagina. */
+async function enterFullscreen(over: Parameters<typeof putDocumentRow>[1] = {}) {
+  const { wrapper, db, repo } = await mountApp()
+  await putDocumentRow(db, { id: 'a', fileName: 'd1.pdf', name: 'Reti — lezione 4', pageCount: 32, ...over })
+  await openFromMenu(wrapper, 'Leggere')
+  await vi.waitFor(() => expect(screen(wrapper, 'Leggere').findAll('.row').length).toBe(1))
+  await screen(wrapper, 'Leggere').get('.row-main').trigger('click')
+  await vi.waitFor(() => expect(reader(wrapper).findAll('.page').length).toBe(32))
+  await reader(wrapper).get('[aria-label="Schermo intero"]').trigger('click')
+  await vi.waitFor(() => expect(reader(wrapper).find('.full').exists()).toBe(true))
+  const el = wrap(wrapper).element as HTMLElement
+  el.getBoundingClientRect = () => ({ left: 0, top: 0, width: W, height: 600, right: W, bottom: 600, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+  el.setPointerCapture = vi.fn()
+  return { wrapper, db, repo, el }
+}
+
+/** Manda un evento pointer alla pagina, come farebbe il dito. */
+const fire = (el: HTMLElement, type: string, x: number, over: Record<string, unknown> = {}) =>
+  el.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: 300, pointerId: 1, isPrimary: true, button: 0, bubbles: true, ...over }))
+
+/** Un trascinamento completo, da `da` a `a`. */
+function drag(el: HTMLElement, da: number, a: number) {
+  fire(el, 'pointerdown', da)
+  fire(el, 'pointermove', a)
+  fire(el, 'pointerup', a)
+}
+
+test('entrando nasconde le barre di sistema, uscendo le rimette', async () => {
+  const { wrapper } = await enterFullscreen()
+  expect(SystemBars.hide).toHaveBeenCalled()
+  await esci(wrapper).trigger('click')
+  await vi.waitFor(() => expect(SystemBars.show).toHaveBeenCalled())
+  expect(reader(wrapper).find('.full').exists()).toBe(false)
+})
+
+test('mostra una pagina sola, con il numero di pagina', async () => {
+  const { wrapper } = await enterFullscreen({ lastPage: 4 })
+  expect(full(wrapper).findAll('.page')).toHaveLength(1)
+  expect(reader(wrapper).get('.pgCount').text()).toBe('4 / 32')
+})
+
+test('il gesto gira pagina', async () => {
+  const { wrapper, el } = await enterFullscreen({ lastPage: 4 })
+  // dalla metà destra verso sinistra: pagina dopo
+  drag(el, 300, 100)
+  await vi.waitFor(() => expect(reader(wrapper).get('.pgCount').text()).toBe('5 / 32'))
+  // verso destra: pagina prima
+  drag(el, 100, 300)
+  await vi.waitFor(() => expect(reader(wrapper).get('.pgCount').text()).toBe('4 / 32'))
+})
+
+test('i comandi spariscono da soli e tornano a un tocco', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const { wrapper, el } = await enterFullscreen()
+  expect(bar(wrapper).classes()).not.toContain('idle')
+  vi.advanceTimersByTime(4000)
+  await wrapper.vm.$nextTick()
+  expect(bar(wrapper).classes()).toContain('idle')
+  fire(el, 'pointerdown', 200)
+  fire(el, 'pointerup', 200)
+  await wrapper.vm.$nextTick()
+  expect(bar(wrapper).classes()).not.toContain('idle')
+})
+
+test('i comandi spariti non ricevono tocchi', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const { wrapper } = await enterFullscreen()
+  vi.advanceTimersByTime(4000)
+  await wrapper.vm.$nextTick()
+  expect(bar(wrapper).classes()).toContain('idle')
+  // un tocco dove sta il pulsantino invisibile non deve far uscire dallo schermo intero
+  await esci(wrapper).trigger('click')
+  expect(reader(wrapper).find('.full').exists()).toBe(true)
+  // e quel tocco riaccende i comandi
+  expect(bar(wrapper).classes()).not.toContain('idle')
+})
+
+test('«Riduci» compare solo con la pagina ingrandita, e non sparisce mai', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const { wrapper, el } = await enterFullscreen()
+  expect(riduci(wrapper).exists()).toBe(false)
+  // doppio tocco: ingrandisce
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  await wrapper.vm.$nextTick()
+  expect(riduci(wrapper).exists()).toBe(true)
+  // i comandi spariscono, «Riduci» no
+  vi.advanceTimersByTime(4000)
+  await wrapper.vm.$nextTick()
+  expect(bar(wrapper).classes()).toContain('idle')
+  expect(riduci(wrapper).exists()).toBe(true)
+  expect(riduci(wrapper).classes()).not.toContain('idle')
+})
+
+test('«Riduci» rimette l\'ingrandimento a posto', async () => {
+  const { wrapper, el } = await enterFullscreen()
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  await wrapper.vm.$nextTick()
+  expect(full(wrapper).classes()).toContain('zoomed')
+  await riduci(wrapper).trigger('click')
+  expect(full(wrapper).classes()).not.toContain('zoomed')
+  expect(riduci(wrapper).exists()).toBe(false)
+})
+
+test('con la pagina ingrandita il trascinamento non gira pagina', async () => {
+  const { wrapper, el } = await enterFullscreen({ lastPage: 4 })
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  await wrapper.vm.$nextTick()
+  drag(el, 300, 100)
+  await wrapper.vm.$nextTick()
+  expect(reader(wrapper).get('.pgCount').text()).toBe('4 / 32')
+})
+
+test('uscendo si resta sulla stessa pagina, senza portare via la barra in alto', async () => {
+  const { wrapper, el, repo } = await enterFullscreen({ lastPage: 4 })
+  // scrollIntoView scorrerebbe anche i contenitori sopra e si porterebbe via la barra in alto (dal mockup)
+  const into = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+  drag(el, 300, 100)
+  await vi.waitFor(() => expect(reader(wrapper).get('.pgCount').text()).toBe('5 / 32'))
+  await esci(wrapper).trigger('click')
+  await vi.waitFor(() => expect(reader(wrapper).find('.full').exists()).toBe(false))
+  expect(into).not.toHaveBeenCalled()
+  expect(reader(wrapper).get('.reader').attributes('data-page')).toBe('5')
+  await vi.waitFor(async () => expect((await repo.documents())[0].lastPage).toBe(5))
+  into.mockRestore()
+})
+
+test('a schermo intero la pagina si rimisura quando la finestra cambia', async () => {
+  const { wrapper } = await enterFullscreen()
+  // girare il telefono non deve far perdere la pagina: resta la stessa, e si rimisura
+  window.dispatchEvent(new Event('resize'))
+  await wrapper.vm.$nextTick()
+  expect(reader(wrapper).get('.pgCount').text()).toBe('1 / 32')
+  expect(full(wrapper).findAll('.page')).toHaveLength(1)
+})
+
+test('alla fine del PDF il gesto non va oltre', async () => {
+  const { wrapper, el } = await enterFullscreen({ lastPage: 32 })
+  drag(el, 300, 100)
+  await wrapper.vm.$nextTick()
+  expect(reader(wrapper).get('.pgCount').text()).toBe('32 / 32')
+})

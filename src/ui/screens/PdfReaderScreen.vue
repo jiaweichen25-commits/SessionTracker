@@ -1,7 +1,11 @@
 <!--
-  Il lettore di un PDF, fuori dallo schermo intero: le pagine una sotto l'altra, che si scorrono (spec §7.4).
-  In alto Indietro, il nome del PDF e il pulsante dello schermo intero (l'icona a quattro angoli).
-  Riapre il PDF alla pagina in cui eri e, mentre scorri, salva quella raggiunta.
+  Il lettore di un PDF, nelle sue due modalità (spec §7.4 e §7.5).
+  Fuori dallo schermo intero: le pagine una sotto l'altra, che si scorrono; in alto Indietro, il nome del PDF
+  e il pulsante dello schermo intero (l'icona a quattro angoli, non le frecce oblique).
+  A schermo intero: le barre di sistema spariscono, si vede una pagina sola intera, e si gira con il dito
+  partendo DENTRO la pagina (mai dal bordo, che è di Android: misurato, spec §6). In basso a destra il numero
+  di pagina e il pulsantino per uscire, che spariscono da soli e, spariti, non ricevono tocchi; ingrandendo
+  con due dita o con un doppio tocco compare «Riduci», che non sparisce mai.
   Si disegnano solo le pagine vicine a quella in vista: una dispensa intera tutta su canvas finirebbe la memoria.
   Lo monta App.vue sul livello 'reader'; quale PDF leggere lo dice ui/reader.ts.
 -->
@@ -9,19 +13,29 @@
 import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 import type { Document } from '../../core/model'
 import { readDocument } from '../../platform/documentFiles'
+import { enterFullscreen, exitFullscreen } from '../../platform/fullscreen'
 import { type OpenPdf, openPdf } from '../../platform/pdf'
 import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
+import { usePageTurn } from '../usePageTurn'
 
 /** `documentId`: il PDF da leggere. */
 const { documentId } = defineProps<{ documentId: string }>()
 
 /** Quante schermate prima e dopo quella in vista tenere disegnate. */
 const RENDER_MARGIN = 1
-/** Fin dove si può ingrandire con due dita. */
+/** Fin dove si può ingrandire con due dita, fuori dallo schermo intero. */
 const MAX_ZOOM = 3
+/** Quanto ingrandisce un doppio tocco a schermo intero. */
+const FULL_ZOOM = 1.9
+/** Dopo quanto, senza tocchi, i comandi dello schermo intero spariscono. */
+const IDLE_MS = 2500
+/** Due tocchi entro questo tempo sono un doppio tocco. */
+const DOUBLE_TAP_MS = 350
+/** Il bordo nero attorno alla pagina a schermo intero. */
+const FULL_PAD = 8
 /** La forma di una pagina A4, usata come segnaposto finché PDF.js non dice la misura vera. */
 const A4_RATIO = 1.414
 
@@ -33,23 +47,46 @@ const name = shallowRef('')
 const pageCount = shallowRef(0)
 /** La pagina in vista, da 1. */
 const page = shallowRef(1)
-/** L'ingrandimento con due dita: 1 = pagina larga quanto lo schermo. */
+/** L'ingrandimento con due dita fuori dallo schermo intero: 1 = pagina larga quanto lo schermo. */
 const zoom = shallowRef(1)
 /** Quanto è alta una pagina rispetto alla sua larghezza, letta dal PDF; finché non si sa, quella di un A4. */
 const ratio = shallowRef(A4_RATIO)
+/** Vero a schermo intero. */
+const full = shallowRef(false)
+/** Vero quando i comandi dello schermo intero sono spariti: così non ricevono nemmeno i tocchi. */
+const idle = shallowRef(false)
+/** Vero con la pagina ingrandita a schermo intero: allora un dito la sposta invece di girarla, e compare «Riduci». */
+const zoomed = shallowRef(false)
+/** Di quanto la pagina ingrandita è stata spostata con il dito. */
+const panX = shallowRef(0)
+/** La misura della pagina a schermo intero, calcolata per farla stare intera. */
+const fullSize = shallowRef({ width: 0, height: 0 })
 
 const box = useTemplateRef<HTMLElement>('box')
 const pageEls = useTemplateRef<HTMLElement[]>('pageEls')
+const fullBox = useTemplateRef<HTMLElement>('fullBox')
+const wrap = useTemplateRef<HTMLElement>('wrap')
+const fullCanvas = useTemplateRef<HTMLCanvasElement>('fullCanvas')
 
 let pdf: OpenPdf | null = null
 /** Vero dopo che la schermata è stata chiusa: il caricamento, che è asincrono, si ferma invece di scrivere su un componente che non c'è più. */
 let gone = false
-/** Le pagine già disegnate, per non rifarle a ogni scorrimento. */
+/** Le pagine già disegnate nell'elenco, per non rifarle a ogni scorrimento. */
 const drawn = new Set<number>()
 /** La pagina salvata per ultima: non si riscrive la stessa. */
 let savedPage = 1
 
 const pageStyle = computed(() => ({ aspectRatio: `1 / ${ratio.value}` }))
+const fullPageStyle = computed(() => ({ width: `${fullSize.value.width}px`, height: `${fullSize.value.height}px` }))
+/** La pagina segue il dito; ingrandita, resta ingrandita e si sposta. */
+const wrapStyle = computed(() =>
+  zoomed.value
+    ? { transform: `scale(${FULL_ZOOM}) translateX(${(turn.dx.value + panX.value) / FULL_ZOOM}px)` }
+    : { transform: `translateX(${turn.dx.value}px)` },
+)
+/** La freccia esce dal bordo da cui è partito il dito; il verso lo decide la direzione del dito. */
+const arrowGlyph = computed(() => (turn.dx.value < 0 ? 'chevron_left' : 'chevron_right'))
+const arrowShown = computed(() => (Math.abs(turn.dx.value) > 8 ? turn.side.value : null))
 
 /** La pagina che occupa l'alto della finestra: l'ultima che comincia prima della riga di scorrimento. */
 function pageAtTop(): number {
@@ -63,11 +100,17 @@ function pageAtTop(): number {
   return found
 }
 
+/** Salva la pagina raggiunta, se è cambiata. */
+function savePage(n: number): void {
+  if (n === savedPage) return
+  savedPage = n
+  void repo.updateDocument(documentId, { lastPage: n })
+}
+
 /** Disegna le pagine vicine a quella in vista e libera quelle lontane. */
 async function drawNearby(): Promise<void> {
   const els = pageEls.value
-  const el = box.value
-  if (!pdf || !els?.length || !el) return
+  if (!pdf || !els?.length) return
   const width = els[0].clientWidth
   // Nei test (e prima che il browser impagini) la larghezza è zero: non c'è niente da disegnare.
   if (width <= 0) return
@@ -86,12 +129,11 @@ async function drawNearby(): Promise<void> {
     drawn.delete(n)
   }
   for (const n of wanted) {
-    if (drawn.has(n)) continue
+    if (drawn.has(n) || !pdf) continue
     const canvas = els[n - 1]?.querySelector('canvas')
     if (!canvas) continue
     const size = await pdf.pageSize(n)
-    const scale = (width * (window.devicePixelRatio || 1)) / size.width
-    await pdf.renderPage(n, canvas, scale)
+    await pdf.renderPage(n, canvas, (width * (window.devicePixelRatio || 1)) / size.width)
     drawn.add(n)
   }
 }
@@ -102,10 +144,7 @@ function onScroll(): void {
   if (now === page.value) return
   page.value = now
   void drawNearby()
-  if (now !== savedPage) {
-    savedPage = now
-    void repo.updateDocument(documentId, { lastPage: now })
-  }
+  savePage(now)
 }
 
 /** Porta in vista la pagina `n` muovendo SOLO l'elenco delle pagine (mai scrollIntoView: porterebbe via la barra in alto, spec §7.5). */
@@ -114,8 +153,131 @@ function scrollToPage(n: number): void {
   if (el && box.value) box.value.scrollTop = el.offsetTop
 }
 
-/* Carica la scheda, legge il file, apre il PDF e si mette alla pagina in cui si era. */
+/* ---------- Schermo intero ---------- */
+
+/**
+ * Fa stare la pagina intera nello schermo, qualunque sia la forma del PDF e l'orientamento del telefono:
+ * si lega al lato che tocca per primo e l'altro viene di conseguenza (spec §7.5).
+ */
+function fitFullPage(): void {
+  const rect = fullBox.value?.getBoundingClientRect()
+  if (!rect || rect.width <= 0 || rect.height <= 0) return
+  const w = rect.width - FULL_PAD * 2
+  const h = rect.height - FULL_PAD * 2
+  fullSize.value = ratio.value > h / w ? { width: h / ratio.value, height: h } : { width: w, height: w * ratio.value }
+}
+
+/** Disegna la pagina a schermo intero alla grandezza che ci sta. */
+async function drawFullPage(): Promise<void> {
+  const canvas = fullCanvas.value
+  if (!pdf || !canvas || fullSize.value.width <= 0) return
+  const size = await pdf.pageSize(page.value)
+  await pdf.renderPage(page.value, canvas, (fullSize.value.width * (window.devicePixelRatio || 1)) / size.width)
+}
+
+let idleTimer: ReturnType<typeof setTimeout> | undefined
+/** Riaccende i comandi e riparte il conto alla rovescia. «Riduci» non sparisce mai: è l'unica uscita visibile dall'ingrandimento. */
+function wake(): void {
+  idle.value = false
+  clearTimeout(idleTimer)
+  idleTimer = setTimeout(() => {
+    idle.value = true
+  }, IDLE_MS)
+}
+
+/** Rimette l'ingrandimento a posto. */
+function unzoom(): void {
+  zoomed.value = false
+  panX.value = 0
+  wake()
+}
+
+async function enterFull(): Promise<void> {
+  full.value = true
+  wake()
+  await enterFullscreen()
+  // La pagina si misura quando lo schermo intero esiste già.
+  await new Promise(resolve => requestAnimationFrame(resolve))
+  if (gone) return
+  fitFullPage()
+  await drawFullPage()
+}
+
+/** Esce dallo schermo intero. Spariti i comandi, il primo tocco li riaccende e basta: altrimenti si uscirebbe per sbaglio (spec §7.5). */
+async function exitFull(): Promise<void> {
+  if (idle.value) {
+    wake()
+    return
+  }
+  full.value = false
+  unzoom()
+  clearTimeout(idleTimer)
+  await exitFullscreen()
+  // Si resta sulla stessa pagina: si scorre SOLO l'elenco delle pagine.
+  await new Promise(resolve => requestAnimationFrame(resolve))
+  if (gone) return
+  scrollToPage(page.value)
+  await drawNearby()
+}
+
+/** Cambia pagina a schermo intero: l'ingrandimento torna a posto e la pagina nuova si disegna. */
+function turnTo(n: number): void {
+  page.value = n
+  unzoom()
+  savePage(n)
+  void drawFullPage()
+}
+
+// Il gesto che gira pagina: parte dentro la pagina, e con la pagina ingrandita è spento (allora un dito la sposta).
+const turn = usePageTurn(wrap, {
+  pageCount: () => pageCount.value,
+  page: () => page.value,
+  enabled: () => full.value && !zoomed.value,
+  onTurn: turnTo,
+})
+
+/* Lo spostamento della pagina ingrandita, con un dito: il gesto che gira pagina è spento, questo prende il suo posto. */
+let pan: { id: number; x: number; from: number } | null = null
+function onFullPointerdown(e: PointerEvent): void {
+  wake()
+  if (!zoomed.value) return
+  pan = { id: e.pointerId, x: e.clientX, from: panX.value }
+}
+function onFullPointermove(e: PointerEvent): void {
+  if (!pan || e.pointerId !== pan.id) return
+  panX.value = pan.from + (e.clientX - pan.x)
+}
+function onFullPointerup(): void {
+  pan = null
+}
+
+/** Due tocchi vicini ingrandiscono, o rimettono a posto se si era già ingrandito. */
+let lastTap = 0
+function onFullClick(): void {
+  const now = Date.now()
+  if (now - lastTap < DOUBLE_TAP_MS) {
+    lastTap = 0
+    if (zoomed.value) unzoom()
+    else {
+      zoomed.value = true
+      panX.value = 0
+    }
+    return
+  }
+  lastTap = now
+}
+
+/* Girando il telefono la pagina si rimisura: si resta sulla stessa e si continua a vederla intera. */
+function onResize(): void {
+  if (!full.value) return
+  fitFullPage()
+  void drawFullPage()
+}
+
+/* ---------- Caricamento ---------- */
+
 onMounted(async () => {
+  window.addEventListener('resize', onResize)
   let doc: Document | undefined
   try {
     doc = await repo.getDocument(documentId)
@@ -147,23 +309,28 @@ onMounted(async () => {
   if (size.width > 0) ratio.value = size.height / size.width
   // Aspetta che le pagine siano nel documento, poi va a quella giusta e disegna.
   await new Promise(resolve => requestAnimationFrame(resolve))
+  if (gone) return
   scrollToPage(start)
   await drawNearby()
 })
 
 onUnmounted(() => {
   gone = true
+  clearTimeout(idleTimer)
+  window.removeEventListener('resize', onResize)
+  // Le barre di sistema tornano anche se si esce dal lettore mentre si è a schermo intero.
+  if (full.value) void exitFullscreen()
   pdf?.close()
   pdf = null
 })
 
-// Cambiando ingrandimento le pagine vanno ridisegnate alla nuova grandezza.
+// Cambiando ingrandimento le pagine dell'elenco vanno ridisegnate alla nuova grandezza.
 watch(zoom, () => {
   drawn.clear()
   void drawNearby()
 })
 
-/* Lo zoom con due dita: due puntatori sullo schermo allargano o stringono le pagine; con un dito si scorre come sempre. */
+/* Lo zoom con due dita nell'elenco: due puntatori allargano o stringono le pagine; con un dito si scorre come sempre. */
 const pointers = new Map<number, { x: number; y: number }>()
 let pinch: { distance: number; zoom: number } | null = null
 
@@ -194,7 +361,7 @@ function onPointerup(e: PointerEvent): void {
 <template>
   <section class="screen" aria-label="Lettore">
     <TopBar :title="name" nav="back" @nav="layers.close()">
-      <button class="icon-btn" aria-label="Schermo intero"><span class="ms" aria-hidden="true">fullscreen</span></button>
+      <button class="icon-btn" aria-label="Schermo intero" @click="enterFull"><span class="ms" aria-hidden="true">fullscreen</span></button>
     </TopBar>
     <div
       ref="box"
@@ -210,6 +377,32 @@ function onPointerup(e: PointerEvent): void {
         <div v-for="n in pageCount" :key="n" ref="pageEls" class="page" :style="pageStyle"><canvas></canvas></div>
       </div>
     </div>
+
+    <!-- Schermo intero: una pagina alla volta, sopra tutto il resto -->
+    <div v-if="full" ref="fullBox" class="full" :class="{ zoomed }">
+      <div
+        ref="wrap"
+        class="sheetWrap"
+        :style="wrapStyle"
+        @pointerdown="onFullPointerdown"
+        @pointermove="onFullPointermove"
+        @pointerup="onFullPointerup"
+        @pointercancel="onFullPointerup"
+        @click="onFullClick"
+      >
+        <div class="page full-page" :style="fullPageStyle"><canvas ref="fullCanvas"></canvas></div>
+      </div>
+      <div class="arrow l" :class="{ show: arrowShown === 'l' }" aria-hidden="true"><span class="ms">{{ arrowGlyph }}</span></div>
+      <div class="arrow r" :class="{ show: arrowShown === 'r' }" aria-hidden="true"><span class="ms">{{ arrowGlyph }}</span></div>
+      <!-- «Riduci» non sparisce mai: da uno stato in cui si entra si deve poter uscire con un comando visibile (dal mockup) -->
+      <button v-if="zoomed" class="zoomTag" @click="unzoom"><span class="ms" aria-hidden="true">zoom_out</span>Riduci</button>
+      <div class="fullBar" :class="{ idle }">
+        <span class="pgCount">{{ page }} / {{ pageCount }}</span>
+        <button class="fullBtn" aria-label="Torna allo schermo normale" @click="exitFull">
+          <span class="ms" aria-hidden="true">fullscreen_exit</span>
+        </button>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -219,4 +412,24 @@ function onPointerup(e: PointerEvent): void {
 .pages{margin:0 auto}
 .page{position:relative;margin:0 auto 12px;width:94%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);overflow:hidden}
 .page canvas{display:block;width:100%;height:100%}
+
+/* Schermo intero: la pagina sta tutta dentro, su fondo nero */
+.full{position:absolute;inset:0;z-index:40;background:#000;overflow:hidden;touch-action:none}
+.full .page{margin:0;width:auto}
+.sheetWrap{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+/* La freccia che segue il dito, come nel gesto Indietro del Pixel */
+.arrow{position:absolute;top:50%;z-index:3;width:44px;height:60px;margin-top:-30px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#1b1b1b;opacity:0;pointer-events:none;transition:opacity .12s}
+.arrow.l{left:0;border-radius:0 30px 30px 0}
+.arrow.r{right:0;border-radius:30px 0 0 30px}
+.arrow.show{opacity:1}
+.arrow .ms{font-size:26px}
+/* I comandi: spariscono da soli, tornano a un tocco; spariti non ricevono tocchi */
+.fullBar{position:absolute;right:14px;bottom:14px;z-index:4;display:flex;align-items:center;gap:10px;transition:opacity .3s}
+.fullBar.idle{opacity:0;pointer-events:none}
+.pgCount{padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
+.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.17);color:#fff}
+.fullBtn:active{background:rgba(255,255,255,.3)}
+.zoomTag{position:absolute;left:14px;bottom:14px;z-index:4;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(255,255,255,.92);color:#1b1b1b;font:500 13px/18px Roboto}
+.zoomTag .ms{font-size:18px}
+.zoomTag:active{background:#fff}
 </style>

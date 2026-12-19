@@ -3,7 +3,7 @@
  * un trascinamento che finisce fuori dalla pagina vale lo stesso, la fascia del bordo è di Android,
  * con la pagina ingrandita non si gira e un secondo dito annulla il gesto (lo zoom ha la precedenza).
  */
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { usePageTurn } from '../../src/ui/usePageTurn'
 
@@ -105,6 +105,29 @@ test('dx segue il dito e torna a zero quando si stacca; side dice da che bordo e
   // partendo nella metà sinistra la freccia esce da sinistra
   fire(el, 'pointerdown', 100)
   expect(api.side.value).toBe('l')
+})
+
+test("il gesto funziona anche su un elemento che compare dopo (lo schermo intero)", async () => {
+  const onTurn = vi.fn()
+  const acceso = ref(false)
+  let el: HTMLElement | null = null
+  const Host = defineComponent({
+    setup() {
+      const target = ref<HTMLElement | null>(null)
+      usePageTurn(target, { pageCount: () => 32, page: () => 4, enabled: () => true, onTurn })
+      return () => (acceso.value ? h('div', { ref: target, class: 'wrap' }) : h('div'))
+    },
+  })
+  const wrapper = mount(Host, { attachTo: document.body })
+  acceso.value = true
+  await nextTick()
+  el = wrapper.get('.wrap').element as HTMLElement
+  el.getBoundingClientRect = () => ({ left: 0, top: 0, width: W, height: 600, right: W, bottom: 600, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+  el.setPointerCapture = vi.fn()
+  fire(el, 'pointerdown', 300)
+  fire(el, 'pointermove', 100)
+  fire(el, 'pointerup', 100)
+  expect(onTurn).toHaveBeenCalledWith(5)
 })
 
 test('alla prima pagina il gesto si muove ma non cambia pagina', () => {

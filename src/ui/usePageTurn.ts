@@ -2,7 +2,7 @@
  * Il gesto che gira pagina a schermo intero: il dito parte dentro la pagina (mai dal bordo, che è di Android),
  * trascina, e oltre un terzo della larghezza la pagina cambia. Lo usa PdfReaderScreen; i conti stanno in core/pageTurn.ts.
  */
-import { onMounted, onScopeDispose, readonly, type Ref, shallowRef } from 'vue'
+import { onMounted, onScopeDispose, readonly, type Ref, shallowRef, watch } from 'vue'
 import { inEdgeBand, pageAfterDrag } from '../core/pageTurn'
 
 /** Da quale bordo esce la freccia che segue il dito: 'l' sinistro, 'r' destro. */
@@ -75,22 +75,40 @@ export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, o
     if (next !== opts.page()) opts.onTurn(next)
   }
 
-  // Ricorda l'elemento a cui si sono attaccati gli ascoltatori: allo smontaggio el.value potrebbe essere già vuoto.
-  let node: HTMLElement | null | undefined
-  onMounted(() => {
-    node = el.value
-    if (!node) return
+  function attach(node: HTMLElement): void {
     node.addEventListener('pointerdown', down)
     node.addEventListener('pointermove', move)
     node.addEventListener('pointerup', up)
     node.addEventListener('pointercancel', up)
-  })
-  onScopeDispose(() => {
-    if (!node) return
+  }
+
+  function detach(node: HTMLElement): void {
     node.removeEventListener('pointerdown', down)
     node.removeEventListener('pointermove', move)
     node.removeEventListener('pointerup', up)
     node.removeEventListener('pointercancel', up)
+  }
+
+  let current: HTMLElement | null = null
+  onMounted(() => {
+    current = el.value ?? null
+    if (current) attach(current)
+  })
+  // L'elemento può comparire dopo (lo schermo intero del lettore nasce a un tocco): gli ascoltatori lo seguono.
+  // `flush: 'post'` aspetta che Vue abbia aggiornato il documento, così `el` è già quello nuovo.
+  watch(
+    el,
+    node => {
+      if (current) detach(current)
+      current = node ?? null
+      if (current) attach(current)
+      reset()
+    },
+    { flush: 'post' },
+  )
+  onScopeDispose(() => {
+    if (current) detach(current)
+    current = null
   })
 
   return { dx: readonly(dx), side: readonly(side) }
