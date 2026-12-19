@@ -23,6 +23,7 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "material-symbols": "^0.50.0",
+    "pdfjs-dist": "^6.5.438",
     "vue": "^3.5.47",
     "vue-draggable-plus": "^0.6.1"
   },
