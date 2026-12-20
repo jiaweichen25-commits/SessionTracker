@@ -10,7 +10,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task. Alla fine, la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/leggere-pdf-630305`, partito da `main` a `2cbff29`. **Nessun push, nessun merge:** li chiede l'utente.
 - **Verifiche:**
-  - `npm test`: 370 test, 55 file, verdi;
+  - `npm test`: 397 test, 57 file, verdi;
   - `npx vue-tsc --noEmit` pulito;
   - `npm run build` ok;
   - APK di debug compilato e misurato (sotto).
@@ -36,12 +36,15 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 |---|---|
 | `src/core/model.ts` | `Document`, `DocumentKind`, `'media'` in `CategoryKind`. |
 | `src/core/upgrade.ts` | `upgradeDocument`, per i backup vecchi. |
+| `src/core/pdfRender.ts` | I conti del disegno: la scala (densità fermata a 2, tetto di 16 milioni di pixel per canvas) e la misura che fa stare la pagina intera. |
+| `src/core/serial.ts` | La coda che fa girare un disegno alla volta: PDF.js rifiuta due `render()` insieme sullo stesso canvas. |
 | `src/core/pageTurn.ts` | Il conto del gesto: `EDGE_PX` 24, `TURN_FRACTION` 1/3, `inEdgeBand`, `pageAfterDrag`. Funzioni pure. |
 | `src/core/export/backup.ts` | Schema 4, `documents` in `BackupData`, `TABLES_SINCE`. |
 | `src/db/schema.ts` | `this.version(4).stores({ documents: … })`, senza `upgrade()`. |
-| `src/db/repo.ts` | `documents`, `getDocument`, `addDocument`, `updateDocument`, `deleteDocument`; `TrashItem.kind` con `'document'`; `deleteForever` → `string[]`, `purgeTrash` → `{ count, fileNames }`, `importData` → `string[]`. |
-| `src/platform/documentFiles.ts` | `pickPdf`, `copyToPrivate` (a pezzi), `readDocument`, `listDocumentFiles`, `deleteDocuments`, `DOCUMENTS_DIR`. |
-| `src/platform/pdf.ts` | `openPdf`, `PdfPasswordError`, `OpenPdf` (`pageCount`, `pageSize`, `renderPage`, `close`). `pdfjs-dist` con import dinamico; worker dall'APK (`?url`). |
+| `vite.config.ts` | Il plugin `pdfjs-assets`: copia in `dist/pdfjs/` i file che PDF.js carica a parte, e li serve da `node_modules` durante `npm run dev`. |
+| `src/db/repo.ts` | `documents`, `getDocument`, `documentFileNames`, `addDocument`, `updateDocument`, `deleteDocument`; `TrashItem.kind` con `'document'`; `deleteForever` → `string[]`, `purgeTrash` → `{ count, fileNames }`, `importData` → `string[]`. |
+| `src/platform/documentFiles.ts` | `pickPdf`, `copyToPrivate` (a pezzi), `documentSource` (indirizzo su Android, byte nel browser), `readDocument`, `listDocumentFiles`, `deleteDocuments`, `DOCUMENTS_DIR`. |
+| `src/platform/pdf.ts` | `openPdf`, `PdfPasswordError`, `PdfSource`, `OpenPdf` (`pageCount`, `pageSize`, `renderPage`, `close`). `pdfjs-dist` con import dinamico; worker e moduli WebAssembly dall'APK. |
 | `src/platform/fullscreen.ts` | `enterFullscreen` / `exitFullscreen` su `SystemBars.hide()` / `show()`. |
 | `src/ui/usePageTurn.ts` | Il gesto: `setPointerCapture`, `dx`, `side`, un secondo dito annulla. |
 | `src/ui/useLongPress.ts` | La pressione lunga sulle righe, che **non** si annulla su `pointercancel`. |
@@ -61,10 +64,12 @@ Compilando anche `main` a `2cbff29` in una copia di lavoro usa e getta, con lo s
 | | Byte | Circa |
 |---|---|---|
 | prima di Leggere | 10.978.168 | 10,5 MiB |
-| con Leggere | 11.590.532 | 11,1 MiB |
-| **differenza** | **+612.364** | **+0,58 MiB** |
+| con Leggere | 11.934.707 | 11,4 MiB |
+| **differenza** | **+956.539** | **+0,91 MiB** |
 
-La spec prevedeva +1,7 MB, che è la misura **da scompattati**: dentro l'APK il worker di PDF.js (1,27 MB) scende a 446 KB e la libreria (430 KB) a 157 KB. Verificato con un elenco dello zip che `assets/public/assets/pdf.worker.min-<hash>.mjs` è dentro l'APK: **nessun download dalla rete**. I caratteri di scorta di PDF.js (+570 KB) **non** sono inclusi: si valuta solo se un PDF di prova si vede male (spec §11).
+La spec prevedeva +1,7 MB, che è la misura **da scompattati**: dentro l'APK il worker di PDF.js (1,27 MB) scende a 446 KB, la libreria (430 KB) a 157 KB e i decodificatori WebAssembly delle scansioni (892 KB) a 283 KB. Verificato con un elenco dello zip che il worker e la cartella `assets/public/pdfjs/` sono dentro l'APK: **nessun download dalla rete**.
+
+**Non** inclusi, di proposito: i caratteri di scorta (820 KB, scelta che la spec §11 lascia al builder), le tabelle dei caratteri cinesi, giapponesi e coreani (1,5 MB) e `quickjs-eval.wasm`, che eseguirebbe il JavaScript dentro un PDF. Si aggiungono con una riga in `PDFJS_ASSETS` (`vite.config.ts`).
 
 ## Decisioni prese durante l'esecuzione
 
@@ -101,11 +106,40 @@ Per ognuna: la decisione, il motivo e quanto costa se è sbagliata. L'elenco com
 - `tests/ui/read-screen.test.ts`, `read-import.test.ts`, `document-sheet.test.ts`, `reader.test.ts`, `reader-fullscreen.test.ts` e `trash-documents.test.ts` smontano l'app dopo ogni test e svuotano i livelli: i livelli sono **condivisi da tutta l'app**, quindi le app rimaste montate aprivano la schermata insieme a quella nuova (e con loro il vero PDF.js).
 - `tests/db/helpers.ts` ha `docRow` e `putDocumentRow`; `tests/ui/helpers.ts` ha `longPress` con un tipo più largo.
 
+## Revisione finale
+
+Un revisore con il contesto pulito (un subagent che non aveva visto il lavoro) ha letto spec, piano, mockup, il ledger delle decisioni e tutto il branch. Esito: **2 critici, 6 importanti, 5 minori**. I critici e gli importanti sono stati corretti, ognuno con un test che prima falliva.
+
+**Corretti**
+
+1. **C1 — un PDF appena importato compariva subito come «File mancante» e non si apriva.** L'elenco dei file presenti si legge una volta sola all'apertura della schermata (per non interrogare il filesystem a ogni ridisegno), ma l'import non ci aggiungeva il file appena creato. Era il percorso principale della funzione, e il messaggio invitava a reimportare un file che c'era. Ora l'import tiene aggiornato quell'elenco, e lo ripulisce se la copia fallisce.
+2. **C2 — i PDF scannerizzati in bianco e nero non si disegnavano.** In `pdfjs-dist` 6 i decodificatori CCITT, JBIG2 e JPEG2000 stanno in moduli WebAssembly caricati a parte, e senza `wasmUrl` PDF.js cercava letteralmente «nulljbig2.wasm». Dato che CCITT G4 è la codifica di quasi ogni fotocopia, il caso d'uso centrale della spec sarebbe uscito a pagine vuote. Il plugin `pdfjs-assets` copia ora quei file nell'APK e `openPdf` passa gli indirizzi. **Da confermare sul telefono** con una dispensa scannerizzata vera: la diagnosi viene dalla lettura del sorgente di PDF.js, non da una prova (è nella lista di `TODO-v1.1.md`).
+3. **I1 — la rilettura del file annullava il senso della copia a pezzi.** `readDocument` rimetteva in memoria tutto il file (base64 più stringa binaria più byte: circa sei volte la sua dimensione), proprio ciò che la spec §7.3 vuole evitare promettendo «nessun limite di dimensione». Ora su Android `documentSource` dà a PDF.js un indirizzo `convertFileSrc` e il file lo legge la WebView dal disco; i byte restano come ripiego se quell'indirizzo non si legge, e nel browser sono l'unica strada.
+4. **I2 — due disegni insieme sullo stesso canvas.** Pizzicando, o girando pagina in fretta, partivano decine di `renderPage` insieme; PDF.js li rifiuta («Cannot use the same canvas during multiple render operations») e le pagine restavano a metà. Ora i disegni passano da una coda (`src/core/serial.ts`) e il ridisegno dopo una pizzicata aspetta 180 ms che le dita si fermino.
+5. **I3 — lo zoom moltiplicava per nove la memoria dei canvas.** Al massimo ingrandimento una pagina sarebbe arrivata a 90 milioni di pixel, oltre 350 MB, per ognuna delle cinque tenute in memoria. Ora `renderScale` ferma la densità a 2 e mette un tetto di 16 milioni di pixel per canvas.
+6. **I4 — un import ucciso da Android lasciava un file orfano per sempre.** Il ramo d'errore in sessione era coperto, ma l'app mandata in secondo piano a metà copia no. All'apertura di «Leggere» si cancellano ora i file che nessuna scheda nomina più, Cestino compreso (`repo.documentFileNames`).
+7. **I5 — la forma della pagina 1 veniva imposta a tutte.** Una tavola orizzontale in mezzo a una dispensa usciva schiacciata, e a schermo intero non era «la pagina intera» che la spec §7.5 promette. Ora ogni pagina tiene la sua forma, letta man mano.
+8. **I6 — `offsetTop` comprendeva la barra in alto.** `.screen` è l'elemento posizionato più vicino, quindi aprendo un PDF alla pagina 1 lo scorrimento partiva un centinaio di pixel più in basso e la pagina in vista era sfasata sui confini. Ora si misura rispetto al lettore.
+9. **Un trascinamento valeva anche come tocco** (il revisore lo dava minore; alzato a importante). Due pagine girate entro 350 ms facevano scattare il doppio tocco e ingrandivano la pagina — e girare venti volte di fila è proprio ciò che la spec §10 chiede di provare. Il mockup lo gestiva già; ora anche l'app.
+
+**Rimandati** (minori, da valutare con l'utente)
+
+- **M1:** il «+» resta bloccato se il selettore file si chiude senza mandare né `change` né `cancel`. Si sblocca riaprendo la schermata.
+- **M2:** gli indici `categoryId` e `kind` della tabella `documents` sono dichiarati ma non usati: `repo.documents()` legge tutto e filtra in JavaScript. A questa scala non cambia niente.
+- **M3:** `inEdgeBand` usa `<=` e `>=`, quindi la fascia dei bordi è di fatto 25px per lato invece di 24.
+
+**Messi da parte dal revisore, e la decisione presa**
+
+- **«Svuota Cestino»**, che il piano (Task 13) nomina: nell'app non è mai esistito. È un errore del piano, non una lacuna: la pulizia dei 30 giorni e «Elimina per sempre» sono collegate correttamente.
+- **Caratteri di scorta, `cmaps` e numero di pagine tenute disegnate:** scelte che la spec §11 lascia al builder, decise sopra.
+- **Accessibilità dello strato a schermo intero** (niente trappola del fuoco, canvas senza descrizione): fuori da spec e piano. Resta un'idea per dopo.
+
 ## Limiti noti
 
 - **Il backup non porta i file dei PDF:** su un altro telefono le righe compaiono con «File mancante» e vanno reimportate. Il trasporto dei file è la parte successiva della 1.1.
 - **Riagganciare un file a una scheda esistente non si può:** un PDF con «File mancante» si elimina e si reimporta come nuovo.
 - **Un PDF protetto da password si rifiuta all'import,** non si apre chiedendo la password.
 - **Niente ricerca nel testo del PDF,** né annotazioni: PDF.js le renderebbe possibili, ma non sono state chieste.
-- **Nel browser (`npm run dev`) tutto funziona,** perché Capacitor Filesystem ha il suo ripiego web; lo schermo intero però non nasconde niente, perché le barre di sistema non ci sono.
+- **Nel browser (`npm run dev`) tutto funziona,** perché Capacitor Filesystem ha il suo ripiego web; lo schermo intero però non nasconde niente, perché le barre di sistema non ci sono, e il PDF si legge dai byte invece che da un indirizzo.
+- **PDF cinesi, giapponesi e coreani, e PDF senza caratteri incorporati:** le tabelle dei caratteri (1,5 MB) e i caratteri di scorta (820 KB) non sono nell'APK. Si aggiungono con una riga in `PDFJS_ASSETS` (`vite.config.ts`) se un PDF di prova si vede male.
 - Le parti successive della 1.1 (Immagini, Audio, Video, backup dei file pesanti) avranno spec e piani propri, e useranno le stesse categorie dei media.

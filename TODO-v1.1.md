@@ -19,7 +19,9 @@ npm run build && npx cap sync android && cd android && ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-- [ ] Importare un PDF vero, anche grande (una dispensa scannerizzata): **quanti secondi** ci mette, e se l'avanzamento sale fino in fondo.
+- [ ] Importare un PDF vero, anche grande (una dispensa scannerizzata): **quanti secondi** ci mette, e se l'avanzamento sale fino in fondo. Poi aprirlo **subito**: la riga non deve dire «File mancante».
+- [ ] **Una dispensa scannerizzata in bianco e nero** (CCITT o JBIG2, cioè la fotocopia tipica): le pagine si devono vedere, non bianche né nere. È il caso che i moduli WebAssembly di PDF.js servono a decodificare.
+- [ ] **Un PDF con una pagina orizzontale in mezzo** (una tavola, una slide): quella pagina non deve uscire schiacciata, né nell'elenco né a schermo intero.
 - [ ] Girare pagina a schermo intero **venti volte di fila**, partendo dentro la pagina: **quante volte il gesto non arriva** (deve essere **zero**) e quante volte Android torna indietro o esce dall'app (deve essere zero).
 - [ ] Uscire dallo schermo intero con il pulsantino in basso a destra, anche dopo averlo lasciato sparire (il primo tocco deve solo riaccendere i comandi).
 - [ ] Ruotare il telefono mentre si legge: stessa pagina, vista intera, e si gira ancora.
@@ -33,10 +35,12 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | | Byte | Circa |
 |---|---|---|
 | `main` a `2cbff29`, prima di Leggere | 10.978.168 | 10,5 MiB |
-| con Leggere | 11.590.532 | 11,1 MiB |
-| **differenza** | **+612.364** | **+0,58 MiB** |
+| con Leggere | 11.934.707 | 11,4 MiB |
+| **differenza** | **+956.539** | **+0,91 MiB** |
 
-PDF.js nell'APK pesa 1,70 MB da scompattato (`pdf.min.mjs` 430 KB più il worker 1,27 MB), ma l'APK li comprime: il worker scende a 446 KB e la libreria a 157 KB. Il sovrapprezzo vero è quindi di circa 0,6 MB, meno dei +1,7 MB previsti dalla spec. I caratteri di scorta di PDF.js **non** sono inclusi: si valuta solo se un PDF di prova si vede male (spec §11).
+PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27 MB → 446 KB, la libreria 430 KB → 157 KB, i decodificatori WebAssembly delle scansioni 892 KB → 283 KB, il profilo colore 8 KB. Il sovrapprezzo vero è quindi di circa 0,9 MB, meno degli +1,7 MB previsti dalla spec.
+
+**Non** inclusi, di proposito: i caratteri di scorta (820 KB, scelta lasciata al builder dalla spec §11: si valuta solo se un PDF di prova si vede male), le tabelle dei caratteri cinesi, giapponesi e coreani (1,5 MB) e `quickjs-eval.wasm`, che eseguirebbe il JavaScript dentro un PDF.
 
 ## Difetti minori (dalla revisione finale)
 
