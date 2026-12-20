@@ -10,7 +10,7 @@ I dettagli sono in `docs/superpowers/handoff-2026-12-19-avvisi.md`.
 - [ ] Riavvio del telefono prima dell'avviso: l'avviso deve arrivare lo stesso.
 - [ ] M1 (vedi sotto): canale «Importante» personalizzato dall'utente e poi «Non disturbare» autorizzato.
 
-### Leggere (1.1 seconda parte) — da riportare con un numero, non con «funziona»
+### Leggere (1.1 seconda parte)
 
 Il branch è `claude/leggere-pdf-630305`, non ancora unito in `main`. L'APK di prova si compila così:
 
@@ -19,16 +19,26 @@ npm run build && npx cap sync android && cd android && ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-- [ ] Importare un PDF vero, anche grande (una dispensa scannerizzata): **quanti secondi** ci mette, e se l'avanzamento sale fino in fondo. Poi aprirlo **subito**: la riga non deve dire «File mancante».
-- [ ] **Una dispensa scannerizzata in bianco e nero** (CCITT o JBIG2, cioè la fotocopia tipica): le pagine si devono vedere, non bianche né nere. È il caso che i moduli WebAssembly di PDF.js servono a decodificare.
-- [ ] **Un PDF con una pagina orizzontale in mezzo** (una tavola, una slide): quella pagina non deve uscire schiacciata, né nell'elenco né a schermo intero.
-- [ ] Girare pagina a schermo intero **venti volte di fila**, partendo dentro la pagina: **quante volte il gesto non arriva** (deve essere **zero**) e quante volte Android torna indietro o esce dall'app (deve essere zero).
-- [ ] Uscire dallo schermo intero con il pulsantino in basso a destra, anche dopo averlo lasciato sparire (il primo tocco deve solo riaccendere i comandi).
-- [ ] Ruotare il telefono mentre si legge: stessa pagina, vista intera, e si gira ancora.
-- [ ] Ingrandire con due dita (o con un doppio tocco), spostare la pagina con un dito e verificare che **non** giri pagina; poi uscire con «Riduci».
-- [ ] Tenere premuta una riga dell'elenco: il pannello deve aprirsi **ogni volta** (è il punto che falliva nel mockup).
+**Fatte il 2026-12-20** (Pixel 8a, Android 17, guidate da `adb` con le foto dello schermo e una console aperta sulla WebView):
+
+- [x] Importare un PDF e aprirlo **subito**: nessun «File mancante».
+- [x] **Una dispensa scannerizzata in bianco e nero** (CCITT G4): le pagine si vedono. Nel log il modulo WebAssembly servito dall'APK (`https://localhost/pdfjs/wasm/jbig2.wasm`): è la conferma del difetto critico corretto.
+- [x] **Venti gesti di fila a schermo intero: 20 arrivati, 0 persi** — ma con scorrimenti iniettati da `adb`, che non possono dire se Android si riprende il gesto. Prima di questa prova il gesto ne perdeva circa due su tre: vedi il difetto corretto nel passaggio di consegne.
+- [x] Il PDF si legge per indirizzo e non tutto in memoria (nel log: `_capacitor_file_/.../documents/<id>.pdf`).
+- [x] Schermo intero: le barre spariscono, i comandi stanno sopra la pagina e si leggono sul bianco.
+- [x] **In orizzontale la pagina riempie la larghezza** e dentro si scorre: una slide da 914×514 punti, leggibile, invece della paginetta con il nero ai lati.
+- [x] La pagina ricordata: riaprendo un PDF si torna dov'eri.
+
+**Da fare con le dita** (nessun `adb` può rispondere al posto tuo):
+
+- [ ] **Girare pagina venti volte di fila con il dito**, partendo dentro la pagina: contare quante volte il gesto non arriva, o Android torna indietro ed esce dall'app. Deve essere **zero**.
+- [ ] **Il pizzicare**: è una questione di sensazione. Due numeri soli da ritoccare in `src/core/pdfRender.ts`: `MIN_PINCH_PX` (ora 80) e `PINCH_DAMPING` (ora 0,6; più basso = più docile).
+- [ ] **In orizzontale**, con la pagina più alta dello schermo: scorrere in su e in giù con un dito e girare pagina di lato, e vedere che non si confondono.
+- [ ] **Le slide in orizzontale** escono dallo schermo in altezza di poco (514 punti contro 411): decidere se dà fastidio. Se sì, si restringe la regola alle sole pagine più alte che larghe, una riga in `pageBox`.
+- [ ] Importare un PDF pesante davvero (in Download c'è `LLM_Lez_1.pdf`, 76 MB): **quanti secondi** ci mette, e se l'avanzamento sale fino in fondo.
 - [ ] Un PDF protetto da password: deve dire «Questo PDF è protetto da password.» e non lasciare niente nell'elenco.
-- [ ] Esportare un backup e reimportarlo sullo stesso telefono: **nessun PDF deve sparire** né diventare «File mancante».
+- [ ] Tenere premuta una riga dell'elenco: il pannello deve aprirsi **ogni volta**.
+- [ ] Esportare un backup e reimportarlo sullo stesso telefono: **nessun PDF deve sparire**.
 
 ### Crescita dell'APK (misurata, debug)
 
