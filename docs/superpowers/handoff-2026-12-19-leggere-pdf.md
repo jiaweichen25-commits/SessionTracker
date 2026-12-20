@@ -186,6 +186,12 @@ I venti gesti sono stati contati con scorrimenti iniettati da `adb`, che arrivan
 - **L'ingrandimento scappava verso l'angolo in alto a sinistra** invece di seguire le dita. La pagina cresce in larghezza dentro un contenitore che scorre, quindi si allarga dal suo angolo e il punto sotto le dita si spostava. Ora `anchorShift` (`src/core/pdfRender.ts`) dice di quanto muovere lo scorrimento perché quel punto resti fermo, e il lettore lo applica a ogni passo della pizzicata, misurando la pagina prima e dopo. Vale anche per il doppio tocco, che ingrandisce attorno al punto toccato.
 - **Ancora troppo sensibile:** `PINCH_DAMPING` da 0,6 a **0,4** e `MIN_PINCH_PX` da 80 a **120**. Ora raddoppiando la distanza tra le dita l'ingrandimento cresce di circa un terzo. Sono sempre i due numeri da ritoccare se la sensazione non è giusta.
 
+## Deciso e scartato: più pagine per schermata
+
+In verticale una slide 16:9 riempie la larghezza ed è alta un quarto dello schermo, e il resto resta nero: è geometria, una slide larga e uno schermo alto hanno forme opposte. Le uniche due strade per vederla tutta **e** riempire lo schermo erano ruotare la pagina di 90° (ma allora si legge di traverso, tanto vale girare il telefono) o mostrare **più pagine intere una sotto l'altra** — tre slide in verticale, una sola per gli A4 e in orizzontale, quindi un cambiamento che si sarebbe applicato solo dove serviva.
+
+**L'utente ha scelto di lasciare una pagina alla volta** (2026-12-20): le slide hanno un formato diverso dallo schermo e per leggerle in grande si gira il telefono, dove ora riempiono tutto. La spec §7.5 porta la nota. Da non riaprire senza un motivo nuovo.
+
 ## Limiti noti
 
 - **Il backup non porta i file dei PDF:** su un altro telefono le righe compaiono con «File mancante» e vanno reimportate. Il trasporto dei file è la parte successiva della 1.1.

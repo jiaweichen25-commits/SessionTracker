@@ -175,6 +175,8 @@ Una volta su cinque la pagina si girerebbe a metà e tornerebbe indietro, o si u
 
   Conseguenza da sapere: in orizzontale, su un Pixel 8a (914×411 punti), a tutta larghezza **anche una slide 16:9 esce dallo schermo in altezza** (514 punti contro 411), non solo un A4 (1293). In verticale invece non cambia niente: un'A4 a tutta larghezza viene alta 582 su 914 e ci sta.
 
+  **Resta una pagina alla volta,** anche quando ne starebbero più d'una. In verticale una slide 16:9 riempie la larghezza ed è alta un quarto dello schermo: il resto è nero. L'alternativa — mostrare tutte le pagine intere che ci stanno, cioè tre slide una sotto l'altra in verticale e nulla di diverso per gli A4 — è stata **considerata e scartata dall'utente** il 2026-12-20: «per le slide resta una alla volta, siccome sono in formato diverso e non c'è nulla da fare». Per leggere una slide in grande si gira il telefono, dove riempie lo schermo. [utente]
+
   **Il conflitto tra i due gesti è risolto, non aggirato:** si decide dalla **direzione del dito**, con lo stesso criterio che la Giornata usa già per cambiare giorno (`ui/useDaySwipe.ts`, `|dx| > 1,2·|dy|`). Dopo 8 px di movimento il gesto è deciso una volta per tutte: prevalentemente di lato gira pagina, prevalentemente in su e in giù scorre dentro la pagina. Finché non è deciso il puntatore non si cattura, così lo scorrimento resta al browser. Non cambiano né la soglia di un terzo né la partenza dentro la pagina. [proposta del progettista]
 - **Lo zoom con due dita c'è anche a schermo intero.** [proposta]
   - **A pagina non ingrandita** un dito gira pagina (§7.6).
