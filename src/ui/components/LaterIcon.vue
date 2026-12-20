@@ -22,6 +22,7 @@ const style = computed(() => ({ width: `${size}px`, height: `${size}px`, fontSiz
 <style scoped>
 .later-icon{position:relative;display:inline-block;flex:none;line-height:1}
 .later-icon > .ms{font-size:1em;display:block}
-/* La freccia sta a metà altezza e sporge oltre il bordo destro del cerchio; il dischetto la stacca dal tratto. */
-.later-icon .arrow{position:absolute;right:-.2em;top:50%;margin-top:-.3em;font-size:.6em;padding:.05em .02em;border-radius:50%;background:var(--later-icon-bg,var(--surface));font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
+/* La freccia sta a metà altezza, quasi tutta dentro il cerchio, e solo la punta esce dal bordo destro;
+   il dischetto la stacca dal tratto. */
+.later-icon .arrow{position:absolute;right:-.05em;top:50%;margin-top:-.3em;font-size:.6em;padding:.05em .02em;border-radius:50%;background:var(--later-icon-bg,var(--surface));font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
 </style>
