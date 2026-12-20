@@ -130,6 +130,31 @@ test("il gesto funziona anche su un elemento che compare dopo (lo schermo intero
   expect(onTurn).toHaveBeenCalledWith(5)
 })
 
+test('la pagina segue il dito per intero, anche mentre si sposta sotto di lui', () => {
+  // Il lettore trasla la pagina mentre la si trascina, quindi la sua posizione sullo schermo cambia
+  // a ogni movimento: misurare lo spostamento da lì lo dimezzerebbe, e sul telefono la pagina
+  // seguiva il dito a metà velocità, con la soglia che diventava due terzi dello schermo.
+  const { el, api, onTurn } = mountTurn()
+  const vero = el.getBoundingClientRect.bind(el)
+  el.getBoundingClientRect = () => ({ ...vero(), left: api.dx.value, right: W + api.dx.value }) as DOMRect
+  fire(el, 'pointerdown', 300)
+  fire(el, 'pointermove', 250)
+  fire(el, 'pointermove', 200)
+  fire(el, 'pointermove', 100)
+  expect(api.dx.value).toBe(-200)
+  fire(el, 'pointerup', 100)
+  expect(onTurn).toHaveBeenCalledWith(5)
+})
+
+test('conta fino a dove il dito si è alzato, non fino all\'ultimo movimento', () => {
+  // staccando il dito in fretta l'ultimo pointermove resta indietro: comanda il punto del rilascio
+  const { el, onTurn } = mountTurn()
+  fire(el, 'pointerdown', 300)
+  fire(el, 'pointermove', 280)
+  fire(el, 'pointerup', 100)
+  expect(onTurn).toHaveBeenCalledWith(5)
+})
+
 test('alla prima pagina il gesto si muove ma non cambia pagina', () => {
   const { el, onTurn, api } = mountTurn({ page: 1 })
   fire(el, 'pointerdown', 100)

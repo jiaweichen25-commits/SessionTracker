@@ -144,6 +144,29 @@ Decise guardando l'app vera nel browser, prima delle prove sul telefono. Riguard
 
 Aggiornati di conseguenza `DESIGN.md`, `.impeccable/design.json`, i due mockup (`mockup/index.html` e `mockup/leggere.html`) e, con una nota datata, la spec della 1.1 prima parte.
 
+## Prove sul telefono (2026-12-20)
+
+Pixel 8a, Android 17, APK di debug installato con `adb`, guidate da `adb shell input` con le foto dello schermo e una console JavaScript aperta sulla WebView (DevTools via `adb forward`).
+
+**Difetto trovato e corretto: la pagina seguiva il dito a metà velocità.**
+`usePageTurn` misurava lo spostamento come `clientX − rect.left − x0`, rileggendo `getBoundingClientRect()` a ogni movimento. Ma la pagina **viene traslata proprio da quel valore** mentre la si trascina, quindi la sua posizione sullo schermo cambiava a ogni passo e si creava un anello di retroazione: lo spostamento misurato oscillava e si fermava a circa la metà di quello vero (misurato sul telefono: −106 px invece di −210). Effetto per chi legge: la pagina segue il dito a metà velocità e la soglia diventa di fatto due terzi dello schermo invece di un terzo, quindi girare pagina spesso non funziona. Nei test non si vedeva perché `getBoundingClientRect()` è finto e fermo, e nel browser nemmeno, perché con due soli movimenti l'errore non fa in tempo ad accumularsi.
+
+Corretto tenendo il punto di partenza in coordinate dello schermo (`startX`), che non si muove; e già che c'era, lo spostamento finale si prende dal rilascio invece che dall'ultimo movimento, perché staccando il dito in fretta l'ultimo `pointermove` resta indietro. Due test nuovi in `tests/ui/page-turn.test.ts`, entrambi visti fallire prima.
+
+**Esiti**
+
+| Prova | Esito |
+|---|---|
+| Import di una dispensa scannerizzata (CCITT G4, 6 pagine) | riuscito, «6 pagine», nessun «File mancante» |
+| **Le pagine scannerizzate si disegnano** | **sì** — nel log: `Handling local request: https://localhost/pdfjs/wasm/jbig2.wasm`, cioè il modulo WebAssembly servito dall'APK. È la conferma del difetto critico C2 |
+| Il PDF si legge per indirizzo, non in memoria | sì — nel log: `Handling local request: https://localhost/_capacitor_file_/.../documents/<id>.pdf` |
+| Schermo intero | le barre di sistema spariscono, la pagina si vede intera |
+| **Venti gesti di fila a schermo intero** | **20 arrivati, 0 persi** (dopo la correzione; prima ne arrivava circa uno su tre) |
+| Comandi sopra la pagina | sì, sul bianco, leggibili |
+| Pagina ricordata | sì, riaprendo il PDF torna alla pagina di prima |
+
+I venti gesti sono stati contati con scorrimenti iniettati da `adb`, che arrivano all'app come tocchi veri ma **non** possono dire se Android si riprende il gesto: quella parte resta da provare con il dito.
+
 ## Limiti noti
 
 - **Il backup non porta i file dei PDF:** su un altro telefono le righe compaiono con «File mancante» e vanno reimportate. Il trasporto dei file è la parte successiva della 1.1.

@@ -26,8 +26,13 @@ export interface PageTurnOptions {
 export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, opts: PageTurnOptions) {
   const dx = shallowRef(0)
   const side = shallowRef<TurnSide | null>(null)
-  /** Il gesto in corso: il dito, il punto di partenza dentro l'elemento e la larghezza di allora. */
-  let gesture: { id: number; x0: number; width: number } | null = null
+  /**
+   * Il gesto in corso: il dito, da dove è partito **sullo schermo** e la larghezza della pagina di allora.
+   * Il punto di partenza si tiene in coordinate dello schermo, non dentro l'elemento: la pagina viene traslata
+   * mentre la si trascina, quindi la sua posizione cambia a ogni movimento e misurare da lì dimezzerebbe
+   * lo spostamento (sul telefono la pagina seguiva il dito a metà velocità).
+   */
+  let gesture: { id: number; startX: number; width: number } | null = null
 
   /** Chiude il gesto senza girare pagina e rimette tutto a posto. */
   function reset(): void {
@@ -48,7 +53,7 @@ export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, o
     const x = e.clientX - rect.left
     // La fascia del bordo non riceve il gesto: lì il dito appartiene ad Android.
     if (inEdgeBand(x, rect.width)) return
-    gesture = { id: e.pointerId, x0: x, width: rect.width }
+    gesture = { id: e.pointerId, startX: e.clientX, width: rect.width }
     dx.value = 0
     // La freccia esce dal bordo da cui è partito il dito; la direzione del dito deciderà il verso.
     side.value = x < rect.width / 2 ? 'l' : 'r'
@@ -61,14 +66,15 @@ export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, o
 
   function move(e: PointerEvent): void {
     if (!gesture || e.pointerId !== gesture.id) return
-    const left = el.value?.getBoundingClientRect().left ?? 0
-    dx.value = e.clientX - left - gesture.x0
+    dx.value = e.clientX - gesture.startX
   }
 
   function up(e: PointerEvent): void {
     if (!gesture || e.pointerId !== gesture.id) return
-    const { width } = gesture
-    const moved = dx.value
+    const { width, startX } = gesture
+    // Lo spostamento si prende dal rilascio, non dall'ultimo movimento: staccando il dito in fretta
+    // l'ultimo `pointermove` può restare indietro rispetto al punto in cui il dito si è alzato.
+    const moved = e.type === 'pointerup' ? e.clientX - startX : dx.value
     reset()
     if (e.type !== 'pointerup') return
     const next = pageAfterDrag(opts.page(), opts.pageCount(), moved, width)
