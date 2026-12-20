@@ -35,8 +35,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | | Byte | Circa |
 |---|---|---|
 | `main` a `2cbff29`, prima di Leggere | 10.978.168 | 10,5 MiB |
-| con Leggere | 12.092.081 | 11,5 MiB |
-| **differenza** | **+1.113.913** | **+1,06 MiB** |
+| con Leggere | 12.092.084 | 11,5 MiB |
+| **differenza** | **+1.113.916** | **+1,06 MiB** |
 
 PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27 MB → 446 KB, la libreria 430 KB → 157 KB, i decodificatori WebAssembly delle scansioni 892 KB → 283 KB, il profilo colore 8 KB. Il sovrapprezzo vero è quindi di circa 1 MB, meno degli +1,7 MB previsti dalla spec.
 
