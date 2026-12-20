@@ -258,6 +258,50 @@ test('con la pagina ingrandita i comandi restano dentro lo schermo', async () =>
   expect(reader(wrapper).find('.pageFrame .zoomTag').exists()).toBe(true)
 })
 
+/** Due dita che si allargano (o si stringono) sulla pagina. */
+function pizzica(el: HTMLElement, da: [number, number], a: [number, number]) {
+  const ev = (tipo: string, x: number, id: number) =>
+    el.dispatchEvent(new PointerEvent(tipo, { clientX: x, clientY: 300, pointerId: id, isPrimary: id === 1, button: 0, bubbles: true }))
+  ev('pointerdown', da[0], 1)
+  ev('pointerdown', da[1], 2)
+  ev('pointermove', a[0], 1)
+  ev('pointermove', a[1], 2)
+  ev('pointerup', a[0], 1)
+  ev('pointerup', a[1], 2)
+}
+
+test('a schermo intero due dita ingrandiscono la pagina (spec §7.5)', async () => {
+  const { wrapper, el } = await enterFullscreen({ lastPage: 4 })
+  await misura(wrapper)
+  expect(riduci(wrapper).exists()).toBe(false)
+  pizzica(el, [150, 250], [60, 340])
+  await wrapper.vm.$nextTick()
+  expect(full(wrapper).classes()).toContain('zoomed')
+  expect(riduci(wrapper).exists()).toBe(true)
+})
+
+test('due dita che si stringono rimpiccioliscono fino alla pagina intera', async () => {
+  const { wrapper, el } = await enterFullscreen({ lastPage: 4 })
+  await misura(wrapper)
+  pizzica(el, [150, 250], [40, 360])
+  await wrapper.vm.$nextTick()
+  expect(full(wrapper).classes()).toContain('zoomed')
+  pizzica(el, [40, 360], [190, 210])
+  await wrapper.vm.$nextTick()
+  expect(full(wrapper).classes()).not.toContain('zoomed')
+  expect(riduci(wrapper).exists()).toBe(false)
+})
+
+test('ingrandita con due dita, il trascinamento non gira pagina', async () => {
+  const { wrapper, el } = await enterFullscreen({ lastPage: 4 })
+  await misura(wrapper)
+  pizzica(el, [150, 250], [60, 340])
+  await wrapper.vm.$nextTick()
+  drag(el, 300, 100)
+  await wrapper.vm.$nextTick()
+  expect(reader(wrapper).get('.pgCount').text()).toBe('4 / 32')
+})
+
 test('alla fine del PDF il gesto non va oltre', async () => {
   const { wrapper, el } = await enterFullscreen({ lastPage: 32 })
   drag(el, 300, 100)

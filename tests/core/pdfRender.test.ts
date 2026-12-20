@@ -2,7 +2,7 @@
  * I conti del disegno di una pagina PDF (src/core/pdfRender.ts): la scala a cui disegnarla senza
  * finire la memoria, e la misura che le fa stare tutta dentro lo schermo intero.
  */
-import { fitPage, MAX_CANVAS_PX, renderScale } from '../../src/core/pdfRender'
+import { fitPage, MAX_CANVAS_PX, MAX_ZOOM, MIN_PINCH_PX, pinchZoom, renderScale } from '../../src/core/pdfRender'
 
 // una pagina A4 a grandezza naturale, in punti
 const A4 = { width: 595, height: 842 }
@@ -56,4 +56,37 @@ test('la pagina ci sta sempre tutta, in verticale come in orizzontale', () => {
 test('con uno schermo non ancora misurato non si inventa niente', () => {
   expect(fitPage(0, 0, A4.width, A4.height, 8)).toEqual({ width: 0, height: 0 })
   expect(fitPage(400, 800, 0, 0, 8)).toEqual({ width: 0, height: 0 })
+})
+
+test('il pizzicare fermo non cambia l\'ingrandimento', () => {
+  expect(pinchZoom(1, 200, 200)).toBeCloseTo(1, 5)
+  expect(pinchZoom(2, 300, 300)).toBeCloseTo(2, 5)
+})
+
+test('allargare le dita ingrandisce, ma meno della corsa delle dita', () => {
+  // un rapporto diretto rende il gesto nervoso: raddoppiando la distanza non si raddoppia l'ingrandimento
+  const doppio = pinchZoom(1, 200, 400)
+  expect(doppio).toBeGreaterThan(1)
+  expect(doppio).toBeLessThan(2)
+})
+
+test('con le dita vicine un piccolo movimento non fa saltare l\'ingrandimento al massimo', () => {
+  // partendo con le dita a 20px, allargarle a 200 moltiplicherebbe per dieci senza il minimo
+  expect(pinchZoom(1, 20, 200)).toBeLessThan(2)
+  // il minimo è quello che evita il salto
+  expect(pinchZoom(1, 20, 200)).toBeCloseTo(pinchZoom(1, MIN_PINCH_PX, 200), 5)
+})
+
+test('stringere le dita rimpicciolisce, e non si scende sotto la pagina intera', () => {
+  expect(pinchZoom(2, 400, 200)).toBeLessThan(2)
+  expect(pinchZoom(1.2, 400, 40)).toBe(1)
+})
+
+test('non si ingrandisce oltre il massimo', () => {
+  expect(pinchZoom(2.9, 200, 4000)).toBe(MAX_ZOOM)
+})
+
+test('una distanza assurda non rompe il conto', () => {
+  expect(pinchZoom(1, 0, 200)).toBeGreaterThanOrEqual(1)
+  expect(Number.isFinite(pinchZoom(1, 200, 0))).toBe(true)
 })

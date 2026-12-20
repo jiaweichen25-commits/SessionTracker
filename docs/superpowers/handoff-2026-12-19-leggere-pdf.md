@@ -167,6 +167,14 @@ Corretto tenendo il punto di partenza in coordinate dello schermo (`startX`), ch
 
 I venti gesti sono stati contati con scorrimenti iniettati da `adb`, che arrivano all'app come tocchi veri ma **non** possono dire se Android si riprende il gesto: quella parte resta da provare con il dito.
 
+## Zoom: tre correzioni dopo la prova con le dita (2026-12-20)
+
+1. **A schermo intero mancava lo zoom con due dita.** Il pizzicare era attaccato solo all'elenco delle pagine (`.reader`); sulla pagina singola c'erano soltanto lo spostamento e il doppio tocco. La spec §7.5 lo chiede («lo zoom con due dita c'è **anche** a schermo intero»), ed era un requisito non soddisfatto. Ora i gestori sono condivisi dalle due modalità.
+2. **Il pizzicare era troppo sensibile.** Era un rapporto diretto tra le distanze: con le dita vicine un piccolo movimento saltava da 1 a 3. Ora il conto sta in `pinchZoom` (`src/core/pdfRender.ts`), con una **distanza minima di partenza** di 80 px (sotto, il rapporto esplode) e uno **smorzamento** di 0,6 (raddoppiando la distanza tra le dita l'ingrandimento cresce di circa una volta e mezza). Sono due numeri soli, facili da ritoccare: è una questione di sensazione e si giudica con le dita.
+3. **L'ingrandimento a schermo intero è continuo,** non più acceso/spento: il doppio tocco porta a 1,9 e le due dita scelgono quanto, tra la pagina intera e 3×. «Riduci» compare appena si supera la pagina intera.
+
+**In orizzontale la pagina resta piccola, ed è voluto:** la spec §7.5 vuole la pagina sempre intera e scarta espressamente l'adattamento alla larghezza, perché lo scorrimento dentro la pagina litigherebbe con il gesto che gira pagina. Un A4 girato ci sta in altezza e lascia nero ai lati; la via d'uscita prevista dalla spec — «si resta in verticale o si ingrandisce con due dita» — ora esiste davvero, perché prima delle correzioni qui sopra non c'era.
+
 ## Limiti noti
 
 - **Il backup non porta i file dei PDF:** su un altro telefono le righe compaiono con «File mancante» e vanno reimportate. Il trasporto dei file è la parte successiva della 1.1.

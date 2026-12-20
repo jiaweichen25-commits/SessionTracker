@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, shallowRef, triggerRef, useTemplateRef, watch } from 'vue'
 import type { Document } from '../../core/model'
-import { fitPage, renderScale } from '../../core/pdfRender'
+import { fitPage, pinchZoom, renderScale } from '../../core/pdfRender'
 import { serialQueue } from '../../core/serial'
 import { documentSource } from '../../platform/documentFiles'
 import { enterFullscreen, exitFullscreen } from '../../platform/fullscreen'
@@ -28,13 +28,11 @@ const { documentId } = defineProps<{ documentId: string }>()
 
 /** Quante schermate prima e dopo quella in vista tenere disegnate. */
 const RENDER_MARGIN = 1
-/** Fin dove si può ingrandire con due dita, fuori dallo schermo intero. */
-const MAX_ZOOM = 3
 /** Quanto si aspetta, dopo l'ultima pizzicata, prima di ridisegnare le pagine alla nuova grandezza. */
 const ZOOM_REDRAW_MS = 180
 /** Oltre questo spostamento il dito stava trascinando, non toccando: il clic che segue non è un tocco. */
 const TAP_TOLERANCE = 8
-/** Quanto ingrandisce un doppio tocco a schermo intero. */
+/** Quanto ingrandisce un doppio tocco a schermo intero; con due dita si sceglie di quanto. */
 const FULL_ZOOM = 1.9
 /** Dopo quanto, senza tocchi, i comandi dello schermo intero spariscono. */
 const IDLE_MS = 2500
@@ -67,8 +65,10 @@ const ratioOf = (n: number) => ratios.value.get(n) ?? A4_RATIO
 const full = shallowRef(false)
 /** Vero quando i comandi dello schermo intero sono spariti: così non ricevono nemmeno i tocchi. */
 const idle = shallowRef(false)
-/** Vero con la pagina ingrandita a schermo intero: allora un dito la sposta invece di girarla, e compare «Riduci». */
-const zoomed = shallowRef(false)
+/** Quanto è ingrandita la pagina a schermo intero: 1 = pagina intera. Lo cambiano il doppio tocco e le due dita. */
+const fullZoom = shallowRef(1)
+/** Vero con la pagina ingrandita: allora un dito la sposta invece di girarla, e compare «Riduci». */
+const zoomed = computed(() => fullZoom.value > 1.01)
 /** Di quanto la pagina ingrandita è stata spostata con il dito. */
 const panX = shallowRef(0)
 /** La misura della pagina a schermo intero, calcolata per farla stare intera. */
@@ -104,7 +104,7 @@ const fullPageStyle = computed(() => ({ width: `${fullSize.value.width}px`, heig
  */
 const frameStyle = computed(() => {
   if (fullSize.value.width <= 0) return { width: '100%', height: '100%' }
-  const scala = zoomed.value ? FULL_ZOOM : 1
+  const scala = fullZoom.value
   const limite = (misura: number, schermo: number) => (schermo > 0 ? Math.min(misura * scala, schermo) : misura * scala)
   return {
     width: `${limite(fullSize.value.width, boxSize.value.width)}px`,
@@ -114,7 +114,7 @@ const frameStyle = computed(() => {
 /** La pagina segue il dito; ingrandita, resta ingrandita e si sposta. */
 const wrapStyle = computed(() =>
   zoomed.value
-    ? { transform: `scale(${FULL_ZOOM}) translateX(${(turn.dx.value + panX.value) / FULL_ZOOM}px)` }
+    ? { transform: `scale(${fullZoom.value}) translateX(${(turn.dx.value + panX.value) / fullZoom.value}px)` }
     : { transform: `translateX(${turn.dx.value}px)` },
 )
 /** La freccia esce dal bordo da cui è partito il dito; il verso lo decide la direzione del dito. */
@@ -250,7 +250,7 @@ function wake(): void {
 
 /** Rimette l'ingrandimento a posto. */
 function unzoom(): void {
-  zoomed.value = false
+  fullZoom.value = 1
   panX.value = 0
   wake()
 }
@@ -304,15 +304,23 @@ let pan: { id: number; x: number; from: number } | null = null
 let downAt: number | null = null
 function onFullPointerdown(e: PointerEvent): void {
   wake()
+  onPointerdown(e)
   downAt = e.clientX
+  // Con due dita comanda il pizzicare: lo spostamento con un dito si ferma.
+  if (pointers.size > 1) {
+    pan = null
+    return
+  }
   if (!zoomed.value) return
   pan = { id: e.pointerId, x: e.clientX, from: panX.value }
 }
 function onFullPointermove(e: PointerEvent): void {
-  if (!pan || e.pointerId !== pan.id) return
+  onPointermove(e)
+  if (!pan || pointers.size > 1 || e.pointerId !== pan.id) return
   panX.value = pan.from + (e.clientX - pan.x)
 }
 function onFullPointerup(e: PointerEvent): void {
+  onPointerup(e)
   pan = null
   // Un trascinamento si porta dietro un clic: non deve valere come tocco, o due pagine girate
   // in fretta farebbero scattare il doppio tocco e ingrandirebbero la pagina (come nel mockup).
@@ -328,7 +336,7 @@ function onFullClick(): void {
     lastTap = 0
     if (zoomed.value) unzoom()
     else {
-      zoomed.value = true
+      fullZoom.value = FULL_ZOOM
       panX.value = 0
     }
     return
@@ -398,6 +406,11 @@ onUnmounted(() => {
  * Nel frattempo il CSS allarga le pagine già disegnate, che restano visibili, solo più sgranate.
  */
 let zoomTimer: ReturnType<typeof setTimeout> | undefined
+// A schermo intero l'ingrandimento cambia solo la trasformazione: la pagina si ridisegna alla fine, più nitida.
+watch(fullZoom, () => {
+  clearTimeout(zoomTimer)
+  zoomTimer = setTimeout(() => void draw(drawFullPage), ZOOM_REDRAW_MS)
+})
 watch(zoom, () => {
   clearTimeout(zoomTimer)
   zoomTimer = setTimeout(() => {
@@ -406,7 +419,11 @@ watch(zoom, () => {
   }, ZOOM_REDRAW_MS)
 })
 
-/* Lo zoom con due dita nell'elenco: due puntatori allargano o stringono le pagine; con un dito si scorre come sempre. */
+/*
+ * Lo zoom con due dita, sia nell'elenco sia a schermo intero (spec §7.4 e §7.5): due puntatori allargano
+ * o stringono la pagina; con un dito si scorre, o si gira pagina, come sempre.
+ * Il conto sta in core/pdfRender.ts, smorzato: un rapporto diretto rende il gesto nervoso.
+ */
 const pointers = new Map<number, { x: number; y: number }>()
 let pinch: { distance: number; zoom: number } | null = null
 
@@ -416,16 +433,19 @@ function spread(): number {
   return Math.hypot(a.x - b.x, a.y - b.y)
 }
 
+/** L'ingrandimento su cui agisce il pizzicare: quello della pagina sola a schermo intero, altrimenti quello dell'elenco. */
+const zoomRef = () => (full.value ? fullZoom : zoom)
+
 function onPointerdown(e: PointerEvent): void {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-  if (pointers.size === 2) pinch = { distance: spread(), zoom: zoom.value }
+  if (pointers.size === 2) pinch = { distance: spread(), zoom: zoomRef().value }
 }
 
 function onPointermove(e: PointerEvent): void {
   if (!pointers.has(e.pointerId)) return
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-  if (pointers.size !== 2 || !pinch || pinch.distance === 0) return
-  zoom.value = Math.min(MAX_ZOOM, Math.max(1, (pinch.zoom * spread()) / pinch.distance))
+  if (pointers.size !== 2 || !pinch) return
+  zoomRef().value = pinchZoom(pinch.zoom, pinch.distance, spread())
 }
 
 function onPointerup(e: PointerEvent): void {

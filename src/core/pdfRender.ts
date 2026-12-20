@@ -1,6 +1,6 @@
 /**
  * I conti del disegno di una pagina PDF: a quale scala disegnarla senza finire la memoria,
- * e che misura darle perché stia tutta dentro lo schermo intero.
+ * che misura darle perché stia tutta dentro lo schermo intero, e quanto ingrandirla pizzicando.
  * Funzioni pure, senza DOM: le usa ui/screens/PdfReaderScreen.vue.
  */
 
@@ -40,4 +40,32 @@ export function fitPage(boxWidth: number, boxHeight: number, pageWidth: number, 
   if (w <= 0 || h <= 0 || pageWidth <= 0 || pageHeight <= 0) return { width: 0, height: 0 }
   const ratio = pageHeight / pageWidth
   return ratio > h / w ? { width: h / ratio, height: h } : { width: w, height: w * ratio }
+}
+
+/** Fin dove si può ingrandire una pagina con due dita. */
+export const MAX_ZOOM = 3
+
+/**
+ * La distanza minima tra le dita da cui si misura una pizzicata.
+ * Partendo con le dita vicine, il rapporto tra le distanze esplode — da 20 a 200 px sono dieci volte —
+ * e l'ingrandimento saltava di colpo al massimo. Sotto questa distanza si conta come se fossero qui.
+ */
+export const MIN_PINCH_PX = 80
+
+/**
+ * Quanto si smorza la pizzicata: 1 seguirebbe le dita esattamente, e il gesto risulta nervoso.
+ * A 0,6 raddoppiando la distanza tra le dita l'ingrandimento cresce di circa una volta e mezza.
+ */
+export const PINCH_DAMPING = 0.6
+
+/**
+ * L'ingrandimento dopo una pizzicata: si parte da `startZoom`, con le dita a `startDistance`, e ora sono
+ * a `distance`. Smorzato e con una distanza minima di partenza, così il gesto è docile anche con le dita vicine;
+ * non si scende sotto la pagina intera né si sale oltre MAX_ZOOM.
+ */
+export function pinchZoom(startZoom: number, startDistance: number, distance: number): number {
+  const base = Math.max(startDistance, MIN_PINCH_PX)
+  if (!(distance > 0) || !(base > 0)) return Math.min(MAX_ZOOM, Math.max(1, startZoom))
+  const crescita = Math.pow(distance / base, PINCH_DAMPING)
+  return Math.min(MAX_ZOOM, Math.max(1, startZoom * crescita))
 }
