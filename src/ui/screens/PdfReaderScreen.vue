@@ -73,6 +73,8 @@ const zoomed = shallowRef(false)
 const panX = shallowRef(0)
 /** La misura della pagina a schermo intero, calcolata per farla stare intera. */
 const fullSize = shallowRef({ width: 0, height: 0 })
+/** La misura dello schermo intero, per tenerci dentro i comandi quando la pagina è ingrandita. */
+const boxSize = shallowRef({ width: 0, height: 0 })
 
 const box = useTemplateRef<HTMLElement>('box')
 const pageEls = useTemplateRef<HTMLElement[]>('pageEls')
@@ -95,6 +97,20 @@ let savedPage = 1
 
 const pageStyle = (n: number) => ({ aspectRatio: `1 / ${ratioOf(n)}` })
 const fullPageStyle = computed(() => ({ width: `${fullSize.value.width}px`, height: `${fullSize.value.height}px` }))
+/**
+ * La cornice che porta i comandi: grande come la pagina che si vede, così il numero di pagina, il pulsantino
+ * e «Riduci» stanno **sopra il foglio** e non sul nero attorno, che altrimenti sarebbe spazio tenuto da parte
+ * solo per loro. Con la pagina ingrandita la cornice si ferma allo schermo, o i comandi finirebbero fuori.
+ */
+const frameStyle = computed(() => {
+  if (fullSize.value.width <= 0) return { width: '100%', height: '100%' }
+  const scala = zoomed.value ? FULL_ZOOM : 1
+  const limite = (misura: number, schermo: number) => (schermo > 0 ? Math.min(misura * scala, schermo) : misura * scala)
+  return {
+    width: `${limite(fullSize.value.width, boxSize.value.width)}px`,
+    height: `${limite(fullSize.value.height, boxSize.value.height)}px`,
+  }
+})
 /** La pagina segue il dito; ingrandita, resta ingrandita e si sposta. */
 const wrapStyle = computed(() =>
   zoomed.value
@@ -208,6 +224,7 @@ async function fitFullPage(): Promise<void> {
   const size = await sizeOf(page.value)
   const rect = fullBox.value?.getBoundingClientRect()
   if (!rect) return
+  boxSize.value = { width: rect.width, height: rect.height }
   fullSize.value = fitPage(rect.width, rect.height, size.width, size.height, FULL_PAD)
 }
 
@@ -453,13 +470,16 @@ function onPointerup(e: PointerEvent): void {
       </div>
       <div class="arrow l" :class="{ show: arrowShown === 'l' }" aria-hidden="true"><span class="ms">{{ arrowGlyph }}</span></div>
       <div class="arrow r" :class="{ show: arrowShown === 'r' }" aria-hidden="true"><span class="ms">{{ arrowGlyph }}</span></div>
-      <!-- «Riduci» non sparisce mai: da uno stato in cui si entra si deve poter uscire con un comando visibile (dal mockup) -->
-      <button v-if="zoomed" class="zoomTag" @click="unzoom"><span class="ms" aria-hidden="true">zoom_out</span>Riduci</button>
-      <div class="fullBar" :class="{ idle }">
-        <span class="pgCount">{{ page }} / {{ pageCount }}</span>
-        <button class="fullBtn" aria-label="Torna allo schermo normale" @click="exitFull">
-          <span class="ms" aria-hidden="true">fullscreen_exit</span>
-        </button>
+      <!-- I comandi stanno sopra la pagina, dentro una cornice grande come il foglio che si vede. -->
+      <div class="pageFrame" :style="frameStyle">
+        <!-- «Riduci» non sparisce mai: da uno stato in cui si entra si deve poter uscire con un comando visibile (dal mockup) -->
+        <button v-if="zoomed" class="zoomTag" @click="unzoom"><span class="ms" aria-hidden="true">zoom_out</span>Riduci</button>
+        <div class="fullBar" :class="{ idle }">
+          <span class="pgCount">{{ page }} / {{ pageCount }}</span>
+          <button class="fullBtn" aria-label="Torna allo schermo normale" @click="exitFull">
+            <span class="ms" aria-hidden="true">fullscreen_exit</span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -482,13 +502,17 @@ function onPointerup(e: PointerEvent): void {
 .arrow.r{right:0;border-radius:30px 0 0 30px}
 .arrow.show{opacity:1}
 .arrow .ms{font-size:26px}
+/* La cornice dei comandi: grande come il foglio che si vede, centrata come lui, e trasparente ai tocchi */
+.pageFrame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none}
+.pageFrame > *{pointer-events:auto}
 /* I comandi: spariscono da soli, tornano a un tocco; spariti non ricevono tocchi */
-.fullBar{position:absolute;right:14px;bottom:14px;z-index:4;display:flex;align-items:center;gap:10px;transition:opacity .3s}
+.fullBar{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:10px;transition:opacity .3s}
 .fullBar.idle{opacity:0;pointer-events:none}
+/* Sopra il foglio bianco servono sfondi scuri: un pulsante chiaro su carta bianca sparirebbe. */
 .pgCount{padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
-.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.17);color:#fff}
-.fullBtn:active{background:rgba(255,255,255,.3)}
-.zoomTag{position:absolute;left:14px;bottom:14px;z-index:4;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(255,255,255,.92);color:#1b1b1b;font:500 13px/18px Roboto}
+.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff}
+.fullBtn:active{background:rgba(0,0,0,.72)}
+.zoomTag{position:absolute;left:14px;bottom:14px;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
 .zoomTag .ms{font-size:18px}
-.zoomTag:active{background:#fff}
+.zoomTag:active{background:rgba(0,0,0,.72)}
 </style>

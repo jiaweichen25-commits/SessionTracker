@@ -227,6 +227,37 @@ test('due pagine girate in fretta non fanno scattare il doppio tocco', async () 
   expect(riduci(wrapper).exists()).toBe(false)
 })
 
+/** Dà allo schermo intero una misura finta (happy-dom non impagina) e lo fa rimisurare. */
+async function misura(wrapper: VueWrapper, w = 400, h = 800) {
+  const box = full(wrapper).element as HTMLElement
+  box.getBoundingClientRect = () => ({ left: 0, top: 0, width: w, height: h, right: w, bottom: h, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+  window.dispatchEvent(new Event('resize'))
+}
+
+test('i comandi stanno sopra la pagina, non sul nero attorno', async () => {
+  // il nero attorno alla pagina è spazio sprecato: il numero di pagina e il pulsantino vanno sul bianco
+  const { wrapper } = await enterFullscreen()
+  await misura(wrapper)
+  // una A4 dentro 400×800 con 8px di bordo: larga 384, alta 384 × 842/595
+  await vi.waitFor(() => expect(reader(wrapper).get('.pageFrame').attributes('style')).toContain('384px'))
+  expect(reader(wrapper).find('.pageFrame .pgCount').exists()).toBe(true)
+  expect(reader(wrapper).find('.pageFrame [aria-label="Torna allo schermo normale"]').exists()).toBe(true)
+})
+
+test('con la pagina ingrandita i comandi restano dentro lo schermo', async () => {
+  const { wrapper, el } = await enterFullscreen()
+  await misura(wrapper)
+  await vi.waitFor(() => expect(reader(wrapper).get('.pageFrame').attributes('style')).toContain('384px'))
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  await wrapper.vm.$nextTick()
+  // ingrandita la pagina è più grande dello schermo: la cornice dei comandi si ferma allo schermo
+  const stile = reader(wrapper).get('.pageFrame').attributes('style') ?? ''
+  expect(stile).toContain('400px')
+  expect(stile).toContain('800px')
+  expect(reader(wrapper).find('.pageFrame .zoomTag').exists()).toBe(true)
+})
+
 test('alla fine del PDF il gesto non va oltre', async () => {
   const { wrapper, el } = await enterFullscreen({ lastPage: 32 })
   drag(el, 300, 100)

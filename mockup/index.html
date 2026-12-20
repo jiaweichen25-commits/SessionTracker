@@ -150,10 +150,10 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 /* L'icona di Più avanti: il cerchio con la spunta e una piccola freccia in basso a destra */
 .later-icon{position:relative;display:inline-block;width:24px;height:24px;flex:none;line-height:1}
 .later-icon>.ms{display:block}
-.later-icon .arrow{position:absolute;right:-5px;bottom:-4px;font-size:15px;padding:1px;border-radius:50%;background:var(--later-icon-bg,var(--surface));font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
+.later-icon .arrow{position:absolute;right:-5px;top:50%;margin-top:-7px;font-size:15px;padding:1px;border-radius:50%;background:var(--later-icon-bg,var(--surface));font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
 .drawer,.sheet{--later-icon-bg:var(--surface-c-low)}
 .nav-item.active{--later-icon-bg:var(--secondary-container)}
-.empty .later-icon{width:40px;height:40px}.empty .later-icon>.ms{font-size:40px}.empty .later-icon .arrow{font-size:24px;right:-8px;bottom:-6px}
+.empty .later-icon{width:40px;height:40px}.empty .later-icon>.ms{font-size:40px}.empty .later-icon .arrow{font-size:24px;right:-8px;margin-top:-12px}
 /* Chip di categoria: la pressione lunga apre la modifica; sotto, la riga di aiuto */
 .cat-chip{-webkit-touch-callout:none;user-select:none}
 .chips-hint{margin:-12px 12px 16px;font:400 12px/16px Roboto;color:var(--on-surface-variant)}
@@ -184,8 +184,8 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .note-row .row-main{padding-left:16px}
 .preview{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
 /* Categorie speciali (1.1): lo scudo di «Riservata» e la campanella di «Importante», a linee, nel colore dei testi secondari */
-.preview.reserved{display:flex;align-items:center;gap:4px}
-.preview .ms,.chip .special{font-size:18px;color:var(--on-surface-variant)}
+.chip .special{font-size:18px;color:var(--on-surface-variant)}
+.meta.reserved .ms{font-size:16px}
 .warn{color:var(--warn)}
 .late{color:var(--error)}
 .carried{color:var(--primary)}
@@ -353,7 +353,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
       <nav class="drawer" id="drawer" aria-label="Menù" tabindex="-1" inert>
         <div class="drawer-head">SessionTracker</div>
         <button class="nav-item" data-dest="day"><span class="ms" aria-hidden="true">task_alt</span>Giornata</button>
-        <button class="nav-item" data-dest="later"><span class="later-icon" aria-hidden="true"><span class="ms">task_alt</span><span class="ms arrow">arrow_forward</span></span>Più avanti<span class="badge-dot" hidden></span></button>
+        <button class="nav-item" data-dest="later"><span class="later-icon" aria-hidden="true"><span class="ms">radio_button_unchecked</span><span class="ms arrow">arrow_forward</span></span>Più avanti<span class="badge-dot" hidden></span></button>
         <button class="nav-item" data-dest="notes"><span class="ms" aria-hidden="true">sticky_note_2</span>Note</button>
         <button class="nav-item" data-dest="archive"><span class="ms" aria-hidden="true">inventory_2</span>Archivio</button>
         <div class="divider" role="separator"></div>
@@ -539,7 +539,7 @@ function rowHTML(e, key) {
     + `<button class="check" role="checkbox" aria-checked="${e.done}" aria-label="${e.done ? 'Segna da fare' : 'Segna come fatta'}: ${esc(t.title)}"><span class="box"><span class="ms" aria-hidden="true">check</span></span></button>`
     + `<button class="row-main"><div class="headline"><span>${esc(t.title)}</span></div>${supportingHTML(t, e, key, 2)}</button></li>`;
 }
-const emptyHTML = (icon, title, text) => `<div class="empty">${icon === 'later' ? '<span class="later-icon" aria-hidden="true"><span class="ms">task_alt</span><span class="ms arrow">arrow_forward</span></span>' : `<span class="ms" aria-hidden="true">${icon}</span>`}<h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>`;
+const emptyHTML = (icon, title, text) => `<div class="empty">${icon === 'later' ? '<span class="later-icon" aria-hidden="true"><span class="ms">radio_button_unchecked</span><span class="ms arrow">arrow_forward</span></span>' : `<span class="ms" aria-hidden="true">${icon}</span>`}<h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>`;
 function renderDay() {
   const key = DAYS[ui.day], list = S.days[key] || [];
   const open = list.filter(e => !e.done), done = list.filter(e => e.done);
@@ -738,7 +738,7 @@ function renderSheetActs() {
   const s = ui.sheet, box = $('#sheetActs');
   box.innerHTML = s.mode !== 'edit' ? '' : s.dest === 'later'
     ? '<button class="act" data-act="bring"><span class="ms" aria-hidden="true">task_alt</span>Porta in oggi</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>'
-    : '<button class="act" data-act="postpone"><span class="later-icon" aria-hidden="true"><span class="ms">task_alt</span><span class="ms arrow">arrow_forward</span></span>Rimanda a Più avanti</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>';
+    : '<button class="act" data-act="postpone"><span class="later-icon" aria-hidden="true"><span class="ms">radio_button_unchecked</span><span class="ms arrow">arrow_forward</span></span>Rimanda a Più avanti</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>';
 }
 const updateSave = () => { $('#sheetSave').disabled = !$('#fTitle').value.trim(); };
 function saveSheet() {
@@ -850,9 +850,11 @@ function renderNotes() {
   $('#notesPane').innerHTML = rows.length
     ? '<ul class="list">' + rows.map(n => {
       const cat = cats.find(c => c.id === n.cat), head = n.title || (n.reserved ? 'Nota riservata' : n.text);
-      const prev = n.reserved ? '<span class="preview reserved"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span>' : n.title ? `<span class="preview">${esc(n.text)}</span>` : '';
+      // «Riservata» è una categoria: sta nella riga delle categorie e prima di quella normale, e il testo non si mostra
+      const prev = !n.reserved && n.title ? `<span class="preview">${esc(n.text)}</span>` : '';
+      const res = n.reserved ? '<span class="meta reserved"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span><span aria-hidden="true">·</span>' : '';
       return `<li class="row note-row" data-nid="${n.id}"><button class="row-main"><div class="headline"><span>${esc(head)}</span></div>${prev}`
-        + `<div class="supporting">${cat ? `<span class="meta">${markHTML(cat)}${esc(cat.name)}</span><span aria-hidden="true">·</span>` : ''}<span class="meta">${n.date}</span></div></button></li>`;
+        + `<div class="supporting">${res}${cat ? `<span class="meta">${markHTML(cat)}${esc(cat.name)}</span><span aria-hidden="true">·</span>` : ''}<span class="meta">${n.date}</span></div></button></li>`;
     }).join('') + '</ul>'
     : ui.noteFilter ? emptyHTML('filter_list', 'Nessuna nota in questa categoria', '') : emptyHTML('sticky_note_2', 'Nessuna nota', 'Scrivi qui brevi osservazioni: restano solo sul telefono.');
 }

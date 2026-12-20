@@ -116,9 +116,13 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
           <li v-for="row in rows" :key="row.id" class="row note-row" :data-id="row.id">
             <button class="row-main" @click="openNote(row)">
               <span class="headline"><span>{{ row.headline }}</span></span>
-              <span v-if="row.reserved" class="preview reserved"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span>
-              <span v-else-if="row.preview !== null" class="preview">{{ row.preview }}</span>
+              <span v-if="!row.reserved && row.preview !== null" class="preview">{{ row.preview }}</span>
               <span class="supporting">
+                <!-- «Riservata» è una categoria speciale: sta nella fila delle categorie, prima di quella normale. -->
+                <template v-if="row.reserved">
+                  <span class="meta reserved"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span>
+                  <span aria-hidden="true">·</span>
+                </template>
                 <template v-if="row.category">
                   <span class="meta"><CategoryMark :shape="row.category.shape" :color-index="row.category.colorIndex" />{{ row.category.name }}</span>
                   <span aria-hidden="true">·</span>
@@ -143,7 +147,6 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
 .filter .chip{flex:none}
 /* L'inizio del testo sotto il titolo, su una riga sola */
 .preview{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
-/* Una riservata: lo scudo e «Riservata» al posto del testo, nel colore dei testi secondari (spec 1.1 §7.1) */
-.preview.reserved{display:flex;align-items:center;gap:4px}
-.preview .ms,.chip .special{font-size:18px;color:var(--on-surface-variant)}
+/* Una riservata: lo scudo e «Riservata» tra le categorie, nel colore dei testi secondari (spec 1.1 §7.1) */
+.chip .special{font-size:18px;color:var(--on-surface-variant)}
 </style>

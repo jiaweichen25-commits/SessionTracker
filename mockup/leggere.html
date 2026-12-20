@@ -158,18 +158,22 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .arrow.r{right:0;border-radius:30px 0 0 30px}
 .arrow.show{opacity:1}
 .arrow .ms{font-size:26px}
+/* La cornice dei comandi: grande come il foglio che si vede, così stanno sopra il bianco e non sul nero attorno */
+.pageFrame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none}
+.pageFrame > *{pointer-events:auto}
 /* I comandi: spariscono da soli, tornano a un tocco */
-.fullBar{position:absolute;right:14px;bottom:14px;z-index:4;display:flex;align-items:center;gap:10px;transition:opacity .3s}
+.fullBar{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:10px;transition:opacity .3s}
 /* Spariti, i comandi non ricevono tocchi: il primo tocco li riaccende e basta, non fa uscire per sbaglio */
 .fullBar.idle{opacity:0;pointer-events:none}
 .pgCount{padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
-.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.17);color:#fff;backdrop-filter:blur(8px)}
-.fullBtn:active{background:rgba(255,255,255,.3)}
+/* Sopra il foglio bianco servono sfondi scuri: un pulsante chiaro su carta bianca sparirebbe. */
+.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(8px)}
+.fullBtn:active{background:rgba(0,0,0,.72)}
 /* Mentre la pagina è ingrandita questo pulsante resta sempre visibile: è l'unico modo sicuro di tornare indietro,
    e un doppio tocco da solo non si vede (il difetto trovato provando il mockup). */
-.zoomTag{position:absolute;left:14px;bottom:14px;z-index:4;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(255,255,255,.92);color:#1b1b1b;font:500 13px/18px Roboto}
+.zoomTag{position:absolute;left:14px;bottom:14px;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
 .zoomTag .ms{font-size:18px}
-.zoomTag:active{background:#fff}
+.zoomTag:active{background:rgba(0,0,0,.72)}
 .full.zoomed .sheetWrap{transform:scale(1.9)}
 .full.zoomed .sheetWrap.snap{transition:transform .25s var(--ease-emph)}
 
@@ -246,10 +250,12 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
         <div class="sheetWrap" id="sheetWrap"></div>
         <div class="arrow l" id="arrowL" aria-hidden="true"><span class="ms" id="arrowLIcon">chevron_left</span></div>
         <div class="arrow r" id="arrowR" aria-hidden="true"><span class="ms" id="arrowRIcon">chevron_right</span></div>
-        <button class="zoomTag" id="zoomTag" hidden><span class="ms" aria-hidden="true">zoom_out</span>Riduci</button>
-        <div class="fullBar" id="fullBar">
-          <span class="pgCount" id="pgCount">1 / 32</span>
-          <button class="fullBtn" id="exitFull" aria-label="Torna allo schermo normale"><span class="ms" aria-hidden="true">fullscreen_exit</span></button>
+        <div class="pageFrame" id="pageFrame">
+          <button class="zoomTag" id="zoomTag" hidden><span class="ms" aria-hidden="true">zoom_out</span>Riduci</button>
+          <div class="fullBar" id="fullBar">
+            <span class="pgCount" id="pgCount">1 / 32</span>
+            <button class="fullBtn" id="exitFull" aria-label="Torna allo schermo normale"><span class="ms" aria-hidden="true">fullscreen_exit</span></button>
+          </div>
         </div>
       </div>
 
@@ -413,6 +419,11 @@ function fitPage() {
   else { el.style.width = W + 'px'; el.style.height = W * ratio + 'px' }
   // Il testo finto cresce con la pagina, così resta leggibile come su un PDF vero
   el.style.fontSize = Math.max(9, el.getBoundingClientRect().width / (current.shape === 'slide' ? 26 : 32)) + 'px'
+  // I comandi stanno sopra il foglio: la loro cornice è grande come la pagina che si vede,
+  // e con la pagina ingrandita si ferma ai bordi dello schermo (spec §7.5).
+  const scala = $('full').classList.contains('zoomed') ? 1.9 : 1
+  $('pageFrame').style.width = Math.min(parseFloat(el.style.width) * scala, r.width) + 'px'
+  $('pageFrame').style.height = Math.min(parseFloat(el.style.height) * scala, r.height) + 'px'
 }
 
 function drawFullPage() {
@@ -481,6 +492,7 @@ function unzoom() {
   $('zoomTag').hidden = true
   wrap.classList.add('snap')
   wrap.style.transform = ''
+  fitPage()
   wake()
 }
 
@@ -559,6 +571,7 @@ wrap.addEventListener('click', () => {
     $('zoomTag').hidden = false
     wrap.classList.add('snap')
     wrap.style.transform = 'scale(1.9)'
+    fitPage()
   }
   lastTap = now
   wake()

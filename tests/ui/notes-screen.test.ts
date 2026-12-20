@@ -44,14 +44,36 @@ test('righe con titolo, senza titolo e riservate (Review Focus 5)', async () => 
   await openNotes(wrapper)
   await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(4))
   expect(rows(wrapper).map(r => r.get('.headline').text())).toEqual(['Idea per la tesina', 'Wi-Fi casa', 'Chiedere a Marco delle slide', 'Nota riservata'])
-  // una riservata mostra lo scudo e «Riservata» al posto del testo, mai i punti
-  expect(previews(wrapper)).toEqual(['Partire dalle fonti e poi...', 'shield_lockRiservata', null, 'shield_lockRiservata'])
-  expect(rows(wrapper)[1].get('.preview .ms').text()).toBe('shield_lock')
+  // una riservata non mostra nessun testo: «Riservata» sta nella riga delle categorie, qui sotto
+  expect(previews(wrapper)).toEqual(['Partire dalle fonti e poi...', null, null, null])
+  expect(rows(wrapper)[1].get('.supporting .reserved .ms').text()).toBe('shield_lock')
   expect(notesScreen(wrapper).text()).not.toContain('••••••••')
   expect(notesScreen(wrapper).text()).not.toContain('password123')
   expect(notesScreen(wrapper).text()).not.toContain('pin 4321')
   // anche senza categorie delle note la fila del filtro c'è, con «Riservata» dopo «Tutte»
   expect(filterChips(wrapper)).toEqual(['Tutte', 'Riservata'])
+})
+
+test('una nota riservata mette «Riservata» nella riga delle categorie, prima della sua', async () => {
+  // «Riservata» è una categoria speciale: sta insieme alle altre, non al posto del testo
+  const { wrapper, repo } = await mountApp()
+  const pensieri = await repo.addCategory({ name: 'Pensieri', kind: 'note', colorIndex: 5, shape: 'star' })
+  await repo.addNote({ title: 'Wi-Fi casa', text: 'password123', categoryId: pensieri.id, reserved: true })
+  await openNotes(wrapper)
+  await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))
+  const riga = rows(wrapper)[0]
+  // niente riga del testo: quello di una riservata non si mostra mai
+  expect(riga.find('.preview').exists()).toBe(false)
+  expect(riga.findAll('.supporting .meta').map(m => m.text())).toEqual(['shield_lockRiservata', 'starPensieri', 'mer 9 dic'])
+  expect(riga.text()).not.toContain('password123')
+})
+
+test('una riservata senza categoria mostra solo «Riservata» e la data', async () => {
+  const { wrapper, repo } = await mountApp()
+  await repo.addNote({ title: 'Wi-Fi casa', text: 'password123', categoryId: null, reserved: true })
+  await openNotes(wrapper)
+  await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))
+  expect(rows(wrapper)[0].findAll('.supporting .meta').map(m => m.text())).toEqual(['shield_lockRiservata', 'mer 9 dic'])
 })
 
 test('la riga mostra forma e nome della categoria, poi la data', async () => {

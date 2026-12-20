@@ -85,6 +85,8 @@ Valgono quelli delle spec precedenti:
   - il backup che chiede l'impronta.
 - **Nell'elenco** il titolo resta la riga principale. Sotto, al posto dei punti `••••••••`, c'è il simbolo dello scudo e la parola «Riservata». Poi, come oggi, la categoria normale, se c'è, e la data. [utente]
 
+  **Cambiato il 2026-12-20, su richiesta dell'utente:** siccome Riservata *è* una categoria, lo scudo e la parola stanno **nella stessa riga delle categorie e prima** di quella normale, non su una riga a parte: `[scudo] Riservata · ■ Pensieri · mer 9 dic`. Il testo di una nota riservata non compare affatto. [utente]
+
   ```
   Wi-Fi casa
   [scudo] Riservata
