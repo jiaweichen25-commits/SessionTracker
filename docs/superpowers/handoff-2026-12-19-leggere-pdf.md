@@ -73,7 +73,7 @@ La spec prevedeva +1,7 MB, che è la misura **da scompattati**: dentro l'APK il 
 
 ## Decisioni prese durante l'esecuzione
 
-Per ognuna: la decisione, il motivo e quanto costa se è sbagliata. L'elenco completo, nell'ordine in cui sono state prese, è in `.superpowers/sdd/2026-12-19-leggere-pdf/progress.md` (cartella di lavoro, fuori da git).
+Per ognuna: la decisione, il motivo e quanto costa se è sbagliata. Sono tutte qui; nei messaggi dei commit c'è l'ordine in cui sono state prese.
 
 **Dati e backup**
 - **`documents` si pretende solo dai backup che dichiarano lo schema 4 o più** (`TABLES_SINCE`), non da tutti. Il piano diceva di metterla in `TABLES`, ma quel controllo avrebbe rifiutato come «danneggiato» ogni backup 1, 2 e 3. Costo: un backup 4 manomesso a cui si toglie `documents` verrebbe accettato con la lista vuota — c'è un test che lo esclude.
