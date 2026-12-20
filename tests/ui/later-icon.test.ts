@@ -24,14 +24,24 @@ test('il cerchio è aperto a destra, dove passa la freccia', () => {
   expect(anello.attributes('fill')).toBe('none')
 })
 
-test('la freccia parte da dentro il cerchio e la punta esce dal bordo', () => {
+test('è lo stesso cerchio di Giornata: centro 12, raggio 9, tratto 2', () => {
+  // le due voci del menù devono avere cerchi identici: cambia solo cosa ci passa dentro
+  const anello = mount(LaterIcon).get('[data-part="ring"]')
+  expect(anello.attributes('stroke-width')).toBe('2')
+  // l'arco parte e finisce alla stessa distanza dal centro: raggio 9 attorno a (12, 12)
+  const numeri = (anello.attributes('d') ?? '').match(/-?\d+(?:\.\d+)?/g)!.map(Number)
+  const [x1, y1] = numeri
+  expect(Math.hypot(x1 - 12, y1 - 12)).toBeCloseTo(9, 1)
+})
+
+test('la freccia parte da dentro il cerchio e la punta esce dall\'apertura', () => {
   const icona = mount(LaterIcon)
   const asta = icona.get('[data-part="shaft"]')
   const punta = icona.get('[data-part="head"]')
-  // il cerchio ha centro 10 e raggio 8,5: bordo esterno a 19,5
-  expect(Number(asta.attributes('x1'))).toBeLessThan(10)
+  // il cerchio di Giornata ha il bordo esterno a 22
+  expect(Number(asta.attributes('x1'))).toBeLessThan(12)
   const puntaX = Math.max(...(punta.attributes('points') ?? '').split(/[ ,]+/).map(Number).filter((_, i) => i % 2 === 0))
-  expect(puntaX).toBeGreaterThan(19.5)
+  expect(puntaX).toBeGreaterThan(22)
 })
 
 test('prende il colore del testo attorno', () => {

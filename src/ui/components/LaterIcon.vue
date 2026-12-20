@@ -5,8 +5,9 @@
 
   È disegnata a mano e non composta con due glifi di Material Symbols: il cerchio va **interrotto** dove passa
   la freccia, e due glifi sovrapposti non lo permettono (il cerchio del font è sempre intero).
-  Misure nel quadrato 24×24: cerchio con centro (10, 12) e raggio 8,5, quindi bordo esterno a 19,5;
-  l'apertura è l'arco che manca tra −28° e +28°, giusto quanto serve a far passare la punta.
+  Il cerchio è **lo stesso di Giornata** (`task_alt`): nel quadrato 24×24, centro (12, 12), raggio 9 e tratto 2,
+  quindi bordo esterno a 22. Come lì la spunta esce dall'apertura in alto a destra, qui ne esce la punta
+  della freccia: l'arco manca tra −14° e +14°, giusto quanto serve alla punta.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -23,16 +24,16 @@ const box = computed(() => String(size))
       <!-- L'anello, aperto a destra: parte sotto l'apertura e gira dall'altra parte. -->
       <path
         data-part="ring"
-        d="M17.5 16A8.5 8.5 0 1 1 17.5 8"
+        d="M20.73 14.18A9 9 0 1 1 20.73 9.82"
         fill="none"
         stroke="currentColor"
         stroke-width="2"
         stroke-linecap="round"
       />
-      <!-- L'asta parte da dentro il cerchio, vicino alla parete di sinistra. -->
-      <line data-part="shaft" x1="5" y1="12" x2="17.5" y2="12" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" />
-      <!-- La punta esce dall'apertura e supera il bordo. -->
-      <polygon data-part="head" points="17,8.4 23.6,12 17,15.6" fill="currentColor" />
+      <!-- L'asta sta dentro il cerchio, orizzontale e grossa come nel disegno di riferimento. -->
+      <line data-part="shaft" x1="5.5" y1="12" x2="16.5" y2="12" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+      <!-- La punta esce dall'apertura e supera il bordo, come la spunta di Giornata. -->
+      <polygon data-part="head" points="15.8,8.5 22.8,12 15.8,15.5" fill="currentColor" />
     </svg>
   </span>
 </template>
