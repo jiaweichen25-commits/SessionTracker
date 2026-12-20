@@ -144,13 +144,16 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .pg-fig{flex:1;min-height:0;margin:.4em 0;border-radius:4px;background:repeating-linear-gradient(135deg,#eceaf4,#eceaf4 7px,#e2dff0 7px,#e2dff0 14px)}
 
 /* Schermo intero */
-.full{position:absolute;inset:0;z-index:40;background:#000;display:none;touch-action:none;overflow:hidden}
+.full{position:absolute;inset:0;z-index:40;background:#000;display:none;overflow:hidden}
 .full.on{display:block}
 /* A schermo intero si vede sempre la pagina intera, anche girando il telefono (spec §7.5).
    La misura la calcola fitPage() in JS: il solo CSS non riesce a far stare una pagina dentro
    due limiti insieme senza stirarla. */
 .full .page{margin:0;width:auto;height:auto;aspect-ratio:auto}
-.sheetWrap{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+/* La pagina riempie la larghezza: se è più alta dello schermo, qui dentro si scorre (spec §7.5) */
+.fullScroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.full.zoomed .fullScroll{touch-action:pan-x pan-y}
+.sheetWrap{min-width:100%;min-height:100%;display:grid;place-items:center;will-change:transform}
 .sheetWrap.snap{transition:transform .22s var(--ease-emph)}
 /* La freccia che segue il dito, come nel gesto Indietro del Pixel */
 .arrow{position:absolute;top:50%;z-index:3;width:44px;height:60px;margin-top:-30px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#1b1b1b;opacity:0;pointer-events:none;transition:opacity .12s}
@@ -174,8 +177,6 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .zoomTag{position:absolute;left:14px;bottom:14px;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(0,0,0,.7);color:#fff;font:500 13px/18px Roboto}
 .zoomTag .ms{font-size:18px}
 .zoomTag:active{background:rgba(0,0,0,.86)}
-.full.zoomed .sheetWrap{transform:scale(1.9)}
-.full.zoomed .sheetWrap.snap{transition:transform .25s var(--ease-emph)}
 
 /* Menù */
 .scrim{position:absolute;inset:0;z-index:20;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
@@ -247,7 +248,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 
       <!-- Schermo intero -->
       <div class="full" id="full">
-        <div class="sheetWrap" id="sheetWrap"></div>
+        <div class="fullScroll" id="fullScroll"><div class="sheetWrap" id="sheetWrap"></div></div>
         <div class="arrow l" id="arrowL" aria-hidden="true"><span class="ms" id="arrowLIcon">chevron_left</span></div>
         <div class="arrow r" id="arrowR" aria-hidden="true"><span class="ms" id="arrowRIcon">chevron_right</span></div>
         <div class="pageFrame" id="pageFrame">
@@ -404,26 +405,24 @@ function drawReader() {
 const PAGE_RATIO = { a4: 1.414, slide: 9 / 16 }
 
 /**
- * Fa stare la pagina intera nello schermo, qualunque sia la forma del documento e l'orientamento
- * del telefono (spec §7.5): si lega al lato che tocca per primo e l'altro viene di conseguenza.
+ * La pagina riempie la larghezza dello schermo; l'altezza viene dalla sua forma e, se esce dallo schermo,
+ * dentro si scorre (spec §7.5, cambiata il 2026-12-20). Girando il telefono per leggere meglio, una pagina
+ * rimpicciolita per starci tutta, con il nero ai lati, è proprio ciò che non si vuole.
  */
 function fitPage() {
   const el = $('sheetWrap').querySelector('.page')
   if (!el) return
   const r = $('full').getBoundingClientRect()
-  const pad = 8
-  const W = r.width - pad * 2
-  const H = r.height - pad * 2
-  const ratio = PAGE_RATIO[current.shape]
-  if (ratio > H / W) { el.style.height = H + 'px'; el.style.width = H / ratio + 'px' }
-  else { el.style.width = W + 'px'; el.style.height = W * ratio + 'px' }
+  const scala = $('full').classList.contains('zoomed') ? 1.9 : 1
+  const W = r.width * scala
+  el.style.width = W + 'px'
+  el.style.height = W * PAGE_RATIO[current.shape] + 'px'
   // Il testo finto cresce con la pagina, così resta leggibile come su un PDF vero
   el.style.fontSize = Math.max(9, el.getBoundingClientRect().width / (current.shape === 'slide' ? 26 : 32)) + 'px'
   // I comandi stanno sopra il foglio: la loro cornice è grande come la pagina che si vede,
   // e con la pagina ingrandita si ferma ai bordi dello schermo (spec §7.5).
-  const scala = $('full').classList.contains('zoomed') ? 1.9 : 1
-  $('pageFrame').style.width = Math.min(parseFloat(el.style.width) * scala, r.width) + 'px'
-  $('pageFrame').style.height = Math.min(parseFloat(el.style.height) * scala, r.height) + 'px'
+  $('pageFrame').style.width = Math.min(parseFloat(el.style.width), r.width) + 'px'
+  $('pageFrame').style.height = Math.min(parseFloat(el.style.height), r.height) + 'px'
 }
 
 function drawFullPage() {
@@ -512,20 +511,29 @@ function onDown(e) {
   const x = e.clientX - r.left
   // La fascia del bordo non riceve il gesto: è di Android
   if (x <= EDGE || x >= r.width - EDGE) { g = null; return }
-  g = { id: e.pointerId, x0: x, dx: 0, w: r.width, side: x < r.width / 2 ? 'l' : 'r', zoom: $('full').classList.contains('zoomed'), moved: false }
-  // Si cattura il puntatore: così i movimenti e il rilascio arrivano qui anche se il dito (o il mouse)
-  // esce dalla pagina. Senza, con il mouse il trascinamento si perdeva a metà e la pagina non cambiava.
-  try { wrap.setPointerCapture(e.pointerId) } catch { /* la cattura è solo un di più */ }
+  // Ingrandita, il dito sposta la pagina: lo fa il contenitore che scorre, qui non si prende niente.
+  if ($('full').classList.contains('zoomed')) { g = null; return }
+  // `mode` resta null finché non si capisce se il dito gira pagina o scorre la pagina in su e in giù.
+  g = { id: e.pointerId, x0: x, y0: e.clientY, dx: 0, w: r.width, side: x < r.width / 2 ? 'l' : 'r', mode: null, moved: false }
   wrap.classList.remove('snap')
 }
 
 function onMove(e) {
   if (!g || e.pointerId !== g.id) return
   const r = $('full').getBoundingClientRect()
-  g.dx = (e.clientX - r.left) - g.x0
-  if (Math.abs(g.dx) > 8) g.moved = true
-  // A pagina ingrandita un dito sposta e non gira (spec §7.5)
-  if (g.zoom) { wrap.style.transform = `scale(1.9) translateX(${g.dx / 1.9}px)`; return }
+  const mx = (e.clientX - r.left) - g.x0
+  const my = e.clientY - g.y0
+  // Si decide dalla direzione, una volta sola, come nella Giornata: di lato gira pagina,
+  // in su e in giù scorre dentro la pagina, che a tutta larghezza può essere più alta dello schermo.
+  if (!g.mode && (Math.abs(mx) > 8 || Math.abs(my) > 8)) {
+    g.mode = Math.abs(mx) > 1.2 * Math.abs(my) ? 'turn' : 'scroll'
+    // Si cattura il puntatore solo per il giro di pagina: così i movimenti e il rilascio arrivano qui
+    // anche se il dito esce dalla pagina, mentre lo scorrimento resta al browser.
+    if (g.mode === 'turn') { try { wrap.setPointerCapture(e.pointerId) } catch { /* la cattura è solo un di più */ } }
+  }
+  if (g.mode !== 'turn') return
+  g.dx = mx
+  g.moved = true
   wrap.style.transform = `translateX(${g.dx}px)`
   // La freccia esce dal bordo da cui è partito il dito; la direzione del dito decide il verso
   const a = arrowFor(g.side)
@@ -539,15 +547,15 @@ function onMove(e) {
 
 function onUp(e) {
   if (!g || e.pointerId !== g.id) return
-  const { dx, w, zoom, moved } = g
+  const { dx, w, mode, moved } = g
   g = null
   // Un trascinamento non deve valere anche come tocco (sennò farebbe scattare lo zoom del doppio tocco)
   if (moved) lastTap = 0
   $('arrowL').classList.remove('show')
   $('arrowR').classList.remove('show')
   wrap.classList.add('snap')
-  if (zoom) { wrap.style.transform = 'scale(1.9)'; return }
   wrap.style.transform = ''
+  if (mode !== 'turn') { wake(); return }
   // Oltre un terzo della larghezza si cambia pagina; comanda la direzione, non la metà di partenza
   if (Math.abs(dx) > w / 3) {
     const next = dx < 0 ? page + 1 : page - 1
@@ -569,8 +577,6 @@ wrap.addEventListener('click', () => {
     if ($('full').classList.contains('zoomed')) { unzoom(); lastTap = 0; return }
     $('full').classList.add('zoomed')
     $('zoomTag').hidden = false
-    wrap.classList.add('snap')
-    wrap.style.transform = 'scale(1.9)'
     fitPage()
   }
   lastTap = now

@@ -1,9 +1,19 @@
 /**
  * Il gesto che gira pagina a schermo intero: il dito parte dentro la pagina (mai dal bordo, che è di Android),
  * trascina, e oltre un terzo della larghezza la pagina cambia. Lo usa PdfReaderScreen; i conti stanno in core/pageTurn.ts.
+ *
+ * A tutta larghezza una pagina alta esce dallo schermo, quindi lo stesso dito deve poter fare due mestieri:
+ * girare pagina di lato e scorrere la pagina in su e in giù. Si decide dalla **direzione** del dito, con lo stesso
+ * criterio della Giornata (ui/useDaySwipe.ts): deciso «scorrimento», il gesto resta tale e il puntatore non si cattura,
+ * così lo scorrimento verticale resta al browser.
  */
 import { onMounted, onScopeDispose, readonly, type Ref, shallowRef, watch } from 'vue'
 import { inEdgeBand, pageAfterDrag } from '../core/pageTurn'
+
+/** Dopo quanti pixel di movimento si decide che gesto è. */
+const DECIDE_PX = 8
+/** Quanto un gesto deve essere più di lato che in verticale per girare pagina (come in useDaySwipe.ts). */
+const HORIZONTAL_RATIO = 1.2
 
 /** Da quale bordo esce la freccia che segue il dito: 'l' sinistro, 'r' destro. */
 export type TurnSide = 'l' | 'r'
@@ -32,7 +42,7 @@ export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, o
    * mentre la si trascina, quindi la sua posizione cambia a ogni movimento e misurare da lì dimezzerebbe
    * lo spostamento (sul telefono la pagina seguiva il dito a metà velocità).
    */
-  let gesture: { id: number; startX: number; width: number } | null = null
+  let gesture: { id: number; startX: number; startY: number; width: number; mode: 'turn' | 'scroll' | null } | null = null
 
   /** Chiude il gesto senza girare pagina e rimette tutto a posto. */
   function reset(): void {
@@ -53,29 +63,41 @@ export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, o
     const x = e.clientX - rect.left
     // La fascia del bordo non riceve il gesto: lì il dito appartiene ad Android.
     if (inEdgeBand(x, rect.width)) return
-    gesture = { id: e.pointerId, startX: e.clientX, width: rect.width }
+    // `mode` resta null finché non si capisce se il dito gira pagina o scorre la pagina in verticale.
+    gesture = { id: e.pointerId, startX: e.clientX, startY: e.clientY, width: rect.width, mode: null }
     dx.value = 0
     // La freccia esce dal bordo da cui è partito il dito; la direzione del dito deciderà il verso.
     side.value = x < rect.width / 2 ? 'l' : 'r'
-    try {
-      el.value?.setPointerCapture(e.pointerId)
-    } catch {
-      /* la cattura del puntatore è solo un di più */
-    }
   }
 
   function move(e: PointerEvent): void {
     if (!gesture || e.pointerId !== gesture.id) return
-    dx.value = e.clientX - gesture.startX
+    const mx = e.clientX - gesture.startX
+    const my = e.clientY - gesture.startY
+    // Si decide una volta sola: deciso, non si cambia idea, o la pagina salterebbe sotto le dita.
+    if (!gesture.mode && (Math.abs(mx) > DECIDE_PX || Math.abs(my) > DECIDE_PX)) {
+      gesture.mode = Math.abs(mx) > HORIZONTAL_RATIO * Math.abs(my) ? 'turn' : 'scroll'
+      if (gesture.mode === 'turn') {
+        // Si cattura solo ora: prima il dito deve poter scorrere la pagina in verticale.
+        try {
+          el.value?.setPointerCapture(e.pointerId)
+        } catch {
+          /* la cattura del puntatore è solo un di più */
+        }
+      }
+    }
+    if (gesture.mode === 'turn') dx.value = mx
   }
 
   function up(e: PointerEvent): void {
     if (!gesture || e.pointerId !== gesture.id) return
-    const { width, startX } = gesture
+    const { width, startX, mode } = gesture
     // Lo spostamento si prende dal rilascio, non dall'ultimo movimento: staccando il dito in fretta
     // l'ultimo `pointermove` può restare indietro rispetto al punto in cui il dito si è alzato.
     const moved = e.type === 'pointerup' ? e.clientX - startX : dx.value
     reset()
+    // Un gesto che scorre la pagina non gira pagina, per lungo che sia.
+    if (mode !== 'turn') return
     if (e.type !== 'pointerup') return
     const next = pageAfterDrag(opts.page(), opts.pageCount(), moved, width)
     if (next !== opts.page()) opts.onTurn(next)

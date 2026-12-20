@@ -34,6 +34,10 @@ function mountTurn(over: Partial<{ page: number; pageCount: number; enabled: boo
 const fire = (el: HTMLElement, type: string, x: number, over: Record<string, unknown> = {}) =>
   el.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: 300, pointerId: 1, isPrimary: true, button: 0, bubbles: true, ...over }))
 
+/** Come fire, ma anche con lo spostamento in verticale: serve a distinguere un gesto di lato da uno in su e in giù. */
+const fireXY = (el: HTMLElement, type: string, x: number, y: number) =>
+  el.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0, bubbles: true }))
+
 test('un trascinamento oltre la soglia gira pagina', () => {
   const { el, onTurn } = mountTurn()
   fire(el, 'pointerdown', 300)
@@ -51,10 +55,45 @@ test("un trascinamento che finisce fuori dall'elemento cambia pagina lo stesso",
   expect(onTurn).toHaveBeenCalledWith(5)
 })
 
-test('cattura il puntatore appena comincia il trascinamento', () => {
+test('cattura il puntatore appena si capisce che il gesto è di lato', () => {
+  // non al primo tocco: finché non si sa che gesto è, il dito deve poter scorrere la pagina in verticale
   const { el } = mountTurn()
   fire(el, 'pointerdown', 300)
+  expect(el.setPointerCapture).not.toHaveBeenCalled()
+  fire(el, 'pointermove', 280)
   expect(el.setPointerCapture).toHaveBeenCalledWith(1)
+})
+
+test('un gesto in su e in giù non gira pagina: scorre dentro la pagina', () => {
+  // a tutta larghezza una pagina alta esce dallo schermo, e lo stesso dito deve poterla scorrere
+  const { el, onTurn, api } = mountTurn()
+  fireXY(el, 'pointerdown', 300, 300)
+  fireXY(el, 'pointermove', 292, 240)
+  fireXY(el, 'pointermove', 288, 100)
+  fireXY(el, 'pointerup', 100, 100)
+  expect(onTurn).not.toHaveBeenCalled()
+  expect(api.dx.value).toBe(0)
+  // non cattura il puntatore: lo scorrimento resta al browser
+  expect(el.setPointerCapture).not.toHaveBeenCalled()
+})
+
+test('un gesto in diagonale ma più di lato che in verticale gira pagina', () => {
+  const { el, onTurn } = mountTurn()
+  fireXY(el, 'pointerdown', 300, 300)
+  fireXY(el, 'pointermove', 260, 320)
+  fireXY(el, 'pointermove', 100, 360)
+  fireXY(el, 'pointerup', 100, 360)
+  expect(onTurn).toHaveBeenCalledWith(5)
+})
+
+test('deciso che il gesto scorre, non diventa più un giro di pagina', () => {
+  // il dito parte in verticale e poi piega di lato: resta uno scorrimento, o la pagina salterebbe sotto le dita
+  const { el, onTurn } = mountTurn()
+  fireXY(el, 'pointerdown', 300, 300)
+  fireXY(el, 'pointermove', 300, 200)
+  fireXY(el, 'pointermove', 50, 200)
+  fireXY(el, 'pointerup', 50, 200)
+  expect(onTurn).not.toHaveBeenCalled()
 })
 
 test('un gesto che parte nella fascia del bordo viene ignorato', () => {

@@ -2,7 +2,7 @@
   Il lettore di un PDF, nelle sue due modalità (spec §7.4 e §7.5).
   Fuori dallo schermo intero: le pagine una sotto l'altra, che si scorrono; in alto Indietro, il nome del PDF
   e il pulsante dello schermo intero (l'icona a quattro angoli, non le frecce oblique).
-  A schermo intero: le barre di sistema spariscono, si vede una pagina sola intera, e si gira con il dito
+  A schermo intero: le barre di sistema spariscono, la pagina riempie la larghezza dello schermo e si gira con il dito
   partendo DENTRO la pagina (mai dal bordo, che è di Android: misurato, spec §6). In basso a destra il numero
   di pagina e il pulsantino per uscire, che spariscono da soli e, spariti, non ricevono tocchi; ingrandendo
   con due dita o con un doppio tocco compare «Riduci», che non sparisce mai.
@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, shallowRef, triggerRef, useTemplateRef, watch } from 'vue'
 import type { Document } from '../../core/model'
-import { fitPage, pinchZoom, renderScale } from '../../core/pdfRender'
+import { pageBox, pinchZoom, renderScale } from '../../core/pdfRender'
 import { serialQueue } from '../../core/serial'
 import { documentSource } from '../../platform/documentFiles'
 import { enterFullscreen, exitFullscreen } from '../../platform/fullscreen'
@@ -38,8 +38,6 @@ const FULL_ZOOM = 1.9
 const IDLE_MS = 2500
 /** Due tocchi entro questo tempo sono un doppio tocco. */
 const DOUBLE_TAP_MS = 350
-/** Il bordo nero attorno alla pagina a schermo intero. */
-const FULL_PAD = 8
 /** La forma di una pagina A4, usata come segnaposto finché PDF.js non dice la misura vera. */
 const A4_RATIO = 1.414
 
@@ -69,11 +67,13 @@ const idle = shallowRef(false)
 const fullZoom = shallowRef(1)
 /** Vero con la pagina ingrandita: allora un dito la sposta invece di girarla, e compare «Riduci». */
 const zoomed = computed(() => fullZoom.value > 1.01)
-/** Di quanto la pagina ingrandita è stata spostata con il dito. */
-const panX = shallowRef(0)
-/** La misura della pagina a schermo intero, calcolata per farla stare intera. */
-const fullSize = shallowRef({ width: 0, height: 0 })
-/** La misura dello schermo intero, per tenerci dentro i comandi quando la pagina è ingrandita. */
+/**
+ * La misura della pagina a schermo intero: riempie la larghezza, l'altezza viene dalla forma della pagina,
+ * e l'ingrandimento la moltiplica. È un calcolo, non un valore salvato, così cambia subito quando si pizzica:
+ * il ridisegno del canvas, più nitido, arriva dopo con calma.
+ */
+const fullSize = computed(() => pageBox(boxSize.value.width, 1, ratioOf(page.value), fullZoom.value))
+/** La misura dello schermo intero: da lì nasce quella della pagina, e ci si tengono dentro i comandi. */
 const boxSize = shallowRef({ width: 0, height: 0 })
 
 const box = useTemplateRef<HTMLElement>('box')
@@ -104,19 +104,20 @@ const fullPageStyle = computed(() => ({ width: `${fullSize.value.width}px`, heig
  */
 const frameStyle = computed(() => {
   if (fullSize.value.width <= 0) return { width: '100%', height: '100%' }
-  const scala = fullZoom.value
-  const limite = (misura: number, schermo: number) => (schermo > 0 ? Math.min(misura * scala, schermo) : misura * scala)
+  const limite = (pagina: number, schermo: number) => (schermo > 0 ? Math.min(pagina, schermo) : pagina)
   return {
     width: `${limite(fullSize.value.width, boxSize.value.width)}px`,
     height: `${limite(fullSize.value.height, boxSize.value.height)}px`,
   }
 })
 /** La pagina segue il dito; ingrandita, resta ingrandita e si sposta. */
-const wrapStyle = computed(() =>
-  zoomed.value
-    ? { transform: `scale(${fullZoom.value}) translateX(${(turn.dx.value + panX.value) / fullZoom.value}px)` }
-    : { transform: `translateX(${turn.dx.value}px)` },
-)
+const wrapStyle = computed(() => ({ transform: `translateX(${turn.dx.value}px)` }))
+/**
+ * Cosa lascia fare al dito il contenitore che scorre: in su e in giù sempre (la pagina a tutta larghezza
+ * può essere più alta dello schermo), anche di lato quando è ingrandita. Il giro di pagina resta all'app,
+ * che decide dalla direzione del dito (ui/usePageTurn.ts).
+ */
+const scrollStyle = computed(() => ({ touchAction: zoomed.value ? 'pan-x pan-y' : 'pan-y' }))
 /** La freccia esce dal bordo da cui è partito il dito; il verso lo decide la direzione del dito. */
 const arrowGlyph = computed(() => (turn.dx.value < 0 ? 'chevron_left' : 'chevron_right'))
 const arrowShown = computed(() => (Math.abs(turn.dx.value) > 8 ? turn.side.value : null))
@@ -219,13 +220,12 @@ function scrollToPage(n: number): void {
  */
 async function fitFullPage(): Promise<void> {
   if (!pdf) return
-  // La misura è quella della pagina mostrata, non della prima: un PDF con una tavola orizzontale in mezzo
-  // deve farla vedere intera, non schiacciata nella forma della pagina 1.
-  const size = await sizeOf(page.value)
+  // La forma è quella della pagina mostrata, non della prima: un PDF con una tavola orizzontale in mezzo
+  // deve avere la sua, non quella della pagina 1. sizeOf la impara e la ricorda.
+  await sizeOf(page.value)
   const rect = fullBox.value?.getBoundingClientRect()
   if (!rect) return
   boxSize.value = { width: rect.width, height: rect.height }
-  fullSize.value = fitPage(rect.width, rect.height, size.width, size.height, FULL_PAD)
 }
 
 /** Disegna la pagina a schermo intero alla grandezza che ci sta. */
@@ -251,7 +251,6 @@ function wake(): void {
 /** Rimette l'ingrandimento a posto. */
 function unzoom(): void {
   fullZoom.value = 1
-  panX.value = 0
   wake()
 }
 
@@ -298,30 +297,18 @@ const turn = usePageTurn(wrap, {
   onTurn: turnTo,
 })
 
-/* Lo spostamento della pagina ingrandita, con un dito: il gesto che gira pagina è spento, questo prende il suo posto. */
-let pan: { id: number; x: number; from: number } | null = null
 /** Dove il dito ha appoggiato, per sapere se quello che segue è un tocco o la coda di un trascinamento. */
 let downAt: number | null = null
 function onFullPointerdown(e: PointerEvent): void {
   wake()
   onPointerdown(e)
   downAt = e.clientX
-  // Con due dita comanda il pizzicare: lo spostamento con un dito si ferma.
-  if (pointers.size > 1) {
-    pan = null
-    return
-  }
-  if (!zoomed.value) return
-  pan = { id: e.pointerId, x: e.clientX, from: panX.value }
 }
 function onFullPointermove(e: PointerEvent): void {
   onPointermove(e)
-  if (!pan || pointers.size > 1 || e.pointerId !== pan.id) return
-  panX.value = pan.from + (e.clientX - pan.x)
 }
 function onFullPointerup(e: PointerEvent): void {
   onPointerup(e)
-  pan = null
   // Un trascinamento si porta dietro un clic: non deve valere come tocco, o due pagine girate
   // in fretta farebbero scattare il doppio tocco e ingrandirebbero la pagina (come nel mockup).
   if (downAt !== null && Math.abs(e.clientX - downAt) > TAP_TOLERANCE) lastTap = 0
@@ -337,7 +324,6 @@ function onFullClick(): void {
     if (zoomed.value) unzoom()
     else {
       fullZoom.value = FULL_ZOOM
-      panX.value = 0
     }
     return
   }
@@ -476,17 +462,20 @@ function onPointerup(e: PointerEvent): void {
 
     <!-- Schermo intero: una pagina alla volta, sopra tutto il resto -->
     <div v-if="full" ref="fullBox" class="full" :class="{ zoomed }">
-      <div
-        ref="wrap"
-        class="sheetWrap"
-        :style="wrapStyle"
-        @pointerdown="onFullPointerdown"
-        @pointermove="onFullPointermove"
-        @pointerup="onFullPointerup"
-        @pointercancel="onFullPointerup"
-        @click="onFullClick"
-      >
-        <div class="page full-page" :style="fullPageStyle"><canvas ref="fullCanvas"></canvas></div>
+      <!-- La pagina riempie la larghezza: se viene più alta dello schermo, qui dentro si scorre. -->
+      <div class="fullScroll" :style="scrollStyle">
+        <div
+          ref="wrap"
+          class="sheetWrap"
+          :style="wrapStyle"
+          @pointerdown="onFullPointerdown"
+          @pointermove="onFullPointermove"
+          @pointerup="onFullPointerup"
+          @pointercancel="onFullPointerup"
+          @click="onFullClick"
+        >
+          <div class="page full-page" :style="fullPageStyle"><canvas ref="fullCanvas"></canvas></div>
+        </div>
       </div>
       <div class="arrow l" :class="{ show: arrowShown === 'l' }" aria-hidden="true"><span class="ms">{{ arrowGlyph }}</span></div>
       <div class="arrow r" :class="{ show: arrowShown === 'r' }" aria-hidden="true"><span class="ms">{{ arrowGlyph }}</span></div>
@@ -512,10 +501,11 @@ function onPointerup(e: PointerEvent): void {
 .page{position:relative;margin:0 auto 12px;width:94%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);overflow:hidden}
 .page canvas{display:block;width:100%;height:100%}
 
-/* Schermo intero: la pagina sta tutta dentro, su fondo nero */
-.full{position:absolute;inset:0;z-index:40;background:#000;overflow:hidden;touch-action:none}
-.full .page{margin:0;width:auto}
-.sheetWrap{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+/* Schermo intero: la pagina riempie la larghezza, su fondo nero; se è più alta dello schermo, si scorre */
+.full{position:absolute;inset:0;z-index:40;background:#000;overflow:hidden}
+.full .page{margin:0;width:auto;box-shadow:none}
+.fullScroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
+.sheetWrap{min-width:100%;min-height:100%;display:grid;place-items:center;will-change:transform}
 /* La freccia che segue il dito, come nel gesto Indietro del Pixel */
 .arrow{position:absolute;top:50%;z-index:3;width:44px;height:60px;margin-top:-30px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#1b1b1b;opacity:0;pointer-events:none;transition:opacity .12s}
 .arrow.l{left:0;border-radius:0 30px 30px 0}

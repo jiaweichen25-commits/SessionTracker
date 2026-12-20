@@ -173,7 +173,13 @@ I venti gesti sono stati contati con scorrimenti iniettati da `adb`, che arrivan
 2. **Il pizzicare era troppo sensibile.** Era un rapporto diretto tra le distanze: con le dita vicine un piccolo movimento saltava da 1 a 3. Ora il conto sta in `pinchZoom` (`src/core/pdfRender.ts`), con una **distanza minima di partenza** di 80 px (sotto, il rapporto esplode) e uno **smorzamento** di 0,6 (raddoppiando la distanza tra le dita l'ingrandimento cresce di circa una volta e mezza). Sono due numeri soli, facili da ritoccare: è una questione di sensazione e si giudica con le dita.
 3. **L'ingrandimento a schermo intero è continuo,** non più acceso/spento: il doppio tocco porta a 1,9 e le due dita scelgono quanto, tra la pagina intera e 3×. «Riduci» compare appena si supera la pagina intera.
 
-**In orizzontale la pagina resta piccola, ed è voluto:** la spec §7.5 vuole la pagina sempre intera e scarta espressamente l'adattamento alla larghezza, perché lo scorrimento dentro la pagina litigherebbe con il gesto che gira pagina. Un A4 girato ci sta in altezza e lascia nero ai lati; la via d'uscita prevista dalla spec — «si resta in verticale o si ingrandisce con due dita» — ora esiste davvero, perché prima delle correzioni qui sopra non c'era.
+4. **A schermo intero la pagina riempie la larghezza** e, se viene più alta dello schermo, dentro si scorre. È il contrario di quanto diceva la spec §7.5, dove l'alternativa era stata scartata: l'utente l'ha cambiata dopo averla vista sul telefono, e la spec porta la nota datata. Girando il telefono per leggere meglio, una pagina rimpicciolita per starci tutta, con il nero ai lati, è proprio ciò che non si vuole.
+
+   **Il conflitto fra i due gesti è risolto, non aggirato:** un dito deve girare pagina di lato e scorrere la pagina in su e in giù, e si decide dalla **direzione**, con lo stesso criterio che la Giornata usa già (`|dx| > 1,2·|dy|` in `useDaySwipe.ts`). Dopo 8 px il gesto è deciso una volta per tutte; finché non lo è, il puntatore non si cattura, così lo scorrimento resta al browser. Soglia di un terzo e partenza dentro la pagina non cambiano.
+
+   **Da sapere:** in orizzontale, a tutta larghezza, **anche una slide 16:9 esce dallo schermo in altezza** (514 punti contro 411 su un Pixel 8a), non solo un A4 (1293). In verticale non cambia niente: un'A4 viene alta 582 su 914 e ci sta. Se la slide che scorre dà fastidio, la regola si può restringere alle sole pagine più alte che larghe: è una riga in `pageBox`.
+
+   Lo spostamento della pagina ingrandita non è più fatto a mano: lo fa il contenitore che scorre, con `touch-action` che passa a `pan-x pan-y` quando è ingrandita.
 
 ## Limiti noti
 

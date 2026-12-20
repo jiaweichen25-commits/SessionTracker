@@ -2,7 +2,7 @@
  * I conti del disegno di una pagina PDF (src/core/pdfRender.ts): la scala a cui disegnarla senza
  * finire la memoria, e la misura che le fa stare tutta dentro lo schermo intero.
  */
-import { fitPage, MAX_CANVAS_PX, MAX_ZOOM, MIN_PINCH_PX, pinchZoom, renderScale } from '../../src/core/pdfRender'
+import { MAX_CANVAS_PX, MAX_ZOOM, MIN_PINCH_PX, pageBox, pinchZoom, renderScale } from '../../src/core/pdfRender'
 
 // una pagina A4 a grandezza naturale, in punti
 const A4 = { width: 595, height: 842 }
@@ -28,35 +28,6 @@ test('la scala non è mai zero o negativa, nemmeno con misure assurde', () => {
   expect(renderScale(300, 0, 0, 2)).toBe(0)
 })
 
-test('comanda il lato che tocca per primo', () => {
-  // schermo quasi quadrato, pagina A4 (più alta che larga): tocca prima in altezza
-  const alta = fitPage(400, 400, A4.width, A4.height, 8)
-  expect(alta.height).toBe(384)
-  expect(alta.width).toBeCloseTo(384 * (595 / 842), 5)
-  // schermo alto, la stessa A4: ora tocca prima in larghezza
-  const stretta = fitPage(400, 800, A4.width, A4.height, 8)
-  expect(stretta.width).toBe(384)
-  expect(stretta.height).toBeCloseTo(384 * (842 / 595), 5)
-  // una slide 16:9 su uno schermo alto: comanda la larghezza
-  const larga = fitPage(400, 800, 16, 9, 8)
-  expect(larga.width).toBe(384)
-  expect(larga.height).toBeCloseTo(384 * (9 / 16), 5)
-})
-
-test('la pagina ci sta sempre tutta, in verticale come in orizzontale', () => {
-  for (const [w, h] of [[400, 800], [800, 400], [1080, 1080]]) {
-    for (const page of [A4, { width: 842, height: 595 }, { width: 16, height: 9 }]) {
-      const fit = fitPage(w, h, page.width, page.height, 8)
-      expect(fit.width).toBeLessThanOrEqual(w - 16 + 0.001)
-      expect(fit.height).toBeLessThanOrEqual(h - 16 + 0.001)
-    }
-  }
-})
-
-test('con uno schermo non ancora misurato non si inventa niente', () => {
-  expect(fitPage(0, 0, A4.width, A4.height, 8)).toEqual({ width: 0, height: 0 })
-  expect(fitPage(400, 800, 0, 0, 8)).toEqual({ width: 0, height: 0 })
-})
 
 test('il pizzicare fermo non cambia l\'ingrandimento', () => {
   expect(pinchZoom(1, 200, 200)).toBeCloseTo(1, 5)
@@ -89,4 +60,33 @@ test('non si ingrandisce oltre il massimo', () => {
 test('una distanza assurda non rompe il conto', () => {
   expect(pinchZoom(1, 0, 200)).toBeGreaterThanOrEqual(1)
   expect(Number.isFinite(pinchZoom(1, 200, 0))).toBe(true)
+})
+
+test('la pagina riempie la larghezza dello schermo, senza bande vuote ai lati', () => {
+  const box = pageBox(411, A4.width, A4.height)
+  expect(box.width).toBe(411)
+  expect(box.height).toBeCloseTo(411 * (842 / 595), 3)
+})
+
+test('in verticale una A4 a tutta larghezza ci sta ancora tutta', () => {
+  // 411x914: l'A4 viene alta 582, quindi niente scorrimento dentro la pagina
+  expect(pageBox(411, A4.width, A4.height).height).toBeLessThan(914)
+})
+
+test('in orizzontale la pagina diventa più alta dello schermo, e dentro si scorre', () => {
+  // 914x411: sia una A4 sia una slide 16:9 superano l'altezza, ed è la scelta dell'utente
+  expect(pageBox(914, A4.width, A4.height).height).toBeGreaterThan(411)
+  expect(pageBox(914, 16, 9).height).toBeGreaterThan(411)
+})
+
+test('ingrandendo, la pagina cresce in proporzione', () => {
+  const uno = pageBox(411, A4.width, A4.height)
+  const due = pageBox(411, A4.width, A4.height, 2)
+  expect(due.width).toBeCloseTo(uno.width * 2, 3)
+  expect(due.height).toBeCloseTo(uno.height * 2, 3)
+})
+
+test('con uno schermo non ancora misurato non si inventa niente', () => {
+  expect(pageBox(0, A4.width, A4.height)).toEqual({ width: 0, height: 0 })
+  expect(pageBox(411, 0, 0)).toEqual({ width: 0, height: 0 })
 })

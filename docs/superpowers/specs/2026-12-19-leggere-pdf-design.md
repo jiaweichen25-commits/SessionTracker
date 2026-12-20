@@ -170,6 +170,12 @@ Una volta su cinque la pagina si girerebbe a metà e tornerebbe indietro, o si u
 - **Girando il telefono, si vede sempre la pagina intera.** Il lettore non blocca l'orientamento: segue l'impostazione del telefono, come l'utente si aspetta. In orizzontale una slide (che è larga) diventa grande, ed è il motivo per cui si gira il telefono; una pagina A4 diventa piccola, e allora si resta in verticale o si ingrandisce con due dita. [utente]
 
   Scartata l'alternativa «in orizzontale si adatta alla larghezza e dentro la pagina si scorre»: leggerebbe meglio un A4 girato, ma lo scorrimento verticale con un dito finirebbe a litigare con il trascinamento che gira pagina (§7.6), cioè con la parte più delicata di tutta la funzione.
+
+  **Cambiato il 2026-12-20, su richiesta dell'utente dopo averlo visto sul telefono: vale l'alternativa che era stata scartata.** [utente] La pagina **riempie la larghezza** dello schermo, senza bande nere ai lati; se così viene più alta dello schermo, **dentro si scorre**. Girando il telefono per leggere meglio, una pagina rimpicciolita per starci tutta è proprio ciò che non si vuole.
+
+  Conseguenza da sapere: in orizzontale, su un Pixel 8a (914×411 punti), a tutta larghezza **anche una slide 16:9 esce dallo schermo in altezza** (514 punti contro 411), non solo un A4 (1293). In verticale invece non cambia niente: un'A4 a tutta larghezza viene alta 582 su 914 e ci sta.
+
+  **Il conflitto tra i due gesti è risolto, non aggirato:** si decide dalla **direzione del dito**, con lo stesso criterio che la Giornata usa già per cambiare giorno (`ui/useDaySwipe.ts`, `|dx| > 1,2·|dy|`). Dopo 8 px di movimento il gesto è deciso una volta per tutte: prevalentemente di lato gira pagina, prevalentemente in su e in giù scorre dentro la pagina. Finché non è deciso il puntatore non si cattura, così lo scorrimento resta al browser. Non cambiano né la soglia di un terzo né la partenza dentro la pagina. [proposta del progettista]
 - **Lo zoom con due dita c'è anche a schermo intero.** [proposta]
   - **A pagina non ingrandita** un dito gira pagina (§7.6).
   - **A pagina ingrandita** un dito sposta la pagina, e non la gira.

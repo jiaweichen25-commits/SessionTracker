@@ -1,6 +1,6 @@
 /**
  * I conti del disegno di una pagina PDF: a quale scala disegnarla senza finire la memoria,
- * che misura darle perché stia tutta dentro lo schermo intero, e quanto ingrandirla pizzicando.
+ * che misura darle a schermo intero (riempie la larghezza), e quanto ingrandirla pizzicando.
  * Funzioni pure, senza DOM: le usa ui/screens/PdfReaderScreen.vue.
  */
 
@@ -30,16 +30,15 @@ export function renderScale(cssWidth: number, pageWidth: number, pageHeight: num
 }
 
 /**
- * La misura che fa stare la pagina **intera** dentro uno schermo `boxWidth`×`boxHeight`, con un bordo di `pad`
- * per lato: si lega al lato che tocca per primo e l'altro viene di conseguenza (spec §7.5), così la pagina
- * si vede tutta sia col telefono in piedi sia girato, che sia un A4 o una slide.
+ * La misura della pagina a schermo intero: **riempie la larghezza** dello schermo, e l'altezza viene di conseguenza
+ * dalla forma della pagina; `zoom` la ingrandisce ancora. Se così la pagina esce dallo schermo in altezza, dentro si
+ * scorre (spec §7.5, cambiata il 2026-12-20): una pagina rimpicciolita per starci tutta, con il nero ai lati, è
+ * illeggibile proprio quando si gira il telefono per leggerla meglio.
  */
-export function fitPage(boxWidth: number, boxHeight: number, pageWidth: number, pageHeight: number, pad: number): { width: number; height: number } {
-  const w = boxWidth - pad * 2
-  const h = boxHeight - pad * 2
-  if (w <= 0 || h <= 0 || pageWidth <= 0 || pageHeight <= 0) return { width: 0, height: 0 }
-  const ratio = pageHeight / pageWidth
-  return ratio > h / w ? { width: h / ratio, height: h } : { width: w, height: w * ratio }
+export function pageBox(boxWidth: number, pageWidth: number, pageHeight: number, zoom = 1): { width: number; height: number } {
+  if (boxWidth <= 0 || pageWidth <= 0 || pageHeight <= 0) return { width: 0, height: 0 }
+  const width = boxWidth * zoom
+  return { width, height: width * (pageHeight / pageWidth) }
 }
 
 /** Fin dove si può ingrandire una pagina con due dita. */

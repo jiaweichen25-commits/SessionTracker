@@ -234,23 +234,40 @@ async function misura(wrapper: VueWrapper, w = 400, h = 800) {
   window.dispatchEvent(new Event('resize'))
 }
 
-test('i comandi stanno sopra la pagina, non sul nero attorno', async () => {
-  // il nero attorno alla pagina è spazio sprecato: il numero di pagina e il pulsantino vanno sul bianco
+test('la pagina riempie la larghezza, e i comandi stanno sopra di lei', async () => {
+  // il nero attorno alla pagina è spazio sprecato: la pagina prende tutta la larghezza
+  // e il numero di pagina e il pulsantino vanno sul bianco
   const { wrapper } = await enterFullscreen()
   await misura(wrapper)
-  // una A4 dentro 400×800 con 8px di bordo: larga 384, alta 384 × 842/595
-  await vi.waitFor(() => expect(reader(wrapper).get('.pageFrame').attributes('style')).toContain('384px'))
+  // una A4 larga 400: alta 400 × 842/595 = 566, che dentro 800 ci sta ancora
+  await vi.waitFor(() => expect(reader(wrapper).get('.full .page').attributes('style')).toContain('400px'))
+  const cornice = reader(wrapper).get('.pageFrame').attributes('style') ?? ''
+  expect(cornice).toContain('400px')
+  expect(cornice).toMatch(/height: 56[0-9]/)
   expect(reader(wrapper).find('.pageFrame .pgCount').exists()).toBe(true)
   expect(reader(wrapper).find('.pageFrame [aria-label="Torna allo schermo normale"]').exists()).toBe(true)
+})
+
+test('girando il telefono la pagina esce dallo schermo in altezza, e dentro si scorre', async () => {
+  const { wrapper } = await enterFullscreen()
+  // schermo orizzontale: 800×400
+  await misura(wrapper, 800, 400)
+  await vi.waitFor(() => expect(reader(wrapper).get('.full .page').attributes('style')).toContain('800px'))
+  const pagina = reader(wrapper).get('.full .page').attributes('style') ?? ''
+  const alta = Number(/height: ([0-9.]+)px/.exec(pagina)?.[1])
+  expect(alta).toBeGreaterThan(400)
+  // il contenitore che scorre c'è, e lascia al dito lo scorrimento in su e in giù
+  expect(reader(wrapper).get('.fullScroll').attributes('style')).toContain('pan-y')
 })
 
 test('con la pagina ingrandita i comandi restano dentro lo schermo', async () => {
   const { wrapper, el } = await enterFullscreen()
   await misura(wrapper)
-  await vi.waitFor(() => expect(reader(wrapper).get('.pageFrame').attributes('style')).toContain('384px'))
+  await vi.waitFor(() => expect(reader(wrapper).get('.pageFrame').attributes('style')).toContain('400px'))
   el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   await wrapper.vm.$nextTick()
+  await vi.waitFor(() => expect(reader(wrapper).get('.full').classes()).toContain('zoomed'))
   // ingrandita la pagina è più grande dello schermo: la cornice dei comandi si ferma allo schermo
   const stile = reader(wrapper).get('.pageFrame').attributes('style') ?? ''
   expect(stile).toContain('400px')
