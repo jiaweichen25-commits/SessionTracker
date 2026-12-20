@@ -134,6 +134,16 @@ Un revisore con il contesto pulito (un subagent che non aveva visto il lavoro) h
 - **Caratteri di scorta, `cmaps` e numero di pagine tenute disegnate:** scelte che la spec §11 lascia al builder, decise sopra.
 - **Accessibilità dello strato a schermo intero** (niente trappola del fuoco, canvas senza descrizione): fuori da spec e piano. Resta un'idea per dopo.
 
+## Modifiche all'aspetto chieste dall'utente (2026-12-20)
+
+Decise guardando l'app vera nel browser, prima delle prove sul telefono. Riguardano anche parti già fatte della v1 e della 1.1 prima parte.
+
+1. **I comandi dello schermo intero stanno sopra la pagina,** non sul nero attorno: una cornice invisibile grande quanto il foglio che si vede li porta con sé, e con la pagina ingrandita si ferma ai bordi dello schermo. Il motivo dell'utente: tenere una fascia nera solo per loro è spazio sprecato. Poggiando sul bianco, numero di pagina, pulsantino e «Riduci» hanno sfondo nero al 70% e contenuto bianco (al 55% il bianco sotto li schiariva e il numero si leggeva male).
+2. **L'icona di «Più avanti» è un cerchio vuoto** (`radio_button_unchecked`) con la freccia che esce a destra, a metà altezza; non è più la spunta della Giornata con la freccia in basso. Così le due voci del menù non si somigliano.
+3. **«Riservata» sta nella riga delle categorie,** prima di quella normale: `[scudo] Riservata · ■ Password · dom 20 dic`. Il testo di una nota riservata non compare affatto. Il motivo dell'utente: Riservata *è* una categoria, quindi va dove stanno le categorie.
+
+Aggiornati di conseguenza `DESIGN.md`, `.impeccable/design.json`, i due mockup (`mockup/index.html` e `mockup/leggere.html`) e, con una nota datata, la spec della 1.1 prima parte.
+
 ## Limiti noti
 
 - **Il backup non porta i file dei PDF:** su un altro telefono le righe compaiono con «File mancante» e vanno reimportate. Il trasporto dei file è la parte successiva della 1.1.

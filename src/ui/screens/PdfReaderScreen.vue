@@ -508,11 +508,11 @@ function onPointerup(e: PointerEvent): void {
 /* I comandi: spariscono da soli, tornano a un tocco; spariti non ricevono tocchi */
 .fullBar{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:10px;transition:opacity .3s}
 .fullBar.idle{opacity:0;pointer-events:none}
-/* Sopra il foglio bianco servono sfondi scuri: un pulsante chiaro su carta bianca sparirebbe. */
-.pgCount{padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
-.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff}
-.fullBtn:active{background:rgba(0,0,0,.72)}
-.zoomTag{position:absolute;left:14px;bottom:14px;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
+/* Sopra il foglio bianco servono sfondi scuri e densi: al 55% il bianco sotto li schiariva troppo e il testo si leggeva male. */
+.pgCount{padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.7);color:#fff;font:500 13px/18px Roboto}
+.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.7);color:#fff}
+.fullBtn:active{background:rgba(0,0,0,.86)}
+.zoomTag{position:absolute;left:14px;bottom:14px;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(0,0,0,.7);color:#fff;font:500 13px/18px Roboto}
 .zoomTag .ms{font-size:18px}
-.zoomTag:active{background:rgba(0,0,0,.72)}
+.zoomTag:active{background:rgba(0,0,0,.86)}
 </style>

@@ -165,15 +165,15 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .fullBar{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:10px;transition:opacity .3s}
 /* Spariti, i comandi non ricevono tocchi: il primo tocco li riaccende e basta, non fa uscire per sbaglio */
 .fullBar.idle{opacity:0;pointer-events:none}
-.pgCount{padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
+.pgCount{padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.7);color:#fff;font:500 13px/18px Roboto}
 /* Sopra il foglio bianco servono sfondi scuri: un pulsante chiaro su carta bianca sparirebbe. */
-.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(8px)}
-.fullBtn:active{background:rgba(0,0,0,.72)}
+.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.7);color:#fff;backdrop-filter:blur(8px)}
+.fullBtn:active{background:rgba(0,0,0,.86)}
 /* Mentre la pagina è ingrandita questo pulsante resta sempre visibile: è l'unico modo sicuro di tornare indietro,
    e un doppio tocco da solo non si vede (il difetto trovato provando il mockup). */
-.zoomTag{position:absolute;left:14px;bottom:14px;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px Roboto}
+.zoomTag{position:absolute;left:14px;bottom:14px;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(0,0,0,.7);color:#fff;font:500 13px/18px Roboto}
 .zoomTag .ms{font-size:18px}
-.zoomTag:active{background:rgba(0,0,0,.72)}
+.zoomTag:active{background:rgba(0,0,0,.86)}
 .full.zoomed .sheetWrap{transform:scale(1.9)}
 .full.zoomed .sheetWrap.snap{transition:transform .25s var(--ease-emph)}
 
