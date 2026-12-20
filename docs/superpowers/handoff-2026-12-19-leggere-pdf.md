@@ -64,8 +64,8 @@ Compilando anche `main` a `2cbff29` in una copia di lavoro usa e getta, con lo s
 | | Byte | Circa |
 |---|---|---|
 | prima di Leggere | 10.978.168 | 10,5 MiB |
-| con Leggere | 11.934.707 | 11,4 MiB |
-| **differenza** | **+956.539** | **+0,91 MiB** |
+| con Leggere | 12.092.083 | 11,5 MiB |
+| **differenza** | **+1.113.915** | **+1,06 MiB** |
 
 La spec prevedeva +1,7 MB, che è la misura **da scompattati**: dentro l'APK il worker di PDF.js (1,27 MB) scende a 446 KB, la libreria (430 KB) a 157 KB e i decodificatori WebAssembly delle scansioni (892 KB) a 283 KB. Verificato con un elenco dello zip che il worker e la cartella `assets/public/pdfjs/` sono dentro l'APK: **nessun download dalla rete**.
 
