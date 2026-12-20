@@ -1,0 +1,172 @@
+<!doctype html>
+<!--
+  Banco di prova per l'icona di «Più avanti»: i cursori cambiano asta, punta e apertura del cerchio,
+  e il disegno si aggiorna subito, accanto all'icona di Giornata per confronto e alle grandezze vere (24 e 40 px).
+  In fondo compaiono i numeri e l'SVG già pronto da mettere in src/ui/components/LaterIcon.vue.
+  Serve a scegliere la forma senza fare giri di prove; non fa parte dell'app.
+  Si apre con un server statico sulla cartella (configurazione "mockup" in .claude/launch.json, porta 8765).
+-->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icona di Più avanti · banco di prova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..700,0..1,0&display=block">
+<style>
+:root{color-scheme:dark;--surface:#141218;--on-surface:#E6E0E9;--on-surface-variant:#CAC4D0;--outline-variant:#49454F;--primary:#D0BCFF;--surface-c:#211F26;--surface-c-high:#2B2930}
+[data-tema=chiaro]{color-scheme:light;--surface:#FEF7FF;--on-surface:#1D1B20;--on-surface-variant:#49454F;--outline-variant:#CAC4D0;--primary:#6750A4;--surface-c:#F3EDF7;--surface-c-high:#ECE6F0}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px;background:var(--surface);color:var(--on-surface);font:400 14px/20px Roboto,system-ui,sans-serif}
+h1{margin:0 0 4px;font:400 24px/32px Roboto}
+p.sub{margin:0 0 24px;color:var(--on-surface-variant)}
+.wrap{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.col{flex:1 1 320px;min-width:300px}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;display:inline-block;font-feature-settings:'liga';font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.palco{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;padding:20px;border-radius:16px;background:var(--surface-c)}
+.pezzo{text-align:center}
+.pezzo .nome{margin-top:8px;font:500 13px/18px Roboto;color:var(--on-surface-variant)}
+.riga{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:28px;background:var(--surface-c-high);font:500 14px/20px Roboto}
+.campo{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:0 0 14px}
+.campo label{font:500 13px/18px Roboto}
+.campo output{font:400 13px/18px ui-monospace,monospace;color:var(--on-surface-variant);justify-self:end}
+.campo input{grid-column:1/-1;width:100%;accent-color:var(--primary)}
+fieldset{margin:0 0 20px;padding:16px;border:1px solid var(--outline-variant);border-radius:12px}
+legend{padding:0 6px;font:500 13px/18px Roboto;color:var(--on-surface-variant)}
+textarea{width:100%;height:150px;padding:12px;border-radius:8px;border:1px solid var(--outline-variant);background:var(--surface-c);color:var(--on-surface);font:400 12px/18px ui-monospace,monospace;resize:vertical}
+.bottoni{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{height:40px;padding:0 16px;border:1px solid var(--outline-variant);border-radius:20px;background:none;color:var(--on-surface);font:500 14px Roboto;cursor:pointer}
+button.pieno{border-color:transparent;background:var(--primary);color:var(--surface)}
+.nota{margin:8px 0 0;font:400 12px/16px Roboto;color:var(--on-surface-variant)}
+</style>
+</head>
+<body>
+<h1>Icona di «Più avanti»</h1>
+<p class="sub">Muovi i cursori finché non ti piace, poi dimmi i numeri che compaiono in fondo (o incollami l'SVG).</p>
+
+<div class="wrap">
+  <div class="col">
+    <div class="palco">
+      <div class="pezzo"><span class="ms" style="font-size:160px">task_alt</span><div class="nome">Giornata</div></div>
+      <div class="pezzo"><span id="grande"></span><div class="nome">Più avanti</div></div>
+    </div>
+
+    <div class="palco" style="margin-top:16px">
+      <div class="pezzo"><span class="ms" style="font-size:40px">task_alt</span><div class="nome">40 px</div></div>
+      <div class="pezzo"><span id="medio"></span><div class="nome">40 px</div></div>
+      <div class="pezzo"><span class="ms" style="font-size:24px">task_alt</span><div class="nome">24 px</div></div>
+      <div class="pezzo"><span id="piccolo"></span><div class="nome">24 px</div></div>
+    </div>
+
+    <div class="palco" style="margin-top:16px;flex-direction:column;align-items:stretch">
+      <div class="riga"><span class="ms" style="font-size:24px">task_alt</span>Giornata</div>
+      <div class="riga" style="background:none"><span id="menu"></span>Più avanti</div>
+    </div>
+
+    <div class="bottoni">
+      <button id="tema">Cambia tema</button>
+      <button id="azzera">Rimetti come adesso</button>
+    </div>
+  </div>
+
+  <div class="col">
+    <fieldset>
+      <legend>Cerchio (di base quello di Giornata)</legend>
+      <div class="campo"><label for="r">Raggio</label><output id="rOut"></output><input id="r" type="range" min="6" max="10" step=".25"></div>
+      <div class="campo"><label for="t">Spessore del tratto</label><output id="tOut"></output><input id="t" type="range" min="1" max="3.5" step=".1"></div>
+      <div class="campo"><label for="gap">Apertura a destra (gradi per lato)</label><output id="gapOut"></output><input id="gap" type="range" min="0" max="45" step="1"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Asta</legend>
+      <div class="campo"><label for="x1">Dove comincia</label><output id="x1Out"></output><input id="x1" type="range" min="1" max="14" step=".25"></div>
+      <div class="campo"><label for="x2">Dove finisce</label><output id="x2Out"></output><input id="x2" type="range" min="8" max="22" step=".25"></div>
+      <div class="campo"><label for="w">Spessore</label><output id="wOut"></output><input id="w" type="range" min="1" max="7" step=".2"></div>
+      <div class="campo"><label for="capo">Capo tondo</label><output id="capoOut"></output><input id="capo" type="range" min="0" max="1" step="1"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Punta</legend>
+      <div class="campo"><label for="hx">Dove comincia</label><output id="hxOut"></output><input id="hx" type="range" min="8" max="22" step=".1"></div>
+      <div class="campo"><label for="hh">Mezza altezza</label><output id="hhOut"></output><input id="hh" type="range" min="1.5" max="8" step=".1"></div>
+      <div class="campo"><label for="tip">Fin dove arriva</label><output id="tipOut"></output><input id="tip" type="range" min="14" max="24" step=".2"></div>
+    </fieldset>
+
+    <label for="codice" style="display:block;margin-bottom:6px;font:500 13px Roboto">SVG pronto da incollare</label>
+    <textarea id="codice" readonly spellcheck="false"></textarea>
+    <div class="bottoni"><button class="pieno" id="copia">Copia</button></div>
+    <p class="nota" id="fuori"></p>
+  </div>
+</div>
+
+<script>
+'use strict'
+// I valori di adesso, quelli che stanno in src/ui/components/LaterIcon.vue.
+const ORA = { r: 9, t: 2, gap: 14, x1: 5.5, x2: 16.5, w: 3.2, capo: 1, hx: 15.8, hh: 3.5, tip: 22.8 }
+const CENTRO = 12
+const $ = id => document.getElementById(id)
+const campi = Object.keys(ORA)
+
+/** I valori scelti adesso dai cursori. */
+function valori() {
+  const v = {}
+  for (const k of campi) v[k] = Number($(k).value)
+  return v
+}
+
+/** Il disegno dell'icona con quei valori, alla grandezza chiesta. */
+function disegno(v, lato) {
+  const rad = (v.gap * Math.PI) / 180
+  const ax = (CENTRO + v.r * Math.cos(rad)).toFixed(2)
+  const giu = (CENTRO + v.r * Math.sin(rad)).toFixed(2)
+  const su = (CENTRO - v.r * Math.sin(rad)).toFixed(2)
+  const capo = v.capo ? 'round' : 'butt'
+  // Con apertura zero il cerchio è intero: un arco solo non lo chiude, quindi se ne disegnano due.
+  const anello = v.gap === 0
+    ? `<circle cx="12" cy="12" r="${v.r}" fill="none" stroke="currentColor" stroke-width="${v.t}"/>`
+    : `<path d="M${ax} ${giu}A${v.r} ${v.r} 0 1 1 ${ax} ${su}" fill="none" stroke="currentColor" stroke-width="${v.t}" stroke-linecap="round"/>`
+  return `<svg width="${lato}" height="${lato}" viewBox="0 0 24 24" fill="none">`
+    + anello
+    + `<line x1="${v.x1}" y1="12" x2="${v.x2}" y2="12" stroke="currentColor" stroke-width="${v.w}" stroke-linecap="${capo}"/>`
+    + `<polygon points="${v.hx},${(12 - v.hh).toFixed(2)} ${v.tip},12 ${v.hx},${(12 + v.hh).toFixed(2)}" fill="currentColor"/>`
+    + `</svg>`
+}
+
+function aggiorna() {
+  const v = valori()
+  for (const k of campi) $(k + 'Out').textContent = v[k]
+  $('capoOut').textContent = v.capo ? 'sì' : 'no'
+  $('gapOut').textContent = v.gap + '°'
+  $('grande').innerHTML = disegno(v, 160)
+  $('medio').innerHTML = disegno(v, 40)
+  $('piccolo').innerHTML = disegno(v, 24)
+  $('menu').innerHTML = disegno(v, 24)
+  $('codice').value = disegno(v, 24)
+  // Quanto sporge la punta oltre il bordo esterno del cerchio.
+  const bordo = CENTRO + v.r + v.t / 2
+  const sporge = (v.tip - bordo).toFixed(2)
+  $('fuori').textContent = `La punta arriva a ${v.tip}; il bordo esterno del cerchio è a ${bordo.toFixed(2)}, quindi sporge di ${sporge}. `
+    + `Numeri da dirmi: raggio ${v.r}, tratto ${v.t}, apertura ${v.gap}°, asta ${v.x1}→${v.x2} spessa ${v.w}, punta da ${v.hx} a ${v.tip} alta ${(v.hh * 2).toFixed(1)}.`
+}
+
+function azzera() {
+  for (const k of campi) $(k).value = ORA[k]
+  aggiorna()
+}
+
+for (const k of campi) $(k).addEventListener('input', aggiorna)
+$('azzera').addEventListener('click', azzera)
+$('tema').addEventListener('click', () => {
+  document.documentElement.dataset.tema = document.documentElement.dataset.tema === 'chiaro' ? '' : 'chiaro'
+})
+$('copia').addEventListener('click', async () => {
+  await navigator.clipboard.writeText($('codice').value)
+  $('copia').textContent = 'Copiato'
+  setTimeout(() => ($('copia').textContent = 'Copia'), 1200)
+})
+azzera()
+</script>
+</body>
+</html>
