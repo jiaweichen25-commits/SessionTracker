@@ -148,12 +148,12 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .mark{font-size:16px;line-height:1;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20}
 .meta .mark{margin-right:2px}
 /* L'icona di Più avanti: il cerchio con la spunta e una piccola freccia in basso a destra */
-.later-icon{position:relative;display:inline-block;width:24px;height:24px;flex:none;line-height:1}
-.later-icon>.ms{display:block}
-.later-icon .arrow{position:absolute;right:-1px;top:50%;margin-top:-7px;font-size:15px;padding:1px;border-radius:50%;background:var(--later-icon-bg,var(--surface));font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
-.drawer,.sheet{--later-icon-bg:var(--surface-c-low)}
-.nav-item.active{--later-icon-bg:var(--secondary-container)}
-.empty .later-icon{width:40px;height:40px}.empty .later-icon>.ms{font-size:40px}.empty .later-icon .arrow{font-size:24px;right:-2px;margin-top:-12px}
+.later-icon{position:relative;display:inline-block;width:24px;height:24px;flex:none;line-height:1;font-size:24px}
+.later-icon>.ms{font-size:1em;display:block}
+/* La freccia parte dal centro del cerchio e ne buca il bordo destro con la punta: in `arrow_forward` la freccia
+   occupa da 4/24 a 20/24 del suo quadrato, quindi con un corpo di .68em la coda cade a metà icona. */
+.later-icon .arrow{position:absolute;left:38.8%;top:50%;transform:translateY(-50%);font-size:.68em;font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
+.empty .later-icon{width:40px;height:40px;font-size:40px}
 /* Chip di categoria: la pressione lunga apre la modifica; sotto, la riga di aiuto */
 .cat-chip{-webkit-touch-callout:none;user-select:none}
 .chips-hint{margin:-12px 12px 16px;font:400 12px/16px Roboto;color:var(--on-surface-variant)}

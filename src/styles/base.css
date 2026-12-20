@@ -82,8 +82,6 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .mark{line-height:1}
 .meta .mark{margin-right:2px}
 /* Lo sfondo del dischetto sotto la freccia di LaterIcon: lo stesso del pannello e del menù in cui sta */
-.drawer,.sheet{--later-icon-bg:var(--surface-c-low)}
-.nav-item.active{--later-icon-bg:var(--secondary-container)}
 .warn{color:var(--warn)}
 .late{color:var(--error)}
 /* L'etichetta del riporto ("Da ieri", "Riportata"): viola, perché portare avanti le task è il lavoro dell'app */

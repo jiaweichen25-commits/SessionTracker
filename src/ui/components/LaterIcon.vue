@@ -1,8 +1,7 @@
 <!--
-  L'icona di Più avanti: un cerchio vuoto con una piccola freccia verso destra che esce dal cerchio,
-  a metà altezza, come una cosa che se ne va più in là. La usano il menù, l'azione "Rimanda a Più avanti"
-  e lo stato vuoto di Più avanti. Il dischetto che stacca la freccia dal cerchio prende il colore
-  dello sfondo da --later-icon-bg (di base --surface).
+  L'icona di Più avanti: un cerchio vuoto attraversato da una freccia che parte dal centro e buca il bordo destro
+  con la punta, come una cosa che se ne va più in là. La usano il menù, l'azione "Rimanda a Più avanti"
+  e lo stato vuoto di Più avanti.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -22,7 +21,10 @@ const style = computed(() => ({ width: `${size}px`, height: `${size}px`, fontSiz
 <style scoped>
 .later-icon{position:relative;display:inline-block;flex:none;line-height:1}
 .later-icon > .ms{font-size:1em;display:block}
-/* La freccia sta a metà altezza, quasi tutta dentro il cerchio, e solo la punta esce dal bordo destro;
-   il dischetto la stacca dal tratto. */
-.later-icon .arrow{position:absolute;right:-.05em;top:50%;margin-top:-.3em;font-size:.6em;padding:.05em .02em;border-radius:50%;background:var(--later-icon-bg,var(--surface));font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
+/*
+  La freccia parte dal centro del cerchio e ne buca il bordo destro con la punta.
+  I numeri vengono dalla geometria del glifo: in `arrow_forward` la freccia occupa da 4/24 a 20/24 del suo quadrato,
+  quindi con un corpo di .68em la coda cade a metà icona (38,8% + .68em/6) e la punta esce di un paio di px.
+*/
+.later-icon .arrow{position:absolute;left:38.8%;top:50%;transform:translateY(-50%);font-size:.68em;font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
 </style>
