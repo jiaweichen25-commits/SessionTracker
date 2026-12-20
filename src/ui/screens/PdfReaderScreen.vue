@@ -10,9 +10,9 @@
   Lo monta App.vue sul livello 'reader'; quale PDF leggere lo dice ui/reader.ts.
 -->
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, shallowRef, triggerRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, shallowRef, triggerRef, useTemplateRef, watch } from 'vue'
 import type { Document } from '../../core/model'
-import { pageBox, pinchZoom, renderScale } from '../../core/pdfRender'
+import { anchorShift, pageBox, pinchZoom, renderScale } from '../../core/pdfRender'
 import { serialQueue } from '../../core/serial'
 import { documentSource } from '../../platform/documentFiles'
 import { enterFullscreen, exitFullscreen } from '../../platform/fullscreen'
@@ -79,6 +79,9 @@ const boxSize = shallowRef({ width: 0, height: 0 })
 const box = useTemplateRef<HTMLElement>('box')
 const pageEls = useTemplateRef<HTMLElement[]>('pageEls')
 const fullBox = useTemplateRef<HTMLElement>('fullBox')
+const fullScroll = useTemplateRef<HTMLElement>('fullScroll')
+const fullPageEl = useTemplateRef<HTMLElement>('fullPageEl')
+const pagesEl = useTemplateRef<HTMLElement>('pagesEl')
 const wrap = useTemplateRef<HTMLElement>('wrap')
 const fullCanvas = useTemplateRef<HTMLCanvasElement>('fullCanvas')
 
@@ -317,14 +320,13 @@ function onFullPointerup(e: PointerEvent): void {
 
 /** Due tocchi vicini ingrandiscono, o rimettono a posto se si era già ingrandito. */
 let lastTap = 0
-function onFullClick(): void {
+function onFullClick(e: MouseEvent): void {
   const now = Date.now()
   if (now - lastTap < DOUBLE_TAP_MS) {
     lastTap = 0
+    // Anche il doppio tocco ingrandisce attorno al punto toccato, non verso un angolo.
     if (zoomed.value) unzoom()
-    else {
-      fullZoom.value = FULL_ZOOM
-    }
+    else void zoomAttorno(e.clientX, e.clientY, () => { fullZoom.value = FULL_ZOOM })
     return
   }
   lastTap = now
@@ -422,6 +424,33 @@ function spread(): number {
 /** L'ingrandimento su cui agisce il pizzicare: quello della pagina sola a schermo intero, altrimenti quello dell'elenco. */
 const zoomRef = () => (full.value ? fullZoom : zoom)
 
+/** Il punto a metà tra le due dita. */
+function midpoint(): { x: number; y: number } {
+  const [a, b] = [...pointers.values()]
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+}
+
+/**
+ * Cambia l'ingrandimento tenendo fermo il punto che le dita stanno toccando.
+ * Senza, la pagina cresce dal suo angolo in alto a sinistra e l'ingrandimento scappa verso quell'angolo
+ * invece di seguire le dita.
+ */
+async function zoomAttorno(cx: number, cy: number, applica: () => void): Promise<void> {
+  const scorre = full.value ? fullScroll.value : box.value
+  const cresce = full.value ? fullPageEl.value : pagesEl.value
+  if (!scorre || !cresce) {
+    applica()
+    return
+  }
+  const prima = cresce.getBoundingClientRect()
+  applica()
+  // Il nuovo ingrandimento è già nel documento al prossimo giro di Vue, prima dell'evento dopo.
+  await nextTick()
+  const dopo = cresce.getBoundingClientRect()
+  scorre.scrollLeft += anchorShift(cx, { start: prima.left, size: prima.width }, { start: dopo.left, size: dopo.width })
+  scorre.scrollTop += anchorShift(cy, { start: prima.top, size: prima.height }, { start: dopo.top, size: dopo.height })
+}
+
 function onPointerdown(e: PointerEvent): void {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   if (pointers.size === 2) pinch = { distance: spread(), zoom: zoomRef().value }
@@ -431,7 +460,11 @@ function onPointermove(e: PointerEvent): void {
   if (!pointers.has(e.pointerId)) return
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   if (pointers.size !== 2 || !pinch) return
-  zoomRef().value = pinchZoom(pinch.zoom, pinch.distance, spread())
+  const z = pinchZoom(pinch.zoom, pinch.distance, spread())
+  const centro = midpoint()
+  void zoomAttorno(centro.x, centro.y, () => {
+    zoomRef().value = z
+  })
 }
 
 function onPointerup(e: PointerEvent): void {
@@ -455,7 +488,7 @@ function onPointerup(e: PointerEvent): void {
       @pointerup="onPointerup"
       @pointercancel="onPointerup"
     >
-      <div class="pages" :style="{ width: `${zoom * 100}%` }">
+      <div ref="pagesEl" class="pages" :style="{ width: `${zoom * 100}%` }">
         <div v-for="n in pageCount" :key="n" ref="pageEls" class="page" :style="pageStyle(n)"><canvas></canvas></div>
       </div>
     </div>
@@ -463,7 +496,7 @@ function onPointerup(e: PointerEvent): void {
     <!-- Schermo intero: una pagina alla volta, sopra tutto il resto -->
     <div v-if="full" ref="fullBox" class="full" :class="{ zoomed }">
       <!-- La pagina riempie la larghezza: se viene più alta dello schermo, qui dentro si scorre. -->
-      <div class="fullScroll" :style="scrollStyle">
+      <div ref="fullScroll" class="fullScroll" :style="scrollStyle">
         <div
           ref="wrap"
           class="sheetWrap"
@@ -474,7 +507,7 @@ function onPointerup(e: PointerEvent): void {
           @pointercancel="onFullPointerup"
           @click="onFullClick"
         >
-          <div class="page full-page" :style="fullPageStyle"><canvas ref="fullCanvas"></canvas></div>
+          <div ref="fullPageEl" class="page full-page" :style="fullPageStyle"><canvas ref="fullCanvas"></canvas></div>
         </div>
       </div>
       <div class="arrow l" :class="{ show: arrowShown === 'l' }" aria-hidden="true"><span class="ms">{{ arrowGlyph }}</span></div>

@@ -49,13 +49,14 @@ export const MAX_ZOOM = 3
  * Partendo con le dita vicine, il rapporto tra le distanze esplode — da 20 a 200 px sono dieci volte —
  * e l'ingrandimento saltava di colpo al massimo. Sotto questa distanza si conta come se fossero qui.
  */
-export const MIN_PINCH_PX = 80
+export const MIN_PINCH_PX = 120
 
 /**
  * Quanto si smorza la pizzicata: 1 seguirebbe le dita esattamente, e il gesto risulta nervoso.
- * A 0,6 raddoppiando la distanza tra le dita l'ingrandimento cresce di circa una volta e mezza.
+ * A 0,4 raddoppiando la distanza tra le dita l'ingrandimento cresce di circa un terzo.
+ * Provato sul telefono: a 0,6 l'utente lo trovava ancora troppo sensibile.
  */
-export const PINCH_DAMPING = 0.6
+export const PINCH_DAMPING = 0.4
 
 /**
  * L'ingrandimento dopo una pizzicata: si parte da `startZoom`, con le dita a `startDistance`, e ora sono
@@ -67,4 +68,16 @@ export function pinchZoom(startZoom: number, startDistance: number, distance: nu
   if (!(distance > 0) || !(base > 0)) return Math.min(MAX_ZOOM, Math.max(1, startZoom))
   const crescita = Math.pow(distance / base, PINCH_DAMPING)
   return Math.min(MAX_ZOOM, Math.max(1, startZoom * crescita))
+}
+
+/**
+ * Di quanto spostare lo scorrimento perché il punto che le dita tengono resti dov'è mentre la pagina cresce.
+ * Senza, la pagina si allarga dal suo angolo in alto a sinistra e l'ingrandimento «scappa» verso quell'angolo
+ * invece di seguire le dita. `before` e `after` sono dove comincia la pagina e quanto è lunga, prima e dopo,
+ * sullo stesso asse di `center`.
+ */
+export function anchorShift(center: number, before: { start: number; size: number }, after: { start: number; size: number }): number {
+  if (before.size <= 0) return 0
+  const frazione = (center - before.start) / before.size
+  return after.start + frazione * after.size - center
 }

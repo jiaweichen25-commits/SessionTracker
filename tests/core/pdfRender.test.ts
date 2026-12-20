@@ -2,7 +2,7 @@
  * I conti del disegno di una pagina PDF (src/core/pdfRender.ts): la scala a cui disegnarla senza
  * finire la memoria, e la misura che le fa stare tutta dentro lo schermo intero.
  */
-import { MAX_CANVAS_PX, MAX_ZOOM, MIN_PINCH_PX, pageBox, pinchZoom, renderScale } from '../../src/core/pdfRender'
+import { anchorShift, MAX_CANVAS_PX, MAX_ZOOM, MIN_PINCH_PX, pageBox, pinchZoom, renderScale } from '../../src/core/pdfRender'
 
 // una pagina A4 a grandezza naturale, in punti
 const A4 = { width: 595, height: 842 }
@@ -34,11 +34,12 @@ test('il pizzicare fermo non cambia l\'ingrandimento', () => {
   expect(pinchZoom(2, 300, 300)).toBeCloseTo(2, 5)
 })
 
-test('allargare le dita ingrandisce, ma meno della corsa delle dita', () => {
-  // un rapporto diretto rende il gesto nervoso: raddoppiando la distanza non si raddoppia l'ingrandimento
+test('allargare le dita ingrandisce, ma molto meno della corsa delle dita', () => {
+  // un rapporto diretto rende il gesto nervoso: raddoppiando la distanza tra le dita
+  // l'ingrandimento deve crescere di poco, o basta un niente per saltare al massimo
   const doppio = pinchZoom(1, 200, 400)
-  expect(doppio).toBeGreaterThan(1)
-  expect(doppio).toBeLessThan(2)
+  expect(doppio).toBeGreaterThan(1.1)
+  expect(doppio).toBeLessThan(1.4)
 })
 
 test('con le dita vicine un piccolo movimento non fa saltare l\'ingrandimento al massimo', () => {
@@ -89,4 +90,24 @@ test('ingrandendo, la pagina cresce in proporzione', () => {
 test('con uno schermo non ancora misurato non si inventa niente', () => {
   expect(pageBox(0, A4.width, A4.height)).toEqual({ width: 0, height: 0 })
   expect(pageBox(411, 0, 0)).toEqual({ width: 0, height: 0 })
+})
+
+test('il punto sotto le dita resta fermo quando la pagina cresce', () => {
+  // ingrandendo, la pagina cresce dall'angolo in alto a sinistra: lo scorrimento va spostato
+  // perché il punto che le dita tengono resti dov'è
+  const prima = { start: 0, size: 400 }
+  const dopo = { start: 0, size: 800 }
+  // le dita al centro della pagina (200): dopo il raddoppio quel punto sta a 400, va riportato a 200
+  expect(anchorShift(200, prima, dopo)).toBe(200)
+  // le dita sul bordo sinistro: quel punto non si muove, nessuno spostamento
+  expect(anchorShift(0, prima, dopo)).toBe(0)
+})
+
+test('il punto resta fermo anche se la pagina era centrata e si sposta', () => {
+  // pagina stretta e centrata (da 100 a 300), poi larga quanto lo schermo (da 0 a 400)
+  expect(anchorShift(200, { start: 100, size: 200 }, { start: 0, size: 400 })).toBe(0)
+})
+
+test('senza una misura della pagina non si sposta niente', () => {
+  expect(anchorShift(200, { start: 0, size: 0 }, { start: 0, size: 800 })).toBe(0)
 })

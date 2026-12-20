@@ -181,6 +181,11 @@ I venti gesti sono stati contati con scorrimenti iniettati da `adb`, che arrivan
 
    Lo spostamento della pagina ingrandita non è più fatto a mano: lo fa il contenitore che scorre, con `touch-action` che passa a `pan-x pan-y` quando è ingrandita.
 
+## Zoom: secondo giro, dopo la prova con le dita (2026-12-20)
+
+- **L'ingrandimento scappava verso l'angolo in alto a sinistra** invece di seguire le dita. La pagina cresce in larghezza dentro un contenitore che scorre, quindi si allarga dal suo angolo e il punto sotto le dita si spostava. Ora `anchorShift` (`src/core/pdfRender.ts`) dice di quanto muovere lo scorrimento perché quel punto resti fermo, e il lettore lo applica a ogni passo della pizzicata, misurando la pagina prima e dopo. Vale anche per il doppio tocco, che ingrandisce attorno al punto toccato.
+- **Ancora troppo sensibile:** `PINCH_DAMPING` da 0,6 a **0,4** e `MIN_PINCH_PX` da 80 a **120**. Ora raddoppiando la distanza tra le dita l'ingrandimento cresce di circa un terzo. Sono sempre i due numeri da ritoccare se la sensazione non è giusta.
+
 ## Limiti noti
 
 - **Il backup non porta i file dei PDF:** su un altro telefono le righe compaiono con «File mancante» e vanno reimportate. Il trasporto dei file è la parte successiva della 1.1.
