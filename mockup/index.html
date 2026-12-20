@@ -148,12 +148,9 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .mark{font-size:16px;line-height:1;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20}
 .meta .mark{margin-right:2px}
 /* L'icona di Più avanti: il cerchio con la spunta e una piccola freccia in basso a destra */
-.later-icon{position:relative;display:inline-block;width:24px;height:24px;flex:none;line-height:1;font-size:24px}
-.later-icon>.ms{font-size:1em;display:block}
-/* La freccia parte dal centro del cerchio e ne buca il bordo destro con la punta: in `arrow_forward` la freccia
-   occupa da 4/24 a 20/24 del suo quadrato, quindi con un corpo di .68em la coda cade a metà icona. */
-.later-icon .arrow{position:absolute;left:38.8%;top:50%;transform:translateY(-50%);font-size:.68em;font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 20}
-.empty .later-icon{width:40px;height:40px;font-size:40px}
+/* L'icona di Più avanti è disegnata a mano: il cerchio va interrotto dove passa la freccia, e con i glifi del font non si può */
+.later-icon{display:inline-block;flex:none;line-height:0}
+.empty .later-icon svg{width:40px;height:40px}
 /* Chip di categoria: la pressione lunga apre la modifica; sotto, la riga di aiuto */
 .cat-chip{-webkit-touch-callout:none;user-select:none}
 .chips-hint{margin:-12px 12px 16px;font:400 12px/16px Roboto;color:var(--on-surface-variant)}
@@ -353,7 +350,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
       <nav class="drawer" id="drawer" aria-label="Menù" tabindex="-1" inert>
         <div class="drawer-head">SessionTracker</div>
         <button class="nav-item" data-dest="day"><span class="ms" aria-hidden="true">task_alt</span>Giornata</button>
-        <button class="nav-item" data-dest="later"><span class="later-icon" aria-hidden="true"><span class="ms">radio_button_unchecked</span><span class="ms arrow">arrow_forward</span></span>Più avanti<span class="badge-dot" hidden></span></button>
+        <button class="nav-item" data-dest="later"><span class="later-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17.5 16A8.5 8.5 0 1 1 17.5 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="17.5" y2="12" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><polygon points="17,8.4 23.6,12 17,15.6" fill="currentColor"/></svg></span>Più avanti<span class="badge-dot" hidden></span></button>
         <button class="nav-item" data-dest="notes"><span class="ms" aria-hidden="true">sticky_note_2</span>Note</button>
         <button class="nav-item" data-dest="archive"><span class="ms" aria-hidden="true">inventory_2</span>Archivio</button>
         <div class="divider" role="separator"></div>
@@ -539,7 +536,7 @@ function rowHTML(e, key) {
     + `<button class="check" role="checkbox" aria-checked="${e.done}" aria-label="${e.done ? 'Segna da fare' : 'Segna come fatta'}: ${esc(t.title)}"><span class="box"><span class="ms" aria-hidden="true">check</span></span></button>`
     + `<button class="row-main"><div class="headline"><span>${esc(t.title)}</span></div>${supportingHTML(t, e, key, 2)}</button></li>`;
 }
-const emptyHTML = (icon, title, text) => `<div class="empty">${icon === 'later' ? '<span class="later-icon" aria-hidden="true"><span class="ms">radio_button_unchecked</span><span class="ms arrow">arrow_forward</span></span>' : `<span class="ms" aria-hidden="true">${icon}</span>`}<h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>`;
+const emptyHTML = (icon, title, text) => `<div class="empty">${icon === 'later' ? '<span class="later-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17.5 16A8.5 8.5 0 1 1 17.5 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="17.5" y2="12" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><polygon points="17,8.4 23.6,12 17,15.6" fill="currentColor"/></svg></span>' : `<span class="ms" aria-hidden="true">${icon}</span>`}<h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>`;
 function renderDay() {
   const key = DAYS[ui.day], list = S.days[key] || [];
   const open = list.filter(e => !e.done), done = list.filter(e => e.done);
@@ -738,7 +735,7 @@ function renderSheetActs() {
   const s = ui.sheet, box = $('#sheetActs');
   box.innerHTML = s.mode !== 'edit' ? '' : s.dest === 'later'
     ? '<button class="act" data-act="bring"><span class="ms" aria-hidden="true">task_alt</span>Porta in oggi</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>'
-    : '<button class="act" data-act="postpone"><span class="later-icon" aria-hidden="true"><span class="ms">radio_button_unchecked</span><span class="ms arrow">arrow_forward</span></span>Rimanda a Più avanti</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>';
+    : '<button class="act" data-act="postpone"><span class="later-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17.5 16A8.5 8.5 0 1 1 17.5 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="17.5" y2="12" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><polygon points="17,8.4 23.6,12 17,15.6" fill="currentColor"/></svg></span>Rimanda a Più avanti</button><button class="act danger" data-act="delete"><span class="ms" aria-hidden="true">delete</span>Elimina</button>';
 }
 const updateSave = () => { $('#sheetSave').disabled = !$('#fTitle').value.trim(); };
 function saveSheet() {
