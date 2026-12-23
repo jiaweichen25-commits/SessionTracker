@@ -50,8 +50,19 @@ export function useLongPress(opts: LongPressOptions) {
     timer = setTimeout(() => fire(id), LONG_PRESS_MS)
   }
 
+  /** Se il dito, ora in (x, y), si è spostato davvero, non sta più tenendo premuto. */
+  function follow(x: number, y: number): void {
+    if (start && Math.hypot(x - start.x, y - start.y) > MOVE_TOLERANCE) cancel()
+  }
+
   function onPointermove(e: PointerEvent): void {
-    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > MOVE_TOLERANCE) cancel()
+    follow(e.clientX, e.clientY)
+  }
+
+  /** Dopo `pointercancel` i movimenti e il rilascio non arrivano più come `pointer…`, ma come `touch…` sì. */
+  function onTouchmove(e: TouchEvent): void {
+    const dito = e.touches[0]
+    if (dito) follow(dito.clientX, dito.clientY)
   }
 
   /** Il dito si è staccato: la pressione lunga, se non è già scattata, non scatta più. */
@@ -60,7 +71,8 @@ export function useLongPress(opts: LongPressOptions) {
   }
 
   /**
-   * `pointercancel` NON annulla la pressione lunga (spec §7.2): il timer continua.
+   * `pointercancel` NON annulla la pressione lunga (spec §7.2): il timer continua, e da lì in poi
+   * lo spostamento e il rilascio si leggono dagli eventi `touch`.
    * Il gestore esiste solo perché la riga possa dichiararlo senza cambiare niente.
    */
   function onPointercancel(): void {
@@ -93,9 +105,13 @@ export function useLongPress(opts: LongPressOptions) {
   onMounted(() => {
     node = opts.scroller?.() ?? null
     node?.addEventListener('scroll', cancel)
+    node?.addEventListener('touchmove', onTouchmove, { passive: true })
+    node?.addEventListener('touchend', cancel)
   })
   onScopeDispose(() => {
     node?.removeEventListener('scroll', cancel)
+    node?.removeEventListener('touchmove', onTouchmove)
+    node?.removeEventListener('touchend', cancel)
     cancel()
   })
 

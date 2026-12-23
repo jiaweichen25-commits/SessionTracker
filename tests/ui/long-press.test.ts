@@ -69,6 +69,41 @@ test('la pressione lunga non si annulla su pointercancel', async () => {
   expect(onLongPress).toHaveBeenCalledWith('d1')
 })
 
+/** Un evento touch sulla riga: dopo pointercancel il browser manda solo questi. */
+function tocco(el: Element, tipo: string, y?: number) {
+  const e = new Event(tipo, { bubbles: true })
+  Object.defineProperty(e, 'touches', { value: y === undefined ? [] : [{ clientX: 10, clientY: y }] })
+  el.dispatchEvent(e)
+}
+
+test('dopo pointercancel, trascinando il dito la annulla lo stesso', async () => {
+  // sul telefono i pointermove finiscono al pointercancel: trascinando una riga di un elenco corto il pannello si apriva
+  const { row, onLongPress } = mountRow()
+  await hold(row, async () => {
+    await row.trigger('pointercancel', { pointerId: 1 })
+    tocco(row.element, 'touchmove', 30)
+  })
+  expect(onLongPress).not.toHaveBeenCalled()
+})
+
+test('dopo pointercancel, staccando il dito prima del tempo non si apre niente', async () => {
+  const { row, onLongPress } = mountRow()
+  await hold(row, async () => {
+    await row.trigger('pointercancel', { pointerId: 1 })
+    tocco(row.element, 'touchend')
+  })
+  expect(onLongPress).not.toHaveBeenCalled()
+})
+
+test('dopo pointercancel, il tremolio del dito non la annulla', async () => {
+  const { row, onLongPress } = mountRow()
+  await hold(row, async () => {
+    await row.trigger('pointercancel', { pointerId: 1 })
+    tocco(row.element, 'touchmove', 15)
+  })
+  expect(onLongPress).toHaveBeenCalledWith('d1')
+})
+
 test('uno spostamento di più di 10px la annulla', async () => {
   const { row, onLongPress } = mountRow()
   await hold(row, () => row.trigger('pointermove', { clientX: 40, clientY: 10, pointerId: 1 }))
