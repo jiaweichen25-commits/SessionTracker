@@ -4,7 +4,7 @@
  * Il Filesystem di Capacitor è finto: qui si controlla come l'app lo usa, non che Android scriva davvero.
  */
 import { Filesystem } from '@capacitor/filesystem'
-import { copyToPrivate, deleteDocuments, DOCUMENTS_DIR, documentSource, listDocumentFiles, pickPdf, readDocument } from '../../src/platform/documentFiles'
+import { copyToPrivate, deleteDocuments, DOCUMENTS_DIR, documentSource, listDocumentFiles, pickFiles, pickPdf, readDocument } from '../../src/platform/documentFiles'
 
 // Se fingere di essere su Android; vi.hoisted perché i vi.mock salgono in cima al file.
 const env = vi.hoisted(() => ({ native: false }))
@@ -103,6 +103,24 @@ test('pickPdf chiede un PDF solo e restituisce il file scelto', async () => {
   expect(await pickPdf()).toBe(file)
   // il campo nascosto non resta nella pagina
   expect(document.querySelector('input[type="file"]')).toBeNull()
+})
+
+test('pickFiles con la scelta multipla restituisce tutti i file, nell\'ordine', async () => {
+  const scelti = [fileDa(1), fileDa(2), fileDa(3)]
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+    expect(this.accept).toBe('image/png,image/gif')
+    expect(this.multiple).toBe(true)
+    Object.defineProperty(this, 'files', { value: scelti, configurable: true })
+    this.dispatchEvent(new Event('change'))
+  })
+  expect(await pickFiles('image/png,image/gif', true)).toEqual(scelti)
+})
+
+test('pickFiles dà un elenco vuoto se l\'utente annulla', async () => {
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+    this.dispatchEvent(new Event('cancel'))
+  })
+  expect(await pickFiles('image/png', true)).toEqual([])
 })
 
 test('pickPdf dà null se l\'utente annulla', async () => {

@@ -1,14 +1,14 @@
 /**
- * I file dei PDF importati in «Leggere»: scegliere un file dal telefono, copiarlo nella cartella privata dell'app
- * (a pezzi, senza tenerlo tutto in memoria), darne la sorgente a PDF.js, elencare i file che ci sono e cancellarli.
- * Li usano la schermata Leggere, il lettore, il Cestino e l'import di un backup. Il database non passa mai di qui.
+ * I file importati, PDF e immagini: scegliere uno o più file dal telefono, copiarli nella cartella privata dell'app
+ * (a pezzi, senza tenerlo tutto in memoria), darne la sorgente a chi li mostra, elencare i file che ci sono e cancellarli.
+ * Li usano l'import (ui/mediaImport.ts), platform/images.ts, il lettore, il Cestino e l'import di un backup. Il database non passa mai di qui.
  */
 import { Capacitor } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { toBase64 } from './files'
 import type { PdfSource } from './pdf'
 
-/** La sottocartella della cartella privata (Directory.Data) in cui stanno i PDF. */
+/** La sottocartella della cartella privata (Directory.Data) in cui stanno i PDF e le immagini. */
 export const DOCUMENTS_DIR = 'documents'
 
 /**
@@ -18,30 +18,37 @@ export const DOCUMENTS_DIR = 'documents'
  */
 const CHUNK = 1024 * 1024
 
-/** L'indirizzo di un PDF nella cartella privata. */
+/** L'indirizzo di un file importato nella cartella privata. */
 const pathOf = (fileName: string) => `${DOCUMENTS_DIR}/${fileName}`
 
 /**
- * Apre il selettore file del telefono, limitato ai PDF, e restituisce il file scelto; null se l'utente annulla.
+ * Apre il selettore file del telefono, limitato ai tipi di `accept`, e restituisce i file scelti; un elenco vuoto se l'utente annulla.
+ * Con `multiple` se ne può scegliere più d'uno: il selettore di Capacitor lo sa già fare, senza plugin nuovi.
  * Nel browser (npm run dev) funziona uguale: è lo stesso `<input type="file">`.
  */
-export function pickPdf(): Promise<File | null> {
+export function pickFiles(accept: string, multiple: boolean): Promise<File[]> {
   return new Promise(resolve => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = 'application/pdf'
+    input.accept = accept
+    input.multiple = multiple
     input.hidden = true
     /** Toglie il campo dalla pagina e risponde una volta sola. */
-    const finish = (file: File | null) => {
+    const finish = (files: File[]) => {
       input.remove()
-      resolve(file)
+      resolve(files)
     }
-    input.addEventListener('change', () => finish(input.files?.[0] ?? null), { once: true })
+    input.addEventListener('change', () => finish([...(input.files ?? [])]), { once: true })
     // I browser recenti avvisano quando il selettore si chiude senza scegliere niente.
-    input.addEventListener('cancel', () => finish(null), { once: true })
+    input.addEventListener('cancel', () => finish([]), { once: true })
     document.body.append(input)
     input.click()
   })
+}
+
+/** Fa scegliere un PDF solo; null se l'utente annulla. */
+export async function pickPdf(): Promise<File | null> {
+  return (await pickFiles('application/pdf', false))[0] ?? null
 }
 
 /**
@@ -65,7 +72,7 @@ export async function copyToPrivate(file: File, fileName: string, onProgress: (d
   } while (done < file.size)
 }
 
-/** I byte di un PDF della cartella privata, da dare a PDF.js. */
+/** I byte di un file della cartella privata. */
 export async function readDocument(fileName: string): Promise<Uint8Array> {
   const { data } = await Filesystem.readFile({ path: pathOf(fileName), directory: Directory.Data })
   // Su Android arriva base64; il ripiego web di Capacitor può restituire direttamente un Blob.
@@ -86,7 +93,7 @@ export async function listDocumentFiles(): Promise<string[]> {
   }
 }
 
-/** Cancella i file dei PDF che non servono più. Un file già sparito non ferma gli altri. */
+/** Cancella i file che non servono più. Un file già sparito non ferma gli altri. */
 export async function deleteDocuments(fileNames: string[]): Promise<void> {
   for (const fileName of fileNames) {
     try {
@@ -98,7 +105,7 @@ export async function deleteDocuments(fileNames: string[]): Promise<void> {
 }
 
 /**
- * La sorgente da dare a PDF.js per leggere un PDF della cartella privata.
+ * La sorgente per leggere un file della cartella privata: la usano PDF.js e le immagini (platform/images.ts).
  * Su Android è un indirizzo che la WebView legge direttamente dal disco: così una dispensa scannerizzata
  * da cento MB non viene portata tutta in memoria, che è lo stesso motivo per cui la copia va a pezzi (spec §7.3).
  * Nel browser quell'indirizzo non esiste (il ripiego web di Capacitor tiene i file dove può), quindi restano i byte,
