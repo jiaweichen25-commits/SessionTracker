@@ -66,14 +66,15 @@ Sul branch `claude/immagini-9cf025`, non ancora unito. Le misure e le decisioni 
 - [x] **Che nome dà il selettore, e se la scelta multipla c'è** (2026-12-24, Pixel 8a): la scelta multipla c'è, provata con quattro immagini. Il nome invece è solo un numero (`1000001781`), come temeva la spec §5: chi ne importa più d'una si ritrova quattro numeri nell'elenco. Deciso dall'utente: al suo posto la data dell'import, «Immagine 24 dic, 0:22», poi «(2)», «(3)». Fatto.
 - [x] **Una foto scattata in verticale** (2026-12-24): dritta nell'anteprima e a schermo intero, detto dall'utente. Il nome di sole cifre è diventato «Immagine 24 dic, 0:32», letto nella scheda.
 - [x] **Uno screenshot lungo e una GIF** (2026-12-24): 1080 × 4585 px da 5,6 MB e 220 × 219 px, vanno bene, detto dall'utente. Sono entrate una per volta.
-- [ ] **Un PNG trasparente:** quello provato non lo era (misurato: zero pixel trasparenti).
-- [ ] **Una foto con la rotazione scritta nel file** (EXIF): la verticale del Pixel 8a ha già i pixel dritti (3472 × 4624, orientamento 1), quindi quel caso non è stato provato. Può capitare con foto di altri telefoni.
+- [x] **Un PNG trasparente** con scritte nere (2026-12-24): si legge, detto dall'utente.
+- [x] **Una foto con la rotazione scritta nel file** (EXIF 6, 2026-12-24): dritta, detto dall'utente. Le verticali del Pixel 8a hanno già i pixel dritti, quindi il caso riguarda le foto di altri telefoni.
 - [x] **Più immagini insieme** (2026-12-24): 23 in circa 8,5 s, la prima scelta in cima e le altre nell'ordine giusto (verificato dal peso di ogni file).
 - [x] **Quanto ci mette l'import** (2026-12-24): una foto della fotocamera da 5,2 MB si copia in circa 1 s dopo «Salva»; quattro immagini leggere (230-370 KB) circa 0,4 s l'una. Non misurato: quanto passa dalla scelta della foto all'apertura del pannello.
 - [x] **Quanto pesano le anteprime vere** (2026-12-24, le stesse quattro): 4,0 · 4,5 · 5,9 · 7,8 KB, cioè 5,4-10,5 KB salvate come testo, 7,4 KB di media. È più del doppio dei 3 KB stimati, e sopra gli 8 KB dati come massimo: cento immagini aggiungono al backup circa 0,7 MB, non 0,3. La foto della fotocamera: 3,4 KB, 4,6 come testo; screenshot lungo, PNG e GIF: 6,4, 4,1 e 4,3 KB.
 - [x] **Un'immagine vicina ai 100 megapixel** (2026-12-24): due JPG da 99 e da 101 megapixel sono entrati tutti e due, si sono aperti scorrendo, e l'app non si è chiusa. Quello da 101 non è stato rifiutato perché la WebView rimpicciolisce da sola i JPG enormi (qui a 7875 × 9821, 77 megapixel) e l'app vede già la misura ridotta. Il rifiuto resta per gli altri formati, non provato sul telefono.
 - [x] **Venti immagini scorse in fretta** (2026-12-24, gesti registrati sul telefono): 25 gesti orizzontali, 25 cambi, **zero persi**, fino a uno ogni 0,25 s; numeri tutti in ordine, detto dall'utente. Tra una e l'altra passano 33 ms senza immagine (mediana), 86 ms al massimo, con quella da 99 megapixel. L'utente non ha segnalato lampi.
-- [ ] **Zoom, rotazione e uscita;** un gesto partito da sopra i comandi.
+- [x] **Zoom, rotazione e uscita** (2026-12-24): bene, detto dall'utente.
+- [ ] **Un gesto partito da sopra i comandi:** nei gesti registrati nessuno parte da lì, quindi è ancora da provare.
 - [ ] **Un PDF:** gesto e zoom come prima (il codice dello schermo intero ora è in comune).
 - [ ] **Il backup esportato e reimportato** (sostituisce tutti i dati: solo quando lo decide l'utente). Chiude anche la prova rimasta aperta per Leggere.
 
