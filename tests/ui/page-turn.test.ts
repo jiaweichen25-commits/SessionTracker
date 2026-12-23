@@ -7,7 +7,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { usePageTurn } from '../../src/ui/usePageTurn'
 
-// la larghezza finta dell'elemento: la soglia è un terzo, cioè 133px
+// la larghezza finta dell'elemento: la soglia è un quinto, cioè 80px
 const W = 400
 
 /** Monta un elemento con il gesto attaccato, con larghezza e misure finte (happy-dom non ne ha). */
@@ -172,7 +172,7 @@ test("il gesto funziona anche su un elemento che compare dopo (lo schermo intero
 test('la pagina segue il dito per intero, anche mentre si sposta sotto di lui', () => {
   // Il lettore trasla la pagina mentre la si trascina, quindi la sua posizione sullo schermo cambia
   // a ogni movimento: misurare lo spostamento da lì lo dimezzerebbe, e sul telefono la pagina
-  // seguiva il dito a metà velocità, con la soglia che diventava due terzi dello schermo.
+  // seguiva il dito a metà velocità, con la soglia che di fatto raddoppiava.
   const { el, api, onTurn } = mountTurn()
   const vero = el.getBoundingClientRect.bind(el)
   el.getBoundingClientRect = () => ({ ...vero(), left: api.dx.value, right: W + api.dx.value }) as DOMRect
@@ -201,4 +201,25 @@ test('alla prima pagina il gesto si muove ma non cambia pagina', () => {
   expect(api.dx.value).toBe(200)
   fire(el, 'pointerup', 300)
   expect(onTurn).not.toHaveBeenCalled()
+})
+
+/** Uno scorrimento verso sinistra lungo `px`, che dura `ms`. */
+function scorri(el: HTMLElement, px: number, ms: number) {
+  const ev = (tipo: string, x: number, t: number) => {
+    const e = new PointerEvent(tipo, { clientX: x, clientY: 300, pointerId: 1, isPrimary: true, button: 0, bubbles: true })
+    Object.defineProperty(e, 'timeStamp', { value: 1000 + t })
+    el.dispatchEvent(e)
+  }
+  ev('pointerdown', 300, 0)
+  ev('pointermove', 300 - px / 2, ms / 2)
+  ev('pointerup', 300 - px, ms)
+}
+
+test('un colpetto breve e veloce gira pagina, lo stesso gesto fatto piano no', () => {
+  const veloce = mountTurn()
+  scorri(veloce.el, 50, 100)
+  expect(veloce.onTurn).toHaveBeenCalledWith(5)
+  const lento = mountTurn()
+  scorri(lento.el, 50, 800)
+  expect(lento.onTurn).not.toHaveBeenCalled()
 })

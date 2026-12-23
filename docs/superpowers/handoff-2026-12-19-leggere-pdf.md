@@ -10,7 +10,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task. Alla fine, la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/leggere-pdf-630305`, partito da `main` a `2cbff29`. **Nessun push, nessun merge:** li chiede l'utente.
 - **Verifiche:**
-  - `npm test`: 428 test, 58 file, verdi;
+  - `npm test`: 433 test, 58 file, verdi;
   - `npx vue-tsc --noEmit` pulito;
   - `npm run build` ok;
   - APK di debug compilato e misurato (sotto).
@@ -38,7 +38,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 | `src/core/upgrade.ts` | `upgradeDocument`, per i backup vecchi. |
 | `src/core/pdfRender.ts` | I conti del disegno: la scala (densità fermata a 2, tetto di 16 milioni di pixel per canvas) e la misura che fa stare la pagina intera. |
 | `src/core/serial.ts` | La coda che fa girare un disegno alla volta: PDF.js rifiuta due `render()` insieme sullo stesso canvas. |
-| `src/core/pageTurn.ts` | Il conto del gesto: `EDGE_PX` 24, `TURN_FRACTION` 1/3, `inEdgeBand`, `pageAfterDrag`. Funzioni pure. |
+| `src/core/pageTurn.ts` | Il conto del gesto: `EDGE_PX` 24, `TURN_FRACTION` 1/5, `FLICK_MIN_PX` 30, `FLICK_SPEED` 0,3, `inEdgeBand`, `pageAfterDrag`. Funzioni pure. |
 | `src/core/export/backup.ts` | Schema 4, `documents` in `BackupData`, `TABLES_SINCE`. |
 | `src/db/schema.ts` | `this.version(4).stores({ documents: … })`, senza `upgrade()`. |
 | `vite.config.ts` | Il plugin `pdfjs-assets`: copia in `dist/pdfjs/` i file che PDF.js carica a parte, e li serve da `node_modules` durante `npm run dev`. |
@@ -192,6 +192,10 @@ Pizzicate con due tocchi veri mandati alla WebView (`Input.dispatchTouchEvent` v
 
 - **Con la pagina già ingrandita, allargando le dita vicine la pagina prima rimpiccioliva di colpo** (×0,82). La distanza minima sostituiva quella vera solo in partenza, quindi il conto non ripartiva dall'ingrandimento che c'era. Ora la parte che manca si aggiunge a tutte e due le distanze, e il gesto è continuo.
 - **Il punto tra le dita derivava in verticale e non tornava più** (45 px). Finché la pagina sta tutta nello schermo non c'è niente da scorrere; lo scarto però restava anche dopo. Ora il conto riparte sempre dal punto preso all'inizio della pizzicata: appena la pagina esce dallo schermo, il punto torna sotto le dita (misurato: 0 px). Resta un piccolo spostamento solo mentre la pagina è ancora più bassa dello schermo, ed è inevitabile.
+
+## Girare pagina: più sensibile (2026-12-23)
+
+Il pizzicare va bene così, detto dall'utente. Il gesto per girare pagina invece chiedeva troppa strada: la soglia passa da un terzo a **un quinto** della larghezza, e un **colpetto veloce** (almeno 30 px, a 0,3 px/ms) vale anche sotto la soglia. Serve soprattutto in orizzontale, dove un quinto dello schermo sono comunque 183 punti. I tre numeri stanno in `src/core/pageTurn.ts`.
 
 ## Deciso e scartato: più pagine per schermata
 

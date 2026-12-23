@@ -1,6 +1,6 @@
 /**
  * Il gesto che gira pagina a schermo intero: il dito parte dentro la pagina (mai dal bordo, che è di Android),
- * trascina, e oltre un terzo della larghezza la pagina cambia. Lo usa PdfReaderScreen; i conti stanno in core/pageTurn.ts.
+ * trascina, e oltre un quinto della larghezza, o con un colpetto veloce, la pagina cambia. Lo usa PdfReaderScreen; i conti stanno in core/pageTurn.ts.
  *
  * A tutta larghezza una pagina alta esce dallo schermo, quindi lo stesso dito deve poter fare due mestieri:
  * girare pagina di lato e scorrere la pagina in su e in giù. Si decide dalla **direzione** del dito, con lo stesso
@@ -42,7 +42,7 @@ export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, o
    * mentre la si trascina, quindi la sua posizione cambia a ogni movimento e misurare da lì dimezzerebbe
    * lo spostamento (sul telefono la pagina seguiva il dito a metà velocità).
    */
-  let gesture: { id: number; startX: number; startY: number; width: number; mode: 'turn' | 'scroll' | null } | null = null
+  let gesture: { id: number; startX: number; startY: number; startedAt: number; width: number; mode: 'turn' | 'scroll' | null } | null = null
 
   /** Chiude il gesto senza girare pagina e rimette tutto a posto. */
   function reset(): void {
@@ -64,7 +64,7 @@ export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, o
     // La fascia del bordo non riceve il gesto: lì il dito appartiene ad Android.
     if (inEdgeBand(x, rect.width)) return
     // `mode` resta null finché non si capisce se il dito gira pagina o scorre la pagina in verticale.
-    gesture = { id: e.pointerId, startX: e.clientX, startY: e.clientY, width: rect.width, mode: null }
+    gesture = { id: e.pointerId, startX: e.clientX, startY: e.clientY, startedAt: e.timeStamp, width: rect.width, mode: null }
     dx.value = 0
     // La freccia esce dal bordo da cui è partito il dito; la direzione del dito deciderà il verso.
     side.value = x < rect.width / 2 ? 'l' : 'r'
@@ -91,7 +91,7 @@ export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, o
 
   function up(e: PointerEvent): void {
     if (!gesture || e.pointerId !== gesture.id) return
-    const { width, startX, mode } = gesture
+    const { width, startX, startedAt, mode } = gesture
     // Lo spostamento si prende dal rilascio, non dall'ultimo movimento: staccando il dito in fretta
     // l'ultimo `pointermove` può restare indietro rispetto al punto in cui il dito si è alzato.
     const moved = e.type === 'pointerup' ? e.clientX - startX : dx.value
@@ -99,7 +99,7 @@ export function usePageTurn(el: Readonly<Ref<HTMLElement | null | undefined>>, o
     // Un gesto che scorre la pagina non gira pagina, per lungo che sia.
     if (mode !== 'turn') return
     if (e.type !== 'pointerup') return
-    const next = pageAfterDrag(opts.page(), opts.pageCount(), moved, width)
+    const next = pageAfterDrag(opts.page(), opts.pageCount(), moved, width, e.timeStamp - startedAt)
     if (next !== opts.page()) opts.onTurn(next)
   }
 

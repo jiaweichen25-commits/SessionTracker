@@ -2,23 +2,26 @@
  * Il conto che sta dietro al gesto per girare pagina (src/core/pageTurn.ts): quando il trascinamento
  * cambia pagina e quando no, e quale fascia dei bordi appartiene ad Android e non al gesto.
  */
-import { EDGE_PX, inEdgeBand, pageAfterDrag, TURN_FRACTION } from '../../src/core/pageTurn'
+import { EDGE_PX, FLICK_MIN_PX, inEdgeBand, pageAfterDrag, TURN_FRACTION } from '../../src/core/pageTurn'
 
-test('oltre un terzo verso sinistra va alla pagina dopo', () => {
+test('oltre un quinto verso sinistra va alla pagina dopo', () => {
   expect(pageAfterDrag(4, 32, -200, 400)).toBe(5)
 })
 
-test('oltre un terzo verso destra va alla pagina prima', () => {
+test('oltre un quinto verso destra va alla pagina prima', () => {
   expect(pageAfterDrag(4, 32, 200, 400)).toBe(3)
 })
 
 test('sotto la soglia non cambia pagina', () => {
-  expect(pageAfterDrag(4, 32, -100, 400)).toBe(4)
-  expect(pageAfterDrag(4, 32, 100, 400)).toBe(4)
+  // un quinto di 400 è 80
+  expect(pageAfterDrag(4, 32, -79, 400)).toBe(4)
+  expect(pageAfterDrag(4, 32, 79, 400)).toBe(4)
+  expect(pageAfterDrag(4, 32, -85, 400)).toBe(5)
+  expect(pageAfterDrag(4, 32, 85, 400)).toBe(3)
 })
 
-test('la soglia è un terzo della larghezza, non un numero fisso di pixel', () => {
-  expect(TURN_FRACTION).toBe(1 / 3)
+test('la soglia è un quinto della larghezza, non un numero fisso di pixel', () => {
+  expect(TURN_FRACTION).toBe(1 / 5)
   // su uno schermo stretto basta meno strada che su uno largo
   expect(pageAfterDrag(4, 32, -150, 400)).toBe(5)
   expect(pageAfterDrag(4, 32, -150, 1000)).toBe(4)
@@ -52,4 +55,22 @@ test('la fascia dei 24px ai lati non è del gesto', () => {
   expect(inEdgeBand(24, 400)).toBe(true)
   expect(inEdgeBand(25, 400)).toBe(false)
   expect(inEdgeBand(376, 400)).toBe(true)
+})
+
+test('un colpetto veloce gira pagina anche se è più corto della soglia', () => {
+  expect(pageAfterDrag(4, 32, -45, 400, 100)).toBe(5)
+  expect(pageAfterDrag(4, 32, 45, 400, 100)).toBe(3)
+})
+
+test('lo stesso spostamento fatto piano torna indietro: ci si può ripensare', () => {
+  expect(pageAfterDrag(4, 32, -45, 400, 600)).toBe(4)
+})
+
+test('un tremolio del dito non è un colpetto, per veloce che sia', () => {
+  expect(pageAfterDrag(4, 32, -(FLICK_MIN_PX - 1), 400, 5)).toBe(4)
+})
+
+test('il colpetto si ferma alla prima e all\'ultima pagina', () => {
+  expect(pageAfterDrag(1, 32, 45, 400, 100)).toBe(1)
+  expect(pageAfterDrag(32, 32, -45, 400, 100)).toBe(32)
 })

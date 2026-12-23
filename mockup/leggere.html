@@ -310,7 +310,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
     <p class="hint">
       <b>Da provare per primo:</b> apri «Reti — lezione 4», tocca il pulsante <b>schermo intero</b> in alto a destra, poi trascina <b>partendo dentro la pagina</b>.
       La freccia esce dal bordo da cui parti; <b>comanda la direzione</b>, non la metà.
-      Oltre un terzo di schermo la pagina cambia, sotto torna indietro.
+      Oltre un quinto di schermo, o con un colpetto veloce, la pagina cambia; sotto torna indietro.
       <br><br>
       <b>Doppio tocco</b> ingrandisce: da ingrandita un dito sposta e non gira più pagina. Si torna indietro con <b>«Riduci»</b> in basso a sinistra, che resta sempre visibile.
       <br><br>
@@ -514,7 +514,7 @@ function onDown(e) {
   // Ingrandita, il dito sposta la pagina: lo fa il contenitore che scorre, qui non si prende niente.
   if ($('full').classList.contains('zoomed')) { g = null; return }
   // `mode` resta null finché non si capisce se il dito gira pagina o scorre la pagina in su e in giù.
-  g = { id: e.pointerId, x0: x, y0: e.clientY, dx: 0, w: r.width, side: x < r.width / 2 ? 'l' : 'r', mode: null, moved: false }
+  g = { id: e.pointerId, x0: x, y0: e.clientY, t0: e.timeStamp, dx: 0, w: r.width, side: x < r.width / 2 ? 'l' : 'r', mode: null, moved: false }
   wrap.classList.remove('snap')
 }
 
@@ -539,7 +539,7 @@ function onMove(e) {
   const a = arrowFor(g.side)
   const other = arrowFor(g.side === 'l' ? 'r' : 'l')
   other.classList.remove('show')
-  const far = Math.min(Math.abs(g.dx) / (g.w / 3), 1)
+  const far = Math.min(Math.abs(g.dx) / (g.w / 5), 1)
   a.classList.toggle('show', Math.abs(g.dx) > 8)
   a.style.transform = `translateX(${(g.side === 'l' ? 1 : -1) * far * 14}px)`
   a.querySelector('.ms').textContent = g.dx < 0 ? 'chevron_left' : 'chevron_right'
@@ -548,6 +548,7 @@ function onMove(e) {
 function onUp(e) {
   if (!g || e.pointerId !== g.id) return
   const { dx, w, mode, moved } = g
+  const colpetto = Math.abs(dx) >= 30 && Math.abs(dx) >= 0.3 * (e.timeStamp - g.t0)
   g = null
   // Un trascinamento non deve valere anche come tocco (sennò farebbe scattare lo zoom del doppio tocco)
   if (moved) lastTap = 0
@@ -556,8 +557,8 @@ function onUp(e) {
   wrap.classList.add('snap')
   wrap.style.transform = ''
   if (mode !== 'turn') { wake(); return }
-  // Oltre un terzo della larghezza si cambia pagina; comanda la direzione, non la metà di partenza
-  if (Math.abs(dx) > w / 3) {
+  // Oltre un quinto della larghezza, o con un colpetto veloce, si cambia pagina; comanda la direzione, non la metà di partenza
+  if (Math.abs(dx) > w / 5 || colpetto) {
     const next = dx < 0 ? page + 1 : page - 1
     if (next >= 1 && next <= current.pages) { page = next; drawFullPage() }
   }

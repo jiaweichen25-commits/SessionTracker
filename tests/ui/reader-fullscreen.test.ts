@@ -59,7 +59,7 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-// la larghezza finta dello schermo intero: la soglia del gesto è un terzo, cioè 133px
+// la larghezza finta dello schermo intero: la soglia del gesto è un quinto, cioè 80px
 const W = 400
 const reader = (w: VueWrapper) => screen(w, 'Lettore')
 const full = (w: VueWrapper) => reader(w).get('.full')
