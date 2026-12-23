@@ -62,6 +62,11 @@ test('un colpetto veloce gira pagina anche se è più corto della soglia', () =>
   expect(pageAfterDrag(4, 32, 45, 400, 100)).toBe(3)
 })
 
+test('anche un colpetto rilassato vale: 50 punti in un quinto di secondo', () => {
+  // misurato sul telefono: a questa velocità la pagina non girava
+  expect(pageAfterDrag(4, 32, -50, 411, 214)).toBe(5)
+})
+
 test('lo stesso spostamento fatto piano torna indietro: ci si può ripensare', () => {
   expect(pageAfterDrag(4, 32, -45, 400, 600)).toBe(4)
 })

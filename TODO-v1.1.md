@@ -32,6 +32,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 **Da fare con le dita** (nessun `adb` può rispondere al posto tuo):
 
 - [x] **Girare pagina con il dito**: provato dall'utente il 2026-12-20, «tutto okay» (senza un conto dei gesti).
+- [ ] **Girare pagina, più sensibile** (2026-12-23: un quinto dello schermo, o un colpetto veloce): misurato sul telefono 14 su 14 con tocchi iniettati; da giudicare con il dito, anche in orizzontale. Numeri in `src/core/pageTurn.ts`.
 - [x] **Il pizzicare**: approvato dall'utente il 2026-12-23, con `PINCH_DAMPING` 0,4 e `MIN_PINCH_PX` 120 (`src/core/pdfRender.ts`).
 - [x] **In orizzontale**, scorrere con un dito e girare pagina di lato non si confondono: provato dall'utente, «tutto okay».
 - [x] **Le slide**: restano una alla volta, scelta dell'utente (spec §7.5).
@@ -45,8 +46,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | | Byte | Circa |
 |---|---|---|
 | `main` a `2cbff29`, prima di Leggere | 10.978.168 | 10,5 MiB |
-| con Leggere | 12.092.082 | 11,5 MiB |
-| **differenza** | **+1.113.914** | **+1,06 MiB** |
+| con Leggere | 12.092.081 | 11,5 MiB |
+| **differenza** | **+1.113.913** | **+1,06 MiB** |
 
 PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27 MB → 446 KB, la libreria 430 KB → 157 KB, i decodificatori WebAssembly delle scansioni 892 KB → 283 KB, il profilo colore 8 KB. Il sovrapprezzo vero è quindi di circa 1 MB, meno degli +1,7 MB previsti dalla spec.
 

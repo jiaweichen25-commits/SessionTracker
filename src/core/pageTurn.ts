@@ -15,8 +15,8 @@ export const TURN_FRACTION = 1 / 5
 
 /** Un colpetto veloce gira pagina anche se è più corto della soglia, purché non sia solo un tremolio del dito… */
 export const FLICK_MIN_PX = 30
-/** …e purché sia veloce almeno così, in pixel al millisecondo: 45 px in un decimo di secondo sì, in mezzo secondo no. */
-export const FLICK_SPEED = 0.3
+/** …e purché sia veloce almeno così, in pixel al millisecondo: 50 px in un quinto di secondo sì, in mezzo secondo no. */
+export const FLICK_SPEED = 0.2
 
 /** Vero se il dito è partito nella fascia dei bordi, dove il gesto non si prende. */
 export function inEdgeBand(x: number, width: number): boolean {

@@ -211,7 +211,7 @@ Una volta su cinque la pagina si girerebbe a metà e tornerebbe indietro, o si u
   Serviva una regola per i due casi che «dalla metà destra verso sinistra» non copre: partire a sinistra e andare a sinistra, partire a destra e andare a destra. L'altra regola possibile — «non succede niente» — farebbe sembrare l'app rotta a chi appoggia il dito dalla parte sbagliata, che è l'errore più facile da fare. La metafora del libro resta: il movimento del dito è quello che gira il foglio.
 - **Soglia:** oltre un terzo della larghezza la pagina cambia; sotto, torna indietro con un'animazione. [proposta; builder: il valore esatto, prendendo spunto da `useDaySwipe.ts`, che usa 56px per cambiare giorno]
 
-  **Cambiato il 2026-12-23, dopo la prova sul telefono:** la soglia è **un quinto** della larghezza; un terzo costringeva a trascinare troppo. [utente] In più un **colpetto veloce** gira pagina anche se è più corto: almeno 30 px, a 0,3 px al millisecondo. Trascinando piano sotto la soglia la pagina torna indietro, come prima. [proposta del progettista: il colpetto]
+  **Cambiato il 2026-12-23, dopo la prova sul telefono:** la soglia è **un quinto** della larghezza; un terzo costringeva a trascinare troppo. [utente] In più un **colpetto veloce** gira pagina anche se è più corto: almeno 30 px, a 0,2 px al millisecondo. Trascinando piano sotto la soglia la pagina torna indietro, come prima. [proposta del progettista: il colpetto]
 - **La fascia esterna di circa 24px per lato non riceve il gesto**: lì il dito appartiene ad Android. [misurato]
 - **Il puntatore va catturato** (`setPointerCapture`) appena comincia il trascinamento, come già fa `useDaySwipe.ts`. [builder, dal mockup]
 
