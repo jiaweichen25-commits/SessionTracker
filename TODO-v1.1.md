@@ -39,7 +39,19 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - [x] **Un PDF pesante** (`LLM_Lez_1.pdf`, 76 MB, 105 pagine): importato, avanzamento da 0 a 100, copia identica all'originale (stesso SHA-1), aperto in 0,6 s. La copia costava circa 26 s; con fette da 1 MB invece di 256 KB se ne stimano circa 15.
 - [x] **Un PDF protetto da password**: dice «Questo PDF è protetto da password.», niente nell'elenco e nessun file rimasto sul telefono.
 - [x] **Tenere premuta una riga**: il pannello si apre 12 volte su 12 (anche col dito che trema) e, dopo la correzione, trascinando la riga resta chiuso 6 volte su 6.
-- [ ] Esportare un backup e reimportarlo sullo stesso telefono: **nessun PDF deve sparire**.
+- [ ] **Il backup, l'unica prova rimasta** (la fa l'utente: sostituisce tutti i dati). Sullo stesso telefono: Esporta → JSON, poi Impostazioni → Importa backup con quel file, poi Leggere: tutti i PDF di prima devono esserci e aprirsi, nessun «File mancante». Fino ad allora tenere i PDF originali in Download. Se qualcosa manca, guardare `importData` in `src/db/repo.ts` e chi cancella i file in `SettingsScreen.vue`; il caso è coperto da `tests/ui/trash-documents.test.ts`.
+
+**Da tenere d'occhio** (visto una volta, non spiegato):
+
+- [ ] **Un salto di pagina:** il 2026-12-23, girando all'indietro a schermo intero, il contatore è passato una volta da 2 a 4. Forse un tocco dell'utente in quel momento; ripetuto registrando ogni tocco, 15 giri su 15 giusti. Se ricapita, partire da `src/ui/usePageTurn.ts`.
+- [ ] **L'import di un PDF pesante** con le fette da 1 MB è una stima (circa 15 s per 76 MB), non un import intero rifatto.
+- [ ] **Girare pagina in orizzontale** dopo la modifica della sensibilità: approvato dall'utente, ma senza misure. Se la pagina cambia da sola scorrendo in su e in giù, alzare `FLICK_SPEED` in `src/core/pageTurn.ts`.
+
+**Difetti minori di Leggere** (dalla revisione finale, rimandati):
+
+- [ ] **L1:** il «+» resta bloccato se il selettore file si chiude senza avvisare. Si sblocca riaprendo la schermata. Dove: `pickPdf` in `src/platform/documentFiles.ts`.
+- [ ] **L2:** gli indici `categoryId` e `kind` di `documents` sono dichiarati ma non usati (`src/db/schema.ts`).
+- [ ] **L3:** la fascia dei bordi è di 25 px invece di 24 (`inEdgeBand` in `src/core/pageTurn.ts`).
 
 ### Crescita dell'APK (misurata, debug)
 
@@ -84,7 +96,13 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [ ] Video
 - [ ] Backup dei file pesanti
 
+## Sul PC, dopo aver unito Leggere
+
+- [ ] `npm install` nella cartella principale: PDF.js (`pdfjs-dist`) è una libreria nuova, e senza l'app non si avvia né si compila («Cannot find module 'pdfjs-dist'»).
+- [ ] L'APK sul telefono è quello di `fc507e1`: per vedere le modifiche venute dopo, compresa l'icona nuova di «Più avanti» (`000a972`), va ricompilato e reinstallato.
+
 ## Pulizia (non riguarda l'app)
 
-- [ ] Cancellare i branch e i worktree locali già uniti in `main`: `claude/v1-1-avvisi-db18bd` e `claude/modest-payne-96b5b1`.
+- [ ] **Fine riga:** gli script Python su Windows convertono i file da LF a CRLF e gonfiano i diff (è successo in Leggere, corretto in `2eed6db`, e di nuovo in `000a972`, 7 file). Rimetterli LF e aggiungere un `.gitattributes` con `* text=auto eol=lf` (e `*.bat eol=crlf`).
+- [ ] Cancellare i branch e i worktree locali già uniti in `main`: `claude/v1-1-avvisi-db18bd` e `claude/modest-payne-96b5b1`; dopo la prova del backup anche `claude/leggere-pdf-630305`.
 - [ ] Il vecchio branch `feat/sessiontracker-v1`, se non serve più.
