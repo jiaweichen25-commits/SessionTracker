@@ -1,6 +1,6 @@
 /**
- * Lo schermo intero del lettore di PDF: su Android nasconde le barre di sistema (stato e gesti) e le rimette.
- * Lo usa PdfReaderScreen. Nel browser non fa niente: lì le barre non ci sono.
+ * Lo schermo intero del lettore di PDF e delle immagini: su Android nasconde le barre di sistema (stato e gesti) e le rimette.
+ * Lo usano PdfReaderScreen e ImageViewerScreen. Nel browser non fa niente: lì le barre non ci sono.
  * Nessun plugin nuovo: SystemBars è già in @capacitor/core, lo stesso che usa systemBars.ts.
  *
  * Attenzione: mentre le barre sono nascoste Android disattiva i gesti Indietro e Home (misurato, spec §5),

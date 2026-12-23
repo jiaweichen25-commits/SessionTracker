@@ -18,8 +18,9 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `useDaySwipe.ts` | Lo scorrimento di lato sulla giornata per cambiare giorno. |
 | `mediaImport.ts` | L'import di PDF e immagini e i file presenti nella cartella privata, fuori dalle schermate: una copia continua anche uscendo. Cancella i file che nessuna scheda nomina, ma non quelli in corso di copia. |
 | `reader.ts` | Quale PDF sta leggendo il lettore: `open(id)` apre il livello 'reader' su quel PDF. |
+| `usePinchZoom.ts` | Lo zoom con due dita attorno al punto che tengono: nell'elenco delle pagine del lettore e nello schermo intero. |
 | `useLongPress.ts` | La pressione lunga su una riga di elenco: apre il pannello di quella riga. Non si annulla su `pointercancel`; solo se il dito si sposta davvero o se la lista scorre. |
-| `usePageTurn.ts` | Il gesto che gira pagina a schermo intero: parte dentro la pagina, cattura il puntatore, dà `dx` e `side` per muovere la pagina e la freccia, e un secondo dito lo annulla. |
+| `usePageTurn.ts` | Il gesto che gira pagina a schermo intero: parte dentro la pagina, cattura il puntatore, dà `dx` e `side` per muovere la pagina e la freccia, e un secondo dito lo annulla. Lo ascolta tutto lo schermo intero, comandi compresi. |
 | `useFlip.ts` | L'animazione delle righe che scivolano al loro nuovo posto (tecnica FLIP). |
 | `theme.ts` | Il tema chiaro o scuro: segue il telefono finché non ne scegli uno con il pulsante della Giornata, poi ricorda la scelta. |
 | `shapes.ts` | Le cinque forme del segno di una categoria (stella, cerchio, quadrato, triangolo, esagono): glifo Material Symbols e nome letto a voce. |

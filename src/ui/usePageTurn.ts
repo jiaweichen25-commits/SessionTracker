@@ -1,6 +1,6 @@
 /**
  * Il gesto che gira pagina a schermo intero: il dito parte dentro la pagina (mai dal bordo, che è di Android),
- * trascina, e oltre un quinto della larghezza, o con un colpetto veloce, la pagina cambia. Lo usa PdfReaderScreen; i conti stanno in core/pageTurn.ts.
+ * trascina, e oltre un quinto della larghezza, o con un colpetto veloce, la pagina cambia. Lo usa FullscreenPager; i conti stanno in core/pageTurn.ts.
  *
  * A tutta larghezza una pagina alta esce dallo schermo, quindi lo stesso dito deve poter fare due mestieri:
  * girare pagina di lato e scorrere la pagina in su e in giù. Si decide dalla **direzione** del dito, con lo stesso

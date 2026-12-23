@@ -14,6 +14,7 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `EmptyState.vue` | Icona, titolo e testo quando una lista è vuota. |
 | `MediaList.vue` | L'elenco comune di «Leggere» e «Immagini»: chip delle categorie dei media, righe (con uno spazio a sinistra per l'anteprima), avanzamento dell'import, stati vuoti, «File mancante» e «+». |
 | `MediaThumb.vue` | L'anteprima quadrata di un'immagine (56 punti), nell'elenco e nel pannello; un'icona se manca. |
+| `FullscreenPager.vue` | Lo schermo intero comune a PDF e immagini: una alla volta, il gesto che gira (anche da sopra i comandi), zoom, «Riduci», nome, numero e uscita. |
 | `Fab.vue` | Il pulsante tondo "+" in basso a destra. |
 | `Snackbar.vue` | Il messaggio in basso con "Annulla". |
 | `BottomSheet.vue` | Il contenitore dei pannelli che salgono dal basso. |

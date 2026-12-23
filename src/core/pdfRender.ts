@@ -1,7 +1,7 @@
 /**
  * I conti del disegno di una pagina PDF: a quale scala disegnarla senza finire la memoria,
  * che misura darle a schermo intero (riempie la larghezza), e quanto ingrandirla pizzicando.
- * Funzioni pure, senza DOM: le usa ui/screens/PdfReaderScreen.vue.
+ * Funzioni pure, senza DOM: le usano ui/screens/PdfReaderScreen.vue, ui/components/FullscreenPager.vue e ui/usePinchZoom.ts.
  */
 
 /**

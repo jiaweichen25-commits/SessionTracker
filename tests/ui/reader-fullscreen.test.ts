@@ -78,9 +78,11 @@ async function enterFullscreen(over: Parameters<typeof putDocumentRow>[1] = {}) 
   await vi.waitFor(() => expect(reader(wrapper).findAll('.page').length).toBe(32))
   await reader(wrapper).get('[aria-label="Schermo intero"]').trigger('click')
   await vi.waitFor(() => expect(reader(wrapper).find('.full').exists()).toBe(true))
+  // il dito tocca la pagina, ma ad ascoltarlo e a dare la larghezza è tutto lo schermo intero
   const el = wrap(wrapper).element as HTMLElement
-  el.getBoundingClientRect = () => ({ left: 0, top: 0, width: W, height: 600, right: W, bottom: 600, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
-  el.setPointerCapture = vi.fn()
+  const strato = full(wrapper).element as HTMLElement
+  strato.getBoundingClientRect = () => ({ left: 0, top: 0, width: W, height: 600, right: W, bottom: 600, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+  strato.setPointerCapture = vi.fn()
   return { wrapper, db, repo, el }
 }
 
@@ -324,4 +326,11 @@ test('alla fine del PDF il gesto non va oltre', async () => {
   drag(el, 300, 100)
   await wrapper.vm.$nextTick()
   expect(reader(wrapper).get('.pgCount').text()).toBe('32 / 32')
+})
+
+test('il gesto che comincia sopra il numero di pagina gira pagina', async () => {
+  // con una pagina bassa i comandi stanno a metà schermo, proprio dove si appoggia il pollice (spec Immagini §7.6)
+  const { wrapper } = await enterFullscreen({ lastPage: 4 })
+  drag(reader(wrapper).get('.pgCount').element as HTMLElement, 300, 100)
+  await vi.waitFor(() => expect(reader(wrapper).get('.pgCount').text()).toBe('5 / 32'))
 })

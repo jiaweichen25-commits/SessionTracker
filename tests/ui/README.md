@@ -12,6 +12,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `read-menu.test.ts` | Le voci «Leggere» e «Immagini» nel menù: posto, icona, i due divisori attorno, la schermata che aprono e Indietro che la chiude. |
 | `read-screen.test.ts` | L'elenco dei PDF: ordine, categoria, pagine e data, i chip che filtrano, gli stati vuoti, la riga «File mancante» che non si apre e il controllo dei file fatto una volta sola. |
 | `read-import.test.ts` | L'import di un PDF: l'avanzamento, la categoria del filtro, il nome del file dall'id, e i casi storti (password, PDF illeggibile o senza pagine, copia interrotta, doppio tocco sul «+»). |
+| `fullscreen-pager.test.ts` | Lo schermo intero comune, da solo: gesto e tocchi sopra i comandi, cornice minima, nome, ritorno in cima, quando chiede di ridisegnare, uscita mai al primo tocco. |
 | `image-sheet.test.ts` | Il pannello di un'immagine: modificarla ed eliminarla, e «Nuova immagine», che risponde una volta sola con nome e categoria, o con null. |
 | `images-import.test.ts` | L'import delle immagini: una sola chiede nome e categoria, più d'una entrano da sole; rifiuti, copie fallite, uscita a metà. |
 | `images-screen.test.ts` | La schermata «Immagini»: anteprima, categoria e data nelle righe, chip, stati vuoti, «File mancante», e i due elenchi che non si mescolano. |
