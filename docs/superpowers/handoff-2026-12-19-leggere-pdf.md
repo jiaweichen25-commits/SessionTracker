@@ -10,7 +10,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task. Alla fine, la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/leggere-pdf-630305`, partito da `main` a `2cbff29`. **Nessun push, nessun merge:** li chiede l'utente.
 - **Verifiche:**
-  - `npm test`: 397 test, 57 file, verdi;
+  - `npm test`: 428 test, 58 file, verdi;
   - `npx vue-tsc --noEmit` pulito;
   - `npm run build` ok;
   - APK di debug compilato e misurato (sotto).
@@ -64,8 +64,8 @@ Compilando anche `main` a `2cbff29` in una copia di lavoro usa e getta, con lo s
 | | Byte | Circa |
 |---|---|---|
 | prima di Leggere | 10.978.168 | 10,5 MiB |
-| con Leggere | 12.092.084 | 11,5 MiB |
-| **differenza** | **+1.113.916** | **+1,06 MiB** |
+| con Leggere | 12.092.082 | 11,5 MiB |
+| **differenza** | **+1.113.914** | **+1,06 MiB** |
 
 La spec prevedeva +1,7 MB, che è la misura **da scompattati**: dentro l'APK il worker di PDF.js (1,27 MB) scende a 446 KB, la libreria (430 KB) a 157 KB e i decodificatori WebAssembly delle scansioni (892 KB) a 283 KB. Verificato con un elenco dello zip che il worker e la cartella `assets/public/pdfjs/` sono dentro l'APK: **nessun download dalla rete**.
 
@@ -185,6 +185,13 @@ I venti gesti sono stati contati con scorrimenti iniettati da `adb`, che arrivan
 
 - **L'ingrandimento scappava verso l'angolo in alto a sinistra** invece di seguire le dita. La pagina cresce in larghezza dentro un contenitore che scorre, quindi si allarga dal suo angolo e il punto sotto le dita si spostava. Ora `anchorShift` (`src/core/pdfRender.ts`) dice di quanto muovere lo scorrimento perché quel punto resti fermo, e il lettore lo applica a ogni passo della pizzicata, misurando la pagina prima e dopo. Vale anche per il doppio tocco, che ingrandisce attorno al punto toccato.
 - **Ancora troppo sensibile:** `PINCH_DAMPING` da 0,6 a **0,4** e `MIN_PINCH_PX` da 80 a **120**. Ora raddoppiando la distanza tra le dita l'ingrandimento cresce di circa un terzo. Sono sempre i due numeri da ritoccare se la sensazione non è giusta.
+
+## Zoom: terzo giro, misurato sul telefono (2026-12-23)
+
+Pizzicate con due tocchi veri mandati alla WebView (`Input.dispatchTouchEvent` via DevTools), misurando dove finisce il punto preso tra le dita. Hanno mostrato due difetti del giro prima, corretti con un test che falliva:
+
+- **Con la pagina già ingrandita, allargando le dita vicine la pagina prima rimpiccioliva di colpo** (×0,82). La distanza minima sostituiva quella vera solo in partenza, quindi il conto non ripartiva dall'ingrandimento che c'era. Ora la parte che manca si aggiunge a tutte e due le distanze, e il gesto è continuo.
+- **Il punto tra le dita derivava in verticale e non tornava più** (45 px). Finché la pagina sta tutta nello schermo non c'è niente da scorrere; lo scarto però restava anche dopo. Ora il conto riparte sempre dal punto preso all'inizio della pizzicata: appena la pagina esce dallo schermo, il punto torna sotto le dita (misurato: 0 px). Resta un piccolo spostamento solo mentre la pagina è ancora più bassa dello schermo, ed è inevitabile.
 
 ## Deciso e scartato: più pagine per schermata
 

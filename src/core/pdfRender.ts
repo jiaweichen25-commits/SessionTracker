@@ -47,7 +47,8 @@ export const MAX_ZOOM = 3
 /**
  * La distanza minima tra le dita da cui si misura una pizzicata.
  * Partendo con le dita vicine, il rapporto tra le distanze esplode — da 20 a 200 px sono dieci volte —
- * e l'ingrandimento saltava di colpo al massimo. Sotto questa distanza si conta come se fossero qui.
+ * e l'ingrandimento saltava di colpo al massimo. Se partono più vicine di così,
+ * la parte che manca si aggiunge a tutte e due le distanze: il gesto resta docile e parte dall'ingrandimento che c'è.
  */
 export const MIN_PINCH_PX = 120
 
@@ -64,9 +65,9 @@ export const PINCH_DAMPING = 0.4
  * non si scende sotto la pagina intera né si sale oltre MAX_ZOOM.
  */
 export function pinchZoom(startZoom: number, startDistance: number, distance: number): number {
-  const base = Math.max(startDistance, MIN_PINCH_PX)
-  if (!(distance > 0) || !(base > 0)) return Math.min(MAX_ZOOM, Math.max(1, startZoom))
-  const crescita = Math.pow(distance / base, PINCH_DAMPING)
+  if (!(startDistance >= 0) || !(distance >= 0)) return Math.min(MAX_ZOOM, Math.max(1, startZoom))
+  const manca = Math.max(0, MIN_PINCH_PX - startDistance)
+  const crescita = Math.pow((distance + manca) / (startDistance + manca), PINCH_DAMPING)
   return Math.min(MAX_ZOOM, Math.max(1, startZoom * crescita))
 }
 
@@ -74,10 +75,10 @@ export function pinchZoom(startZoom: number, startDistance: number, distance: nu
  * Di quanto spostare lo scorrimento perché il punto che le dita tengono resti dov'è mentre la pagina cresce.
  * Senza, la pagina si allarga dal suo angolo in alto a sinistra e l'ingrandimento «scappa» verso quell'angolo
  * invece di seguire le dita. `before` e `after` sono dove comincia la pagina e quanto è lunga, prima e dopo,
- * sullo stesso asse di `center`.
+ * sullo stesso asse di `center`; `now` è dove stanno le dita adesso, se intanto si sono spostate insieme.
  */
-export function anchorShift(center: number, before: { start: number; size: number }, after: { start: number; size: number }): number {
+export function anchorShift(center: number, before: { start: number; size: number }, after: { start: number; size: number }, now = center): number {
   if (before.size <= 0) return 0
   const frazione = (center - before.start) / before.size
-  return after.start + frazione * after.size - center
+  return after.start + frazione * after.size - now
 }

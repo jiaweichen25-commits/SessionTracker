@@ -326,7 +326,7 @@ function onFullClick(e: MouseEvent): void {
     lastTap = 0
     // Anche il doppio tocco ingrandisce attorno al punto toccato, non verso un angolo.
     if (zoomed.value) unzoom()
-    else void zoomAttorno(e.clientX, e.clientY, () => { fullZoom.value = FULL_ZOOM })
+    else void zoomAttorno(afferra(e.clientX, e.clientY), e.clientX, e.clientY, FULL_ZOOM)
     return
   }
   lastTap = now
@@ -413,7 +413,13 @@ watch(zoom, () => {
  * Il conto sta in core/pdfRender.ts, smorzato: un rapporto diretto rende il gesto nervoso.
  */
 const pointers = new Map<number, { x: number; y: number }>()
-let pinch: { distance: number; zoom: number } | null = null
+let pinch: { distance: number; zoom: number; presa: Presa | null } | null = null
+/** Il punto della pagina che si sta tenendo: dove stanno le dita e dove sta la pagina nel momento in cui la prendono. */
+interface Presa {
+  x: number
+  y: number
+  pagina: DOMRect
+}
 
 /** La distanza tra i due diti. */
 function spread(): number {
@@ -430,41 +436,46 @@ function midpoint(): { x: number; y: number } {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
 }
 
+/** Quello che cresce ingrandendo: la pagina sola a schermo intero, altrimenti l'elenco delle pagine. */
+const growing = () => (full.value ? fullPageEl.value : pagesEl.value)
+
+/** Prende il punto (x, y) della pagina com'è adesso. */
+function afferra(x: number, y: number): Presa | null {
+  const el = growing()
+  return el ? { x, y, pagina: el.getBoundingClientRect() } : null
+}
+
 /**
- * Cambia l'ingrandimento tenendo fermo il punto che le dita stanno toccando.
- * Senza, la pagina cresce dal suo angolo in alto a sinistra e l'ingrandimento scappa verso quell'angolo
- * invece di seguire le dita.
+ * Cambia l'ingrandimento e riporta sotto le dita, che ora stanno in (x, y), il punto che avevano preso.
+ * Senza, la pagina crescerebbe dal suo angolo in alto a sinistra. Il conto riparte sempre dalla presa e non dal passo
+ * prima: finché la pagina sta tutta nello schermo non c'è niente da scorrere e il punto si sposta un po', ma appena
+ * esce torna sotto le dita invece di portarsi dietro lo scarto.
  */
-async function zoomAttorno(cx: number, cy: number, applica: () => void): Promise<void> {
-  const scorre = full.value ? fullScroll.value : box.value
-  const cresce = full.value ? fullPageEl.value : pagesEl.value
-  if (!scorre || !cresce) {
-    applica()
-    return
-  }
-  const prima = cresce.getBoundingClientRect()
-  applica()
-  // Il nuovo ingrandimento è già nel documento al prossimo giro di Vue, prima dell'evento dopo.
+async function zoomAttorno(presa: Presa | null, x: number, y: number, z: number): Promise<void> {
+  zoomRef().value = z
+  // Il nuovo ingrandimento è nel documento al prossimo giro di Vue, prima dell'evento dopo.
   await nextTick()
-  const dopo = cresce.getBoundingClientRect()
-  scorre.scrollLeft += anchorShift(cx, { start: prima.left, size: prima.width }, { start: dopo.left, size: dopo.width })
-  scorre.scrollTop += anchorShift(cy, { start: prima.top, size: prima.height }, { start: dopo.top, size: dopo.height })
+  const scorre = full.value ? fullScroll.value : box.value
+  const dopo = growing()?.getBoundingClientRect()
+  if (!presa || !scorre || !dopo) return
+  const { pagina } = presa
+  scorre.scrollLeft += anchorShift(presa.x, { start: pagina.left, size: pagina.width }, { start: dopo.left, size: dopo.width }, x)
+  scorre.scrollTop += anchorShift(presa.y, { start: pagina.top, size: pagina.height }, { start: dopo.top, size: dopo.height }, y)
 }
 
 function onPointerdown(e: PointerEvent): void {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-  if (pointers.size === 2) pinch = { distance: spread(), zoom: zoomRef().value }
+  if (pointers.size !== 2) return
+  const { x, y } = midpoint()
+  pinch = { distance: spread(), zoom: zoomRef().value, presa: afferra(x, y) }
 }
 
 function onPointermove(e: PointerEvent): void {
   if (!pointers.has(e.pointerId)) return
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   if (pointers.size !== 2 || !pinch) return
-  const z = pinchZoom(pinch.zoom, pinch.distance, spread())
-  const centro = midpoint()
-  void zoomAttorno(centro.x, centro.y, () => {
-    zoomRef().value = z
-  })
+  const { x, y } = midpoint()
+  void zoomAttorno(pinch.presa, x, y, pinchZoom(pinch.zoom, pinch.distance, spread()))
 }
 
 function onPointerup(e: PointerEvent): void {

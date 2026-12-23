@@ -43,10 +43,17 @@ test('allargare le dita ingrandisce, ma molto meno della corsa delle dita', () =
 })
 
 test('con le dita vicine un piccolo movimento non fa saltare l\'ingrandimento al massimo', () => {
-  // partendo con le dita a 20px, allargarle a 200 moltiplicherebbe per dieci senza il minimo
+  // partendo con le dita a 20px, allargarle a 200 moltiplicherebbe per dieci senza la distanza minima
   expect(pinchZoom(1, 20, 200)).toBeLessThan(2)
-  // il minimo è quello che evita il salto
-  expect(pinchZoom(1, 20, 200)).toBeCloseTo(pinchZoom(1, MIN_PINCH_PX, 200), 5)
+})
+
+test('la pizzicata parte sempre dall\'ingrandimento che c\'è, anche con le dita vicine', () => {
+  // sul telefono, con la pagina già ingrandita, allargando le dita vicine la pagina prima rimpiccioliva di colpo
+  for (const distanza of [10, 60, MIN_PINCH_PX, 300]) {
+    expect(pinchZoom(2, distanza, distanza)).toBeCloseTo(2, 5)
+    expect(pinchZoom(2, distanza, distanza + 4)).toBeGreaterThan(2)
+    expect(pinchZoom(2, distanza, distanza - 4)).toBeLessThan(2)
+  }
 })
 
 test('stringere le dita rimpicciolisce, e non si scende sotto la pagina intera', () => {
@@ -110,4 +117,9 @@ test('il punto resta fermo anche se la pagina era centrata e si sposta', () => {
 
 test('senza una misura della pagina non si sposta niente', () => {
   expect(anchorShift(200, { start: 0, size: 0 }, { start: 0, size: 800 })).toBe(0)
+})
+
+test('se le dita si spostano insieme, il punto che tenevano le segue', () => {
+  // tenevano la metà della pagina (200 su 400) e ora stanno a 250: la metà della pagina nuova va lì
+  expect(anchorShift(200, { start: 0, size: 400 }, { start: 0, size: 800 }, 250)).toBe(150)
 })

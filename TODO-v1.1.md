@@ -31,10 +31,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 **Da fare con le dita** (nessun `adb` può rispondere al posto tuo):
 
-- [ ] **Girare pagina venti volte di fila con il dito**, partendo dentro la pagina: contare quante volte il gesto non arriva, o Android torna indietro ed esce dall'app. Deve essere **zero**.
-- [ ] **Il pizzicare**: è una questione di sensazione. Due numeri soli da ritoccare in `src/core/pdfRender.ts`: `MIN_PINCH_PX` (ora 80) e `PINCH_DAMPING` (ora 0,6; più basso = più docile).
-- [ ] **In orizzontale**, con la pagina più alta dello schermo: scorrere in su e in giù con un dito e girare pagina di lato, e vedere che non si confondono.
-- [ ] **Le slide in orizzontale** escono dallo schermo in altezza di poco (514 punti contro 411): decidere se dà fastidio. Se sì, si restringe la regola alle sole pagine più alte che larghe, una riga in `pageBox`.
+- [x] **Girare pagina con il dito**: provato dall'utente il 2026-12-20, «tutto okay» (senza un conto dei gesti).
+- [ ] **Il pizzicare**, dopo le correzioni del 2026-12-23: segue le dita? la sensibilità è giusta? Due numeri soli da ritoccare in `src/core/pdfRender.ts`: `PINCH_DAMPING` (ora 0,4; più basso = più docile) e `MIN_PINCH_PX` (ora 120).
+- [x] **In orizzontale**, scorrere con un dito e girare pagina di lato non si confondono: provato dall'utente, «tutto okay».
+- [x] **Le slide**: restano una alla volta, scelta dell'utente (spec §7.5).
 - [ ] Importare un PDF pesante davvero (in Download c'è `LLM_Lez_1.pdf`, 76 MB): **quanti secondi** ci mette, e se l'avanzamento sale fino in fondo.
 - [ ] Un PDF protetto da password: deve dire «Questo PDF è protetto da password.» e non lasciare niente nell'elenco.
 - [ ] Tenere premuta una riga dell'elenco: il pannello deve aprirsi **ogni volta**.
@@ -45,8 +45,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | | Byte | Circa |
 |---|---|---|
 | `main` a `2cbff29`, prima di Leggere | 10.978.168 | 10,5 MiB |
-| con Leggere | 12.092.084 | 11,5 MiB |
-| **differenza** | **+1.113.916** | **+1,06 MiB** |
+| con Leggere | 12.092.082 | 11,5 MiB |
+| **differenza** | **+1.113.914** | **+1,06 MiB** |
 
 PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27 MB → 446 KB, la libreria 430 KB → 157 KB, i decodificatori WebAssembly delle scansioni 892 KB → 283 KB, il profilo colore 8 KB. Il sovrapprezzo vero è quindi di circa 1 MB, meno degli +1,7 MB previsti dalla spec.
 
