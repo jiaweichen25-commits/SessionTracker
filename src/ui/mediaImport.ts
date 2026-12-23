@@ -5,10 +5,14 @@
  * quali copie sono in corso (spec Immagini §8). Lo usano MediaList.vue e le schermate «Leggere» e «Immagini».
  */
 import { readonly, type Ref, shallowRef } from 'vue'
+import { imageName } from '../core/imageFile'
 import type { Document } from '../core/model'
 import type { NewDocument, Repo } from '../db/repo'
 import { copyToPrivate, deleteDocuments, documentSource, listDocumentFiles } from '../platform/documentFiles'
+import { ImageRefusedError, openImage } from '../platform/images'
 import { openPdf, PdfPasswordError } from '../platform/pdf'
+import { useLayers } from './layers'
+import { useNewImageSheet } from './sheets'
 import { useSnackbar } from './snackbar'
 
 /** A che punto è l'import: `label` è ciò che segue «Importazione in corso…» («40%»), `fraction` riempie la barra (da 0 a 1). */
@@ -103,6 +107,42 @@ async function importPdf(repo: Repo, file: File, categoryId: string | null): Pro
   }
 }
 
+/**
+ * Importa un'immagine sola: la controlla, chiede nome e categoria con «Nuova immagine» (spec Immagini §7.3) e solo dopo «Salva» la copia.
+ * Se intanto si è usciti dalla schermata o si è aperto altro, il pannello non si mette sopra quello che si sta facendo:
+ * l'immagine entra con il nome del file, e si rinomina dopo.
+ */
+async function importOneImage(repo: Repo, file: File, categoryId: string | null): Promise<void> {
+  const { format, thumb } = await openImage(file)
+  const fallbackName = imageName(file.name)
+  const free = useLayers().stack.value.at(-1) === 'images'
+  const choice = free ? await useNewImageSheet().open({ thumb, fallbackName, categoryId }) : { name: '', categoryId }
+  if (!choice) return
+  await store(repo, file, format, f => (progress.value = percent(f)), async base => ({
+    ...base,
+    kind: 'image',
+    name: choice.name || fallbackName,
+    thumb,
+    categoryId: choice.categoryId,
+  }))
+  useSnackbar().show('Immagine importata.')
+}
+
+/** Importa le immagini scelte; la categoria di partenza è quella del filtro. */
+async function importImages(repo: Repo, files: File[], categoryId: string | null): Promise<void> {
+  if (busy.value || files.length === 0) return
+  busy.value = true
+  try {
+    await importOneImage(repo, files[0], categoryId)
+  } catch (err) {
+    console.error(err)
+    useSnackbar().show(err instanceof ImageRefusedError ? err.message : 'Importazione non riuscita.')
+  } finally {
+    busy.value = false
+    progress.value = null
+  }
+}
+
 /** I file presenti, l'import in corso, e le azioni che li cambiano. */
 export function useMediaImport() {
   return {
@@ -111,5 +151,6 @@ export function useMediaImport() {
     busy: readonly(busy),
     refresh,
     importPdf,
+    importImages,
   }
 }
