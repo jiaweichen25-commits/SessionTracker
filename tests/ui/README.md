@@ -12,6 +12,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `read-menu.test.ts` | La voce «Leggere» nel menù: posto, icona, i due divisori, la schermata che apre e Indietro che la chiude. |
 | `read-screen.test.ts` | L'elenco dei PDF: ordine, categoria, pagine e data, i chip che filtrano, gli stati vuoti, la riga «File mancante» che non si apre e il controllo dei file fatto una volta sola. |
 | `read-import.test.ts` | L'import di un PDF: l'avanzamento, la categoria del filtro, il nome del file dall'id, e i casi storti (password, PDF illeggibile o senza pagine, copia interrotta, doppio tocco sul «+»). |
+| `media-import.test.ts` | L'import fuori dalle schermate: uscire e rientrare durante una copia non la interrompe, non ne cancella il file e non la fa sembrare mancante. |
 | `long-press.test.ts` | La pressione lunga sulle righe: non si annulla su `pointercancel`, si annulla su uno spostamento vero o sullo scorrimento, ferma il menù contestuale e non lascia passare il clic che segue. |
 | `document-sheet.test.ts` | Il pannello di un PDF: si apre tenendo premuta la riga, rinomina, «Nuova» tra le categorie dei media, elimina con «Annulla», e una riga «File mancante» che si elimina lo stesso. |
 | `reader.test.ts` | Il lettore a scorrimento: una pagina per ogni pagina del PDF, la pagina ricordata (e quella fuori dall'intervallo che riparte da 1), il salvataggio scorrendo, l'icona dello schermo intero e Indietro. |

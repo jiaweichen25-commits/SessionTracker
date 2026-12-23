@@ -8,13 +8,13 @@
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
 import type { Category, PdfDocument } from '../../core/model'
-import { copyToPrivate, deleteDocuments, documentSource, listDocumentFiles, pickPdf } from '../../platform/documentFiles'
-import { openPdf, PdfPasswordError } from '../../platform/pdf'
+import { pickPdf } from '../../platform/documentFiles'
 import CategoryMark from '../components/CategoryMark.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Fab from '../components/Fab.vue'
 import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
+import { useMediaImport } from '../mediaImport'
 import { useReader } from '../reader'
 import { useRepo } from '../repo'
 import { useDocumentSheet } from '../sheets'
@@ -45,23 +45,10 @@ watch(categories, list => {
   if (filter.value && !list.some(c => c.id === filter.value)) filter.value = null
 })
 
-/**
- * I file che ci sono davvero nella cartella privata, letti una volta sola all'apertura: `useLiveQuery` rilegge spesso,
- * e un controllo sul filesystem per riga a ogni ridisegno costerebbe troppo (spec §7.2). null = non ancora letti.
- * Da lì in poi lo tiene aggiornato l'import, che sa quali file crea e quali toglie.
- */
-const files = shallowRef<Set<string> | null>(null)
-
-onMounted(async () => {
-  const presenti = await listDocumentFiles()
-  files.value = new Set(presenti)
-  // Pulizia al contrario: i file che nessuna scheda nomina più sono avanzi di un import interrotto
-  // (l'app mandata in secondo piano a metà copia). Occupano spazio e l'utente non li vede da nessuna parte.
-  // Le schede nel Cestino contano: il loro file deve restare finché il Cestino non si svuota.
-  const nominati = new Set(await repo.documentFileNames())
-  const orfani = presenti.filter(f => !nominati.has(f))
-  if (orfani.length > 0) await deleteDocuments(orfani)
-})
+// I file presenti e l'import in corso: condivisi, perché una copia continua anche uscendo da qui (ui/mediaImport.ts).
+const media = useMediaImport()
+const { files, progress } = media
+onMounted(() => media.refresh(repo))
 
 const filterChips = computed(() => categories.value.map(c => ({ id: c.id, name: c.name, shape: c.shape, colorIndex: c.colorIndex, pressed: filter.value === c.id })))
 
@@ -94,56 +81,20 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
-/**
- * L'import in corso: `importing` impedisce due import insieme (un doppio tocco sul «+»),
- * `progress` è la frazione già copiata, null quando non si sta copiando.
- */
-const importing = shallowRef(false)
-const progress = shallowRef<number | null>(null)
+/** Vero mentre il selettore del telefono è aperto. Sta qui e non in mediaImport.ts: se Android lo chiude senza avvisare, riaprire la schermata sblocca il «+». */
+const choosing = shallowRef(false)
 
-/**
- * Importa un PDF: si decide l'id (che dà il nome al file, mai il nome scelto dall'utente), si sceglie il file,
- * lo si copia a pezzi mostrando l'avanzamento, si contano le pagine e solo allora nasce la scheda.
- * Se qualcosa va storto dopo la copia, il file copiato viene cancellato: niente file orfani né schede a metà (spec §7.3).
- */
+/** Il «+»: fa scegliere un PDF e lo importa nella categoria del filtro. Con un import già in corso non fa niente. */
 async function importPdf(): Promise<void> {
-  if (importing.value) return
-  importing.value = true
-  const id = crypto.randomUUID()
-  const fileName = `${id}.pdf`
-  // Vero appena la copia comincia: da lì in poi un errore può aver lasciato sul telefono un file, anche solo a metà.
-  let started = false
+  if (choosing.value || media.busy.value) return
+  choosing.value = true
+  let file: File | null
   try {
-    const file = await pickPdf()
-    if (!file) return
-    progress.value = 0
-    started = true
-    await copyToPrivate(file, fileName, (done, total) => {
-      progress.value = total === 0 ? 1 : done / total
-    })
-    const pdf = await openPdf(await documentSource(fileName))
-    const pageCount = pdf.pageCount
-    pdf.close()
-    await repo.addDocument({ kind: 'pdf', id, name: file.name.replace(/\.pdf$/i, ''), fileName, size: file.size, pageCount, categoryId: filter.value })
-    // L'elenco dei file si legge una volta sola: senza questa riga il PDF appena importato comparirebbe
-    // subito come «File mancante», e non si aprirebbe finché non si riapre la schermata.
-    if (files.value) files.value = new Set(files.value).add(fileName)
-    snackbar.show('PDF importato.')
-  } catch (err) {
-    console.error(err)
-    if (started) {
-      await deleteDocuments([fileName])
-      if (files.value?.has(fileName)) {
-        const rimasti = new Set(files.value)
-        rimasti.delete(fileName)
-        files.value = rimasti
-      }
-    }
-    snackbar.show(err instanceof PdfPasswordError ? 'Questo PDF è protetto da password.' : 'Importazione non riuscita.')
+    file = await pickPdf()
   } finally {
-    importing.value = false
-    progress.value = null
+    choosing.value = false
   }
+  if (file) await media.importPdf(repo, file, filter.value)
 }
 
 /** Un tocco apre il lettore; una riga senza il suo file non si apre e lo dice. */
@@ -169,8 +120,8 @@ function openDoc(row: { id: string; missing: boolean }): void {
         </button>
       </div>
       <div v-if="progress !== null" class="prog">
-        Importazione in corso… <span>{{ Math.round(progress * 100) }}%</span>
-        <div class="prog-bar"><i :style="{ width: `${Math.round(progress * 100)}%` }"></i></div>
+        Importazione in corso… <span>{{ progress.label }}</span>
+        <div class="prog-bar"><i :style="{ width: `${progress.fraction * 100}%` }"></i></div>
       </div>
       <div ref="pane" class="pane">
         <ul v-if="rows && rows.length > 0" class="list">
