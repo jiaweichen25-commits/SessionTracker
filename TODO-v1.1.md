@@ -63,10 +63,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Sul branch `claude/immagini-9cf025`, non ancora unito. Le misure e le decisioni sono in `docs/superpowers/handoff-2026-12-23-immagini.md`.
 
-- [ ] **Che nome dà il selettore** a uno screenshot e a una foto, e se la scelta multipla c'è davvero.
+- [x] **Che nome dà il selettore, e se la scelta multipla c'è** (2026-12-24, Pixel 8a): la scelta multipla c'è, provata con quattro immagini. Il nome invece è solo un numero (`1000001781`), come temeva la spec §5: chi ne importa più d'una si ritrova quattro numeri nell'elenco. Da decidere con l'utente se sostituirlo.
 - [ ] **Uno screenshot, uno lungo, una foto scattata in verticale** (l'anteprima deve essere dritta), **una GIF, un PNG trasparente.**
 - [ ] **Otto immagini insieme:** la prima scelta in cima all'elenco.
-- [ ] **Quanto ci mette** l'import di una foto, e quanto pesano le anteprime vere (attese: circa 3 KB).
+- [ ] **Quanto ci mette l'import di una foto della fotocamera.** Misurato per ora solo con quattro immagini leggere (230-370 KB): circa 0,4 s l'una.
+- [x] **Quanto pesano le anteprime vere** (2026-12-24, le stesse quattro): 4,0 · 4,5 · 5,9 · 7,8 KB, cioè 5,4-10,5 KB salvate come testo, 7,4 KB di media. È più del doppio dei 3 KB stimati, e sopra gli 8 KB dati come massimo: cento immagini aggiungono al backup circa 0,7 MB, non 0,3.
 - [ ] **Un'immagine vicina ai 100 megapixel:** entra e si apre, o viene rifiutata, ma l'app non si chiude.
 - [ ] **Venti immagini scorse in fretta,** foto orizzontali comprese: zero gesti persi, e nessun lampo nero tra una e l'altra.
 - [ ] **Zoom, rotazione e uscita;** un gesto partito da sopra i comandi.
