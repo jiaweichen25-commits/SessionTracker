@@ -18,6 +18,8 @@ const MIN_FRAME = 128
 const layers = useLayers()
 const viewer = useViewer()
 const pager = useTemplateRef<InstanceType<typeof FullscreenPager>>('pager')
+/** L'<img> in pagina: i suoi eventi contano, quelli di un'immagine già tolta no. */
+const pic = useTemplateRef<HTMLImageElement>('pic')
 
 // Fissate all'apertura: riaprendo si rimonta tutto.
 const items = viewer.items.value
@@ -66,16 +68,24 @@ async function load(): Promise<void> {
 }
 watch(item, load, { immediate: true })
 
+/**
+ * Il browser finisce di caricare anche un <img> già tolto dalla pagina, e ne manda gli eventi: scorrendo in fretta darebbero
+ * all'immagine nuova la forma, o l'errore, di quella prima.
+ */
 function onLoad(e: Event): void {
+  if (e.target !== pic.value) return
   const { naturalWidth, naturalHeight } = e.target as HTMLImageElement
   if (naturalWidth <= 0 || naturalHeight <= 0) {
-    onError()
+    fail()
     return
   }
   lastRatio.value = naturalHeight / naturalWidth
   loaded.value = true
 }
-function onError(): void {
+function onError(e: Event): void {
+  if (e.target === pic.value) fail()
+}
+function fail(): void {
   release()
   url.value = null
   broken.value = true
@@ -109,8 +119,8 @@ onUnmounted(() => {
       @exit="layers.close()"
     >
       <div v-if="broken" class="broken"><span class="ms" aria-hidden="true">broken_image</span>Questa immagine non si apre.</div>
-      <!-- La chiave: ogni immagine ha il suo <img>, e gli eventi di quella prima non arrivano a quella dopo. -->
-      <img v-else-if="url" :key="page" class="pic" :class="{ shown: loaded }" :src="url" :alt="item.name" draggable="false" @load="onLoad" @error="onError" />
+      <!-- La chiave: ogni immagine ha il suo <img>, così onLoad e onError sanno di quale sono gli eventi. -->
+      <img v-else-if="url" ref="pic" :key="page" class="pic" :class="{ shown: loaded }" :src="url" :alt="item.name" draggable="false" @load="onLoad" @error="onError" />
     </FullscreenPager>
   </section>
 </template>

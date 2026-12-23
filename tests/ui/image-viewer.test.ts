@@ -244,3 +244,23 @@ test('uscendo si liberano gli indirizzi, anche quelli che arrivano dopo', async 
   tardi()
   await vi.waitFor(() => expect(liberati).toEqual(['a.png', 'c.png']))
 })
+
+test('il caricamento finito tardi dell\'immagine di prima non tocca quella nuova', async () => {
+  // Review Focus 2: il browser manda gli eventi anche all'<img> già tolto dalla pagina
+  const { wrapper } = await withImages()
+  await apri(wrapper, 'Prima')
+  await vi.waitFor(() => expect(src(wrapper)).toEqual(['https://foto/a.png']))
+  const vecchia = viewer(wrapper).get('img').element
+  Object.defineProperties(vecchia, { naturalWidth: { value: 1000 }, naturalHeight: { value: 100 } })
+  scorri(wrapper)
+  await vi.waitFor(() => expect(src(wrapper)).toEqual(['https://foto/b.png']))
+  await caricata(wrapper, 500, 1000)
+  expect(viewer(wrapper).get('.full .page').attributes('style')).toContain('height: 800px')
+  vecchia.dispatchEvent(new Event('load'))
+  await wrapper.vm.$nextTick()
+  expect(viewer(wrapper).get('.full .page').attributes('style')).toContain('height: 800px')
+  vecchia.dispatchEvent(new Event('error'))
+  await wrapper.vm.$nextTick()
+  expect(src(wrapper)).toEqual(['https://foto/b.png'])
+  expect(viewer(wrapper).text()).not.toContain('Questa immagine non si apre.')
+})
