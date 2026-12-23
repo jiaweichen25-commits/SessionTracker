@@ -32,7 +32,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 **Da fare con le dita** (nessun `adb` può rispondere al posto tuo):
 
 - [x] **Girare pagina con il dito**: provato dall'utente il 2026-12-20, «tutto okay» (senza un conto dei gesti).
-- [ ] **Girare pagina, più sensibile** (2026-12-23: un quinto dello schermo, o un colpetto veloce): misurato sul telefono 14 su 14 con tocchi iniettati; da giudicare con il dito, anche in orizzontale. Numeri in `src/core/pageTurn.ts`.
+- [x] **Girare pagina, più sensibile** (un quinto dello schermo, o un colpetto veloce): approvato dall'utente il 2026-12-23, «va bene così». Numeri in `src/core/pageTurn.ts`.
 - [x] **Il pizzicare**: approvato dall'utente il 2026-12-23, con `PINCH_DAMPING` 0,4 e `MIN_PINCH_PX` 120 (`src/core/pdfRender.ts`).
 - [x] **In orizzontale**, scorrere con un dito e girare pagina di lato non si confondono: provato dall'utente, «tutto okay».
 - [x] **Le slide**: restano una alla volta, scelta dell'utente (spec §7.5).
