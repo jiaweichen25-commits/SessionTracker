@@ -93,14 +93,15 @@ test('eliminando per sempre una task non si cancella nessun file', async () => {
   expect(deleteDocuments).not.toHaveBeenCalledWith(expect.arrayContaining([expect.anything()]))
 })
 
-/** Carica un backup nelle Impostazioni e conferma la sostituzione. */
-async function importBackup(wrapper: VueWrapper, json: string) {
+/** Carica un backup nelle Impostazioni e conferma la sostituzione (o si ferma alla domanda, con `conferma` falso). */
+async function importBackup(wrapper: VueWrapper, json: string, conferma = true) {
   await openFromMenu(wrapper, 'Impostazioni')
   const input = screen(wrapper, 'Impostazioni').get('input[type="file"]')
   const file = new File([json], 'backup.json', { type: 'application/json' })
   Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
   await input.trigger('change')
   await vi.waitFor(() => expect(wrapper.find('.dialog').exists()).toBe(true))
+  if (!conferma) return
   await wrapper.findAll('.dialog button').find(b => b.text() === 'Sostituisci')!.trigger('click')
 }
 
@@ -125,4 +126,25 @@ test('reimportando un backup fatto dallo stesso telefono non si perde nessun PDF
   await importBackup(wrapper, backup)
   await vi.waitFor(() => expect(deleteDocuments).toHaveBeenCalledWith([]))
   expect(await repo.documents('pdf')).toHaveLength(3)
+})
+
+test('reimportando un backup dello stesso telefono non si perde nessuna immagine', async () => {
+  const { wrapper, db, repo } = await mountApp()
+  await putImageRow(db, { id: 'a', fileName: 'a.png' })
+  await putImageRow(db, { id: 'b', fileName: 'b.jpg' })
+  await importBackup(wrapper, toJson(await repo.exportData()))
+  await vi.waitFor(() => expect(deleteDocuments).toHaveBeenCalledWith([]))
+  expect(await repo.documents('image')).toHaveLength(2)
+})
+
+test.each([
+  [1, 'Sostituire tutti i dati con quelli del backup del 9 dicembre 2026? 1 file importato dopo verrà eliminato.'],
+  [3, 'Sostituire tutti i dati con quelli del backup del 9 dicembre 2026? 3 file importati dopo verranno eliminati.'],
+])('la conferma dice quanti file il backup non conosce: %i', async (quanti, frase) => {
+  const { wrapper, db, repo } = await mountApp()
+  const backup = toJson(await repo.exportData())
+  for (let i = 0; i < quanti; i++) await putImageRow(db, { id: `n${i}`, fileName: `n${i}.png` })
+  await importBackup(wrapper, backup, false)
+  expect(wrapper.get('.dialog p').text()).toBe(frase)
+  expect(deleteDocuments).not.toHaveBeenCalled()
 })

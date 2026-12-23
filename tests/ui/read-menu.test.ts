@@ -3,8 +3,13 @@
  * e Indietro che la chiude.
  */
 import { nextTick } from 'vue'
-import type { VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
+import { useLayers } from '../../src/ui/layers'
 import { mountApp, openFromMenu, pressBack, screen, stack } from './helpers'
+
+// L'app si smonta dopo ogni test: lasciata montata, finirebbe di disegnarsi quando l'ambiente del file non c'è più.
+enableAutoUnmount(afterEach)
+afterEach(() => useLayers().closeAll())
 
 /** I nomi delle voci del menù, in ordine (il primo testo di ogni voce, senza la scritta sotto). */
 const voci = (w: VueWrapper) => w.findAll('.nav-item').map(i => i.get('.nav-label').element.firstChild?.textContent)

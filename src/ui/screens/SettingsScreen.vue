@@ -111,12 +111,15 @@ async function importFile(e: Event): Promise<void> {
   }
   // " del 9 dicembre 2026", se il backup porta la sua data.
   const when = typeof data.exportedAt === 'number' ? ` del ${fullDate(data.exportedAt)}` : ''
-  if (!(await confirm.ask(`Sostituire tutti i dati con quelli del backup${when}?`, 'Sostituisci'))) return
+  // L'import sostituisce tutto: i PDF e le immagini che il backup non conosce spariscono con il loro file, senza passare dal Cestino.
+  const persi = (await repo.filesLostBy(data)).length
+  const avviso = persi === 0 ? '' : persi === 1 ? ' 1 file importato dopo verrà eliminato.' : ` ${persi} file importati dopo verranno eliminati.`
+  if (!(await confirm.ask(`Sostituire tutti i dati con quelli del backup${when}?${avviso}`, 'Sostituisci'))) return
   let orfani: string[]
   try {
     // L'import è una sola transazione: se la scrittura fallisce (per esempio record doppi), non cambia niente.
-    // Restituisce i file dei PDF che nessuna scheda nomina più: si cancellano DOPO aver scritto, mai prima,
-    // altrimenti un backup rifatto sullo stesso telefono si porterebbe via tutti i PDF (spec §8).
+    // Restituisce i file dei documenti che nessuna scheda nomina più: si cancellano DOPO aver scritto, mai prima,
+    // altrimenti un backup rifatto sullo stesso telefono si porterebbe via tutti i PDF e le immagini (spec §8).
     orfani = await repo.importData(data)
   } catch (err) {
     console.error(err)

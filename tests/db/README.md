@@ -13,4 +13,4 @@ Provano `src/db/repo.ts` su un database finto e nuovo per ogni test (`fake-index
 | `actions.test.ts` | Spunta, riordino, Rimanda, Porta in oggi, Elimina e categorie, ognuno con il suo Annulla. |
 | `notes.test.ts` | Note con titolo, categoria e riservate: l'elenco non porta mai il testo di una riservata, che si legge solo con `getNote`. |
 | `trash.test.ts` | Archivio, Cestino, ripristino, eliminazione dopo 30 giorni, pulizia automatica dell'Archivio. |
-| `backup.test.ts` | Export e import del backup, file sbagliati rifiutati senza toccare i dati, backup vecchi aggiornati e `dndPromptShown` che non viaggia con il backup. |
+| `backup.test.ts` | Export e import del backup, file sbagliati rifiutati senza toccare i dati, backup vecchi aggiornati, documenti del Cestino che ripartono da 30 giorni, file che un backup non conosce, e `dndPromptShown` che non viaggia con il backup. |

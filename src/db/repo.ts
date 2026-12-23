@@ -644,11 +644,19 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       }
     },
 
+    /** I file che l'import di `data` lascerebbe senza scheda, e che quindi si cancellerebbero: servono a dirlo prima di chiedere conferma. Non cambia niente. */
+    async filesLostBy(data: BackupData): Promise<string[]> {
+      const nominati = new Set(data.documents.map(d => d.fileName))
+      return (await db.documents.toArray()).map(d => d.fileName).filter(f => !nominati.has(f))
+    },
+
     /**
      * Sostituisce tutti i dati con quelli del backup, in un'unica transazione: o cambia tutto o non cambia niente.
      * Restituisce i `fileName` dei documenti che nessuna scheda nomina più: i file veri li cancella chi chiama (platform/documentFiles.ts),
      * perché il repository non tocca il filesystem. Si guarda dopo aver scritto, non prima: un backup rifatto sullo stesso
      * telefono nomina ancora gli stessi file, e nessun documento deve andare perso.
+     * I documenti che nel backup sono nel Cestino ripartono da 30 giorni interi: con la data di allora la pulizia che segue
+     * l'import cancellerebbe subito il file di un documento che intanto era stato ripristinato (spec Immagini §8).
      */
     async importData(data: BackupData): Promise<string[]> {
       return db.transaction('rw', [db.categories, db.tasks, db.entries, db.notes, db.documents, db.settings], async () => {
@@ -658,7 +666,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         await db.tasks.bulkAdd(data.tasks)
         await db.entries.bulkAdd(data.entries)
         await db.notes.bulkAdd(data.notes)
-        await db.documents.bulkAdd(data.documents)
+        const t = now()
+        await db.documents.bulkAdd(data.documents.map(d => (d.deletedAt === null ? d : { ...d, deletedAt: t })))
         await db.settings.bulkAdd(data.settings)
         const nominati = new Set(data.documents.map(d => d.fileName))
         return prima.filter(f => !nominati.has(f))
