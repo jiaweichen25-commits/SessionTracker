@@ -1,23 +1,24 @@
 /**
- * Le schede dei PDF di «Leggere» sul database: l'elenco (dal più recente, filtrato per categoria),
+ * Le schede dei PDF di «Leggere» e delle immagini sul database: ogni tipo per conto suo, l'elenco (dal più recente, filtrato per categoria),
  * l'aggiunta con il nome tagliato, la rinomina, il Cestino con «Annulla» e il ripristino,
  * e i `fileName` che il repository restituisce perché chi chiama cancelli i file veri.
  */
-import { docRow, freshRepo, putDocumentRow } from './helpers'
+import { docRow, freshRepo, putDocumentRow, putImageRow } from './helpers'
 
 // un giorno in millisecondi
 const DAY = 86_400_000
 // l'ora fissa dei test (9 dicembre 2026, 10:00) in millisecondi
 const NOW = new Date(2026, 11, 9, 10).getTime()
 
-const nuovo = { name: 'Reti — lezione 4', fileName: 'd1.pdf', size: 1024, pageCount: 32, categoryId: null }
+const nuovo = { kind: 'pdf' as const, name: 'Reti — lezione 4', fileName: 'd1.pdf', size: 1024, pageCount: 32, categoryId: null }
+const immagine = { kind: 'image' as const, name: 'Porte TCP', fileName: 'i1.png', size: 9, categoryId: null, thumb: 'data:x' }
 
 test('documents elenca dal più recente e salta gli eliminati', async () => {
   const { db, repo } = await freshRepo()
   await putDocumentRow(db, { id: 'a', name: 'Vecchio', createdAt: 1 })
   await putDocumentRow(db, { id: 'b', name: 'Nuovo', createdAt: 3 })
   await putDocumentRow(db, { id: 'c', name: 'Nel Cestino', createdAt: 2, deletedAt: 9 })
-  expect((await repo.documents()).map(d => d.name)).toEqual(['Nuovo', 'Vecchio'])
+  expect((await repo.documents('pdf')).map(d => d.name)).toEqual(['Nuovo', 'Vecchio'])
 })
 
 test('documents filtra per categoria, e con null dà quelli senza categoria', async () => {
@@ -25,9 +26,9 @@ test('documents filtra per categoria, e con null dà quelli senza categoria', as
   const media = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
   await putDocumentRow(db, { id: 'a', name: 'Con', categoryId: media.id })
   await putDocumentRow(db, { id: 'b', name: 'Senza', categoryId: null })
-  expect((await repo.documents(media.id)).map(d => d.name)).toEqual(['Con'])
-  expect((await repo.documents(null)).map(d => d.name)).toEqual(['Senza'])
-  expect((await repo.documents()).map(d => d.name).sort()).toEqual(['Con', 'Senza'])
+  expect((await repo.documents('pdf', media.id)).map(d => d.name)).toEqual(['Con'])
+  expect((await repo.documents('pdf', null)).map(d => d.name)).toEqual(['Senza'])
+  expect((await repo.documents('pdf')).map(d => d.name).sort()).toEqual(['Con', 'Senza'])
 })
 
 test('addDocument taglia il nome a 80 caratteri', async () => {
@@ -47,16 +48,16 @@ test('updateDocument cambia nome, categoria e pagina raggiunta', async () => {
   const d = await repo.addDocument(nuovo)
   const media = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
   await repo.updateDocument(d.id, { name: 'Reti 4', categoryId: media.id, lastPage: 7 })
-  expect((await repo.documents())[0]).toMatchObject({ name: 'Reti 4', categoryId: media.id, lastPage: 7 })
+  expect((await repo.documents('pdf'))[0]).toMatchObject({ name: 'Reti 4', categoryId: media.id, lastPage: 7 })
 })
 
 test('deleteDocument manda nel Cestino e Annulla lo rimette', async () => {
   const { repo } = await freshRepo()
   const d = await repo.addDocument(nuovo)
   const undo = await repo.deleteDocument(d.id)
-  expect(await repo.documents()).toHaveLength(0)
+  expect(await repo.documents('pdf')).toHaveLength(0)
   await undo()
-  expect((await repo.documents()).map(x => x.id)).toEqual([d.id])
+  expect((await repo.documents('pdf')).map(x => x.id)).toEqual([d.id])
 })
 
 test('il Cestino mostra il PDF con il suo nome, e restore lo rimette nell\'elenco', async () => {
@@ -66,7 +67,7 @@ test('il Cestino mostra il PDF con il suo nome, e restore lo rimette nell\'elenc
   const [item] = await repo.trash()
   expect(item).toMatchObject({ kind: 'document', id: d.id, label: 'Reti — lezione 4' })
   await repo.restore(item)
-  expect((await repo.documents()).map(x => x.id)).toEqual([d.id])
+  expect((await repo.documents('pdf')).map(x => x.id)).toEqual([d.id])
 })
 
 test('deleteForever di un PDF restituisce il suo fileName e toglie la scheda', async () => {
@@ -102,7 +103,7 @@ test('eliminando una categoria dei media i PDF restano, senza categoria', async 
   await repo.addDocument({ ...nuovo, categoryId: media.id })
   await repo.deleteCategory(media.id)
   expect(await repo.categories('media')).toHaveLength(0)
-  expect((await repo.documents())[0]).toMatchObject({ categoryId: null })
+  expect((await repo.documents('pdf'))[0]).toMatchObject({ categoryId: null })
 })
 
 test('le categorie dei media sono un elenco a parte', async () => {
@@ -116,14 +117,14 @@ test('le categorie dei media sono un elenco a parte', async () => {
 test('docRow serve anche a controllare che una scheda scritta a mano si legga', async () => {
   const { db, repo } = await freshRepo()
   await db.documents.add(docRow({ id: 'd9', name: 'A mano' }))
-  expect((await repo.documents()).map(d => d.name)).toEqual(['A mano'])
+  expect((await repo.documents('pdf')).map(d => d.name)).toEqual(['A mano'])
 })
 
 test('addDocument può prendere l\'id già deciso, così la scheda e il suo file si chiamano uguale', async () => {
   const { repo } = await freshRepo()
   const d = await repo.addDocument({ ...nuovo, id: 'd-scelto', fileName: 'd-scelto.pdf' })
   expect(d.id).toBe('d-scelto')
-  expect((await repo.documents())[0].id).toBe('d-scelto')
+  expect((await repo.documents('pdf'))[0].id).toBe('d-scelto')
 })
 
 test('documentFileNames elenca i file di tutte le schede, anche quelle nel Cestino', async () => {
@@ -132,4 +133,53 @@ test('documentFileNames elenca i file di tutte le schede, anche quelle nel Cesti
   await putDocumentRow(db, { id: 'b', fileName: 'b.pdf', deletedAt: 9 })
   // serve a riconoscere i file orfani: un file nel Cestino non è orfano, si riapre ancora
   expect((await repo.documentFileNames()).sort()).toEqual(['a.pdf', 'b.pdf'])
+})
+
+test('documents dà solo il tipo chiesto', async () => {
+  const { db, repo } = await freshRepo()
+  await putDocumentRow(db, { id: 'p', name: 'Reti' })
+  await putImageRow(db, { id: 'i', name: 'Porte TCP' })
+  expect((await repo.documents('pdf')).map(d => d.id)).toEqual(['p'])
+  expect((await repo.documents('image')).map(d => d.id)).toEqual(['i'])
+})
+
+test('addDocument crea la scheda di un\'immagine, senza i campi dei PDF', async () => {
+  const { repo } = await freshRepo()
+  const d = await repo.addDocument(immagine)
+  expect(d).toMatchObject({ kind: 'image', name: 'Porte TCP', thumb: 'data:x' })
+  expect(d).not.toHaveProperty('lastPage')
+})
+
+test('con `after` la scheda nuova sta sopra anche nello stesso istante', async () => {
+  // l'orologio dei test è fermo: senza `after` due schede avrebbero la stessa ora, e l'ordine sarebbe a caso
+  const { repo } = await freshRepo()
+  const uno = await repo.addDocument({ ...immagine, name: 'Uno' })
+  const due = await repo.addDocument({ ...immagine, name: 'Due' }, uno.createdAt)
+  expect(due.createdAt).toBe(uno.createdAt + 1)
+  expect((await repo.documents('image')).map(d => d.name)).toEqual(['Due', 'Uno'])
+})
+
+test('documentFileNames nomina PDF e immagini', async () => {
+  const { db, repo } = await freshRepo()
+  await putDocumentRow(db)
+  await putImageRow(db)
+  expect((await repo.documentFileNames()).sort()).toEqual(['d.pdf', 'i.png'])
+})
+
+test('nel Cestino un\'immagine dice il suo tipo, e si ripristina', async () => {
+  const { db, repo } = await freshRepo()
+  await putImageRow(db, { id: 'i' })
+  await repo.deleteDocument('i')
+  const [item] = await repo.trash()
+  expect(item).toMatchObject({ kind: 'document', documentKind: 'image', id: 'i', label: 'Schema' })
+  await repo.restore(item)
+  expect((await repo.documents('image')).map(d => d.id)).toEqual(['i'])
+})
+
+test('un\'immagine eliminata per sempre, o scaduta, restituisce il suo file', async () => {
+  const { db, repo } = await freshRepo()
+  await putImageRow(db, { id: 'a', fileName: 'a.png', deletedAt: NOW - DAY })
+  await putImageRow(db, { id: 'b', fileName: 'b.png', deletedAt: NOW - 40 * DAY })
+  expect((await repo.purgeTrash()).fileNames).toEqual(['b.png'])
+  expect(await repo.deleteForever((await repo.trash())[0])).toEqual(['a.png'])
 })

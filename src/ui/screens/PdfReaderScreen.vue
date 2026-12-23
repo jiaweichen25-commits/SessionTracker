@@ -362,7 +362,7 @@ onMounted(async () => {
   let doc: Document | undefined
   try {
     doc = await repo.getDocument(documentId)
-    if (!doc) {
+    if (doc?.kind !== 'pdf') {
       layers.close()
       return
     }

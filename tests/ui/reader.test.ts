@@ -114,7 +114,7 @@ test('scorrendo salva la pagina raggiunta', async () => {
   box.scrollTop = 200
   box.dispatchEvent(new Event('scroll'))
   await vi.waitFor(() => expect(paginaInVista(wrapper)).toBe(3))
-  await vi.waitFor(async () => expect((await repo.documents())[0].lastPage).toBe(3))
+  await vi.waitFor(async () => expect((await repo.documents('pdf'))[0].lastPage).toBe(3))
 })
 
 test('la pagina in vista si conta rispetto al lettore, non alla barra in alto', async () => {

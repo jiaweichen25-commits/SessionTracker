@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
-import type { Category, Document } from '../../core/model'
+import type { Category, PdfDocument } from '../../core/model'
 import { copyToPrivate, deleteDocuments, documentSource, listDocumentFiles, pickPdf } from '../../platform/documentFiles'
 import { openPdf, PdfPasswordError } from '../../platform/pdf'
 import CategoryMark from '../components/CategoryMark.vue'
@@ -35,7 +35,7 @@ const documentSheet = useDocumentSheet()
 // Il lettore: open(id) apre quel PDF sul livello 'reader'.
 const reader = useReader()
 // Le schede dei PDF; null finché il database non risponde (intanto niente stato vuoto).
-const documents = useLiveQuery(() => repo.documents(), null as Document[] | null)
+const documents = useLiveQuery(() => repo.documents('pdf'), null as PdfDocument[] | null)
 // Le categorie dei media, per il filtro e per il segno nelle righe.
 const categories = useLiveQuery(() => repo.categories('media'), [] as Category[])
 /** Il filtro: null = "Tutti", altrimenti l'id di una categoria. Riparte da "Tutti" ogni volta che la schermata si apre (si rimonta). */
@@ -124,7 +124,7 @@ async function importPdf(): Promise<void> {
     const pdf = await openPdf(await documentSource(fileName))
     const pageCount = pdf.pageCount
     pdf.close()
-    await repo.addDocument({ id, name: file.name.replace(/\.pdf$/i, ''), fileName, size: file.size, pageCount, categoryId: filter.value })
+    await repo.addDocument({ kind: 'pdf', id, name: file.name.replace(/\.pdf$/i, ''), fileName, size: file.size, pageCount, categoryId: filter.value })
     // L'elenco dei file si legge una volta sola: senza questa riga il PDF appena importato comparirebbe
     // subito come «File mancante», e non si aprirebbe finché non si riapre la schermata.
     if (files.value) files.value = new Set(files.value).add(fileName)

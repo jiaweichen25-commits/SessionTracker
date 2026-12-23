@@ -5,17 +5,19 @@
  */
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
 import { type BackupData, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
-import type { Category, CategoryKind, ColorIndex, Document, Entry, EntryView, Note, NoteSummary, SettingKey, Shape, Task, Undo } from '../core/model'
+import type { Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo } from '../core/model'
 import type { ReminderTask } from '../core/reminders'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
 
-/** Una riga del Cestino: una task, una nota, un PDF o una giornata intera. */
+/** Una riga del Cestino: una task, una nota, un documento (PDF o immagine) o una giornata intera. */
 export interface TrashItem {
   kind: 'task' | 'note' | 'document' | 'day'
   /** L'id del record, oppure la data per una giornata intera. */
   id: string
   label: string
+  /** Che documento è, solo con `kind: 'document'`: decide icona ed etichetta della riga. */
+  documentKind?: DocumentKind
   deletedAt: number
 }
 
@@ -26,7 +28,7 @@ const DAY_MS = 86_400_000
 /** Dopo 30 giorni nel Cestino un elemento si elimina per sempre. */
 const TRASH_DAYS = 30
 const NOTE_LABEL_MAX = 40
-/** Il nome di un PDF si taglia qui: è un'etichetta, e l'elenco non deve diventare illeggibile per un nome di file assurdo. */
+/** Il nome di un documento si taglia qui: è un'etichetta, e l'elenco non deve diventare illeggibile per un nome di file assurdo. */
 const DOCUMENT_NAME_MAX = 80
 /** I mesi di ogni scelta della pulizia automatica; 0 = spenta. */
 const AUTO_CLEAN_MONTHS: Record<ArchiveAutoClean, number> = { off: 0, '1m': 1, '3m': 3, '1y': 12 }
@@ -56,16 +58,20 @@ export interface NewTask {
   important: boolean
 }
 
-/** La scheda di un PDF appena importato: il nome mostrato, il file nella cartella privata, quanto occupa, quante pagine ha e la categoria. */
-export interface NewDocument {
+/** Quello che la scheda di un file appena importato ha in comune: il nome mostrato, il file nella cartella privata, quanto occupa e la categoria. */
+interface NewDocumentBase {
   /** L'id, quando chi importa l'ha già deciso per dare il nome al file (`<id>.pdf`); altrimenti lo genera il repository. */
   id?: string
   name: string
   fileName: string
   size: number
-  pageCount: number
   categoryId: string | null
 }
+/** Un PDF appena importato, con le sue pagine. */
+export type NewPdf = NewDocumentBase & Pick<PdfDocument, 'kind' | 'pageCount'>
+/** Un'immagine appena importata, con la sua anteprima. */
+export type NewImage = NewDocumentBase & Pick<ImageDocument, 'kind' | 'thumb'>
+export type NewDocument = NewPdf | NewImage
 
 /** Una nuova categoria come la compila il pannello della categoria: tipo, nome, colore e forma. */
 export interface NewCategory {
@@ -157,7 +163,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       .map(n => ({ kind: 'note', id: n.id, label: noteTrashLabel(n), deletedAt: n.deletedAt as number }))
     const documents: TrashItem[] = (await db.documents.toArray())
       .filter(d => d.deletedAt !== null)
-      .map(d => ({ kind: 'document', id: d.id, label: d.name, deletedAt: d.deletedAt as number }))
+      .map(d => ({ kind: 'document', documentKind: d.kind, id: d.id, label: d.name, deletedAt: d.deletedAt as number }))
     // Una giornata compare una volta sola, con l'eliminazione più recente tra le sue voci.
     const days = new Map<DateKey, number>()
     for (const e of await db.entries.toArray()) {
@@ -173,8 +179,8 @@ export function createRepo(db: SessionDb, clock: () => Date) {
   }
 
   /**
-   * Elimina per sempre un elemento del Cestino: una task con tutte le sue voci, una nota, un PDF, o le voci di una giornata.
-   * Restituisce i `fileName` dei PDF spariti: il file vero lo cancella chi chiama (platform/documentFiles.ts),
+   * Elimina per sempre un elemento del Cestino: una task con tutte le sue voci, una nota, un documento, o le voci di una giornata.
+   * Restituisce i `fileName` dei documenti spariti: il file vero lo cancella chi chiama (platform/documentFiles.ts),
    * perché il repository non tocca il filesystem.
    */
   async function deleteForever(item: TrashItem): Promise<string[]> {
@@ -438,7 +444,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       await db.categories.update(id, { ...patch, updatedAt: now() })
     },
 
-    /** La categoria se ne va; ciò che ce l'aveva — task, note o PDF, secondo il tipo della categoria — resta, senza categoria. */
+    /** La categoria se ne va; ciò che ce l'aveva — task, note o documenti, secondo il tipo della categoria — resta, senza categoria. */
     async deleteCategory(id: string): Promise<void> {
       await db.transaction('rw', db.categories, db.tasks, db.notes, db.documents, async () => {
         const category = await db.categories.get(id)
@@ -515,43 +521,49 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     },
 
     /**
-     * Le schede dei PDF non eliminate, dalla più recente importata.
+     * Le schede di un tipo, PDF o immagini, non eliminate, dalla più recente importata. Il tipo si chiede sempre:
+     * dimenticarlo farebbe comparire le immagini in Leggere, e così invece è un errore di compilazione.
      * `categoryId` non passato = tutte; una categoria = solo quelle; `null` = solo quelle senza categoria.
      */
-    async documents(categoryId?: string | null): Promise<Document[]> {
-      const all = (await db.documents.orderBy('createdAt').reverse().toArray()).filter(alive)
+    async documents<K extends DocumentKind>(kind: K, categoryId?: string | null): Promise<DocumentOf<K>[]> {
+      const all = (await db.documents.orderBy('createdAt').reverse().toArray()).filter((d): d is DocumentOf<K> => alive(d) && d.kind === kind)
       return categoryId === undefined ? all : all.filter(d => d.categoryId === categoryId)
     },
 
     /**
-     * I `fileName` di tutte le schede, anche di quelle nel Cestino: un file nel Cestino non è orfano,
+     * I `fileName` di tutte le schede, di ogni tipo, anche di quelle nel Cestino: un file nel Cestino non è orfano,
      * perché la scheda si può ancora ripristinare. Serve a riconoscere i file che nessuna scheda nomina più.
      */
     async documentFileNames(): Promise<string[]> {
       return (await db.documents.toArray()).map(d => d.fileName)
     },
 
-    /** La scheda di un PDF, se non è eliminata. */
+    /** La scheda di un documento, se non è eliminata. */
     async getDocument(id: string): Promise<Document | undefined> {
       const doc = await db.documents.get(id)
       return alive(doc) ? doc : undefined
     },
 
-    /** Crea la scheda di un PDF appena copiato nella cartella privata. Il nome si taglia a 80 caratteri; il file lo nomina chi chiama, a partire dall'id. */
-    async addDocument(input: NewDocument): Promise<Document> {
+    /**
+     * Crea la scheda di un file appena copiato nella cartella privata. Il nome si taglia a 80 caratteri; il file lo nomina
+     * chi chiama, a partire dall'id. `after` è il `createdAt` della scheda che deve restare sotto: chi importa più immagini
+     * insieme lo passa, così due schede nate nello stesso millisecondo non si scambiano di posto.
+     */
+    async addDocument(input: NewDocument, after = 0): Promise<Document> {
       const base = stamp()
-      const doc: Document = { ...base, kind: 'pdf', ...input, id: input.id ?? base.id, name: input.name.slice(0, DOCUMENT_NAME_MAX), lastPage: 1 }
+      const common = { ...base, id: input.id ?? base.id, name: input.name.slice(0, DOCUMENT_NAME_MAX), createdAt: Math.max(base.createdAt, after + 1) }
+      const doc: Document = input.kind === 'pdf' ? { ...input, ...common, lastPage: 1 } : { ...input, ...common }
       await db.documents.add(doc)
       return doc
     },
 
-    /** Cambia nome, categoria o pagina raggiunta di un PDF. Il nome si taglia come all'import. */
-    async updateDocument(id: string, patch: Partial<Pick<Document, 'name' | 'categoryId' | 'lastPage'>>): Promise<void> {
+    /** Cambia nome, categoria o (per un PDF) pagina raggiunta. Il nome si taglia come all'import. */
+    async updateDocument(id: string, patch: Partial<Pick<PdfDocument, 'name' | 'categoryId' | 'lastPage'>>): Promise<void> {
       const name = patch.name === undefined ? {} : { name: patch.name.slice(0, DOCUMENT_NAME_MAX) }
       await db.documents.update(id, { ...patch, ...name, updatedAt: now() })
     },
 
-    /** Manda il PDF nel Cestino; il file vero resta finché il Cestino non si svuota. L'Undo rimette la scheda com'era. */
+    /** Manda il documento nel Cestino; il file vero resta finché il Cestino non si svuota. L'Undo rimette la scheda com'era. */
     async deleteDocument(id: string): Promise<Undo> {
       const doc = await db.documents.get(id)
       if (!alive(doc)) throw new Error(`Document ${id} not found`)
@@ -589,7 +601,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
 
     /**
      * Elimina per sempre ciò che sta nel Cestino da più di 30 giorni, e gli avanzi nascosti delle azioni passate.
-     * Restituisce quanti elementi del Cestino ha eliminato e i `fileName` dei PDF spariti, da cancellare da chi chiama.
+     * Restituisce quanti elementi del Cestino ha eliminato e i `fileName` dei documenti spariti, da cancellare da chi chiama.
      */
     async purgeTrash(): Promise<{ count: number; fileNames: string[] }> {
       const cutoff = now() - TRASH_DAYS * DAY_MS
@@ -634,9 +646,9 @@ export function createRepo(db: SessionDb, clock: () => Date) {
 
     /**
      * Sostituisce tutti i dati con quelli del backup, in un'unica transazione: o cambia tutto o non cambia niente.
-     * Restituisce i `fileName` dei PDF che nessuna scheda nomina più: i file veri li cancella chi chiama (platform/documentFiles.ts),
+     * Restituisce i `fileName` dei documenti che nessuna scheda nomina più: i file veri li cancella chi chiama (platform/documentFiles.ts),
      * perché il repository non tocca il filesystem. Si guarda dopo aver scritto, non prima: un backup rifatto sullo stesso
-     * telefono nomina ancora gli stessi file, e nessun PDF deve andare perso.
+     * telefono nomina ancora gli stessi file, e nessun documento deve andare perso.
      */
     async importData(data: BackupData): Promise<string[]> {
       return db.transaction('rw', [db.categories, db.tasks, db.entries, db.notes, db.documents, db.settings], async () => {

@@ -9,7 +9,7 @@ import { deleteDocuments } from '../../src/platform/documentFiles'
 import { bootstrap } from '../../src/ui/bootstrap'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
-import { freshRepo, putDocumentRow } from '../db/helpers'
+import { freshRepo, putDocumentRow, putImageRow } from '../db/helpers'
 import { mountApp, openFromMenu, screen } from './helpers'
 
 vi.mock('../../src/platform/documentFiles', () => ({
@@ -43,7 +43,7 @@ test('finché è nel Cestino il file resta e il PDF si riapre', async () => {
   expect(deleteDocuments).not.toHaveBeenCalled()
   // e si ripristina
   await repo.restore((await repo.trash())[0])
-  expect((await repo.documents()).map(d => d.id)).toEqual(['a'])
+  expect((await repo.documents('pdf')).map(d => d.id)).toEqual(['a'])
 })
 
 test('la pulizia dei 30 giorni cancella i file scaduti', async () => {
@@ -66,6 +66,17 @@ test('svuotando il Cestino i file dei PDF vengono cancellati', async () => {
   await vi.waitFor(() => expect(wrapper.find('.dialog').exists()).toBe(true))
   await wrapper.findAll('.dialog button').find(b => b.text() === 'Elimina')!.trigger('click')
   await vi.waitFor(() => expect(deleteDocuments).toHaveBeenCalledWith(['d1.pdf']))
+})
+
+test('nel Cestino un PDF e un\'immagine hanno ognuno la sua icona e la sua etichetta', async () => {
+  const { wrapper, db } = await mountApp()
+  await putDocumentRow(db, { id: 'a', name: 'Reti', deletedAt: NOW - DAY })
+  await putImageRow(db, { id: 'b', name: 'Porte TCP', deletedAt: NOW - 2 * DAY })
+  await openFromMenu(wrapper, 'Impostazioni')
+  await screen(wrapper, 'Impostazioni').findAll('button').find(b => b.text().includes('Cestino'))!.trigger('click')
+  await vi.waitFor(() => expect(trashScreen(wrapper).findAll('.row').length).toBe(2))
+  // il primo pezzo della riga di supporto: il glifo e l'etichetta
+  expect(trashScreen(wrapper).findAll('.row').map(r => r.get('.supporting .meta').text())).toEqual(['picture_as_pdfPDF', 'imageImmagine'])
 })
 
 test('eliminando per sempre una task non si cancella nessun file', async () => {
@@ -101,7 +112,7 @@ test('importando un backup si cancellano solo i file rimasti senza scheda', asyn
   await putDocumentRow(dbAltro, { id: 'nuovo', fileName: 'nuovo.pdf', name: 'Nuovo' })
   await importBackup(wrapper, toJson(await altro.exportData()))
   await vi.waitFor(() => expect(deleteDocuments).toHaveBeenCalledWith(['vecchio.pdf']))
-  expect((await repo.documents()).map(d => d.name)).toEqual(['Nuovo'])
+  expect((await repo.documents('pdf')).map(d => d.name)).toEqual(['Nuovo'])
 })
 
 test('reimportando un backup fatto dallo stesso telefono non si perde nessun PDF', async () => {
@@ -113,5 +124,5 @@ test('reimportando un backup fatto dallo stesso telefono non si perde nessun PDF
   const backup = toJson(await repo.exportData())
   await importBackup(wrapper, backup)
   await vi.waitFor(() => expect(deleteDocuments).toHaveBeenCalledWith([]))
-  expect(await repo.documents()).toHaveLength(3)
+  expect(await repo.documents('pdf')).toHaveLength(3)
 })

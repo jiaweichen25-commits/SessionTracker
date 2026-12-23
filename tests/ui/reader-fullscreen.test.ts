@@ -193,7 +193,7 @@ test('uscendo si resta sulla stessa pagina, senza portare via la barra in alto',
   await vi.waitFor(() => expect(reader(wrapper).find('.full').exists()).toBe(false))
   expect(into).not.toHaveBeenCalled()
   expect(reader(wrapper).get('.reader').attributes('data-page')).toBe('5')
-  await vi.waitFor(async () => expect((await repo.documents())[0].lastPage).toBe(5))
+  await vi.waitFor(async () => expect((await repo.documents('pdf'))[0].lastPage).toBe(5))
   into.mockRestore()
 })
 

@@ -21,7 +21,7 @@ export function upgradeTask(t: Record<string, unknown>): Task {
   return { important: false, remindedDue: null, remindedAt: null, ...t } as Task
 }
 
-/** La scheda di un PDF con i campi che un backup vecchio non aveva: quelli che mancano prendono i valori di partenza; il resto resta com'è. */
+/** La scheda di un PDF con i campi che un backup vecchio non aveva: quelli che mancano prendono i valori di partenza; il resto resta com'è. I backup fino al 4 hanno solo PDF. */
 export function upgradeDocument(d: Record<string, unknown>): Document {
   return { kind: 'pdf', size: 0, pageCount: 0, lastPage: 1, categoryId: null, ...d } as Document
 }

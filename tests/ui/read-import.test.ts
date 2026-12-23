@@ -61,8 +61,8 @@ async function openRead() {
 test('il «+» importa e il PDF compare nell\'elenco', async () => {
   const { wrapper, repo } = await openRead()
   await fab(wrapper).trigger('click')
-  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(1))
-  const [doc] = await repo.documents()
+  await vi.waitFor(async () => expect(await repo.documents('pdf')).toHaveLength(1))
+  const [doc] = await repo.documents('pdf')
   // il nome è quello del file senza .pdf; il file si chiama come l'id, mai come il nome scelto (Review Focus 5)
   expect(doc).toMatchObject({ name: 'Reti — lezione 4', pageCount: 32, size: 8, categoryId: null, lastPage: 1 })
   expect(doc.fileName).toBe(`${doc.id}.pdf`)
@@ -73,7 +73,7 @@ test('il PDF appena importato non dice «File mancante» e si apre', async () =>
   // la cartella privata parte vuota: il file lo crea la copia, e l'elenco deve accorgersene subito
   const { wrapper, repo } = await openRead()
   await fab(wrapper).trigger('click')
-  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(1))
+  await vi.waitFor(async () => expect(await repo.documents('pdf')).toHaveLength(1))
   await vi.waitFor(() => expect(readScreen(wrapper).findAll('.row')).toHaveLength(1))
   const riga = readScreen(wrapper).get('.row')
   expect(riga.text()).not.toContain('File mancante')
@@ -89,7 +89,7 @@ test('se l\'import fallisce, la riga non resta nell\'elenco e il file non risult
   const { wrapper, repo } = await openRead()
   await fab(wrapper).trigger('click')
   await vi.waitFor(() => expect(snack(wrapper)).toContain('Importazione non riuscita.'))
-  expect(await repo.documents()).toHaveLength(0)
+  expect(await repo.documents('pdf')).toHaveLength(0)
   expect(readScreen(wrapper).findAll('.row')).toHaveLength(0)
 })
 
@@ -99,8 +99,8 @@ test('con un filtro attivo il PDF importato entra in quella categoria', async ()
   await vi.waitFor(() => expect(readScreen(wrapper).findAll('.chip')).toHaveLength(2))
   await readScreen(wrapper).findAll('.chip')[1].trigger('click')
   await fab(wrapper).trigger('click')
-  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(1))
-  expect((await repo.documents())[0].categoryId).toBe(net.id)
+  await vi.waitFor(async () => expect(await repo.documents('pdf')).toHaveLength(1))
+  expect((await repo.documents('pdf'))[0].categoryId).toBe(net.id)
 })
 
 test('mostra «Importazione in corso…» con l\'avanzamento', async () => {
@@ -116,7 +116,7 @@ test('mostra «Importazione in corso…» con l\'avanzamento', async () => {
   await vi.waitFor(() => expect(readScreen(wrapper).text()).toContain('Importazione in corso…'))
   expect(readScreen(wrapper).text()).toContain('40%')
   release()
-  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(1))
+  await vi.waitFor(async () => expect(await repo.documents('pdf')).toHaveLength(1))
   // finita la copia la scritta se ne va
   await vi.waitFor(() => expect(readScreen(wrapper).text()).not.toContain('Importazione in corso…'))
 })
@@ -126,7 +126,7 @@ test('un PDF protetto da password dice che è protetto', async () => {
   const { wrapper, repo } = await openRead()
   await fab(wrapper).trigger('click')
   await vi.waitFor(() => expect(snack(wrapper)).toContain('Questo PDF è protetto da password.'))
-  expect(await repo.documents()).toHaveLength(0)
+  expect(await repo.documents('pdf')).toHaveLength(0)
 })
 
 test('un PDF illeggibile dice «Importazione non riuscita»', async () => {
@@ -134,7 +134,7 @@ test('un PDF illeggibile dice «Importazione non riuscita»', async () => {
   const { wrapper, repo } = await openRead()
   await fab(wrapper).trigger('click')
   await vi.waitFor(() => expect(snack(wrapper)).toContain('Importazione non riuscita.'))
-  expect(await repo.documents()).toHaveLength(0)
+  expect(await repo.documents('pdf')).toHaveLength(0)
 })
 
 test('un PDF senza pagine non crea nessuna scheda', async () => {
@@ -143,7 +143,7 @@ test('un PDF senza pagine non crea nessuna scheda', async () => {
   const { wrapper, repo } = await openRead()
   await fab(wrapper).trigger('click')
   await vi.waitFor(() => expect(snack(wrapper)).toContain('Importazione non riuscita.'))
-  expect(await repo.documents()).toHaveLength(0)
+  expect(await repo.documents('pdf')).toHaveLength(0)
   // e il file copiato viene tolto
   expect(deleteDocuments).toHaveBeenCalledWith([expect.stringMatching(/\.pdf$/)])
 })
@@ -155,7 +155,7 @@ test('se la copia fallisce, il file copiato a metà viene cancellato', async () 
   await fab(wrapper).trigger('click')
   await vi.waitFor(() => expect(snack(wrapper)).toContain('Importazione non riuscita.'))
   expect(deleteDocuments).toHaveBeenCalledWith([expect.stringMatching(/\.pdf$/)])
-  expect(await repo.documents()).toHaveLength(0)
+  expect(await repo.documents('pdf')).toHaveLength(0)
 })
 
 test('se l\'utente annulla la scelta del file non succede niente', async () => {
@@ -165,7 +165,7 @@ test('se l\'utente annulla la scelta del file non succede niente', async () => {
   await vi.waitFor(() => expect(pickPdf).toHaveBeenCalled())
   expect(copyToPrivate).not.toHaveBeenCalled()
   expect(deleteDocuments).not.toHaveBeenCalled()
-  expect(await repo.documents()).toHaveLength(0)
+  expect(await repo.documents('pdf')).toHaveLength(0)
 })
 
 test('due tocchi sul «+» non creano due schede', async () => {
@@ -179,16 +179,16 @@ test('due tocchi sul «+» non creano due schede', async () => {
   await fab(wrapper).trigger('click')
   expect(pickPdf).toHaveBeenCalledTimes(1)
   release(new File(['%PDF-1.4'], 'Reti.pdf', { type: 'application/pdf' }))
-  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(1))
+  await vi.waitFor(async () => expect(await repo.documents('pdf')).toHaveLength(1))
 })
 
 test('due PDF con lo stesso nome convivono, con file diversi', async () => {
   const { wrapper, repo } = await openRead()
   await fab(wrapper).trigger('click')
-  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(1))
+  await vi.waitFor(async () => expect(await repo.documents('pdf')).toHaveLength(1))
   await fab(wrapper).trigger('click')
-  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(2))
-  const [a, b] = await repo.documents()
+  await vi.waitFor(async () => expect(await repo.documents('pdf')).toHaveLength(2))
+  const [a, b] = await repo.documents('pdf')
   expect(a.name).toBe(b.name)
   expect(a.fileName).not.toBe(b.fileName)
 })

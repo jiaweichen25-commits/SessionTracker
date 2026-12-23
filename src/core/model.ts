@@ -73,26 +73,42 @@ export interface Note extends Stamped {
   reserved: boolean
 }
 
-/** Che tipo di media è un documento: per ora solo un PDF; immagini, audio e video arriveranno dopo. */
-export type DocumentKind = 'pdf'
-
-/** Un file importato nella cartella privata dell'app e la sua scheda: il PDF che si legge in «Leggere». */
-export interface Document extends Stamped {
-  /** Che tipo di media è: per ora sempre 'pdf'. */
-  kind: DocumentKind
-  /** Il nome mostrato, di partenza il nome del file senza estensione; si cambia con «Rinomina». */
+/** Quello che ogni file importato ha in comune, PDF o immagine che sia. */
+interface DocumentBase extends Stamped {
+  /** Il nome mostrato, di partenza il nome del file senza estensione; si cambia dal suo pannello. */
   name: string
   /** Il nome del file nella cartella privata (ricavato dall'id, mai dal nome scelto dall'utente). */
   fileName: string
   /** Quanto occupa, in byte. */
   size: number
+  /** Una categoria dei media, o null. */
+  categoryId: string | null
+}
+
+/** La scheda di un PDF, che si legge in «Leggere». */
+export interface PdfDocument extends DocumentBase {
+  kind: 'pdf'
   /** Quante pagine ha, lette all'import. */
   pageCount: number
   /** La pagina in cui si era, così il lettore riapre il PDF lì; parte da 1. */
   lastPage: number
-  /** Una categoria dei media, o null. */
-  categoryId: string | null
 }
+
+/** La scheda di un'immagine, che si guarda in «Immagini». */
+export interface ImageDocument extends DocumentBase {
+  kind: 'image'
+  /** L'anteprima quadrata dell'elenco, piccola (circa 3 KB), come `data:` URL; null se non si è riusciti a crearla. */
+  thumb: string | null
+}
+
+/** Un file importato nella cartella privata dell'app e la sua scheda: `kind` dice che cos'è. */
+export type Document = PdfDocument | ImageDocument
+
+/** Che tipo di media è un documento: un PDF o un'immagine; audio e video arriveranno dopo. */
+export type DocumentKind = Document['kind']
+
+/** La scheda di un certo tipo: `DocumentOf<'pdf'>` è PdfDocument. */
+export type DocumentOf<K extends DocumentKind> = Extract<Document, { kind: K }>
 
 /** Una nota pronta per l'elenco: senza il testo intero. `preview` è il testo, oppure '' per una nota riservata. */
 export type NoteSummary = Omit<Note, 'text'> & { preview: string }

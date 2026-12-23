@@ -1,10 +1,10 @@
 /**
  * Strumenti per i test del database (tests/db) e dell'interfaccia (tests/ui).
  * freshRepo prepara un database vuoto con l'orologio fermo a mercoledì 9 dicembre 2026, ore 10;
- * putTask, putEntry, putNoteRow e putDocumentRow scrivono righe direttamente, per situazioni che l'app non crea in un passo solo;
- * docRow prepara la scheda di un PDF senza scriverla, per i backup dei test.
+ * putTask, putEntry, putNoteRow, putDocumentRow (un PDF) e putImageRow scrivono righe direttamente, per situazioni che l'app non crea in un passo solo;
+ * docRow e imageRow preparano la scheda di un PDF e di un'immagine senza scriverla, per i backup dei test.
  */
-import type { Document, Entry, Note, Task } from '../../src/core/model'
+import type { Entry, ImageDocument, Note, PdfDocument, Task } from '../../src/core/model'
 import { createRepo } from '../../src/db/repo'
 import { SessionDb } from '../../src/db/schema'
 
@@ -52,13 +52,25 @@ export async function putNoteRow(db: SessionDb, over: Partial<Note> = {}): Promi
  * La scheda di un PDF, senza scriverla nel database: serve ai backup dei test.
  * Di base è un PDF di 32 pagine chiamato «Reti», creato al tempo 0; `over` cambia i campi che servono.
  */
-export function docRow(over: Partial<Document> = {}): Document {
+export function docRow(over: Partial<PdfDocument> = {}): PdfDocument {
   return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'pdf', name: 'Reti', fileName: 'd.pdf', size: 1024, pageCount: 32, lastPage: 1, categoryId: null, ...over }
 }
 
 /** Scrive direttamente la scheda di un PDF; stessi valori di partenza di docRow. */
-export async function putDocumentRow(db: SessionDb, over: Partial<Document> = {}): Promise<Document> {
+export async function putDocumentRow(db: SessionDb, over: Partial<PdfDocument> = {}): Promise<PdfDocument> {
   const doc = docRow(over)
+  await db.documents.add(doc)
+  return doc
+}
+
+/** La scheda di un'immagine, senza scriverla nel database: di base un PNG chiamato «Schema» con un'anteprima finta; `over` cambia i campi che servono. */
+export function imageRow(over: Partial<ImageDocument> = {}): ImageDocument {
+  return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'image', name: 'Schema', fileName: 'i.png', size: 2048, categoryId: null, thumb: 'data:image/webp;base64,AAAA', ...over }
+}
+
+/** Scrive direttamente la scheda di un'immagine; stessi valori di partenza di imageRow. */
+export async function putImageRow(db: SessionDb, over: Partial<ImageDocument> = {}): Promise<ImageDocument> {
+  const doc = imageRow(over)
   await db.documents.add(doc)
   return doc
 }

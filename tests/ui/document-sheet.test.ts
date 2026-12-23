@@ -66,7 +66,7 @@ test('Rinomina cambia il nome nell\'elenco', async () => {
   await vi.waitFor(() => expect((sheet(wrapper).get('.field input').element as HTMLInputElement).value).toBe('Reti — lezione 4'))
   await sheet(wrapper).get('.field input').setValue('Reti 4')
   await button(sheet(wrapper), 'Salva').trigger('click')
-  await vi.waitFor(async () => expect((await repo.documents()).map(d => d.name)).toContain('Reti 4'))
+  await vi.waitFor(async () => expect((await repo.documents('pdf')).map(d => d.name)).toContain('Reti 4'))
   await vi.waitFor(() => expect(readScreen(wrapper).text()).toContain('Reti 4'))
 })
 
@@ -86,7 +86,7 @@ test('Categoria → Nuova crea una categoria dei media e la assegna', async () =
   await vi.waitFor(() => expect(chip(wrapper, 'Networking')?.attributes('aria-pressed')).toBe('true'))
   await button(sheet(wrapper), 'Salva').trigger('click')
   const media = (await repo.categories('media'))[0]
-  await vi.waitFor(async () => expect((await repo.documents()).find(d => d.id === 'a')?.categoryId).toBe(media.id))
+  await vi.waitFor(async () => expect((await repo.documents('pdf')).find(d => d.id === 'a')?.categoryId).toBe(media.id))
   // e non è finita tra le categorie delle task o delle note
   expect((await repo.categories('task')).map(c => c.name)).not.toContain('Networking')
 })
@@ -95,11 +95,11 @@ test('Elimina manda nel Cestino, e Annulla lo rimette', async () => {
   const { wrapper, repo } = await withDocs()
   await longPress(rowOf(wrapper, 'Reti — lezione 4').get('.row-main'))
   await sheet(wrapper).get('.act.danger').trigger('click')
-  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(1))
+  await vi.waitFor(async () => expect(await repo.documents('pdf')).toHaveLength(1))
   expect((await repo.trash()).map(i => [i.kind, i.label])).toEqual([['document', 'Reti — lezione 4']])
   // Annulla dalla snackbar
   await wrapper.get('.snackbar .snack-action').trigger('click')
-  await vi.waitFor(async () => expect(await repo.documents()).toHaveLength(2))
+  await vi.waitFor(async () => expect(await repo.documents('pdf')).toHaveLength(2))
 })
 
 test('una riga «File mancante» si può comunque eliminare', async () => {
@@ -110,5 +110,5 @@ test('una riga «File mancante» si può comunque eliminare', async () => {
   await longPress(riga().get('.row-main'))
   expect(stack()).toContain('sheet')
   await sheet(wrapper).get('.act.danger').trigger('click')
-  await vi.waitFor(async () => expect((await repo.documents()).map(d => d.name)).toEqual(['Reti — lezione 4']))
+  await vi.waitFor(async () => expect((await repo.documents('pdf')).map(d => d.name)).toEqual(['Reti — lezione 4']))
 })

@@ -1,11 +1,12 @@
 <!--
-  Schermata Cestino: le task, le note, i PDF e le giornate eliminate, dalla più recente, ognuna con il giorno in cui è stata eliminata.
+  Schermata Cestino: le task, le note, i PDF, le immagini e le giornate eliminate, dalla più recente, ognuna con il giorno in cui è stata eliminata.
   Si apre dalle Impostazioni, riga "Apri il Cestino".
   Ogni elemento si può ripristinare o eliminare per sempre; dopo 30 giorni sparisce da solo.
 -->
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
+import type { DocumentKind } from '../../core/model'
 import type { TrashItem } from '../../db/repo'
 import { deleteDocuments } from '../../platform/documentFiles'
 import EmptyState from '../components/EmptyState.vue'
@@ -22,12 +23,20 @@ import { useLiveQuery } from '../useLiveQuery'
 const { today } = defineProps<{ today: DateKey }>()
 
 // Icona ed etichetta per ogni tipo di elemento (le giornate arrivano dalla pulizia automatica dell'Archivio).
-const KIND: Record<TrashItem['kind'], { icon: string; label: string }> = {
+interface Kind {
+  icon: string
+  label: string
+}
+const KIND: Record<Exclude<TrashItem['kind'], 'document'>, Kind> = {
   task: { icon: 'task_alt', label: 'Task' },
   note: { icon: 'sticky_note_2', label: 'Nota' },
-  document: { icon: 'picture_as_pdf', label: 'PDF' },
   day: { icon: 'event', label: 'Giornata' },
 }
+const DOCUMENT_KIND: Record<DocumentKind, Kind> = {
+  pdf: { icon: 'picture_as_pdf', label: 'PDF' },
+  image: { icon: 'image', label: 'Immagine' },
+}
+const kindOf = (item: TrashItem): Kind => (item.kind === 'document' ? DOCUMENT_KIND[item.documentKind ?? 'pdf'] : KIND[item.kind])
 
 const repo = useRepo()
 const layers = useLayers()
@@ -40,8 +49,8 @@ const rows = computed(() =>
   items.value?.map(item => ({
     item,
     key: `${item.kind}:${item.id}`,
-    icon: KIND[item.kind].icon,
-    kind: KIND[item.kind].label,
+    icon: kindOf(item).icon,
+    kind: kindOf(item).label,
     deleted: `eliminata ${noteDate(item.deletedAt, today)}`,
   })) ?? null,
 )
@@ -62,7 +71,7 @@ async function restore(item: TrashItem): Promise<void> {
 }
 
 // L'icona a destra: elimina per sempre, solo se l'utente conferma nella finestra di dialogo.
-// Per un PDF il repository restituisce il nome del suo file: il file vero si cancella qui, perché src/db/ non tocca il filesystem.
+// Per un documento il repository restituisce il nome del suo file: il file vero si cancella qui, perché src/db/ non tocca il filesystem.
 async function deleteForever(item: TrashItem): Promise<void> {
   if (!(await confirm.ask('Eliminare per sempre? Non si può annullare.', 'Elimina'))) return
   const fileNames = await repo.deleteForever(item)
