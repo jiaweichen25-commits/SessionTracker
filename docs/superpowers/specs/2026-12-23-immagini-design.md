@@ -151,6 +151,7 @@ L'originale nella galleria non viene toccato e si può cancellare.
 
 - **Il formato si riconosce dai primi byte del file,** non dall'estensione né dal tipo dichiarato, che possono mentire. L'estensione del file copiato viene da lì. [builder]
 - Il tetto di 100 megapixel evita che la WebView muoia per la memoria, cosa che non si può intercettare; una foto del Pixel 8a ne ha 12 o 16. Le misure si leggono prima di decodificare. Il valore si verifica sul telefono. [builder]
+- **Visto sul telefono (2026-12-24):** la WebView rimpicciolisce da sola i JPG enormi prima di dirne le misure: uno da 101 megapixel risulta da 77, quindi entra e si apre. Per i JPG il tetto in pratica non scatta, e non serve; resta per PNG, WebP e GIF.
 
 ### 7.6 Lo schermo intero
 

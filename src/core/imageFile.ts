@@ -18,6 +18,7 @@ export const THUMB_PX = 160
 /**
  * Oltre 100 megapixel un'immagine si rifiuta: decodificata occuperebbe più di 400 MB e la WebView morirebbe,
  * cosa che non si può intercettare. Una foto del Pixel 8a ne ha 12 o 16.
+ * I JPG enormi di solito non ci arrivano: la WebView li rimpicciolisce da sola, e qui si vede già la misura ridotta.
  */
 export const MAX_PIXELS = 100_000_000
 
