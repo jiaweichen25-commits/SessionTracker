@@ -4,6 +4,7 @@
 |---|---|
 | `index.html` | Il mockup cliccabile della Giornata, di Più avanti, delle Note (filtro per categoria, note riservate), del menù, dei pannelli della task, della nota e della categoria (aperto da «Nuova» o tenendo premuto un chip) e del selettore di data, con dati d'esempio inventati. È il riferimento per aspetto, testi e comportamento: l'app ne riprende markup, CSS e testi. Non fa parte dell'app. |
 | `leggere.html` | Il mockup di **«Leggere»** (1.1, seconda parte, ancora da costruire): elenco dei PDF con filtro per categoria, importazione con l'avanzamento, riga «File mancante», lettore a scorrimento e schermo intero con il gesto per girare pagina. I PDF sono finti, disegnati in CSS: non apre file veri. Serve a provare il comportamento prima di scrivere il codice. Riferimento: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`. |
+| `immagini.html` | Il mockup di **«Immagini»** (1.1, terza parte, ancora da costruire): elenco con le anteprime, pannello del nome appena scelta un'immagine, import di più immagini insieme, schermo intero in cui si scorre da un'immagine all'altra. Le immagini in elenco sono disegnate; il «+» ne apre di vere, che non escono dalla pagina. Riferimento: `docs/superpowers/specs/2026-12-23-immagini-design.md`. |
 
 Per aprirlo basta un server statico sulla cartella, per esempio la configurazione "mockup" in `.claude/launch.json` (porta 8765).
 

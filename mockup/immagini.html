@@ -1,0 +1,838 @@
+<!doctype html>
+<!--
+  Mockup cliccabile di «Immagini» (SessionTracker 1.1, terza parte): l'elenco con le anteprime, l'import con il pannello
+  del nome e lo schermo intero in cui si scorre da un'immagine all'altra. Serve a provare aspetto e comportamento prima
+  di costruire e non fa parte dell'app. Le immagini in elenco sono disegnate qui; il «+» ne apre di vere, che non escono dalla pagina.
+  Riferimento: docs/superpowers/specs/2026-12-23-immagini-design.md. Si apre con un server statico sulla cartella.
+-->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Immagini · mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..700,0..1,0&display=block">
+<style>
+/* I token di Material 3, gli stessi di mockup/index.html */
+:root{
+  color-scheme:light;
+  --primary:#6750A4;--on-primary:#FFFFFF;--primary-container:#EADDFF;--on-primary-container:#4F378B;
+  --secondary-container:#E8DEF8;--on-secondary-container:#4A4458;
+  --error:#B3261E;--warn:#8A5100;
+  --surface:#FEF7FF;--on-surface:#1D1B20;--on-surface-variant:#49454F;
+  --surface-c-low:#F7F2FA;--surface-c:#F3EDF7;--surface-c-high:#ECE6F0;--surface-c-highest:#E6E0E9;
+  --outline:#79747E;--outline-variant:#CAC4D0;
+  --inverse-surface:#322F35;--inverse-on-surface:#F5EFF7;--inverse-primary:#D0BCFF;
+  --scrim:rgba(0,0,0,.32);
+  --cat-1:#2E7D32;--cat-2:#1A73E8;--cat-3:#C75D00;--cat-4:#00796B;--cat-5:#C2185B;--cat-6:#7B5800;--cat-7:#3F51B5;--cat-8:#6D4C41;
+  --stage:#E4DEE8;
+  --ease-emph:cubic-bezier(.05,.7,.1,1);--ease-std:cubic-bezier(.2,0,0,1);
+  --nav-h:24px;--bar-bg:var(--surface);
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --primary:#D0BCFF;--on-primary:#381E72;--primary-container:#4F378B;--on-primary-container:#EADDFF;
+  --secondary-container:#4A4458;--on-secondary-container:#E8DEF8;
+  --error:#F2B8B5;--warn:#FFB869;
+  --surface:#141218;--on-surface:#E6E0E9;--on-surface-variant:#CAC4D0;
+  --surface-c-low:#1D1B20;--surface-c:#211F26;--surface-c-high:#2B2930;--surface-c-highest:#36343B;
+  --outline:#938F99;--outline-variant:#49454F;
+  --inverse-surface:#E6E0E9;--inverse-on-surface:#322F35;--inverse-primary:#6750A4;
+  --scrim:rgba(0,0,0,.5);
+  --cat-1:#81C995;--cat-2:#8AB4F8;--cat-3:#FCAD70;--cat-4:#4DD0C4;--cat-5:#F48FB1;--cat-6:#E2C36B;--cat-7:#9FA8DA;--cat-8:#BCAAA4;
+  --stage:#0C0B0F;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:400 14px/20px Roboto,system-ui,sans-serif;background:var(--stage);color:var(--on-surface);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:24px;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+[hidden]{display:none!important}
+.no-motion *,.no-motion *::before,.no-motion *::after{transition:none!important;animation:none!important}
+
+/* Il telefono sul desktop, a tutto schermo sul telefono */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:64px;padding:16px 32px}
+.device{position:relative;flex:none;width:406px;height:860px;padding:8px;border-radius:44px;background:#1B1A1E;box-shadow:0 30px 60px -18px rgba(29,27,32,.45),0 2px 8px rgba(29,27,32,.14),inset 0 0 0 1px rgba(255,255,255,.06)}
+.screen-clip{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden}
+.controls{width:300px;flex:none}
+.controls h1{margin:0 0 8px;font:400 28px/36px Roboto}
+.controls p{margin:0 0 24px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.grp{margin:0 0 22px;padding:0;border:0}
+.lbl{display:block;margin:0 0 10px;font:500 14px/20px Roboto}
+.seg{display:flex}
+.seg button{flex:1;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--outline);margin-left:-1px;font:500 13px/18px Roboto}
+.seg button:first-child{margin-left:0;border-radius:20px 0 0 20px}
+.seg button:last-child{border-radius:0 20px 20px 0}
+.seg button[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container)}
+.hint{margin:0;font:400 13px/18px Roboto;color:var(--on-surface-variant)}
+.hint b{font-weight:500;color:var(--on-surface)}
+@media (max-width:860px){.controls{display:none}}
+/* A tutto schermo sul telefono, anche girato: in orizzontale la larghezza supera i 500px ma l'altezza no */
+@media (max-width:500px),(max-height:500px){
+  :root{--nav-h:0px}
+  .stage{display:block;padding:0}
+  .device{width:100vw;height:100vh;height:100dvh;padding:0;border-radius:0;background:none;box-shadow:none}
+  .screen-clip{border-radius:0}
+  .statusbar,.navbar{display:none!important}
+}
+
+/* Guscio dell'app */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface);color:var(--on-surface);overflow:hidden}
+.statusbar{flex:none;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 26px;font:500 14px/20px Roboto;background:var(--bar-bg);transition:opacity .2s}
+.sb-icons{display:flex;gap:4px}
+.sb-icons .ms{font-size:16px}
+.screens{position:relative;flex:1;min-height:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface)}
+.navbar{flex:none;height:var(--nav-h);display:grid;place-items:center;background:var(--surface);transition:opacity .2s}
+.navbar span{width:108px;height:4px;border-radius:2px;background:var(--on-surface)}
+.topbar{flex:none;height:64px;display:flex;align-items:center;gap:4px;padding:0 4px;background:var(--bar-bg)}
+.title{flex:1;min-width:0;margin:0 0 0 4px;font:400 22px/28px Roboto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-surface)}
+.icon-btn::before{content:"";position:absolute;inset:4px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .15s}
+.icon-btn:hover::before{opacity:.08}
+.icon-btn:active::before{opacity:.12}
+
+/* Elenco */
+.content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.pane{padding:8px 0 104px;min-height:100%}
+.list{list-style:none;margin:0;padding:0}
+.row{position:relative;display:flex;align-items:center;min-height:56px;background:var(--surface)}
+.row::after{content:"";position:absolute;inset:0;background:var(--on-surface);opacity:0;pointer-events:none;transition:opacity .15s}
+.row:hover::after{opacity:.05}
+.row-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:8px 16px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.headline{font:400 16px/24px Roboto}
+.supporting{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;margin-top:2px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.meta{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.meta .ms{font-size:16px}
+.mark{font-size:16px;line-height:1;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20}
+.meta .mark{margin-right:2px}
+.missing{color:var(--error)}
+.chips{display:flex;gap:8px;margin:0;padding:8px 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{position:relative;flex:none;height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--outline);border-radius:8px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.chip::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.chip:hover::before{opacity:.08}
+.chip .ms{font-size:18px}
+.chip .chk{display:none}
+.chip[aria-pressed=true]{padding-left:8px;border-color:transparent;background:var(--secondary-container);color:var(--on-secondary-container)}
+.chip[aria-pressed=true] .chk{display:inline-block}
+.empty{display:grid;justify-items:center;gap:8px;padding:112px 40px 0;text-align:center;color:var(--on-surface-variant)}
+.empty .ms{font-size:40px}
+.empty h2{margin:8px 0 0;font:400 22px/28px Roboto;color:var(--on-surface)}
+.empty p{margin:0;max-width:30ch}
+.fab{position:absolute;right:16px;bottom:16px;z-index:5;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15)}
+.fab::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.fab:active::before{opacity:.12}
+
+
+/* Schermo intero */
+.full{position:absolute;inset:0;z-index:40;background:#000;display:none;overflow:hidden}
+.full.on{display:block}
+/* La pagina riempie la larghezza: se è più alta dello schermo, qui dentro si scorre (spec §7.5) */
+.fullScroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.full.zoomed .fullScroll{touch-action:pan-x pan-y}
+.sheetWrap{min-width:100%;min-height:100%;display:grid;place-items:center;will-change:transform}
+.sheetWrap.snap{transition:transform .22s var(--ease-emph)}
+/* La freccia che segue il dito, come nel gesto Indietro del Pixel */
+.arrow{position:absolute;top:50%;z-index:3;width:44px;height:60px;margin-top:-30px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#1b1b1b;opacity:0;pointer-events:none;transition:opacity .12s}
+.arrow.l{left:0;border-radius:0 30px 30px 0}
+.arrow.r{right:0;border-radius:30px 0 0 30px}
+.arrow.show{opacity:1}
+.arrow .ms{font-size:26px}
+/* La cornice dei comandi: grande come il foglio che si vede, così stanno sopra il bianco e non sul nero attorno */
+.pageFrame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none}
+.pageFrame > *{pointer-events:auto}
+/* I comandi: spariscono da soli, tornano a un tocco */
+.fullBar{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:10px;transition:opacity .3s}
+/* Spariti, i comandi non ricevono tocchi: il primo tocco li riaccende e basta, non fa uscire per sbaglio */
+.fullBar.idle{opacity:0;pointer-events:none}
+.pgCount{padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.7);color:#fff;font:500 13px/18px Roboto}
+/* Sopra il foglio bianco servono sfondi scuri: un pulsante chiaro su carta bianca sparirebbe. */
+.fullBtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.7);color:#fff;backdrop-filter:blur(8px)}
+.fullBtn:active{background:rgba(0,0,0,.86)}
+/* Mentre la pagina è ingrandita questo pulsante resta sempre visibile: è l'unico modo sicuro di tornare indietro,
+   e un doppio tocco da solo non si vede (il difetto trovato provando il mockup). */
+.zoomTag{position:absolute;left:14px;bottom:14px;height:36px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;background:rgba(0,0,0,.7);color:#fff;font:500 13px/18px Roboto}
+.zoomTag .ms{font-size:18px}
+.zoomTag:active{background:rgba(0,0,0,.86)}
+
+/* Menù */
+.scrim{position:absolute;inset:0;z-index:20;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.scrim.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+.drawer{position:absolute;top:0;bottom:0;left:0;z-index:21;width:320px;max-width:calc(100% - 56px);display:flex;flex-direction:column;padding:12px 12px calc(var(--nav-h) + 12px);background:var(--surface-c-low);border-radius:0 16px 16px 0;transform:translateX(-100%);visibility:hidden;transition:transform .25s var(--ease-emph),visibility 0s linear .25s}
+.drawer.open{transform:none;visibility:visible;transition:transform .3s var(--ease-emph),visibility 0s}
+.drawer-head{padding:20px 16px 16px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.nav-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 24px 0 16px;border-radius:28px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.nav-item::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.nav-item:hover::before{opacity:.08}
+.nav-item.active{background:var(--secondary-container);color:var(--on-secondary-container)}
+.nav-label{flex:1;min-width:0;display:flex;flex-direction:column}
+.nav-label small{font:400 12px/16px Roboto;color:var(--on-surface-variant)}
+.divider{height:1px;margin:8px 12px;background:var(--outline-variant)}
+.grow{flex:1}
+
+/* Pannello del PDF e snackbar */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;padding:0 16px calc(var(--nav-h) + 8px);background:var(--surface-c-low);border-radius:28px 28px 0 0;transform:translateY(100%);visibility:hidden;transition:transform .25s var(--ease-std),visibility 0s linear .25s}
+.sheet.open{transform:none;visibility:visible;transition:transform .35s var(--ease-emph),visibility 0s}
+.sheet-grab{width:32px;height:4px;margin:16px auto 8px;border-radius:2px;background:var(--outline-variant)}
+.sheet h2{margin:4px 8px 16px;font:400 22px/28px Roboto}
+.act{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:0 8px;border-radius:12px;font:400 16px/24px Roboto}
+.act:hover{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+.act .ms{color:var(--on-surface-variant)}
+.act.danger,.act.danger .ms{color:var(--error)}
+.snackbar{position:absolute;left:8px;right:8px;bottom:calc(var(--nav-h) + 8px);z-index:25;min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-radius:4px;background:var(--inverse-surface);color:var(--inverse-on-surface);box-shadow:0 2px 6px 2px rgba(0,0,0,.15);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s linear .25s}
+.snackbar.show{transform:none;opacity:1;visibility:visible;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s}
+.snack-action{flex:none;margin-left:auto;height:40px;padding:0 12px;border-radius:20px;font:500 14px/20px Roboto;color:var(--inverse-primary)}
+/* Importazione in corso */
+.prog{margin:0 16px 8px;padding:12px 16px;border-radius:12px;background:var(--surface-c)}
+.prog-bar{height:4px;margin-top:8px;border-radius:2px;background:var(--surface-c-highest);overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s linear}
+
+/* ---------- Solo di Immagini ---------- */
+/* L'anteprima a sinistra delle scritte: 56px, angoli da 8, ritagliata al centro, con il bianco dietro */
+.row-main{flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;min-height:72px}
+.row-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.headline{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.thumb{position:relative;flex:none;width:56px;height:56px;border-radius:8px;overflow:hidden;background:var(--surface-c-highest);display:grid;place-items:center;color:var(--on-surface-variant)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* Un filo di contorno: un'immagine bianca su fondo chiaro altrimenti non ha bordi */
+.thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid var(--outline-variant)}
+.thumb.gone{opacity:.45}
+.row.flash{animation:flash 1.2s var(--ease-std)}
+@keyframes flash{0%{background:var(--secondary-container)}100%{background:var(--surface)}}
+/* Come sul telefono: le barre di scorrimento non occupano spazio */
+.content,.fullScroll{scrollbar-width:none}
+.content::-webkit-scrollbar,.fullScroll::-webkit-scrollbar{display:none}
+/* Il pannello */
+.handle{width:32px;height:4px;margin:16px auto 12px;border-radius:2px;background:var(--on-surface-variant);opacity:.4}
+.sheet-head{display:flex;align-items:center;gap:16px;margin:4px 8px 20px}
+.sheet-head h2{margin:0}
+.field{position:relative;display:block;margin:0 8px 20px}
+.field input{display:block;width:100%;height:56px;padding:15px 16px;border:1px solid var(--outline);border-radius:4px;background:transparent;color:var(--on-surface);font:400 16px/24px Roboto;outline:0}
+.field input:focus{border:2px solid var(--primary);padding:14px 15px}
+.field>span{position:absolute;left:12px;top:16px;padding:0 4px;font:400 16px/24px Roboto;color:var(--on-surface-variant);background:var(--surface-c-low);pointer-events:none;transform-origin:left top;transition:transform .15s var(--ease-std),color .15s}
+.field input:focus+span,.field input:not(:placeholder-shown)+span{transform:translateY(-24px) scale(.75)}
+.field input:focus+span{color:var(--primary)}
+.field-help{margin:-12px 16px 20px;font:400 12px/16px Roboto;color:var(--on-surface-variant);overflow-wrap:anywhere}
+.label{margin:0 8px 8px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.sheet .chips{flex-wrap:wrap;padding:0;margin:0 8px 16px}
+.chip.assist{padding-left:8px;color:var(--on-surface)}
+.chip.assist .ms{color:var(--primary)}
+.sheet-acts{margin:0 0 8px;border-top:1px solid var(--outline-variant);padding-top:8px}
+.sheet-foot{display:flex;justify-content:flex-end;gap:8px;padding:4px 8px 8px}
+.btn{position:relative;height:40px;padding:0 24px;border-radius:20px;font:500 14px/20px Roboto}
+.btn.text{padding:0 12px;color:var(--primary)}
+.btn.filled{background:var(--primary);color:var(--on-primary)}
+.btn:disabled{background:color-mix(in srgb,var(--on-surface) 12%,transparent);color:color-mix(in srgb,var(--on-surface) 38%,transparent);cursor:default}
+/* L'immagine a schermo intero: riempie la larghezza, bianco dietro (un PNG trasparente resta leggibile).
+   Non riceve il dito: lo riceve il contenitore, che resta anche quando l'immagine cambia a metà di un gesto. */
+.pic{display:block;pointer-events:none;background:#fff;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.full{user-select:none;-webkit-user-select:none}
+.fullScroll{cursor:grab}
+/* Un trascinamento che parte da sopra i comandi resta nostro: senza, il browser lo prenderebbe per uno scorrimento */
+.pageFrame>*{touch-action:none}
+.sheetWrap{touch-action:inherit}
+/* Il nome, in alto a sinistra sull'immagine: sparisce con gli altri comandi */
+.fullName{position:absolute;left:14px;top:14px;max-width:calc(100% - 28px);padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.7);color:#fff;font:500 13px/18px Roboto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
+.pageFrame > .fullName{pointer-events:none}
+.fullName.idle{opacity:0}
+.controls .seg button{padding:0 8px;text-align:center}
+@media (max-height:500px){.controls{display:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="device">
+   <div class="screen-clip">
+    <div class="app" id="app">
+      <div class="statusbar" id="statusbar" aria-hidden="true"><span>18:42</span><span class="sb-icons"><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+      <div class="screens">
+        <section class="screen" id="screenList" aria-label="Immagini">
+          <header class="topbar">
+            <button class="icon-btn" id="menuBtn" aria-label="Apri il menù"><span class="ms" aria-hidden="true">menu</span></button>
+            <h1 class="title">Immagini</h1>
+          </header>
+          <div class="content" id="content">
+            <div class="chips" id="chips" role="group" aria-label="Filtra per categoria"></div>
+            <div id="progWrap"></div>
+            <div class="pane" id="listPane"></div>
+          </div>
+          <button class="fab" id="fab" aria-label="Importa immagini"><span class="ms" aria-hidden="true">add</span></button>
+          <input type="file" id="picker" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+        </section>
+      </div>
+      <div class="navbar" id="navbar" aria-hidden="true"><span></span></div>
+
+      <!-- Schermo intero -->
+      <div class="full" id="full">
+        <div class="fullScroll" id="fullScroll"><div class="sheetWrap" id="sheetWrap"></div></div>
+        <div class="arrow l" id="arrowL" aria-hidden="true"><span class="ms">chevron_right</span></div>
+        <div class="arrow r" id="arrowR" aria-hidden="true"><span class="ms">chevron_left</span></div>
+        <div class="pageFrame" id="pageFrame">
+          <span class="fullName" id="fullName"></span>
+          <button class="zoomTag" id="zoomTag" hidden><span class="ms" aria-hidden="true">zoom_out</span>Riduci</button>
+          <div class="fullBar" id="fullBar">
+            <span class="pgCount" id="pgCount"></span>
+            <button class="fullBtn" id="exitFull" aria-label="Torna all'elenco"><span class="ms" aria-hidden="true">fullscreen_exit</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menù -->
+      <div class="scrim" id="scrim"></div>
+      <nav class="drawer" id="drawer" aria-label="Menù">
+        <div class="drawer-head">SessionTracker</div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">task_alt</span><span class="nav-label">Giornata</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">update</span><span class="nav-label">Più avanti</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">sticky_note_2</span><span class="nav-label">Note</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">inventory_2</span><span class="nav-label">Archivio</span></button>
+        <div class="divider" role="separator"></div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">menu_book</span><span class="nav-label">Leggere</span></button>
+        <button class="nav-item active" aria-current="page"><span class="ms fill" aria-hidden="true">image</span><span class="nav-label">Immagini</span></button>
+        <div class="divider" role="separator"></div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">ios_share</span><span class="nav-label">Esporta<small>Ultimo backup: 2 giorni fa</small></span></button>
+        <div class="grow"></div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">settings</span><span class="nav-label">Impostazioni</span></button>
+      </nav>
+
+      <!-- Pannello: «Nuova immagine» dopo averla scelta, «Modifica immagine» con la pressione lunga -->
+      <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" inert>
+        <div class="handle" aria-hidden="true"></div>
+        <div class="sheet-head"><span class="thumb" id="sheetThumb"></span><h2 id="sheetTitle"></h2></div>
+        <label class="field"><input id="fName" placeholder=" " autocomplete="off" maxlength="80"><span>Nome</span></label>
+        <p class="field-help" id="nameHelp"></p>
+        <div class="label" id="catLbl">Categoria</div>
+        <div class="chips" id="sheetChips" role="group" aria-labelledby="catLbl"></div>
+        <div class="sheet-acts" id="sheetActs"><button class="act danger" id="sheetDelete"><span class="ms" aria-hidden="true">delete</span>Elimina</button></div>
+        <div class="sheet-foot"><button class="btn text" id="sheetCancel">Annulla</button><button class="btn filled" id="sheetSave">Salva</button></div>
+      </section>
+
+      <div class="snackbar" id="snackbar" role="status"><span id="snackText"></span><button class="snack-action" id="snackAction">Annulla</button></div>
+    </div>
+   </div>
+  </div>
+
+  <aside class="controls">
+    <h1>Immagini</h1>
+    <p>Mockup da provare prima di costruire. Il <b>«+»</b> apre immagini vere: restano in questa pagina e spariscono ricaricandola.</p>
+
+    <fieldset class="grp"><span class="lbl">Tema</span>
+      <div class="seg"><button id="tLight" aria-pressed="true">Chiaro</button><button id="tDark" aria-pressed="false">Scuro</button></div>
+    </fieldset>
+    <fieldset class="grp"><span class="lbl">Elenco</span>
+      <div class="seg"><button id="sFull" aria-pressed="true">Con immagini</button><button id="sEmpty" aria-pressed="false">Vuoto</button></div>
+    </fieldset>
+    <fieldset class="grp"><span class="lbl">Prove senza scegliere file</span>
+      <div class="seg" style="margin-bottom:8px"><button id="doOne">Importa una</button><button id="doMany">Importane quattro</button></div>
+      <div class="seg"><button id="doBad">Formato sbagliato</button><button id="doMissing">File mancante</button></div>
+    </fieldset>
+
+    <p class="hint">
+      <b>1.</b> «Importa una»: si apre il pannello. Prova a salvare con il nome vuoto, poi con «Annulla».
+      <br><br>
+      <b>2.</b> «Importane quattro»: nessun pannello, entrano con il nome del file.
+      <br><br>
+      <b>3.</b> Tocca un'immagine: è già a schermo intero. Trascina di lato per la prossima; «Appunti di Analisi» è uno screenshot lungo e dentro si scorre.
+      <br><br>
+      <b>4.</b> Scegli una categoria e riapri: si scorrono solo le sue.
+      <br><br>
+      <b>5.</b> Doppio tocco (o due dita) ingrandisce, «Riduci» rimette a posto.
+      <br><br>
+      <b>6.</b> Tieni premuta una riga per rinominare, cambiare categoria o eliminare.
+    </p>
+  </aside>
+</main>
+
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const wait = ms => new Promise(r => setTimeout(r, ms))
+
+/* ---------- Immagini finte, disegnate in SVG ---------- */
+
+const svg = (w, h, body) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Roboto,Arial,sans-serif">${body}</svg>`)
+const text = (x, y, size, s, fill = '#222', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${extra}>${s}</text>`
+const phoneBar = fill => text(60, 72, 38, '18:42', fill, 'font-weight="500"')
+
+function ports() {
+  const rows = [['20/21', 'FTP'], ['22', 'SSH'], ['23', 'Telnet'], ['25', 'SMTP'], ['53', 'DNS'], ['80', 'HTTP'], ['110', 'POP3'], ['143', 'IMAP'], ['443', 'HTTPS'], ['3306', 'MySQL'], ['3389', 'RDP'], ['5432', 'PostgreSQL']]
+  return svg(1080, 2400, `<rect width="1080" height="2400" fill="#fff"/>${phoneBar('#222')}<rect y="120" width="1080" height="170" fill="#1A73E8"/>${text(60, 230, 60, 'Porte TCP più usate', '#fff', 'font-weight="500"')}`
+    + rows.map((r, i) => `<rect y="${290 + i * 160}" width="1080" height="160" fill="${i % 2 ? '#fff' : '#E8F0FE'}"/>${text(60, 390 + i * 160, 52, r[0], '#1A73E8', 'font-weight="500"')}${text(420, 390 + i * 160, 52, r[1])}`).join(''))
+}
+function longNotes() {
+  let b = `<rect width="1080" height="5400" fill="#FFFDF5"/>${phoneBar('#222')}`
+  for (let k = 0; k < 6; k++) {
+    const y = 220 + k * 860
+    b += text(60, y, 62, `${k + 1}. ${['Limiti', 'Continuità', 'Derivate', 'Massimi e minimi', 'Integrali', 'Serie'][k]}`, '#C2185B', 'font-weight="500"')
+    for (let i = 0; i < 6; i++) b += `<rect x="60" y="${y + 60 + i * 62}" width="${[940, 900, 960, 860, 930, 520][i]}" height="22" rx="11" fill="#D9D2C5"/>`
+    b += `<rect x="60" y="${y + 460}" width="960" height="260" rx="20" fill="#FCE4EC"/>${text(540, y + 612, 64, ['lim f(x) = L', 'f(x₀) = lim f(x)', 'f′(x) = lim Δy/Δx', 'f′(x) = 0', '∫ f(x) dx', 'Σ aₙ'][k], '#880E4F', 'text-anchor="middle" font-family="Georgia,serif"')}`
+  }
+  return svg(1080, 5400, b)
+}
+function board() {
+  const node = (x, y, s) => `<circle cx="${x}" cy="${y}" r="150" fill="none" stroke="#1d4e89" stroke-width="16"/>${text(x, y + 30, 90, s, '#1d4e89', 'text-anchor="middle"')}`
+  return svg(2400, 1800, `<rect width="2400" height="1800" fill="#8d8a80"/><rect x="120" y="120" width="2160" height="1500" rx="20" fill="#f4f5f2" stroke="#c9c9c4" stroke-width="24"/>`
+    + `<g stroke="#b3261e" stroke-width="14"><path d="M1120 560 780 860M1280 560 1620 860M600 1080 480 1240M1760 1080 1880 1240"/></g>${node(1200, 460, '8')}${node(680, 960, '3')}${node(1720, 960, '10')}${node(420, 1370, '1')}${node(1940, 1370, '14')}${text(1010, 1520, 80, 'BST — inserimento', '#2E7D32')}`)
+}
+// Sfondo trasparente e scritte nere: è il caso per cui dietro l'immagine c'è il bianco
+const formula = () => svg(1400, 620, text(700, 280, 150, 'x = (−b ± √Δ) / 2a', '#000', 'text-anchor="middle" font-family="Georgia,serif"') + text(700, 470, 100, 'Δ = b² − 4ac', '#000', 'text-anchor="middle" font-family="Georgia,serif"'))
+function code() {
+  const l = [['#C586C0', 'SELECT', 0], ['#9CDCFE', 'c.nome, COUNT(*) AS n', 1], ['#C586C0', 'FROM', 0], ['#9CDCFE', 'ordini o', 1], ['#C586C0', 'JOIN', 0], ['#9CDCFE', 'clienti c ON c.id = o.cliente', 1], ['#C586C0', 'GROUP BY', 0], ['#9CDCFE', 'c.nome', 1], ['#C586C0', 'HAVING', 0], ['#B5CEA8', 'COUNT(*) &gt; 3;', 1]]
+  return svg(1080, 2400, `<rect width="1080" height="2400" fill="#1E1E1E"/>${phoneBar('#ddd')}<rect y="120" width="1080" height="130" fill="#2D2D2D"/>${text(60, 204, 46, 'query.sql', '#ddd')}` + l.map((r, i) => text(60 + r[2] * 80, 380 + i * 100, 54, r[1], r[0], 'font-family="Consolas,monospace"')).join(''))
+}
+const strip = () => svg(2400, 360, `<rect width="2400" height="360" fill="#E0F2F1"/>${[1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800].map((y, i) => `<circle cx="${170 + i * 295}" cy="180" r="26" fill="#00796B"/>${text(170 + i * 295, 290, 60, y, '#004D40', 'text-anchor="middle"')}`).join('')}<path d="M80 180H2320" stroke="#00796B" stroke-width="10"/>`)
+
+/* ---------- Dati ---------- */
+
+const CATS = [
+  { id: 'net', name: 'Networking', color: 2, shape: 'square' },
+  { id: 'ana', name: 'Analisi', color: 5, shape: 'star' },
+  { id: 'inf', name: 'Informatica', color: 1, shape: 'hexagon' },
+]
+const GLYPH = { square: 'square', star: 'star', hexagon: 'hexagon' }
+let docs = [
+  { id: 'i1', name: 'Tabella delle porte TCP', cat: 'net', date: 'mer 23 dic', src: ports() },
+  { id: 'i2', name: 'Appunti di Analisi (screenshot lungo)', cat: 'ana', date: 'mar 22 dic', src: longNotes() },
+  { id: 'i3', name: 'Lavagna: alberi binari', cat: 'inf', date: 'lun 21 dic', src: board() },
+  { id: 'i4', name: 'Formula risolutiva', cat: 'ana', date: 'ven 18 dic', src: formula() },
+  { id: 'i5', name: 'Query con HAVING', cat: 'inf', date: 'gio 17 dic', src: code() },
+  { id: 'i6', name: 'Linea del tempo', cat: null, date: 'lun 14 dic', src: strip() },
+]
+let filter = null
+let empty = false
+let nextId = 1
+const params = new URLSearchParams(location.search)
+if (params.has('statico')) document.body.classList.add('no-motion')
+
+/** Apre un'immagine e ne fa l'anteprima: quadrata, ritagliata al centro, 160px, WebP. Lancia se non si legge. */
+async function load(src) {
+  const img = new Image()
+  img.src = src
+  await img.decode()
+  const side = Math.min(img.naturalWidth, img.naturalHeight)
+  const c = document.createElement('canvas')
+  c.width = c.height = 160
+  const g = c.getContext('2d')
+  g.fillStyle = '#fff'
+  g.fillRect(0, 0, 160, 160)
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 160, 160)
+  return c.toDataURL('image/webp', 0.8)
+}
+
+/* ---------- Elenco ---------- */
+
+const catOf = id => CATS.find(c => c.id === id) || null
+const mark = c => `<span class="ms mark" style="color:var(--cat-${c.color})" aria-hidden="true">${GLYPH[c.shape]}</span>`
+const visible = () => (empty ? [] : docs.filter(d => filter === null || d.cat === filter))
+const thumbHtml = d => (d.thumb ? `<img src="${d.thumb}" alt="" draggable="false">` : '<span class="ms" aria-hidden="true">image</span>')
+
+function drawChips() {
+  $('chips').innerHTML = [{ id: null, name: 'Tutte' }, ...CATS].map(c =>
+    `<button class="chip" data-cat="${c.id ?? ''}" aria-pressed="${filter === c.id}"><span class="ms chk" aria-hidden="true">check</span>${c.id ? mark(c) : ''}${c.name}</button>`).join('')
+}
+
+function drawList(flash = []) {
+  const rows = visible()
+  if (rows.length === 0) {
+    $('listPane').innerHTML = filter !== null && !empty
+      ? `<div class="empty"><span class="ms" aria-hidden="true">filter_list</span><h2>Nessuna immagine in questa categoria</h2></div>`
+      : `<div class="empty"><span class="ms" aria-hidden="true">image</span><h2>Nessuna immagine</h2><p>Importa uno screenshot o una foto: restano solo sul telefono.</p></div>`
+    return
+  }
+  $('listPane').innerHTML = '<ul class="list">' + rows.map(d => {
+    const cat = catOf(d.cat)
+    const state = d.missing ? `<span class="meta missing"><span class="ms" aria-hidden="true">error</span>File mancante</span>` : `<span class="meta">${d.date}</span>`
+    return `<li class="row${flash.includes(d.id) ? ' flash' : ''}"><button class="row-main" data-id="${d.id}" aria-description="Tieni premuto per rinominare, cambiare categoria o eliminare"><span class="thumb${d.missing ? ' gone' : ''}">${thumbHtml(d)}</span><span class="row-text"><span class="headline">${esc(d.name)}</span><span class="supporting">${cat ? `<span class="meta">${mark(cat)}${cat.name}</span><span aria-hidden="true">·</span>` : ''}${state}</span></span></button></li>`
+  }).join('') + '</ul>'
+}
+
+/* Un tocco apre, una pressione lunga apre il pannello. Non si annulla su pointercancel: solo se il dito si sposta, si stacca o la lista scorre. */
+let pressTimer, pressFrom = null, longPressed = false
+function cancelPress() { clearTimeout(pressTimer); pressFrom = null }
+function follow(x, y) { if (pressFrom && Math.hypot(x - pressFrom.x, y - pressFrom.y) > 10) cancelPress() }
+$('listPane').addEventListener('pointerdown', e => {
+  cancelPress()
+  longPressed = false
+  const b = e.target.closest('.row-main')
+  if (!b || e.button !== 0) return
+  pressFrom = { x: e.clientX, y: e.clientY }
+  pressTimer = setTimeout(() => { pressFrom = null; longPressed = true; openSheet(b.dataset.id) }, 450)
+})
+$('listPane').addEventListener('pointermove', e => follow(e.clientX, e.clientY))
+$('listPane').addEventListener('touchmove', e => follow(e.touches[0].clientX, e.touches[0].clientY), { passive: true })
+$('listPane').addEventListener('pointerup', cancelPress)
+$('listPane').addEventListener('touchend', cancelPress)
+$('content').addEventListener('scroll', cancelPress)
+$('listPane').addEventListener('contextmenu', e => {
+  e.preventDefault()
+  const b = e.target.closest('.row-main')
+  if (b && !longPressed) { cancelPress(); longPressed = true; openSheet(b.dataset.id) }
+})
+$('listPane').addEventListener('click', e => {
+  const b = e.target.closest('.row-main')
+  if (!b) return
+  if (longPressed) { longPressed = false; return }
+  const d = docs.find(x => x.id === b.dataset.id)
+  if (d.missing) snack("Il file non c'è più. Reimporta l'immagine.")
+  else openFull(d.id)
+})
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip')
+  if (!b) return
+  filter = b.dataset.cat || null
+  drawChips(); drawList()
+})
+
+/* ---------- Pannello ---------- */
+
+/** Cosa sta facendo il pannello: `edit` una scheda, oppure `resolve` per un'immagine appena scelta. */
+let sheet = null
+function showSheet(title, d, help) {
+  $('sheetTitle').textContent = title
+  $('sheetThumb').innerHTML = thumbHtml(d)
+  $('nameHelp').textContent = help
+  $('nameHelp').hidden = !help
+  $('sheetActs').hidden = !sheet.edit
+  $('fName').value = sheet.edit ? d.name : ''
+  drawSheetChips(); checkSave()
+  $('sheet').inert = false
+  $('sheet').classList.add('open')
+  $('scrim').classList.add('show')
+}
+function drawSheetChips() {
+  $('sheetChips').innerHTML = CATS.map(c => `<button class="chip" data-cat="${c.id}" aria-pressed="${sheet.cat === c.id}"><span class="ms chk" aria-hidden="true">check</span>${mark(c)}${c.name}</button>`).join('')
+    + '<button class="chip assist" data-new><span class="ms" aria-hidden="true">add</span>Nuova</button>'
+}
+// Con un'immagine nuova il nome può restare vuoto: vale quello del file
+function checkSave() { $('sheetSave').disabled = !!sheet?.edit && !$('fName').value.trim() }
+function openSheet(id) {
+  const d = docs.find(x => x.id === id)
+  sheet = { edit: d, cat: d.cat }
+  showSheet('Modifica immagine', d, '')
+}
+function askName(fileName, thumb) {
+  return new Promise(resolve => {
+    sheet = { resolve, cat: filter }
+    showSheet('Nuova immagine', { thumb }, `Se lo lasci vuoto resta «${fileName}».`)
+    setTimeout(() => $('fName').focus({ preventScroll: true }), 120)
+  })
+}
+/** Chiude menù e pannello. Un'immagine nuova che non è stata salvata non viene importata. */
+function closeAll(result = null) {
+  const s = sheet
+  sheet = null
+  $('fName').blur()
+  $('sheet').classList.remove('open')
+  $('sheet').inert = true
+  $('drawer').classList.remove('open')
+  $('scrim').classList.remove('show')
+  s?.resolve?.(result)
+}
+$('sheetChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip')
+  if (!b) return
+  if ('new' in b.dataset) { snack('Qui si apre il pannello della categoria, come in Leggere.'); return }
+  sheet.cat = sheet.cat === b.dataset.cat ? null : b.dataset.cat
+  drawSheetChips()
+})
+$('fName').addEventListener('input', checkSave)
+$('fName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('sheetSave').click() } })
+$('sheetSave').addEventListener('click', () => {
+  if (!sheet) return
+  const name = $('fName').value.trim()
+  if (sheet.edit) { sheet.edit.name = name; sheet.edit.cat = sheet.cat }
+  closeAll({ name, cat: sheet.cat })
+  drawList()
+})
+$('sheetDelete').addEventListener('click', () => {
+  const d = sheet.edit
+  const before = docs
+  docs = docs.filter(x => x !== d)
+  closeAll(); drawList()
+  snack('Immagine eliminata', () => { docs = before; drawList() })
+})
+$('sheetCancel').addEventListener('click', () => closeAll())
+$('scrim').addEventListener('click', () => closeAll())
+$('menuBtn').addEventListener('click', () => { $('drawer').classList.add('open'); $('scrim').classList.add('show') })
+$('drawer').addEventListener('click', e => { if (e.target.closest('.nav-item')) closeAll() })
+
+/* ---------- Import ---------- */
+
+const OK = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+let importing = false
+/** Importa le immagini scelte: con una sola si apre il pannello, con più d'una entrano con il nome del file. */
+async function importAll(files) {
+  if (importing || files.length === 0) return
+  importing = true
+  const one = files.length === 1
+  const added = []
+  const refused = []
+  let error = ''
+  // Dall'ultima alla prima: così la prima scelta finisce in cima all'elenco
+  for (const [i, f] of [...files].reverse().entries()) {
+    try {
+      if (!OK.includes(f.type)) { error = 'Formato non supportato: servono JPG, PNG, WebP o GIF.'; refused.unshift(f.name); continue }
+      const fileName = f.name.replace(/\.[^.]+$/, '')
+      let name = fileName, cat = filter
+      const thumb = await load(f.src)
+      if (one) {
+        const answer = await askName(fileName, thumb)
+        if (!answer) { importing = false; return }
+        name = answer.name || fileName
+        cat = answer.cat
+      }
+      await progress(one ? null : `${i + 1} di ${files.length}`)
+      const d = { id: `n${nextId++}`, name, cat, date: 'mer 23 dic', src: f.src, thumb }
+      empty = false; pressState()
+      docs = [d, ...docs]
+      added.push(d.id)
+      drawList(added)
+    } catch { error = 'Importazione non riuscita.'; refused.unshift(f.name) }
+  }
+  $('progWrap').innerHTML = ''
+  importing = false
+  if (one) snack(added.length ? 'Immagine importata.' : error)
+  else snack(`${added.length} immagini importate${refused.length ? `, ${refused.length} no: «${refused[0]}»${refused.length > 1 ? ` e altre ${refused.length - 1}` : ''}` : ''}.`)
+}
+async function progress(label) {
+  $('progWrap').innerHTML = `<div class="prog">Importazione in corso… <span>${label ?? ''}</span><div class="prog-bar"><i></i></div></div>`
+  await wait(30)
+  $('progWrap').querySelector('i').style.width = '100%'
+  await wait(450)
+}
+$('fab').addEventListener('click', () => { if (!importing) $('picker').click() })
+$('picker').addEventListener('change', () => {
+  const files = [...$('picker').files].map(f => ({ name: f.name, type: f.type, src: URL.createObjectURL(f) }))
+  $('picker').value = ''
+  importAll(files)
+})
+const fake = (n, src) => ({ name: `Screenshot_20261223-18421${n}.png`, type: 'image/png', src })
+$('doOne').addEventListener('click', () => importAll([fake(2, code())]))
+$('doMany').addEventListener('click', () => importAll([fake(3, ports()), fake(4, board()), fake(5, formula()), fake(6, strip())]))
+// Per le prove dalla console: tre immagini, una delle quali non supportata
+const mixed = () => [fake(3, ports()), { name: 'IMG_0042.heic', type: 'image/heic', src: '' }, fake(4, board())]
+$('doBad').addEventListener('click', () => importAll([{ name: 'IMG_0042.heic', type: 'image/heic', src: '' }]))
+$('doMissing').addEventListener('click', () => {
+  empty = false; pressState()
+  docs = docs.map(d => (d.id === 'i3' ? { ...d, missing: !d.missing } : d))
+  drawList()
+})
+
+/* ---------- Schermo intero ---------- */
+
+const wrap = $('sheetWrap')
+const scroller = $('fullScroll')
+const EDGE = 24
+/** Le immagini da scorrere, fissate all'apertura: quelle che si vedono nell'elenco, senza le mancanti. */
+let seq = []
+let at = 0
+let zoom = 1
+const isFull = () => $('full').classList.contains('on')
+
+function openFull(id) {
+  seq = visible().filter(d => !d.missing)
+  at = seq.findIndex(d => d.id === id)
+  $('full').classList.add('on')
+  $('statusbar').style.opacity = $('navbar').style.opacity = '0'
+  show()
+}
+function closeFull() {
+  $('full').classList.remove('on')
+  $('statusbar').style.opacity = $('navbar').style.opacity = ''
+  wrap.innerHTML = ''
+  clearTimeout(idleTimer)
+}
+/** Mostra l'immagine `at`: una sola nel documento, dall'alto e senza ingrandimento. */
+async function show() {
+  const d = seq[at]
+  zoom = 1
+  const img = new Image()
+  img.className = 'pic'
+  img.draggable = false
+  img.alt = d.name
+  img.src = d.src
+  $('fullName').textContent = d.name
+  $('pgCount').textContent = `${at + 1} / ${seq.length}`
+  try { await img.decode() } catch { /* si vede l'icona dell'immagine rotta */ }
+  if (seq[at] !== d) return
+  wrap.replaceChildren(img)
+  scroller.scrollTop = scroller.scrollLeft = 0
+  fit(); wake()
+}
+/** L'immagine riempie la larghezza, per l'ingrandimento; la cornice dei comandi le sta sopra e non scende sotto i 128px. */
+function fit() {
+  const img = wrap.firstElementChild
+  if (!img) return
+  const { width: W, height: H } = $('full').getBoundingClientRect()
+  const w = W * zoom
+  const h = w * (img.naturalHeight / img.naturalWidth || 1)
+  img.style.width = `${w}px`
+  img.style.height = `${h}px`
+  $('pageFrame').style.width = `${Math.min(w, W)}px`
+  $('pageFrame').style.height = `${Math.min(Math.max(h, 128), H)}px`
+  $('full').classList.toggle('zoomed', zoom > 1.01)
+  $('zoomTag').hidden = zoom <= 1.01
+}
+addEventListener('resize', () => { if (isFull()) fit() })
+
+let idleTimer
+function wake() {
+  for (const id of ['fullBar', 'fullName']) $(id).classList.remove('idle')
+  clearTimeout(idleTimer)
+  idleTimer = setTimeout(() => { for (const id of ['fullBar', 'fullName']) $(id).classList.add('idle') }, 2500)
+}
+/** Ingrandisce tenendo fermo sotto (x, y) il punto preso in `grab`. */
+function zoomTo(z, grab, x, y) {
+  zoom = Math.min(3, Math.max(1, z))
+  fit()
+  const r = wrap.firstElementChild.getBoundingClientRect()
+  scroller.scrollLeft += r.left + grab.fx * r.width - x
+  scroller.scrollTop += r.top + grab.fy * r.height - y
+}
+function grabAt(x, y) {
+  const r = wrap.firstElementChild.getBoundingClientRect()
+  return { fx: (x - r.left) / r.width, fy: (y - r.top) / r.height }
+}
+function unzoom() { zoom = 1; fit(); wake() }
+
+/* Il gesto lo ascolta tutto lo schermo intero, che sta fermo, non l'immagine che si muove: mentre torna al suo posto un secondo
+   gesto veloce cadrebbe fuori e andrebbe perso. Così vale anche partendo da sopra i comandi, che su un'immagine bassa
+   stanno a metà schermo, proprio dove si appoggia il pollice. */
+let g = null, pinch = null, pan = null, lastTap = 0
+const fingers = new Map()
+const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
+const middle = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }
+function settle() {
+  g = null
+  $('arrowL').classList.remove('show')
+  $('arrowR').classList.remove('show')
+  wrap.classList.add('snap')
+  wrap.style.transform = ''
+}
+$('full').addEventListener('pointerdown', e => {
+  wake()
+  dragged = false
+  if (e.button !== 0) return
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  if (fingers.size === 2) {
+    settle()
+    lastTap = 0
+    const m = middle()
+    pinch = { d: spread(), z: zoom, grab: grabAt(m.x, m.y) }
+    return
+  }
+  // Ingrandita, un dito la sposta scorrendo (lo fa il browser); col mouse lo si fa a mano, solo per provare sul PC
+  if (zoom > 1.01 && e.pointerType === 'mouse') { pan = { x: e.clientX, y: e.clientY, left: scroller.scrollLeft, top: scroller.scrollTop }; return }
+  const r = $('full').getBoundingClientRect()
+  const x = e.clientX - r.left
+  if (fingers.size > 1 || zoom > 1.01 || x <= EDGE || x >= r.width - EDGE) return
+  g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, w: r.width, side: x < r.width / 2 ? 'l' : 'r', mode: null, dx: 0 }
+  wrap.classList.remove('snap')
+})
+$('full').addEventListener('pointermove', e => {
+  if (!fingers.has(e.pointerId)) return
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  if (pinch && fingers.size === 2) {
+    // Gli stessi numeri dell'app: distanza minima 120px e smorzamento 0,4
+    const missing = Math.max(0, 120 - pinch.d)
+    const m = middle()
+    zoomTo(pinch.z * Math.pow((spread() + missing) / (pinch.d + missing), 0.4), pinch.grab, m.x, m.y)
+    return
+  }
+  if (pan) {
+    // Si cattura solo dopo uno spostamento vero: catturando subito, «Riduci» e il pulsantino non riceverebbero il clic
+    if (!dragged && Math.hypot(e.clientX - pan.x, e.clientY - pan.y) > 8) { dragged = true; $('full').setPointerCapture(e.pointerId) }
+    if (!dragged) return
+    scroller.scrollLeft = pan.left - (e.clientX - pan.x)
+    scroller.scrollTop = pan.top - (e.clientY - pan.y)
+    return
+  }
+  if (!g || e.pointerId !== g.id) return
+  const mx = e.clientX - g.x0, my = e.clientY - g.y0
+  if (!g.mode && (Math.abs(mx) > 8 || Math.abs(my) > 8)) {
+    g.mode = Math.abs(mx) > 1.2 * Math.abs(my) ? 'turn' : 'scroll'
+    lastTap = 0
+    if (g.mode === 'turn') { try { $('full').setPointerCapture(e.pointerId) } catch { /* solo un di più */ } }
+  }
+  if (g.mode !== 'turn') return
+  g.dx = mx
+  wrap.style.transform = `translateX(${mx}px)`
+  const a = $(g.side === 'l' ? 'arrowL' : 'arrowR')
+  a.classList.toggle('show', Math.abs(mx) > 8)
+  a.firstElementChild.textContent = mx < 0 ? 'chevron_left' : 'chevron_right'
+})
+function up(e) {
+  fingers.delete(e.pointerId)
+  if (fingers.size < 2) pinch = null
+  pan = null
+  if (!g || e.pointerId !== g.id) return
+  const { mode, w, t0, x0 } = g
+  const dx = e.clientX - x0
+  settle()
+  if (mode !== 'turn' || e.type !== 'pointerup') return
+  dragged = true
+  const flick = Math.abs(dx) >= 30 && Math.abs(dx) >= 0.2 * (e.timeStamp - t0)
+  const next = at + (dx < 0 ? 1 : -1)
+  // Alla prima e all'ultima non si va oltre: l'immagine torna al suo posto
+  if ((Math.abs(dx) > w / 5 || flick) && next >= 0 && next < seq.length) { at = next; show() }
+}
+$('full').addEventListener('pointerup', up)
+$('full').addEventListener('pointercancel', up)
+let dragged = false
+$('full').addEventListener('click', e => {
+  // Il clic in coda a un trascinamento non è un tocco
+  if (dragged) { dragged = false; return }
+  if (e.target.closest('button')) return
+  const now = Date.now()
+  if (now - lastTap < 350) {
+    lastTap = 0
+    if (zoom > 1.01) unzoom()
+    else zoomTo(1.9, grabAt(e.clientX, e.clientY), e.clientX, e.clientY)
+    return
+  }
+  lastTap = now
+})
+$('full').addEventListener('contextmenu', e => e.preventDefault())
+$('zoomTag').addEventListener('click', unzoom)
+$('exitFull').addEventListener('click', closeFull)
+
+/* ---------- Snackbar, tema, stati ---------- */
+
+let snackTimer, undo = null
+function snack(message, onUndo = null) {
+  undo = onUndo
+  $('snackText').textContent = message
+  $('snackAction').hidden = !onUndo
+  $('snackbar').classList.add('show')
+  clearTimeout(snackTimer)
+  snackTimer = setTimeout(() => $('snackbar').classList.remove('show'), 3800)
+}
+$('snackAction').addEventListener('click', () => { undo?.(); $('snackbar').classList.remove('show') })
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  $('tDark').setAttribute('aria-pressed', String(dark))
+  $('tLight').setAttribute('aria-pressed', String(!dark))
+}
+$('tDark').addEventListener('click', () => setTheme(true))
+$('tLight').addEventListener('click', () => setTheme(false))
+function pressState() {
+  $('sEmpty').setAttribute('aria-pressed', String(empty))
+  $('sFull').setAttribute('aria-pressed', String(!empty))
+}
+$('sEmpty').addEventListener('click', () => { empty = true; pressState(); drawList() })
+$('sFull').addEventListener('click', () => { empty = false; pressState(); drawList() })
+
+setTheme(params.get('tema') === 'scuro')
+empty = params.get('stato') === 'vuoto'
+pressState(); drawChips(); drawList()
+// Le anteprime delle immagini finte si fanno all'apertura, come farebbe l'import
+Promise.all(docs.map(async d => { d.thumb = await load(d.src) })).then(() => drawList())
+</script>
+</body>
+</html>
