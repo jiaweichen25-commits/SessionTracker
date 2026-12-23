@@ -10,6 +10,7 @@ Provano le funzioni di `src/core/` con dati scritti a mano, senza database né i
 | `later.test.ts` | I gruppi di Più avanti e l'ordine dentro ogni gruppo. |
 | `theme.test.ts` | Lo schema di colori dal colore del telefono: 18 variabili in `#rrggbb`, diverse tra chiaro e scuro, senza toccare categorie, avvisi e scadenze. |
 | `pageTurn.test.ts` | Il gesto per girare pagina: soglia, direzione, prima e ultima pagina, e la fascia dei bordi. |
+| `imageFile.test.ts` | Il formato riconosciuto dai primi byte (HEIC, WAV e file vuoti rifiutati), il ritaglio, il tetto dei megapixel, i nomi strani e la frase finale dell'import. |
 | `pdfRender.test.ts` | La scala del disegno (densità fermata a 2, tetto ai pixel del canvas) e la pagina che sta tutta dentro, in verticale come in orizzontale. |
 | `serial.test.ts` | La coda dei disegni: uno alla volta, nell'ordine, e un errore che non blocca quelli dopo. |
 | `upgrade.test.ts` | I valori di partenza delle schede dei PDF nei backup vecchi: quelli che mancano, e quelli già presenti che non si toccano. |

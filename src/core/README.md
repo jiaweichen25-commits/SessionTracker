@@ -5,6 +5,7 @@ Funzioni in TypeScript che non usano né Vue né Capacitor né il database. Rice
 | File | Cosa contiene |
 |---|---|
 | `dates.ts` | Le date come chiavi `'YYYY-MM-DD'` del giorno locale (mai in UTC), i conti sui giorni (anche con l'ora legale) e tutte le etichette in italiano: tab, titoli, scadenze ("Scade oggi", "Entro lun 14"), riporto ("Da ieri"), ultimo backup, date di note e archivio. |
+| `imageFile.ts` | I conti sulle immagini: il formato dai primi byte, il ritaglio quadrato dell'anteprima, il tetto di 100 megapixel, il nome di partenza e la frase che chiude un import di più immagini. |
 | `model.ts` | I tipi dei dati salvati: categoria (delle task o delle note, con colore e forma), task, voce del giorno (la presenza di una task in un giorno), nota (titolo, testo, categoria, riservata), scheda di un documento (`PdfDocument`, il PDF di «Leggere»: nome, file, categoria, pagine, pagina raggiunta; `ImageDocument`, l'immagine di «Immagini»: nome, file, categoria, anteprima), impostazione; più `EntryView` (voce con task e categoria), `NoteSummary` (nota per l'elenco, senza il testo delle riservate) e `Undo` (la funzione "Annulla"). |
 | `pageTurn.ts` | Il conto del gesto per girare pagina: la soglia di un quinto della larghezza, o un colpetto veloce anche più corto (comanda la direzione, non la metà di partenza) e la fascia di 24px ai bordi che è di Android. |
 | `pdfRender.ts` | I conti del disegno di una pagina PDF: la scala (densità dello schermo, con un tetto ai pixel del canvas) e la misura che la fa stare tutta dentro lo schermo intero. |
