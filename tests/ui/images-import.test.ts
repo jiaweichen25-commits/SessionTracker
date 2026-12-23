@@ -9,6 +9,7 @@ import { copyToPrivate, deleteDocuments, listDocumentFiles } from '../../src/pla
 import { ImageRefusedError, openImage, type OpenedImage, pickImages } from '../../src/platform/images'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
+import { LONG_PRESS_MS } from '../../src/ui/useDaySwipe'
 import { button, chip, mountApp, openFromMenu, openNew, pressBack, screen, settle, sheet, stack } from './helpers'
 
 /** La cartella privata finta: `presenti` è ciò che c'è davvero, comprese le copie cominciate. */
@@ -272,4 +273,24 @@ test('se una copia fallisce le altre entrano', async () => {
   await vi.waitFor(() => expect(snack(wrapper)).toContain('2 immagini importate, 1 no: «c.png».'))
   expect((await repo.documents('image')).map(d => d.name)).toEqual(['a', 'b'])
   expect(env.presenti).toHaveLength(2)
+})
+
+test('una riga tenuta premuta mentre si apre «Nuova immagine» non fa sparire l\'importazione', async () => {
+  let pronta = () => {}
+  vi.mocked(openImage).mockImplementationOnce(() => new Promise(r => { pronta = () => r({ format: 'png', thumb: THUMB }) }))
+  const { wrapper, repo } = await mountApp()
+  await repo.addDocument({ kind: 'image', name: 'Vecchia', fileName: 'v.png', size: 1, thumb: null, categoryId: null })
+  vi.mocked(pickImages).mockResolvedValueOnce([foto('nuova.png')])
+  await openFromMenu(wrapper, 'Immagini')
+  await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))
+  await imagesScreen(wrapper).get('.fab').trigger('click')
+  await vi.waitFor(() => expect(openImage).toHaveBeenCalled())
+  // il dito si appoggia sulla riga, e il pannello si apre prima che la pressione lunga scatti
+  await rows(wrapper)[0].get('.row-main').trigger('pointerdown', { clientX: 10, clientY: 10 })
+  pronta()
+  await panelOpen(wrapper)
+  await settle(LONG_PRESS_MS + 100)
+  expect(sheet(wrapper).get('h2').text()).toBe('Nuova immagine')
+  await button(sheet(wrapper), 'Salva').trigger('click')
+  await vi.waitFor(async () => expect((await repo.documents('image')).map(d => d.name)).toEqual(['nuova', 'Vecchia']))
 })

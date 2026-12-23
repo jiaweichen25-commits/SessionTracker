@@ -106,8 +106,12 @@ const rows = computed<Row[] | null>(() => {
 const scrolled = shallowRef(false)
 const pane = useTemplateRef<HTMLElement>('pane')
 const content = useTemplateRef<HTMLElement>('content')
-// La pressione lunga apre il pannello del documento; se la lista scorre, non è più una pressione lunga.
-const press = useLongPress({ onLongPress: id => documentSheet.open(id, kind), scroller: () => content.value })
+/** Tenendo premuta una riga si apre il suo pannello; non se intanto se n'è aperto un altro («Nuova immagine»), che ne verrebbe sostituito. */
+function editRow(id: string): void {
+  if (layers.stack.value.at(-1) === (kind === 'pdf' ? 'read' : 'images')) documentSheet.open(id, kind)
+}
+// Se la lista scorre, non è più una pressione lunga.
+const press = useLongPress({ onLongPress: editRow, scroller: () => content.value })
 // Animazione delle righe (useFlip): quando le schede cambiano, le righe ([data-id]) scivolano al nuovo posto.
 useFlip(pane, rows)
 
