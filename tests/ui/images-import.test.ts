@@ -25,10 +25,13 @@ vi.mock('../../src/platform/documentFiles', () => ({
 vi.mock('../../src/platform/images', () => ({
   ImageRefusedError: class extends Error {},
   pickImages: vi.fn(async () => []),
-  openImage: vi.fn(async () => ({ format: 'png', thumb: 'data:image/webp;base64,AAAA' })),
+  openImage: vi.fn(),
 }))
 
 enableAutoUnmount(afterEach)
+beforeEach(() => {
+  vi.mocked(openImage).mockImplementation(async () => ({ format: 'png', thumb: THUMB }))
+})
 afterEach(() => {
   env.presenti = []
   useLayers().closeAll()
@@ -179,4 +182,94 @@ test('se nel frattempo si è aperto altro, l\'immagine entra senza pannello', as
   expect((await repo.documents('image'))[0]).toMatchObject({ name: 'Screenshot_1', categoryId: net.id })
   expect(stack()).toEqual(['sheet'])
   expect((sheet(wrapper).get('.field input').element as HTMLInputElement).value).toBe('Comprare il pane')
+})
+
+/** Fa partire una copia che si ferma a metà alla `n`-esima immagine; `finisci` la completa. */
+function sospesaAlla(n: number) {
+  let finisci = () => {}
+  const passa = async (_f: File, name: string) => {
+    env.presenti.push(name)
+  }
+  const copia = vi.mocked(copyToPrivate)
+  for (let i = 1; i < n; i++) copia.mockImplementationOnce(passa)
+  copia.mockImplementationOnce(async (_f, name, onProgress) => {
+    env.presenti.push(name)
+    onProgress(1, 2)
+    await new Promise<void>(r => {
+      finisci = r
+    })
+  })
+  return { finisci: () => finisci() }
+}
+const otto = () => Array.from({ length: 8 }, (_, i) => foto(`${i + 1}.png`))
+
+test('con due o più non si apre nessun pannello, e la prima scelta sta in cima', async () => {
+  // l'orologio dei test è fermo: senza `after` le tre schede avrebbero la stessa data e l'ordine sarebbe a caso
+  const { wrapper, repo, net } = await importing([foto('a.png'), foto('b.png'), foto('c.png')], { filtro: true })
+  await vi.waitFor(() => expect(snack(wrapper)).toContain('3 immagini importate.'))
+  expect(stack()).toEqual(['images'])
+  await vi.waitFor(() => expect(names(wrapper)).toEqual(['a', 'b', 'c']))
+  expect((await repo.documents('image')).map(d => d.categoryId)).toEqual([net.id, net.id, net.id])
+  expect(rows(wrapper).some(r => r.text().includes('File mancante'))).toBe(false)
+})
+
+test('l\'avanzamento dice «3 di 8»', async () => {
+  const copia = sospesaAlla(3)
+  const { wrapper, repo } = await importing(otto())
+  await vi.waitFor(() => expect(imagesScreen(wrapper).find('.prog').text()).toContain('3 di 8'))
+  expect(imagesScreen(wrapper).get('.prog').text()).toBe('Importazione in corso… 3 di 8')
+  // due fatte più mezza, su otto
+  expect((imagesScreen(wrapper).get('.prog-bar i').element as HTMLElement).style.width).toBe('31.25%')
+  copia.finisci()
+  await vi.waitFor(async () => expect(await repo.documents('image')).toHaveLength(8))
+  await vi.waitFor(() => expect(imagesScreen(wrapper).find('.prog').exists()).toBe(false))
+})
+
+test('una rotta in mezzo non ferma le altre', async () => {
+  vi.mocked(openImage).mockImplementation(async f => {
+    if (f.name.endsWith('.heic')) throw new ImageRefusedError('Formato non supportato: servono JPG, PNG, WebP o GIF.')
+    return { format: 'png', thumb: THUMB }
+  })
+  const { wrapper } = await importing([foto('a.png'), foto('IMG_0042.heic'), foto('c.png')])
+  await vi.waitFor(() => expect(snack(wrapper)).toContain('2 immagini importate, 1 no: «IMG_0042.heic».'))
+  await vi.waitFor(() => expect(names(wrapper)).toEqual(['a', 'c']))
+})
+
+test('con più rifiuti si nomina il primo nell\'ordine di scelta', async () => {
+  vi.mocked(openImage).mockImplementation(async f => {
+    if (f.name.startsWith('no')) throw new Error('Immagine illeggibile')
+    return { format: 'png', thumb: THUMB }
+  })
+  const { wrapper } = await importing([foto('no-1.png'), foto('b.png'), foto('no-2.png'), foto('no-3.png')])
+  await vi.waitFor(() => expect(snack(wrapper)).toContain('1 immagine importata, 3 no: «no-1.png» e altre 2.'))
+})
+
+test('uscendo a metà l\'import continua, e rientrando si vede l\'avanzamento', async () => {
+  const copia = sospesaAlla(2)
+  const { wrapper, repo } = await importing([foto('a.png'), foto('b.png'), foto('c.png')])
+  await vi.waitFor(() => expect(copyToPrivate).toHaveBeenCalledTimes(2))
+  pressBack()
+  await vi.waitFor(() => expect(stack()).toEqual([]))
+  await openFromMenu(wrapper, 'Immagini')
+  await vi.waitFor(() => expect(imagesScreen(wrapper).text()).toContain('Importazione in corso… 2 di 3'))
+  // un secondo import non parte finché il primo non è finito
+  await imagesScreen(wrapper).get('.fab').trigger('click')
+  expect(pickImages).toHaveBeenCalledTimes(1)
+  copia.finisci()
+  await vi.waitFor(async () => expect(await repo.documents('image')).toHaveLength(3))
+  await vi.waitFor(() => expect(names(wrapper)).toEqual(['a', 'b', 'c']))
+  expect(rows(wrapper).some(r => r.text().includes('File mancante'))).toBe(false)
+  expect(env.presenti).toHaveLength(3)
+})
+
+test('se una copia fallisce le altre entrano', async () => {
+  vi.mocked(copyToPrivate).mockImplementationOnce(async (_f, name) => {
+    env.presenti.push(name)
+    throw new Error('disco pieno')
+  })
+  // si importa dall'ultima: a fallire è «c»
+  const { wrapper, repo } = await importing([foto('a.png'), foto('b.png'), foto('c.png')])
+  await vi.waitFor(() => expect(snack(wrapper)).toContain('2 immagini importate, 1 no: «c.png».'))
+  expect((await repo.documents('image')).map(d => d.name)).toEqual(['a', 'b'])
+  expect(env.presenti).toHaveLength(2)
 })
