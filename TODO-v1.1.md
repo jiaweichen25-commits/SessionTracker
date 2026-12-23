@@ -32,7 +32,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 **Da fare con le dita** (nessun `adb` può rispondere al posto tuo):
 
 - [x] **Girare pagina con il dito**: provato dall'utente il 2026-12-20, «tutto okay» (senza un conto dei gesti).
-- [ ] **Il pizzicare**, dopo le correzioni del 2026-12-23: segue le dita? la sensibilità è giusta? Due numeri soli da ritoccare in `src/core/pdfRender.ts`: `PINCH_DAMPING` (ora 0,4; più basso = più docile) e `MIN_PINCH_PX` (ora 120).
+- [x] **Il pizzicare**: approvato dall'utente il 2026-12-23, con `PINCH_DAMPING` 0,4 e `MIN_PINCH_PX` 120 (`src/core/pdfRender.ts`).
 - [x] **In orizzontale**, scorrere con un dito e girare pagina di lato non si confondono: provato dall'utente, «tutto okay».
 - [x] **Le slide**: restano una alla volta, scelta dell'utente (spec §7.5).
 - [ ] Importare un PDF pesante davvero (in Download c'è `LLM_Lez_1.pdf`, 76 MB): **quanti secondi** ci mette, e se l'avanzamento sale fino in fondo.
@@ -78,7 +78,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 ## Le altre parti della 1.1 (ognuna con spec e piano propri)
 
 - [x] Leggere (i PDF) — spec, piano e sviluppo fatti il 2026-12-19, sul branch `claude/leggere-pdf-630305` (non ancora unito in `main`). Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Restano le prove sul telefono, qui sopra.
-- [ ] Immagini
+- [ ] Immagini — l'utente ha provato a importare degli screenshot dal «+» di Leggere (2026-12-23): il selettore accetta solo PDF, quindi non si possono scegliere.
 - [ ] Audio
 - [ ] Video
 - [ ] Backup dei file pesanti
