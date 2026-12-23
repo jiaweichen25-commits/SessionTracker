@@ -204,3 +204,24 @@ test('un PDF che non si apre torna all\'elenco e lo dice', async () => {
   await vi.waitFor(() => expect(wrapper.find('.snackbar').text()).toContain('Questo PDF non si apre.'))
   expect(stack()).not.toContain('reader')
 })
+
+test('se il PDF non si apre quando si è già usciti, non si chiude la schermata di nessun altro', async () => {
+  let fallisci = () => {}
+  vi.mocked(openPdf).mockImplementationOnce(() => new Promise((_, no) => {
+    fallisci = () => no(new Error('Invalid PDF structure'))
+  }))
+  const { wrapper, db } = await mountApp()
+  await putDocumentRow(db, { id: 'a', fileName: 'd1.pdf', name: 'Reti' })
+  await openFromMenu(wrapper, 'Leggere')
+  await vi.waitFor(() => expect(screen(wrapper, 'Leggere').findAll('.row')).toHaveLength(1))
+  vi.mocked(openPdf).mockClear()
+  await screen(wrapper, 'Leggere').get('.row-main').trigger('click')
+  await vi.waitFor(() => expect(openPdf).toHaveBeenCalled())
+  // Indietro prima che l'apertura fallisca: si è di nuovo sull'elenco, e lì si deve restare
+  pressBack()
+  await vi.waitFor(() => expect(stack()).toEqual(['read']))
+  fallisci()
+  await new Promise(r => setTimeout(r, 30))
+  expect(stack()).toEqual(['read'])
+  expect(useSnackbar().state.visible).toBe(false)
+})

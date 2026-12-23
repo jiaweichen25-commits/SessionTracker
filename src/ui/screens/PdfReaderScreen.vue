@@ -362,6 +362,7 @@ onMounted(async () => {
   let doc: Document | undefined
   try {
     doc = await repo.getDocument(documentId)
+    if (gone) return
     if (doc?.kind !== 'pdf') {
       layers.close()
       return
@@ -369,6 +370,8 @@ onMounted(async () => {
     name.value = doc.name
     pdf = await openPdf(await documentSource(doc.fileName))
   } catch (err) {
+    // Si è già usciti: non c'è più niente da chiudere, e il livello in cima è di un'altra schermata.
+    if (gone) return
     console.error(err)
     snackbar.show('Questo PDF non si apre.')
     layers.close()
