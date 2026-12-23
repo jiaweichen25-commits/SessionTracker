@@ -12,7 +12,7 @@ I dettagli sono in `docs/superpowers/handoff-2026-12-19-avvisi.md`.
 
 ### Leggere (1.1 seconda parte)
 
-Il branch è `claude/leggere-pdf-630305`, non ancora unito in `main`. L'APK di prova si compila così:
+Unito in `main` il 2026-12-23, dal branch `claude/leggere-pdf-630305`. L'APK di prova si compila così:
 
 ```bash
 npm run build && npx cap sync android && cd android && ./gradlew assembleDebug
@@ -78,7 +78,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 
 ## Le altre parti della 1.1 (ognuna con spec e piano propri)
 
-- [x] Leggere (i PDF) — spec, piano e sviluppo fatti il 2026-12-19, sul branch `claude/leggere-pdf-630305` (non ancora unito in `main`). Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Restano le prove sul telefono, qui sopra.
+- [x] Leggere (i PDF) — spec, piano e sviluppo fatti, uniti in `main` il 2026-12-23 dal branch `claude/leggere-pdf-630305`. Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Resta una prova sul telefono, il backup reimportato, qui sopra.
 - [ ] Immagini — l'utente ha provato a importare degli screenshot dal «+» di Leggere (2026-12-23): il selettore accetta solo PDF, quindi non si possono scegliere.
 - [ ] Audio
 - [ ] Video

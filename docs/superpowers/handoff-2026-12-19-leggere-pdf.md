@@ -8,13 +8,13 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Spec:** `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`, approvata dall'utente dopo aver provato il mockup.
 - **Piano:** `docs/superpowers/plans/2026-12-19-leggere-pdf.md`, 14 task, tutti fatti.
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task. Alla fine, la revisione di tutto il branch da un revisore con il contesto pulito.
-- **Branch:** `claude/leggere-pdf-630305`, partito da `main` a `2cbff29`. **Nessun push, nessun merge:** li chiede l'utente.
+- **Branch:** `claude/leggere-pdf-630305`, partito da `main` a `2cbff29`. **Unito in `main` il 2026-12-23,** su richiesta dell'utente; nessun push.
 - **Verifiche:**
   - `npm test`: 441 test, 58 file, verdi;
   - `npx vue-tsc --noEmit` pulito;
   - `npm run build` ok;
   - APK di debug compilato e misurato (sotto).
-- **Restano da fare:** le prove sul telefono, con l'utente. L'elenco è in `TODO-v1.1.md`, sezione «Leggere (1.1 seconda parte)».
+- **Resta da fare:** una prova sul telefono, esportare e reimportare un backup. L'elenco è in `TODO-v1.1.md`, sezione «Leggere (1.1 seconda parte)».
 
 ## Cosa c'è di nuovo
 
