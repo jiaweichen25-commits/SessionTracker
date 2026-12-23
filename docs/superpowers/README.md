@@ -4,8 +4,8 @@ I documenti scritti con il metodo "superpowers": prima la spec, poi il piano, po
 
 | File o cartella | Cosa contiene |
 |---|---|
-| `specs/` | Le spec: la v1, la sua estensione (note, categorie, icone), la 1.1 prima parte (categorie speciali e avvisi) e la 1.1 seconda parte (Leggere, i PDF). |
-| `plans/` | I piani: la v1 in 15 task, l'estensione in 13, la 1.1 prima parte in 9 e la 1.1 seconda parte («Leggere») in 14, ognuno con i suoi test. |
+| `specs/` | Le spec: la v1, la sua estensione (note, categorie, icone), la 1.1 prima parte (categorie speciali e avvisi) la 1.1 seconda parte (Leggere, i PDF) e la terza (Immagini). |
+| `plans/` | I piani: la v1 in 15 task, l'estensione in 13, la 1.1 prima parte in 9 la 1.1 seconda parte («Leggere») in 14 e la terza («Immagini») in 13, ognuno con i suoi test. |
 | `handoff-2026-12-10.md` | Il passaggio di consegne dopo il Task 7: a che punto era il lavoro e le decisioni già prese. |
 | `handoff-2026-12-11.md` | Il passaggio di consegne dopo il Task 14: stato, decisioni, ambiente Android e cose aperte. |
 | `handoff-2026-12-11-fine-v1.md` | La v1 completata: prove sul telefono, colore dinamico, revisione finale, decisioni e problemi minori rimandati. |

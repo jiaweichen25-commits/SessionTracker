@@ -211,12 +211,12 @@ L'ordine conta: la pulizia legge **prima** i file presenti e quelli in corso di 
   - `imageFile.ts`, nuovo: il formato dai primi byte, il ritaglio quadrato, il tetto dei megapixel. Funzioni pure.
 - **`src/db/repo.ts`:** `documents(kind)`, `addDocument` per i due tipi, il tipo del documento nelle righe del Cestino.
 - **`src/platform/`:**
-  - `documentFiles.ts`: un selettore generico (formati, uno o più file), i file in corso di copia, l'indirizzo di un'immagine da dare a `<img>`;
-  - `images.ts`, nuovo: apre l'immagine scelta, ne legge le misure e crea l'anteprima.
+  - `documentFiles.ts`: un selettore generico (formati, uno o più file);
+  - `images.ts`, nuovo: apre l'immagine scelta, ne legge le misure e crea l'anteprima; dà a `<img>` l'indirizzo di un'immagine importata.
 - **`src/ui/`:**
   - `components/MediaList.vue`, nuovo: barra, chip, avanzamento, righe, stati vuoti, pressione lunga, file mancanti e pulizia degli orfani. Leggere e Immagini gli danno tipo, testi e contenuto della riga;
   - `components/FullscreenPager.vue`, nuovo: lo strato a schermo intero preso da `PdfReaderScreen.vue`; chi lo usa ci mette dentro un canvas o un'immagine;
-  - `mediaImport.ts`, nuovo: quali file ci sono e l'import in corso, fuori dalle schermate. Oggi stanno dentro `ReadScreen.vue`: uscendo e rientrando durante una copia si perde l'avanzamento, e il file appena arrivato risulta «mancante»; [dalla revisione]
+  - `mediaImport.ts`, nuovo: quali file ci sono, quelli in corso di copia e l'import in corso, fuori dalle schermate. Oggi stanno dentro `ReadScreen.vue`: uscendo e rientrando durante una copia si perde l'avanzamento, e il file appena arrivato risulta «mancante»; [dalla revisione]
   - `screens/ImagesScreen.vue` e `screens/ImageViewerScreen.vue`, nuove, con i livelli `images` (voce del menù) e `viewer`;
   - `DocumentSheet.vue`: i testi per le immagini e la modalità «Nuova immagine», che restituisce nome e categoria a chi importa.
 - **Memoria e orientamento** [builder]:

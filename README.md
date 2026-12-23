@@ -15,7 +15,8 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 - **Note:** titolo facoltativo, categoria e filtro per categoria.
 - **Note riservate:** «Riservata» è una categoria speciale delle note, con lo scudo e un suo chip di filtro; la nota tiene anche la sua categoria normale. Il testo non compare nell'elenco e si apre solo con l'impronta o il PIN del telefono. Mentre sono aperte non si possono fare screenshot, e si richiudono dopo un minuto fuori dall'app. Non finiscono nel PDF.
 - **Task importanti e avvisi:** «Importante» è una categoria speciale delle task, con la campanella nella riga. Una task importante con scadenza manda un avviso il giorno prima, all'orario scelto nelle Impostazioni (di base le 9:00), anche con «Non disturbare» se lo autorizzi nelle Impostazioni di Android. Gli avvisi sono locali: niente server né rete.
-- **Leggere (i PDF):** importi un PDF dal telefono e lo leggi dentro l'app, senza passare da un'altra applicazione. I PDF si dividono per categoria (un elenco condiviso, che useranno anche immagini, audio e video), si scorrono con le pagine una sotto l'altra, e a schermo intero si vede una pagina alla volta, che si gira trascinando il dito **dentro** la pagina. Il file viene copiato nella cartella privata dell'app, quindi resta anche se lo sposti o lo cancelli dal telefono.
+- **Leggere (i PDF):** importi un PDF dal telefono e lo leggi dentro l'app, senza passare da un'altra applicazione. I PDF si dividono per categoria (un elenco condiviso con le immagini, che useranno anche audio e video), si scorrono con le pagine una sotto l'altra, e a schermo intero si vede una pagina alla volta, che si gira trascinando il dito **dentro** la pagina. Il file viene copiato nella cartella privata dell'app, quindi resta anche se lo sposti o lo cancelli dal telefono.
+- **Immagini:** importi screenshot e foto dal telefono (JPG, PNG, WebP, GIF), una alla volta scegliendo subito nome e categoria, o tante insieme. L'elenco ha l'anteprima di ognuna e lo stesso filtro per categoria; un tocco apre l'immagine a schermo intero, e trascinando il dito si passa alla successiva. Come per i PDF, il file viene copiato nella cartella privata dell'app.
 - **Archivio e Cestino:** i giorni passati in sola lettura; ciò che elimini resta 30 giorni nel Cestino, con "Annulla" subito dopo.
 - **Esporta:** PDF da leggere, CSV per Excel e Fogli Google, JSON come backup completo, da condividere con il menù di Android. "Importa backup" ripristina tutto.
 - **Tema chiaro e scuro, colore dinamico** di Android 12+.
@@ -24,7 +25,7 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 
 - Nessun server, nessun account, nessuna chiamata di rete mentre l'app gira: caratteri, icone e PDF.js (il suo worker compreso) sono inclusi nell'APK.
 - Il backup automatico di Android su Google Drive è spento (`android:allowBackup="false"`).
-- I dati escono dal telefono solo con l'export, che fai tu. Il backup JSON contiene tutto in chiaro, note riservate comprese, e per crearlo l'app chiede l'impronta se ce ne sono. I file dei PDF **non** ci finiscono: su un altro telefono le righe compaiono con «File mancante» e vanno reimportate.
+- I dati escono dal telefono solo con l'export, che fai tu. Il backup JSON contiene tutto in chiaro, note riservate comprese, e per crearlo l'app chiede l'impronta se ce ne sono. I file dei PDF e delle immagini **non** ci finiscono, solo le schede e le anteprime: su un altro telefono le righe compaiono con «File mancante» e vanno reimportate.
 - La nota riservata è un lucchetto sull'interfaccia, non una cifratura: dentro il telefono i dati restano in IndexedDB.
 
 ## Installare l'app
@@ -64,8 +65,8 @@ Ogni cartella ha un `README.md` che spiega a cosa serve, e ogni file si apre con
 L'app è divisa in quattro livelli. Ognuno usa solo quelli sotto di sé.
 
 1. **`src/core/`**: la logica pura, in TypeScript senza Vue: date in italiano, riporto, gruppi di Più avanti, export, aggiornamento dei dati vecchi.
-2. **`src/db/`**: il database sul telefono (IndexedDB, tramite Dexie): categorie, task, voci del giorno, note, le schede dei PDF (`documents`) e le impostazioni. Ogni modifica passa dal "repository" `repo.ts`, che per le azioni annullabili restituisce anche la funzione "Annulla". Non tocca mai i file: restituisce i nomi dei file da cancellare a chi lo chiama.
-3. **`src/platform/`**: ciò che cambia tra telefono e browser: tasto Indietro, file e condivisione, i file dei PDF nella cartella privata, PDF.js, lo schermo intero, colore dinamico, barre di sistema, impronta o PIN, pausa e ripresa dell'app.
+2. **`src/db/`**: il database sul telefono (IndexedDB, tramite Dexie): categorie, task, voci del giorno, note, le schede dei PDF e delle immagini (`documents`) e le impostazioni. Ogni modifica passa dal "repository" `repo.ts`, che per le azioni annullabili restituisce anche la funzione "Annulla". Non tocca mai i file: restituisce i nomi dei file da cancellare a chi lo chiama.
+3. **`src/platform/`**: ciò che cambia tra telefono e browser: tasto Indietro, file e condivisione, i file dei PDF e delle immagini nella cartella privata, le anteprime, PDF.js, lo schermo intero, colore dinamico, barre di sistema, impronta o PIN, pausa e ripresa dell'app.
 4. **`src/ui/`**: l'interfaccia in Vue: schermate, componenti e piccoli "store" condivisi (livelli aperti, snackbar, pannelli, conferme).
 
 All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, pulizia del Cestino, riporto). Poi monta `src/App.vue`, che mostra la giornata e apre sopra di essa le altre schermate, il menù e i pannelli.
