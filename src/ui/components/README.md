@@ -12,6 +12,7 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `TaskList.vue` | La lista di una giornata: le task da fare (riordinabili tenendo premuto) e la sezione "Completate (N)". |
 | `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (Importante con la campanella, categoria, scadenza, riporto). |
 | `EmptyState.vue` | Icona, titolo e testo quando una lista è vuota. |
+| `MediaList.vue` | L'elenco comune di «Leggere» e «Immagini»: chip delle categorie dei media, righe (con uno spazio a sinistra per l'anteprima), avanzamento dell'import, stati vuoti, «File mancante» e «+». |
 | `Fab.vue` | Il pulsante tondo "+" in basso a destra. |
 | `Snackbar.vue` | Il messaggio in basso con "Annulla". |
 | `BottomSheet.vue` | Il contenitore dei pannelli che salgono dal basso. |

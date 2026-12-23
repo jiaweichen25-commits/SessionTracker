@@ -1,6 +1,6 @@
 /**
  * La pressione lunga su una riga di elenco: tenendo premuto si apre il pannello di quella riga.
- * La usa ReadScreen per i PDF; i chip delle categorie hanno la loro, dentro CategoryChips.
+ * La usa MediaList per i PDF e le immagini; i chip delle categorie hanno la loro, dentro CategoryChips.
  *
  * Il punto delicato, trovato provando `mockup/leggere.html`: la pressione lunga NON si annulla su `pointercancel`,
  * che il browser manda appena sospetta che stia iniziando un trascinamento (spec §7.2). Si annulla solo quando il dito
