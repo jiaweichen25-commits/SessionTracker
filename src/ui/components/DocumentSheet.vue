@@ -1,68 +1,113 @@
 <!--
-  Il pannello di un PDF: rinominarlo, metterlo in una categoria dei media o mandarlo nel Cestino.
-  Si apre tenendo premuta la sua riga nella schermata «Leggere» (useDocumentSheet) e lo monta App.vue.
-  Il file vero non si tocca qui: resta nella cartella privata finché il Cestino non si svuota (spec §7.7).
+  Il pannello di un PDF o di un'immagine: rinominarlo, metterlo in una categoria dei media o mandarlo nel Cestino.
+  Si apre tenendo premuta la sua riga in «Leggere» o «Immagini» (useDocumentSheet) e lo monta App.vue.
+  È anche il pannello «Nuova immagine» dell'import (useNewImageSheet): lì chiede nome e categoria e non scrive niente,
+  risponde a chi l'ha aperto. Il file vero non si tocca qui: resta nella cartella privata finché il Cestino non si svuota.
 -->
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, useId } from 'vue'
+import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
+import type { DocumentKind } from '../../core/model'
 import { useLayers } from '../layers'
+import { reducedMotion } from '../motion'
 import { useRepo } from '../repo'
+import type { ImageChoice, ImageDraft } from '../sheets'
 import { useSnackbar } from '../snackbar'
 import BottomSheet from './BottomSheet.vue'
 import CategoryChips from './CategoryChips.vue'
+import MediaThumb from './MediaThumb.vue'
 
-/** `documentId`: il PDF da modificare; `open`: pannello visibile. Emette `close` per chiedere ad App.vue di chiuderlo. */
-const { documentId, open } = defineProps<{ documentId: string; open: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+/** Uno solo tra `documentId` (si modifica) e `draft` (un'immagine nuova) non è null. */
+const { kind, documentId, draft, open } = defineProps<{
+  /** Un PDF o un'immagine: decide i testi, anche prima che la scheda arrivi dal database. */
+  kind: DocumentKind
+  /** Il documento da modificare. */
+  documentId: string | null
+  /** L'immagine che si sta importando. */
+  draft: ImageDraft | null
+  /** Pannello visibile. */
+  open: boolean
+}>()
+const emit = defineEmits<{
+  /** Chiede ad App.vue di chiuderlo. */
+  close: []
+  /** «Salva» su un'immagine nuova: la scelta va a chi importa, e App.vue chiude il pannello. */
+  done: [choice: ImageChoice]
+}>()
 
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
 const headingId = useId()
 const categoryLabelId = useId()
+const helpId = useId()
+const nameInput = useTemplateRef<HTMLInputElement>('nameInput')
 const name = shallowRef('')
 const category = shallowRef<string | null>(null)
+/** L'anteprima accanto al titolo, solo per le immagini. */
+const thumb = shallowRef<string | null>(null)
 /** Vero quando la scheda è arrivata dal database: prima il pannello non accetta input, o un tocco finirebbe sotto i dati che stanno per arrivare. */
 const ready = shallowRef(false)
 /** Con sopra il pannello della categoria, o prima che la scheda sia arrivata, questo pannello non accetta input. */
 const covered = computed(() => layers.isOpen('categorySheet') || !ready.value)
-const canSave = computed(() => name.value.trim().length > 0)
+/** Un'immagine nuova si salva anche senza nome: resta quello del file. */
+const canSave = computed(() => draft !== null || name.value.trim().length > 0)
+const heading = computed(() => (draft ? 'Nuova immagine' : kind === 'image' ? 'Modifica immagine' : 'Modifica PDF'))
 
-/* Carica la scheda del PDF; se è sparita, il pannello si chiude. */
+/* Un'immagine nuova parte con il nome vuoto e il fuoco nel campo; altrimenti carica la scheda e, se è sparita, il pannello si chiude. */
 onMounted(async () => {
-  const doc = await repo.getDocument(documentId)
+  if (draft) {
+    category.value = draft.categoryId
+    thumb.value = draft.thumb
+    ready.value = true
+    await nextTick()
+    setTimeout(() => nameInput.value?.focus({ preventScroll: true }), reducedMotion() ? 0 : 120)
+    return
+  }
+  const doc = documentId ? await repo.getDocument(documentId) : undefined
   if (!doc) {
     emit('close')
     return
   }
   name.value = doc.name
   category.value = doc.categoryId
+  if (doc.kind === 'image') thumb.value = doc.thumb
   ready.value = true
 })
 
-/** Il pannello si chiude subito, poi si scrive. */
+/** Il pannello si chiude subito, poi si scrive; per un'immagine nuova scrive chi l'ha aperto. */
 async function save(): Promise<void> {
   if (!canSave.value) return
+  if (draft) {
+    emit('done', { name: name.value.trim(), categoryId: category.value })
+    return
+  }
+  if (!documentId) return
   emit('close')
   await repo.updateDocument(documentId, { name: name.value.trim(), categoryId: category.value })
 }
 
-/** Elimina senza chiedere: il PDF va nel Cestino e la snackbar offre "Annulla". Il file resta finché il Cestino non si svuota. */
+/** Elimina senza chiedere: il documento va nel Cestino e la snackbar offre "Annulla". Il file resta finché il Cestino non si svuota. */
 async function remove(): Promise<void> {
+  if (!documentId) return
   emit('close')
-  snackbar.show('PDF eliminato', await repo.deleteDocument(documentId))
+  snackbar.show(kind === 'image' ? 'Immagine eliminata' : 'PDF eliminato', await repo.deleteDocument(documentId))
 }
 </script>
 
 <template>
   <BottomSheet :open="open" :covered="covered" :labelledby="headingId">
-    <h2 :id="headingId">Modifica PDF</h2>
+    <div v-if="kind === 'image'" class="sheet-head">
+      <MediaThumb :thumb="thumb" />
+      <h2 :id="headingId">{{ heading }}</h2>
+    </div>
+    <h2 v-else :id="headingId">{{ heading }}</h2>
     <label class="field">
-      <input v-model="name" placeholder=" " autocomplete="off" maxlength="80" @keydown.enter.prevent="save" /><span>Nome</span>
+      <input ref="nameInput" v-model="name" placeholder=" " autocomplete="off" maxlength="80" :aria-describedby="draft ? helpId : undefined" @keydown.enter.prevent="save" /><span>Nome</span>
     </label>
+    <p v-if="draft" :id="helpId" class="field-help hint">Se lo lasci vuoto resta «{{ draft.fallbackName }}».</p>
     <div :id="categoryLabelId" class="label">Categoria</div>
     <CategoryChips v-model="category" kind="media" :labelledby="categoryLabelId" />
-    <div class="sheet-acts">
+    <div v-if="!draft" class="sheet-acts">
       <button class="act danger" @click="remove"><span class="ms" aria-hidden="true">delete</span>Elimina</button>
     </div>
     <div class="sheet-foot">
@@ -71,3 +116,11 @@ async function remove(): Promise<void> {
     </div>
   </BottomSheet>
 </template>
+
+<style scoped>
+/* L'anteprima accanto al titolo: si vede a quale immagine si sta dando un nome */
+.sheet-head{display:flex;align-items:center;gap:16px;margin:4px 8px 20px}
+.sheet-head h2{margin:0}
+/* Il nome di uno screenshot può essere lungo e senza spazi */
+.field-help{overflow-wrap:anywhere}
+</style>

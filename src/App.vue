@@ -29,7 +29,7 @@ import SettingsScreen from './ui/screens/SettingsScreen.vue'
 import TrashScreen from './ui/screens/TrashScreen.vue'
 import { useConfirm } from './ui/confirm'
 import { useSnackbar } from './ui/snackbar'
-import { useCategorySheet, useTaskSheet } from './ui/sheets'
+import { type ImageChoice, useCategorySheet, useNewImageSheet, useTaskSheet } from './ui/sheets'
 import { useReminderSync } from './ui/reminderSync'
 import { useDayClock } from './ui/useDayClock'
 import { useLiveQuery } from './ui/useLiveQuery'
@@ -93,6 +93,22 @@ const documentRequest = computed(() => {
   const r = sheetRequest.value
   return r?.kind === 'document' ? r : null
 })
+const newImageRequest = computed(() => {
+  const r = sheetRequest.value
+  return r?.kind === 'newImage' ? r : null
+})
+// «Nuova immagine» risponde all'import che l'ha aperta: con la scelta dopo Salva, con null se si chiude in un altro modo.
+const newImageSheet = useNewImageSheet()
+function onImageDone(choice: ImageChoice): void {
+  newImageSheet.done(choice)
+  closeSheet()
+}
+watch(
+  () => layers.isOpen('sheet'),
+  isOpen => {
+    if (!isOpen) newImageSheet.done(null)
+  },
+)
 // Il pannello della categoria ha la sua richiesta: si apre sopra quello della task o della nota.
 const categorySheet = useCategorySheet()
 const categoryRequest = computed(() => categorySheet.request.value)
@@ -192,9 +208,21 @@ onUnmounted(() => offBack?.())
     <DocumentSheet
       v-if="documentRequest"
       :key="documentRequest.id"
+      :kind="documentRequest.documentKind"
       :document-id="documentRequest.documentId"
+      :draft="null"
       :open="layers.isOpen('sheet')"
       @close="closeSheet"
+    />
+    <DocumentSheet
+      v-if="newImageRequest"
+      :key="newImageRequest.id"
+      kind="image"
+      :document-id="null"
+      :draft="newImageRequest.draft"
+      :open="layers.isOpen('sheet')"
+      @close="closeSheet"
+      @done="onImageDone"
     />
     <!-- Il velo tra il pannello della task o della nota e quello della categoria: un tocco chiude solo il pannello della categoria. -->
     <div class="scrim cat-scrim" :class="{ show: layers.isOpen('categorySheet') }" @click="layers.isOpen('categorySheet') && layers.close()"></div>

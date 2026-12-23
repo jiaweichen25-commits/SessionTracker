@@ -1,12 +1,13 @@
 /**
- * Apre il pannello dal basso con il contenuto richiesto: una task, una nota o un PDF (useTaskSheet, useNoteSheet, useDocumentSheet).
+ * Apre il pannello dal basso con il contenuto richiesto: una task, una nota, un documento o un'immagine
+ * che si sta importando (useTaskSheet, useNoteSheet, useDocumentSheet, useNewImageSheet).
  * Il pannello della categoria (useCategorySheet) è a parte: si apre sopra quello della task o della nota, dai chip.
  * App.vue legge le richieste e monta i pannelli giusti.
  */
 
 import { readonly, shallowRef } from 'vue'
 import type { DateKey } from '../core/dates'
-import type { CategoryKind } from '../core/model'
+import type { CategoryKind, DocumentKind } from '../core/model'
 import { useLayers } from './layers'
 
 /** La richiesta per il pannello della task. */
@@ -21,14 +22,30 @@ export interface SheetRequest {
   taskId: string | null
 }
 
-/** Una richiesta per il pannello, di uno dei tre tipi; per la nota, null vuol dire una nota nuova. */
+/** Un'immagine che si sta importando, da mostrare nel pannello «Nuova immagine». */
+export interface ImageDraft {
+  thumb: string | null
+  /** Il nome che resta se l'utente non ne scrive uno: quello del file, senza estensione. */
+  fallbackName: string
+  /** La categoria già scelta: quella del filtro attivo, o null. */
+  categoryId: string | null
+}
+
+/** Quello che l'utente ha deciso in «Nuova immagine»; `name` è senza spazi ai lati, e vuoto vuol dire «resta il nome del file». */
+export interface ImageChoice {
+  name: string
+  categoryId: string | null
+}
+
+/** Una richiesta per il pannello, di uno dei quattro tipi; per la nota, null vuol dire una nota nuova. */
 type Request =
   | ({ kind: 'task' } & SheetRequest)
   | { kind: 'note'; noteId: string | null; categoryId: string | null; reserved: boolean }
-  | { kind: 'document'; documentId: string }
+  | { kind: 'document'; documentId: string; documentKind: DocumentKind }
+  | { kind: 'newImage'; draft: ImageDraft }
 
 /**
- * Il pannello dal basso dell'app: una task o una nota. Ogni apertura ha un id nuovo, così i campi ripartono da zero.
+ * Il pannello dal basso dell'app: una task, una nota, un documento. Ogni apertura ha un id nuovo, così i campi ripartono da zero.
  * La richiesta resta impostata anche dopo la chiusura, così il pannello può scendere con la sua animazione.
  */
 const request = shallowRef<(Request & { id: number }) | null>(null)
@@ -36,6 +53,8 @@ let nextId = 1
 
 /** Imposta il contenuto e apre il livello 'sheet'. */
 function openSheet(r: Request): void {
+  // Il pannello è uno solo: se si apriva «Nuova immagine», questo ne prende il posto e chi la aspettava riceve null.
+  imageDone(null)
   request.value = { ...r, id: nextId++ }
   useLayers().open('sheet')
 }
@@ -59,10 +78,36 @@ export function useNoteSheet() {
   }
 }
 
-/** Il pannello di un PDF (dalla pressione lunga su una riga di «Leggere»): rinomina, categoria, elimina. */
+/** Il pannello di un PDF o di un'immagine (dalla pressione lunga su una riga dell'elenco): rinomina, categoria, elimina. Il tipo dà subito il titolo giusto, prima che la scheda arrivi. */
 export function useDocumentSheet() {
   return {
-    open: (documentId: string): void => openSheet({ kind: 'document', documentId }),
+    open: (documentId: string, documentKind: DocumentKind): void => openSheet({ kind: 'document', documentId, documentKind }),
+  }
+}
+
+/** Chi aspetta la risposta di «Nuova immagine» (l'import). */
+let imageWaiter: ((choice: ImageChoice | null) => void) | null = null
+
+/** Chiude l'attesa di «Nuova immagine»: con la scelta dell'utente, o null. Una seconda chiamata non fa niente. */
+function imageDone(choice: ImageChoice | null): void {
+  const waiter = imageWaiter
+  imageWaiter = null
+  waiter?.(choice)
+}
+
+/**
+ * Il pannello «Nuova immagine», durante l'import di un'immagine sola. `open` si risolve una volta sola: con la scelta dopo «Salva»,
+ * con null in ogni altro caso (Annulla, Indietro, il velo, un altro pannello aperto al suo posto). `done` lo chiama App.vue.
+ */
+export function useNewImageSheet() {
+  return {
+    open(draft: ImageDraft): Promise<ImageChoice | null> {
+      openSheet({ kind: 'newImage', draft })
+      return new Promise(resolve => {
+        imageWaiter = resolve
+      })
+    },
+    done: imageDone,
   }
 }
 

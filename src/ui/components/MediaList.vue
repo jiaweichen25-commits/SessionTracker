@@ -107,7 +107,7 @@ const scrolled = shallowRef(false)
 const pane = useTemplateRef<HTMLElement>('pane')
 const content = useTemplateRef<HTMLElement>('content')
 // La pressione lunga apre il pannello del documento; se la lista scorre, non è più una pressione lunga.
-const press = useLongPress({ onLongPress: id => documentSheet.open(id), scroller: () => content.value })
+const press = useLongPress({ onLongPress: id => documentSheet.open(id, kind), scroller: () => content.value })
 // Animazione delle righe (useFlip): quando le schede cambiano, le righe ([data-id]) scivolano al nuovo posto.
 useFlip(pane, rows)
 
