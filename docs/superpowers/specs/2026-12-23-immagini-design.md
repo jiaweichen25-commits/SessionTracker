@@ -1,10 +1,10 @@
 # SessionTracker 1.1 — Immagini
 
 - Data: 2026-12-23
-- Stato: **bozza**, da approvare insieme al mockup
+- Stato: **approvata** dall'utente il 2026-12-23, dopo aver provato il mockup
 - Parte da: `main` a `b6c441e`, cioè la v1, gli avvisi e «Leggere» (`2026-12-19-leggere-pdf-design.md`). Questo documento estende quella spec: ciò che qui non è detto è **come in Leggere**.
 - Versione 1.1, terza parte. Audio, Video e il backup dei file pesanti avranno spec proprie.
-- Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta del progettista, da confermare con il mockup · **[misurato]** = deciso in base a una misura · **[builder]** = scelta tecnica di chi progetta o costruisce · **[dalla revisione]** = aggiunto dopo la rilettura di un revisore con il contesto pulito
+- Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta del progettista, accettata dall'utente con il mockup · **[misurato]** = deciso in base a una misura · **[builder]** = scelta tecnica di chi progetta o costruisce · **[dalla revisione]** = aggiunto dopo la rilettura di un revisore con il contesto pulito
 - **[dal mockup]** = trovato provando il mockup
 - Mockup cliccabile: `mockup/immagini.html`. Il «+» apre immagini vere del PC o del telefono, che non escono dalla pagina; quelle già in elenco sono disegnate.
 
