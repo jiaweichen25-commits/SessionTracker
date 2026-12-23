@@ -65,10 +65,12 @@ Sul branch `claude/immagini-9cf025`, non ancora unito. Le misure e le decisioni 
 
 - [x] **Che nome dà il selettore, e se la scelta multipla c'è** (2026-12-24, Pixel 8a): la scelta multipla c'è, provata con quattro immagini. Il nome invece è solo un numero (`1000001781`), come temeva la spec §5: chi ne importa più d'una si ritrova quattro numeri nell'elenco. Deciso dall'utente: al suo posto la data dell'import, «Immagine 24 dic, 0:22», poi «(2)», «(3)». Fatto.
 - [x] **Una foto scattata in verticale** (2026-12-24): dritta nell'anteprima e a schermo intero, detto dall'utente. Il nome di sole cifre è diventato «Immagine 24 dic, 0:32», letto nella scheda.
-- [ ] **Uno screenshot lungo, una GIF, un PNG trasparente.**
+- [x] **Uno screenshot lungo e una GIF** (2026-12-24): 1080 × 4585 px da 5,6 MB e 220 × 219 px, vanno bene, detto dall'utente. Sono entrate una per volta.
+- [ ] **Un PNG trasparente:** quello provato non lo era (misurato: zero pixel trasparenti).
+- [ ] **Una foto con la rotazione scritta nel file** (EXIF): la verticale del Pixel 8a ha già i pixel dritti (3472 × 4624, orientamento 1), quindi quel caso non è stato provato. Può capitare con foto di altri telefoni.
 - [ ] **Otto immagini insieme:** la prima scelta in cima all'elenco.
 - [x] **Quanto ci mette l'import** (2026-12-24): una foto della fotocamera da 5,2 MB si copia in circa 1 s dopo «Salva»; quattro immagini leggere (230-370 KB) circa 0,4 s l'una. Non misurato: quanto passa dalla scelta della foto all'apertura del pannello.
-- [x] **Quanto pesano le anteprime vere** (2026-12-24, le stesse quattro): 4,0 · 4,5 · 5,9 · 7,8 KB, cioè 5,4-10,5 KB salvate come testo, 7,4 KB di media. È più del doppio dei 3 KB stimati, e sopra gli 8 KB dati come massimo: cento immagini aggiungono al backup circa 0,7 MB, non 0,3. La foto della fotocamera: 3,4 KB, 4,6 come testo.
+- [x] **Quanto pesano le anteprime vere** (2026-12-24, le stesse quattro): 4,0 · 4,5 · 5,9 · 7,8 KB, cioè 5,4-10,5 KB salvate come testo, 7,4 KB di media. È più del doppio dei 3 KB stimati, e sopra gli 8 KB dati come massimo: cento immagini aggiungono al backup circa 0,7 MB, non 0,3. La foto della fotocamera: 3,4 KB, 4,6 come testo; screenshot lungo, PNG e GIF: 6,4, 4,1 e 4,3 KB.
 - [ ] **Un'immagine vicina ai 100 megapixel:** entra e si apre, o viene rifiutata, ma l'app non si chiude.
 - [ ] **Venti immagini scorse in fretta,** foto orizzontali comprese: zero gesti persi, e nessun lampo nero tra una e l'altra.
 - [ ] **Zoom, rotazione e uscita;** un gesto partito da sopra i comandi.
