@@ -1,6 +1,6 @@
 <!--
   Il componente radice, montato da main.ts. Mostra la giornata e, sopra, le schermate aperte dal menù
-  (Più avanti, Note, Archivio, Leggere, Esporta, Impostazioni, Cestino), poi snackbar, menù, pannelli e dialog di conferma.
+  (Più avanti, Note, Archivio, Leggere, Immagini, Esporta, Impostazioni, Cestino), poi snackbar, menù, pannelli e dialog di conferma.
   Solo il livello in cima riceve l'input (gli altri sono inert) e Indietro chiude il livello in cima.
 -->
 <script setup lang="ts">
@@ -20,6 +20,7 @@ import { useRepo } from './ui/repo'
 import ArchiveScreen from './ui/screens/ArchiveScreen.vue'
 import DayScreen from './ui/screens/DayScreen.vue'
 import ExportScreen from './ui/screens/ExportScreen.vue'
+import ImagesScreen from './ui/screens/ImagesScreen.vue'
 import LaterScreen from './ui/screens/LaterScreen.vue'
 import NotesScreen from './ui/screens/NotesScreen.vue'
 import PdfReaderScreen from './ui/screens/PdfReaderScreen.vue'
@@ -150,6 +151,9 @@ onUnmounted(() => offBack?.())
       </Transition>
       <Transition name="screen">
         <PdfReaderScreen v-if="layers.isOpen('reader') && reader.documentId.value" :key="reader.documentId.value" :document-id="reader.documentId.value" :inert="topScreen !== 'reader'" />
+      </Transition>
+      <Transition name="screen">
+        <ImagesScreen v-if="layers.isOpen('images')" :today="today" :inert="topScreen !== 'images'" />
       </Transition>
       <Transition name="screen">
         <ExportScreen v-if="layers.isOpen('export')" :today="today" :inert="topScreen !== 'export'" />

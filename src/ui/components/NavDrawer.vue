@@ -1,5 +1,5 @@
 <!--
-  Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere (il gruppo dei media, tra due divisori),
+  Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere e Immagini (il gruppo dei media, tra due divisori),
   Esporta (con la data dell'ultimo backup) e Impostazioni in basso.
   Lo monta App.vue sul livello 'drawer'; la voce scelta torna ad App.vue, che apre la schermata.
 -->
@@ -29,8 +29,14 @@ const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = 
   { dest: 'archive', icon: 'inventory_2', label: 'Archivio' },
 ]
 
+/** Il gruppo dei media, tra due divisori; poi arriveranno Audio e Video. */
+const MEDIA: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
+  { dest: 'read', icon: 'menu_book', label: 'Leggere' },
+  { dest: 'images', icon: 'image', label: 'Immagini' },
+]
+
 const mainItems = computed(() => MAIN.map(item => ({ ...item, active: current === item.dest, badge: item.dest === 'later' && soon })))
-const readActive = computed(() => current === 'read')
+const mediaItems = computed(() => MEDIA.map(item => ({ ...item, active: current === item.dest })))
 const exportActive = computed(() => current === 'export')
 const settingsActive = computed(() => current === 'settings')
 
@@ -66,10 +72,16 @@ watch(
       <LaterIcon v-if="item.icon === 'later'" /><span v-else class="ms" aria-hidden="true">{{ item.icon }}</span><span class="nav-label">{{ item.label }}</span
       ><span v-if="item.badge" class="badge-dot"></span>
     </button>
-    <!-- Il gruppo dei media, tra due divisori: Leggere ora, poi Immagini, Audio e Video. -->
     <div class="divider" role="separator"></div>
-    <button class="nav-item" :class="{ active: readActive }" :aria-current="readActive ? 'page' : undefined" @click="emit('go', 'read')">
-      <span class="ms" aria-hidden="true">menu_book</span><span class="nav-label">Leggere</span>
+    <button
+      v-for="item in mediaItems"
+      :key="item.dest"
+      class="nav-item"
+      :class="{ active: item.active }"
+      :aria-current="item.active ? 'page' : undefined"
+      @click="emit('go', item.dest)"
+    >
+      <span class="ms" aria-hidden="true">{{ item.icon }}</span><span class="nav-label">{{ item.label }}</span>
     </button>
     <div class="divider" role="separator"></div>
     <button class="nav-item" :class="{ active: exportActive }" :aria-current="exportActive ? 'page' : undefined" @click="emit('go', 'export')">

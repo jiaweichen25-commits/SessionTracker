@@ -1,6 +1,6 @@
 /**
- * La voce «Leggere» nel menù laterale (spec §7.1): dov'è, i suoi due divisori, la schermata che apre
- * e Indietro che la chiude.
+ * Le voci «Leggere» e «Immagini» nel menù laterale (spec Leggere §7.1, spec Immagini §7.1): dove sono, i due divisori
+ * attorno al gruppo, la schermata che aprono e Indietro che la chiude.
  */
 import { nextTick } from 'vue'
 import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
@@ -14,16 +14,16 @@ afterEach(() => useLayers().closeAll())
 /** I nomi delle voci del menù, in ordine (il primo testo di ogni voce, senza la scritta sotto). */
 const voci = (w: VueWrapper) => w.findAll('.nav-item').map(i => i.get('.nav-label').element.firstChild?.textContent)
 
-test('il menù ha Leggere tra Archivio ed Esporta', async () => {
+test('il menù ha Leggere e Immagini tra Archivio ed Esporta', async () => {
   const { wrapper } = await mountApp()
   await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
-  expect(voci(wrapper)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Leggere', 'Esporta', 'Impostazioni'])
+  expect(voci(wrapper)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Leggere', 'Immagini', 'Esporta', 'Impostazioni'])
 })
 
-test('Leggere ha un divisore sopra e uno sotto', async () => {
+test('il gruppo dei media ha un divisore sopra e uno sotto', async () => {
   const { wrapper } = await mountApp()
   await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
-  // uno prima di Leggere, uno tra Leggere ed Esporta
+  // uno prima di Leggere, uno tra Immagini ed Esporta
   expect(wrapper.findAll('.drawer .divider')).toHaveLength(2)
 })
 
@@ -55,4 +55,23 @@ test('aperta Leggere, il menù la segna come schermata attuale', async () => {
   await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
   const voce = wrapper.findAll('.nav-item').find(i => i.get('.nav-label').element.firstChild?.textContent === 'Leggere')!
   expect(voce.attributes('aria-current')).toBe('page')
+})
+
+test('Immagini ha l\'icona image, apre la sua schermata e il menù la segna come attuale', async () => {
+  const { wrapper } = await mountApp()
+  await openFromMenu(wrapper, 'Immagini')
+  expect(stack()).toEqual(['images'])
+  expect(screen(wrapper, 'Immagini').get('.title').text()).toBe('Immagini')
+  await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
+  const voce = wrapper.findAll('.nav-item').find(i => i.get('.nav-label').element.firstChild?.textContent === 'Immagini')!
+  expect(voce.get('.ms').text()).toBe('image')
+  expect(voce.attributes('aria-current')).toBe('page')
+})
+
+test('Indietro chiude Immagini', async () => {
+  const { wrapper } = await mountApp()
+  await openFromMenu(wrapper, 'Immagini')
+  pressBack()
+  await nextTick()
+  expect(stack()).toEqual([])
 })

@@ -9,9 +9,10 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata; le barre di sistema di Android lo seguono. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
 | `bootstrap.test.ts` | I passi dell'avvio in ordine e la richiesta di archiviazione persistente. |
-| `read-menu.test.ts` | La voce «Leggere» nel menù: posto, icona, i due divisori, la schermata che apre e Indietro che la chiude. |
+| `read-menu.test.ts` | Le voci «Leggere» e «Immagini» nel menù: posto, icona, i due divisori attorno, la schermata che aprono e Indietro che la chiude. |
 | `read-screen.test.ts` | L'elenco dei PDF: ordine, categoria, pagine e data, i chip che filtrano, gli stati vuoti, la riga «File mancante» che non si apre e il controllo dei file fatto una volta sola. |
 | `read-import.test.ts` | L'import di un PDF: l'avanzamento, la categoria del filtro, il nome del file dall'id, e i casi storti (password, PDF illeggibile o senza pagine, copia interrotta, doppio tocco sul «+»). |
+| `images-screen.test.ts` | La schermata «Immagini»: anteprima, categoria e data nelle righe, chip, stati vuoti, «File mancante», e i due elenchi che non si mescolano. |
 | `media-import.test.ts` | L'import fuori dalle schermate: uscire e rientrare durante una copia non la interrompe, non ne cancella il file e non la fa sembrare mancante. |
 | `long-press.test.ts` | La pressione lunga sulle righe: non si annulla su `pointercancel`, si annulla su uno spostamento vero o sullo scorrimento, ferma il menù contestuale e non lascia passare il clic che segue. |
 | `document-sheet.test.ts` | Il pannello di un PDF: si apre tenendo premuta la riga, rinomina, «Nuova» tra le categorie dei media, elimina con «Annulla», e una riga «File mancante» che si elimina lo stesso. |

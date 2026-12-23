@@ -10,6 +10,7 @@ Le schermate intere dell'app. La Giornata è sempre sotto. Le altre si aprono so
 | `ArchiveScreen.vue` | Le giornate più vecchie delle tab, con quante task erano fatte; toccandone una si apre in sola lettura. | Menù → Archivio. |
 | `ReadScreen.vue` | «Leggere»: i PDF importati, nell'elenco comune `MediaList.vue`; il «+» importa un PDF dal telefono, un tocco apre il lettore. | Menù → Leggere. |
 | `PdfReaderScreen.vue` | Il lettore di un PDF: le pagine una sotto l'altra, la pagina ricordata, lo zoom con due dita, e lo schermo intero con una pagina alla volta, il gesto che la gira, i comandi che spariscono e «Riduci». | Leggere → un tocco su un PDF. |
+| `ImagesScreen.vue` | «Immagini»: le immagini importate, nell'elenco comune `MediaList.vue`, con l'anteprima a sinistra. | Menù → Immagini. |
 | `ExportScreen.vue` | Export in PDF, CSV o backup JSON, da condividere o salvare. | Menù → Esporta. |
 | `SettingsScreen.vue` | Avvisi (orario, «Non disturbare», notifiche spente), Cestino, import di un backup, pulizia automatica dell'Archivio, versione dell'app. | Menù → Impostazioni. |
 | `TrashScreen.vue` | Gli elementi eliminati, da ripristinare o eliminare per sempre. | Impostazioni → Apri il Cestino. |
