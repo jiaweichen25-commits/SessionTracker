@@ -20,6 +20,7 @@ import { useRepo } from './ui/repo'
 import ArchiveScreen from './ui/screens/ArchiveScreen.vue'
 import DayScreen from './ui/screens/DayScreen.vue'
 import ExportScreen from './ui/screens/ExportScreen.vue'
+import ImageViewerScreen from './ui/screens/ImageViewerScreen.vue'
 import ImagesScreen from './ui/screens/ImagesScreen.vue'
 import LaterScreen from './ui/screens/LaterScreen.vue'
 import NotesScreen from './ui/screens/NotesScreen.vue'
@@ -170,6 +171,9 @@ onUnmounted(() => offBack?.())
       </Transition>
       <Transition name="screen">
         <ImagesScreen v-if="layers.isOpen('images')" :today="today" :inert="topScreen !== 'images'" />
+      </Transition>
+      <Transition name="screen">
+        <ImageViewerScreen v-if="layers.isOpen('viewer')" :inert="topScreen !== 'viewer'" />
       </Transition>
       <Transition name="screen">
         <ExportScreen v-if="layers.isOpen('export')" :today="today" :inert="topScreen !== 'export'" />

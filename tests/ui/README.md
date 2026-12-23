@@ -14,6 +14,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `read-import.test.ts` | L'import di un PDF: l'avanzamento, la categoria del filtro, il nome del file dall'id, e i casi storti (password, PDF illeggibile o senza pagine, copia interrotta, doppio tocco sul «+»). |
 | `fullscreen-pager.test.ts` | Lo schermo intero comune, da solo: gesto e tocchi sopra i comandi, cornice minima, nome, ritorno in cima, quando chiede di ridisegnare, uscita mai al primo tocco. |
 | `image-sheet.test.ts` | Il pannello di un'immagine: modificarla ed eliminarla, e «Nuova immagine», che risponde una volta sola con nome e categoria, o con null. |
+| `image-viewer.test.ts` | Le immagini a schermo intero: quale si apre, l'ordine, il filtro, nome, numero e immagine sempre insieme, una che non si apre, l'uscita e gli indirizzi liberati. |
 | `images-import.test.ts` | L'import delle immagini: una sola chiede nome e categoria, più d'una entrano da sole; rifiuti, copie fallite, uscita a metà. |
 | `images-screen.test.ts` | La schermata «Immagini»: anteprima, categoria e data nelle righe, chip, stati vuoti, «File mancante», e i due elenchi che non si mescolano. |
 | `media-import.test.ts` | L'import fuori dalle schermate: uscire e rientrare durante una copia non la interrompe, non ne cancella il file e non la fa sembrare mancante. |

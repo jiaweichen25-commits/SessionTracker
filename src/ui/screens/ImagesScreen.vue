@@ -6,18 +6,21 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
 import type { DateKey } from '../../core/dates'
+import type { ImageDocument } from '../../core/model'
 import { pickImages } from '../../platform/images'
 import MediaList from '../components/MediaList.vue'
 import MediaThumb from '../components/MediaThumb.vue'
 import { useMediaImport } from '../mediaImport'
 import { useRepo } from '../repo'
+import { useViewer } from '../viewer'
 
-/** Le immagini importate, filtrabili per categoria. */
+/** Le immagini importate, filtrabili per categoria; un tocco le apre a schermo intero. */
 // Prop: `today`, la data di oggi, per scrivere la data di import.
 defineProps<{ today: DateKey }>()
 
 const repo = useRepo()
 const media = useMediaImport()
+const viewer = useViewer()
 
 /** Vero mentre il selettore del telefono è aperto. Sta qui e non in mediaImport.ts: se Android lo chiude senza avvisare, riaprire la schermata sblocca il «+». */
 const choosing = shallowRef(false)
@@ -34,6 +37,11 @@ async function importImages(categoryId: string | null): Promise<void> {
   }
   await media.importImages(repo, files, categoryId)
 }
+
+/** Un tocco apre quell'immagine a schermo intero; si scorrono quelle visibili con questo filtro, senza quelle con «File mancante». */
+function open(doc: ImageDocument, present: ImageDocument[]): void {
+  viewer.open(present.map(({ name, fileName }) => ({ name, fileName })), present.findIndex(d => d.id === doc.id) + 1)
+}
 </script>
 
 <template>
@@ -47,6 +55,7 @@ async function importImages(categoryId: string | null): Promise<void> {
     :empty="{ icon: 'image', title: 'Nessuna immagine', text: 'Importa uno screenshot o una foto: restano solo sul telefono.' }"
     empty-filtered="Nessuna immagine in questa categoria"
     @add="importImages"
+    @open="open"
   >
     <template #lead="{ doc, missing }"><MediaThumb :thumb="doc.thumb" :missing="missing" /></template>
   </MediaList>
