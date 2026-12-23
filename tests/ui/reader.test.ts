@@ -131,6 +131,48 @@ test('la pagina in vista si conta rispetto al lettore, non alla barra in alto', 
   await vi.waitFor(() => expect(paginaInVista(wrapper)).toBe(3))
 })
 
+test('si preparano tutte le pagine che si vedono, e una in più: nessuna resta bianca', async () => {
+  // le slide sono basse e in verticale se ne vedono quattro: la quarta restava bianca
+  const { wrapper } = await openReader()
+  await vi.waitFor(() => expect(reader(wrapper).findAll('.page')).toHaveLength(18))
+  const box = reader(wrapper).get('.reader').element as HTMLElement
+  Object.defineProperty(box, 'clientHeight', { value: 450, configurable: true })
+  reader(wrapper).findAll('.page').forEach((pagina, i) => {
+    Object.defineProperty(pagina.element, 'offsetTop', { value: i * 100, configurable: true })
+  })
+  env.chieste = []
+  box.scrollTop = 300
+  box.dispatchEvent(new Event('scroll'))
+  // in cima la 4, in fondo si vede un pezzo della 8, più la 9 di scorta; la 10 no
+  await vi.waitFor(() => expect(env.chieste).toContain(9))
+  expect(env.chieste).toContain(8)
+  expect(env.chieste).not.toContain(10)
+})
+
+test('una pagina di cui non si sa ancora la forma prende quella già letta, non un A4', async () => {
+  // in un mazzo di slide le pagine non ancora lette erano alte il doppio, e accorciandosi scoprivano pagine bianche
+  for (let n = 1; n <= 18; n++) env.sizes[n] = { width: 1600, height: 900 }
+  const { wrapper } = await openReader()
+  await vi.waitFor(() => expect(env.chieste).toContain(3))
+  expect(env.chieste).not.toContain(18)
+  expect(reader(wrapper).findAll('.page')[17].attributes('style')).toContain('1 / 0.5625')
+})
+
+test('se leggendo le forme entra in vista un\'altra pagina, si prepara anche quella', async () => {
+  const { wrapper } = await openReader()
+  await vi.waitFor(() => expect(reader(wrapper).findAll('.page')).toHaveLength(18))
+  const box = reader(wrapper).get('.reader').element as HTMLElement
+  Object.defineProperty(box, 'clientHeight', { value: 450, configurable: true })
+  // le pagine sono alte 200 finché non si legge la 6, poi 100: se ne vedono di più
+  reader(wrapper).findAll('.page').forEach((pagina, i) => {
+    Object.defineProperty(pagina.element, 'offsetTop', { get: () => (i <= 3 ? i * 100 : 300 + (i - 3) * (env.chieste.includes(6) ? 100 : 200)), configurable: true })
+  })
+  env.chieste = []
+  box.scrollTop = 300
+  box.dispatchEvent(new Event('scroll'))
+  await vi.waitFor(() => expect(env.chieste).toContain(9))
+})
+
 test('ogni pagina prende la sua forma, non quella della prima', async () => {
   // una dispensa con una tavola orizzontale in mezzo: quella pagina non deve uscire schiacciata
   env.sizes = { 3: { width: 842, height: 595 } }

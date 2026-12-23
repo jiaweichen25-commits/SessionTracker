@@ -57,8 +57,12 @@ const zoom = shallowRef(1)
  * e dare a tutte quella della pagina 1 le schiaccerebbe.
  */
 const ratios = shallowRef(new Map<number, number>())
-/** La forma della pagina `n`, o quella di un A4 finché non si sa. */
-const ratioOf = (n: number) => ratios.value.get(n) ?? A4_RATIO
+/**
+ * La forma della pagina `n`. Finché non si sa, quella della prima pagina letta (di solito sono tutte uguali), e solo
+ * se non se n'è letta nessuna quella di un A4: in un mazzo di slide le pagine alte come un A4 si accorcerebbero
+ * tutte insieme appena lette, spostando l'elenco sotto le dita.
+ */
+const ratioOf = (n: number) => ratios.value.get(n) ?? ratios.value.values().next().value ?? A4_RATIO
 /** Vero a schermo intero. */
 const full = shallowRef(false)
 /** Vero quando i comandi dello schermo intero sono spariti: così non ricevono nemmeno i tocchi. */
@@ -148,6 +152,14 @@ function pageAtTop(): number {
   return found
 }
 
+/** L'ultima pagina di cui si vede almeno un pezzo: con le slide, basse e larghe, in verticale se ne vedono quattro insieme. */
+function lastVisible(): number {
+  const bottom = (box.value?.scrollTop ?? 0) + (box.value?.clientHeight ?? 0)
+  let n = page.value
+  while (n < pageCount.value && topOf(n + 1) < bottom) n++
+  return n
+}
+
 /** Salva la pagina raggiunta, se è cambiata. */
 function savePage(n: number): void {
   if (n === savedPage) return
@@ -173,11 +185,16 @@ async function drawNearby(): Promise<void> {
   const els = pageEls.value
   if (!pdf || !els?.length) return
   const first = Math.max(1, page.value - RENDER_MARGIN - 1)
-  const last = Math.min(pageCount.value, page.value + RENDER_MARGIN + 1)
+  const lastWanted = () => Math.min(pageCount.value, Math.max(page.value + RENDER_MARGIN + 1, lastVisible() + 1))
   const wanted = new Set<number>()
-  for (let n = first; n <= last; n++) wanted.add(n)
   // La forma si legge comunque: serve a dare a ogni pagina il suo posto, anche prima di disegnarla.
-  for (const n of wanted) await sizeOf(n)
+  // Leggendola le pagine possono accorciarsi e scoprirne altre: si va avanti finché l'ultima non cambia più.
+  for (let n = first; n <= lastWanted(); n++) {
+    if (gone || !pdf) return
+    wanted.add(n)
+    await sizeOf(n)
+    await nextTick()
+  }
   const width = els[0].clientWidth
   // Nei test (e prima che il browser impagini) la larghezza è zero: non c'è niente da disegnare.
   if (width <= 0) return

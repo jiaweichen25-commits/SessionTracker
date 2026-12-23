@@ -37,7 +37,7 @@ afterEach(() => {
 const fileDa = (size: number) => new File([new Uint8Array(size)], 'Reti — lezione 4.pdf', { type: 'application/pdf' })
 
 test('copyToPrivate scrive a pezzi, non tutto in una volta', async () => {
-  await copyToPrivate(fileDa(300_000), 'd1.pdf', () => {})
+  await copyToPrivate(fileDa(3_000_000), 'd1.pdf', () => {})
   // il primo pezzo crea il file, gli altri si aggiungono in coda
   expect(Filesystem.writeFile).toHaveBeenCalledTimes(1)
   expect(Filesystem.appendFile).toHaveBeenCalled()
@@ -46,7 +46,7 @@ test('copyToPrivate scrive a pezzi, non tutto in una volta', async () => {
 
 test('copyToPrivate racconta l\'avanzamento fino alla fine', async () => {
   const visti: number[] = []
-  await copyToPrivate(fileDa(300_000), 'd1.pdf', (done, total) => visti.push(done / total))
+  await copyToPrivate(fileDa(3_000_000), 'd1.pdf', (done, total) => visti.push(done / total))
   expect(visti.length).toBeGreaterThan(1)
   expect(visti.at(-1)).toBe(1)
   // l'avanzamento non torna mai indietro
@@ -54,10 +54,16 @@ test('copyToPrivate racconta l\'avanzamento fino alla fine', async () => {
 })
 
 test('copyToPrivate non tiene mai in memoria tutto il file', async () => {
-  // ogni pezzo scritto è al massimo qualche centinaio di KB, anche per un file da 5 MB
+  // ogni pezzo scritto è al massimo 1 MB (1,4 in base64), anche per un file da 5 MB
   await copyToPrivate(fileDa(5_000_000), 'd1.pdf', () => {})
   const scritti = [...vi.mocked(Filesystem.writeFile).mock.calls, ...vi.mocked(Filesystem.appendFile).mock.calls]
-  for (const [arg] of scritti) expect((arg as { data: string }).data.length).toBeLessThanOrEqual(700_000)
+  for (const [arg] of scritti) expect((arg as { data: string }).data.length).toBeLessThanOrEqual(1_400_000)
+})
+
+test('una dispensa pesante si copia in pochi passaggi: ogni scrittura costa', async () => {
+  // misurato sul telefono: 76 MB a fette da 256 KB ci mettevano quasi il doppio che a fette da 1 MB
+  await copyToPrivate(fileDa(10_000_000), 'd1.pdf', () => {})
+  expect(vi.mocked(Filesystem.writeFile).mock.calls.length + vi.mocked(Filesystem.appendFile).mock.calls.length).toBeLessThanOrEqual(10)
 })
 
 test('readDocument restituisce i byte del file', async () => {

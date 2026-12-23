@@ -36,9 +36,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - [x] **Il pizzicare**: approvato dall'utente il 2026-12-23, con `PINCH_DAMPING` 0,4 e `MIN_PINCH_PX` 120 (`src/core/pdfRender.ts`).
 - [x] **In orizzontale**, scorrere con un dito e girare pagina di lato non si confondono: provato dall'utente, «tutto okay».
 - [x] **Le slide**: restano una alla volta, scelta dell'utente (spec §7.5).
-- [ ] Importare un PDF pesante davvero (in Download c'è `LLM_Lez_1.pdf`, 76 MB): **quanti secondi** ci mette, e se l'avanzamento sale fino in fondo.
-- [ ] Un PDF protetto da password: deve dire «Questo PDF è protetto da password.» e non lasciare niente nell'elenco.
-- [ ] Tenere premuta una riga dell'elenco: il pannello deve aprirsi **ogni volta**.
+- [x] **Un PDF pesante** (`LLM_Lez_1.pdf`, 76 MB, 105 pagine): importato, avanzamento da 0 a 100, copia identica all'originale (stesso SHA-1), aperto in 0,6 s. La copia costava circa 26 s; con fette da 1 MB invece di 256 KB se ne stimano circa 15.
+- [x] **Un PDF protetto da password**: dice «Questo PDF è protetto da password.», niente nell'elenco e nessun file rimasto sul telefono.
+- [x] **Tenere premuta una riga**: il pannello si apre 12 volte su 12 (anche col dito che trema) e, dopo la correzione, trascinando la riga resta chiuso 6 volte su 6.
 - [ ] Esportare un backup e reimportarlo sullo stesso telefono: **nessun PDF deve sparire**.
 
 ### Crescita dell'APK (misurata, debug)
@@ -46,8 +46,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | | Byte | Circa |
 |---|---|---|
 | `main` a `2cbff29`, prima di Leggere | 10.978.168 | 10,5 MiB |
-| con Leggere | 12.092.081 | 11,5 MiB |
-| **differenza** | **+1.113.913** | **+1,06 MiB** |
+| con Leggere | 12.092.082 | 11,5 MiB |
+| **differenza** | **+1.113.914** | **+1,06 MiB** |
 
 PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27 MB → 446 KB, la libreria 430 KB → 157 KB, i decodificatori WebAssembly delle scansioni 892 KB → 283 KB, il profilo colore 8 KB. Il sovrapprezzo vero è quindi di circa 1 MB, meno degli +1,7 MB previsti dalla spec.
 

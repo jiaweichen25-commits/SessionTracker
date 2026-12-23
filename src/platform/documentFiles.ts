@@ -12,11 +12,11 @@ import type { PdfSource } from './pdf'
 export const DOCUMENTS_DIR = 'documents'
 
 /**
- * Quanto si legge e si scrive per volta durante la copia: 256 KB.
- * In base64 diventano circa 350 KB di testo, che è il massimo che la copia tiene in memoria;
- * una dispensa scannerizzata da 200 MB si copia con la stessa memoria di una da 2 MB.
+ * Quanto si legge e si scrive per volta durante la copia: 1 MB.
+ * In base64 diventano circa 1,4 MB di testo, che è il massimo che la copia tiene in memoria;
+ * una dispensa scannerizzata da 200 MB si copia con la stessa memoria di una da 2 MB. Con fette da 256 KB una dispensa da 76 MB ci metteva quasi il doppio.
  */
-const CHUNK = 256 * 1024
+const CHUNK = 1024 * 1024
 
 /** L'indirizzo di un PDF nella cartella privata. */
 const pathOf = (fileName: string) => `${DOCUMENTS_DIR}/${fileName}`

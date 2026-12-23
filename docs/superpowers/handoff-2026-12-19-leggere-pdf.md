@@ -10,7 +10,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task. Alla fine, la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/leggere-pdf-630305`, partito da `main` a `2cbff29`. **Nessun push, nessun merge:** li chiede l'utente.
 - **Verifiche:**
-  - `npm test`: 434 test, 58 file, verdi;
+  - `npm test`: 441 test, 58 file, verdi;
   - `npx vue-tsc --noEmit` pulito;
   - `npm run build` ok;
   - APK di debug compilato e misurato (sotto).
@@ -22,7 +22,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Elenco dei PDF** (`ReadScreen.vue`), sulla falsariga delle Note: chip di filtro («Tutti» e le categorie dei media), righe con nome, segno e nome della categoria, numero di pagine e data di import, FAB «Importa un PDF», stati vuoti.
   - Una riga il cui file non c'è più dice **«File mancante»** in rosso, non si apre e si può solo eliminare. I file presenti si leggono **una volta sola** all'apertura della schermata, non a ogni ridisegno.
   - **Pressione lunga** su una riga → pannello con nome, categoria ed «Elimina».
-- **Import** di un PDF dal telefono: selettore file limitato ai PDF, copia **a pezzi di 256 KB** nella cartella privata (`Directory.Data/documents/`) con «Importazione in corso…» e l'avanzamento, lettura del numero di pagine e solo allora la scheda nel database. Errori: «Questo PDF è protetto da password.» e «Importazione non riuscita.».
+- **Import** di un PDF dal telefono: selettore file limitato ai PDF, copia **a pezzi di 1 MB** nella cartella privata (`Directory.Data/documents/`) con «Importazione in corso…» e l'avanzamento, lettura del numero di pagine e solo allora la scheda nel database. Errori: «Questo PDF è protetto da password.» e «Importazione non riuscita.».
 - **Lettore** (`PdfReaderScreen.vue`), due modalità:
   - **a scorrimento:** le pagine una sotto l'altra, zoom con due dita, riapre alla pagina in cui eri e salva quella raggiunta;
   - **a schermo intero:** barre di sistema nascoste, una pagina alla volta vista intera, gesto per girare pagina, numero di pagina e pulsantino per uscire che spariscono dopo 2,5 s e, spariti, non ricevono tocchi; doppio tocco per ingrandire e «Riduci» in basso a sinistra, che non sparisce mai.
@@ -64,8 +64,8 @@ Compilando anche `main` a `2cbff29` in una copia di lavoro usa e getta, con lo s
 | | Byte | Circa |
 |---|---|---|
 | prima di Leggere | 10.978.168 | 10,5 MiB |
-| con Leggere | 12.092.081 | 11,5 MiB |
-| **differenza** | **+1.113.913** | **+1,06 MiB** |
+| con Leggere | 12.092.082 | 11,5 MiB |
+| **differenza** | **+1.113.914** | **+1,06 MiB** |
 
 La spec prevedeva +1,7 MB, che è la misura **da scompattati**: dentro l'APK il worker di PDF.js (1,27 MB) scende a 446 KB, la libreria (430 KB) a 157 KB e i decodificatori WebAssembly delle scansioni (892 KB) a 283 KB. Verificato con un elenco dello zip che il worker e la cartella `assets/public/pdfjs/` sono dentro l'APK: **nessun download dalla rete**.
 
@@ -196,6 +196,16 @@ Pizzicate con due tocchi veri mandati alla WebView (`Input.dispatchTouchEvent` v
 ## Girare pagina: più sensibile (2026-12-23)
 
 Il pizzicare va bene così, detto dall'utente. Il gesto per girare pagina invece chiedeva troppa strada: la soglia passa da un terzo a **un quinto** della larghezza, e un **colpetto veloce** (almeno 30 px, a 0,2 px/ms: a 0,3, provato sul telefono, un colpetto rilassato non bastava) vale anche sotto la soglia. Serve soprattutto in orizzontale, dove un quinto dello schermo sono comunque 183 punti. I tre numeri stanno in `src/core/pageTurn.ts`.
+
+## Prove guidate dal PC (2026-12-23)
+
+PDF da 76 MB, PDF con password e pressione lunga: esiti in `TODO-v1.1.md`. Hanno trovato tre cose, corrette con un test che falliva:
+
+- **Trascinando una riga dell'elenco il pannello si apriva lo stesso.** Dopo `pointercancel` il browser non manda più né `pointermove` né `pointerup`, quindi la pressione lunga non vedeva più né lo spostamento né il rilascio. Gli eventi `touchmove` e `touchend` invece continuano: `useLongPress` ora ascolta anche quelli.
+- **Slide bianche in fondo al lettore.** Si disegnavano due pagine dopo quella in cima, ma di slide in verticale se ne vedono quattro o cinque. Ora si disegnano tutte quelle che si vedono, più una. Inoltre una pagina non ancora letta prende la forma della prima letta invece di quella di un A4, così l'elenco non si accorcia sotto le dita.
+- **Copia lenta:** fette da 1 MB invece di 256 KB.
+
+Resta una sola prova, che tocca all'utente perché sostituisce tutti i dati: esportare un backup e reimportarlo.
 
 ## Deciso e scartato: più pagine per schermata
 
