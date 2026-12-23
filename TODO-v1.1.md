@@ -41,6 +41,12 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - [x] **Tenere premuta una riga**: il pannello si apre 12 volte su 12 (anche col dito che trema) e, dopo la correzione, trascinando la riga resta chiuso 6 volte su 6.
 - [ ] **Il backup, l'unica prova rimasta** (la fa l'utente: sostituisce tutti i dati). Sullo stesso telefono: Esporta → JSON, poi Impostazioni → Importa backup con quel file, poi Leggere: tutti i PDF di prima devono esserci e aprirsi, nessun «File mancante». Fino ad allora tenere i PDF originali in Download. Se qualcosa manca, guardare `importData` in `src/db/repo.ts` e chi cancella i file in `SettingsScreen.vue`; il caso è coperto da `tests/ui/trash-documents.test.ts`.
 
+**Viste facendo Immagini** (c'erano già, non corrette):
+
+- [ ] **In orizzontale a schermo intero, la pagina girata resta scorsa** quanto quella di prima, invece di partire dall'alto. In Immagini riparte dall'alto: per i PDF basta passare `from-top` a `FullscreenPager` in `PdfReaderScreen.vue`.
+- [ ] **Girare pagina nei primissimi istanti** dopo l'apertura del lettore (circa 50 ms, prima dello scorrimento iniziale) riporta alla pagina di partenza. Dove: `onScroll` in `PdfReaderScreen.vue`. Con le dita è quasi impossibile.
+- [ ] **In Leggere le righe toccano il bordo sinistro:** il mockup ha 16px di margine, l'app niente. Correzione: aggiungere le righe di `MediaList.vue` a quelle con `padding-left:16px` in `src/styles/base.css` (riga 68), come Note e Archivio. In Immagini il margine c'è.
+
 **Da tenere d'occhio** (visto una volta, non spiegato):
 
 - [ ] **Un salto di pagina:** il 2026-12-23, girando all'indietro a schermo intero, il contatore è passato una volta da 2 a 4. Forse un tocco dell'utente in quel momento; ripetuto registrando ogni tocco, 15 giri su 15 giusti. Se ricapita, partire da `src/ui/usePageTurn.ts`.
@@ -53,7 +59,25 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - [ ] **L2:** gli indici `categoryId` e `kind` di `documents` sono dichiarati ma non usati (`src/db/schema.ts`).
 - [ ] **L3:** la fascia dei bordi è di 25 px invece di 24 (`inEdgeBand` in `src/core/pageTurn.ts`).
 
-### Crescita dell'APK (misurata, debug)
+### Immagini (1.1 terza parte)
+
+Sul branch `claude/immagini-9cf025`, non ancora unito. Le misure e le decisioni sono in `docs/superpowers/handoff-2026-12-23-immagini.md`.
+
+- [ ] **Che nome dà il selettore** a uno screenshot e a una foto, e se la scelta multipla c'è davvero.
+- [ ] **Uno screenshot, uno lungo, una foto scattata in verticale** (l'anteprima deve essere dritta), **una GIF, un PNG trasparente.**
+- [ ] **Otto immagini insieme:** la prima scelta in cima all'elenco.
+- [ ] **Quanto ci mette** l'import di una foto, e quanto pesano le anteprime vere (attese: circa 3 KB).
+- [ ] **Un'immagine vicina ai 100 megapixel:** entra e si apre, o viene rifiutata, ma l'app non si chiude.
+- [ ] **Venti immagini scorse in fretta,** foto orizzontali comprese: zero gesti persi, e nessun lampo nero tra una e l'altra.
+- [ ] **Zoom, rotazione e uscita;** un gesto partito da sopra i comandi.
+- [ ] **Un PDF:** gesto e zoom come prima (il codice dello schermo intero ora è in comune).
+- [ ] **Il backup esportato e reimportato** (sostituisce tutti i dati: solo quando lo decide l'utente). Chiude anche la prova rimasta aperta per Leggere.
+
+**Difetto minore di Immagini** (dalla revisione finale, rimandato):
+
+- [ ] **I1:** importando un backup mentre un import di più immagini è ancora in corso, la conferma può contare meno file di quelli che verranno eliminati: quelli entrati con il dialog aperto non ci sono. Correzione: in `SettingsScreen.vue`, non cominciare finché `useMediaImport().busy` è vero, dicendolo all'utente.
+
+### Crescita dell'APK di Leggere (misurata, debug)
 
 | | Byte | Circa |
 |---|---|---|
@@ -91,7 +115,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 ## Le altre parti della 1.1 (ognuna con spec e piano propri)
 
 - [x] Leggere (i PDF) — spec, piano e sviluppo fatti, uniti in `main` il 2026-12-23 dal branch `claude/leggere-pdf-630305`. Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Resta una prova sul telefono, il backup reimportato, qui sopra.
-- [ ] Immagini — l'utente ha provato a importare degli screenshot dal «+» di Leggere (2026-12-23): il selettore accetta solo PDF, quindi non si possono scegliere.
+- [x] Immagini — spec, piano e sviluppo fatti sul branch `claude/immagini-9cf025`, non ancora unito. Spec: `docs/superpowers/specs/2026-12-23-immagini-design.md`; piano: `docs/superpowers/plans/2026-12-23-immagini.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-23-immagini.md`. Restano le prove sul telefono, qui sopra.
 - [ ] Audio
 - [ ] Video
 - [ ] Backup dei file pesanti
