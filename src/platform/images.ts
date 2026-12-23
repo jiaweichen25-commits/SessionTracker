@@ -6,7 +6,7 @@
 import { HEAD_BYTES, type ImageFormat, imageFormat, squareCrop, THUMB_PX, tooManyPixels } from '../core/imageFile'
 import { documentSource, pickFiles } from './documentFiles'
 
-/** La qualità dell'anteprima: in WebP pesa circa 3 KB (misurato, spec §6). */
+/** La qualità dell'anteprima: in WebP pesa 4-8 KB (misurato sul telefono, spec §6). */
 const THUMB_QUALITY = 0.8
 
 /** Un'immagine che l'app non prende: il messaggio è già pronto per l'utente. Un file rovinato invece è un errore qualunque. */

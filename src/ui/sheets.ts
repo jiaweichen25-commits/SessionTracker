@@ -25,7 +25,7 @@ export interface SheetRequest {
 /** Un'immagine che si sta importando, da mostrare nel pannello «Nuova immagine». */
 export interface ImageDraft {
   thumb: string | null
-  /** Il nome che resta se l'utente non ne scrive uno: quello del file, senza estensione. */
+  /** Il nome che resta se l'utente non ne scrive uno: quello del file, senza estensione, o la data dell'import se è solo un numero. */
   fallbackName: string
   /** La categoria già scelta: quella del filtro attivo, o null. */
   categoryId: string | null

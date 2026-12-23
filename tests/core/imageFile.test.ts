@@ -2,7 +2,7 @@
  * I conti sulle immagini (src/core/imageFile.ts): il formato riconosciuto dai primi byte, il ritaglio quadrato
  * dell'anteprima, il tetto dei megapixel, il nome di partenza e la frase che chiude un import di più immagini.
  */
-import { HEAD_BYTES, imageFormat, imageName, importSummary, squareCrop, tooManyPixels } from '../../src/core/imageFile'
+import { HEAD_BYTES, imageFormat, imageName, imageNames, importSummary, squareCrop, tooManyPixels } from '../../src/core/imageFile'
 
 /** I byte di un testo; `?` sta per un byte qualunque (qui 7). */
 const bytes = (text: string) => Uint8Array.from(text, c => (c === '?' ? 7 : c.charCodeAt(0)))
@@ -55,6 +55,23 @@ test.each([
 
 test('un nome lunghissimo si taglia a 80 caratteri', () => {
   expect(imageName(`${'x'.repeat(200)}.png`)).toHaveLength(80)
+})
+
+// il selettore di Android 17 dà il numero interno della foto, non il suo nome (visto sul Pixel 8a)
+test('un nome di sole cifre diventa la data dell\'import', () => {
+  const at = new Date(2026, 11, 24, 0, 22)
+  expect(imageNames(['1000001781.png'], at)).toEqual(['Immagine 24 dic, 0:22'])
+  expect(imageNames(['1.png', '2.jpg', '3.png'], at)).toEqual(['Immagine 24 dic, 0:22', 'Immagine 24 dic, 0:22 (2)', 'Immagine 24 dic, 0:22 (3)'])
+})
+
+test('un nome vero resta, e non conta nella numerazione', () => {
+  const at = new Date(2026, 0, 3, 18, 5)
+  expect(imageNames(['1000001781.png', 'Screenshot_20260103-180512.png', '1000001792.jpg', '.png'], at)).toEqual([
+    'Immagine 3 gen, 18:05',
+    'Screenshot_20260103-180512',
+    'Immagine 3 gen, 18:05 (2)',
+    'Immagine',
+  ])
 })
 
 test.each([

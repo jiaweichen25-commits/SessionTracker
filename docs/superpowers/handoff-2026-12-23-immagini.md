@@ -16,7 +16,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 
 - **Voce «Immagini» nel menù,** sotto «Leggere», icona `image`.
 - **Elenco** con l'anteprima di ogni immagine, filtro per categoria (le stesse categorie di Leggere), «File mancante», pressione lunga per modificare o eliminare.
-- **Import:** una sola → il pannello «Nuova immagine» chiede nome e categoria prima di copiare; più d'una → entrano con il nome del file, la prima scelta in cima, e un messaggio solo alla fine. JPG, PNG, WebP e GIF, fino a 100 megapixel.
+- **Import:** una sola → il pannello «Nuova immagine» chiede nome e categoria prima di copiare; più d'una → entrano con il nome del file (o la data dell'import, se Android dà solo un numero), la prima scelta in cima, e un messaggio solo alla fine. JPG, PNG, WebP e GIF, fino a 100 megapixel.
 - **Schermo intero:** un tocco apre quell'immagine, il dito passa alla successiva nell'ordine dell'elenco; stesso gesto, zoom e comandi dei PDF, più il nome in alto a sinistra.
 - **Backup:** schema 5, con schede e anteprime delle immagini. Legge anche da 1 a 4.
 - **In Leggere:** a schermo intero la pagina si gira anche partendo da sopra i comandi; uscire durante un import non perde più l'avanzamento; reimportare un backup non cancella più i file dei PDF che stavano nel Cestino da più di 30 giorni, e la conferma dice quanti file andranno persi.

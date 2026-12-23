@@ -5,7 +5,7 @@
  * quali copie sono in corso (spec Immagini §8). Lo usano MediaList.vue e le schermate «Leggere» e «Immagini».
  */
 import { readonly, type Ref, shallowRef } from 'vue'
-import { imageName, importSummary } from '../core/imageFile'
+import { imageNames, importSummary } from '../core/imageFile'
 import type { Document } from '../core/model'
 import type { NewDocument, Repo } from '../db/repo'
 import { copyToPrivate, deleteDocuments, documentSource, listDocumentFiles } from '../platform/documentFiles'
@@ -110,11 +110,11 @@ async function importPdf(repo: Repo, file: File, categoryId: string | null): Pro
 /**
  * Importa un'immagine sola: la controlla, chiede nome e categoria con «Nuova immagine» (spec Immagini §7.3) e solo dopo «Salva» la copia.
  * Se intanto si è usciti dalla schermata o si è aperto altro, il pannello non si mette sopra quello che si sta facendo:
- * l'immagine entra con il nome del file, e si rinomina dopo.
+ * l'immagine entra con il suo nome di partenza (core/imageFile.ts), e si rinomina dopo.
  */
 async function importOneImage(repo: Repo, file: File, categoryId: string | null): Promise<void> {
   const { format, thumb } = await openImage(file)
-  const fallbackName = imageName(file.name)
+  const [fallbackName] = imageNames([file.name], repo.now())
   const free = useLayers().stack.value.at(-1) === 'images'
   const choice = free ? await useNewImageSheet().open({ thumb, fallbackName, categoryId }) : { name: '', categoryId }
   if (!choice) return
@@ -129,22 +129,24 @@ async function importOneImage(repo: Repo, file: File, categoryId: string | null)
 }
 
 /**
- * Importa più immagini insieme, senza chiedere niente: entrano con il nome del file, nella categoria del filtro (spec Immagini §7.4).
+ * Importa più immagini insieme, senza chiedere niente: entrano con il nome del file, o la data se è solo un numero, nella categoria del filtro (spec Immagini §7.4).
  * Una alla volta, dall'ultima alla prima: l'elenco va dalla più recente, e così la prima scelta finisce in cima.
  * Se una non va le altre entrano lo stesso, e alla fine un messaggio solo dice quante e quale manca.
  */
 async function importManyImages(repo: Repo, files: File[], categoryId: string | null): Promise<void> {
   const refused: string[] = []
+  const names = imageNames(files.map(f => f.name), repo.now())
   let after = 0
   for (let done = 0; done < files.length; done++) {
-    const file = files[files.length - 1 - done]
+    const index = files.length - 1 - done
+    const file = files[index]
     const report = (fraction: number) => {
       progress.value = { label: `${done + 1} di ${files.length}`, fraction: (done + fraction) / files.length }
     }
     report(0)
     try {
       const { format, thumb } = await openImage(file)
-      const doc = await store(repo, file, format, report, async base => ({ ...base, kind: 'image', name: imageName(file.name), thumb, categoryId }), after)
+      const doc = await store(repo, file, format, report, async base => ({ ...base, kind: 'image', name: names[index], thumb, categoryId }), after)
       after = doc.createdAt
     } catch (err) {
       console.error(err)

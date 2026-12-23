@@ -4,13 +4,15 @@
  * Funzioni pure, senza DOM: le usano platform/images.ts e ui/mediaImport.ts.
  */
 
+import { momentLabel } from './dates'
+
 /** I formati accettati; è anche l'estensione del file copiato. */
 export type ImageFormat = 'jpg' | 'png' | 'webp' | 'gif'
 
 /** Quanti byte servono a imageFormat per decidere. */
 export const HEAD_BYTES = 12
 
-/** Il lato dell'anteprima, in pixel: nitida in un quadratino da 56 punti sul Pixel 8a, e circa 3 KB (misurato, spec §6). */
+/** Il lato dell'anteprima, in pixel: nitida in un quadratino da 56 punti sul Pixel 8a, e pochi KB (misurato, spec §6). */
 export const THUMB_PX = 160
 
 /**
@@ -52,6 +54,21 @@ export const tooManyPixels = (width: number, height: number): boolean => width *
 /** Il nome di partenza di una scheda: quello del file senza l'estensione, mai vuoto. */
 export function imageName(fileName: string): string {
   return fileName.replace(EXTENSION, '').trim().slice(0, NAME_MAX) || 'Immagine'
+}
+
+/**
+ * I nomi di partenza delle immagini scelte insieme, nell'ordine di scelta. Un nome di sole cifre è il numero interno che il
+ * selettore di Android dà al posto del nome vero («1000001781»): non dice niente, e al suo posto va il momento dell'import,
+ * «Immagine 24 dic, 0:22», poi «(2)», «(3)»…
+ */
+export function imageNames(fileNames: string[], at: Date): string[] {
+  let dated = 0
+  return fileNames.map(fileName => {
+    const name = imageName(fileName)
+    if (!/^\d+$/.test(name)) return name
+    dated++
+    return `Immagine ${momentLabel(at)}${dated === 1 ? '' : ` (${dated})`}`
+  })
 }
 
 /**

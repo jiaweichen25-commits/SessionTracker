@@ -49,7 +49,7 @@ Quelli di Leggere (§5 di quella spec), in particolare: a schermo intero Android
 In più:
 
 - **Il selettore file di Capacitor accetta già più file e più formati** (`BridgeWebChromeClient.showFilePicker`: `EXTRA_ALLOW_MULTIPLE` e `EXTRA_MIME_TYPES`). Letto nel sorgente installato, da confermare sul telefono.
-- **Il selettore di foto di Android può dare un numero al posto del nome vero** (per esempio `1000034567`). Se succede, il nome chiesto subito serve ancora di più; da guardare sul telefono.
+- **Il selettore di foto di Android può dare un numero al posto del nome vero** (per esempio `1000034567`). **Succede davvero** (Pixel 8a, 2026-12-24): vedi §7.3.
 
 ## 6. Approcci considerati
 
@@ -69,7 +69,9 @@ In più:
 | **160 px** | **2,2 KB** | **5,8 KB** |
 | 192 px | 2,8 KB | 7,3 KB |
 
-A 160 px il quadratino da 56 punti è nitido sul Pixel 8a (147 px veri). Salvata come testo pesa un terzo in più: **circa 3 KB di media, meno di 8 KB al massimo**. Cento immagini aggiungono al backup circa 0,3 MB. La stima di «pochi KB» detta all'utente è giusta.
+A 160 px il quadratino da 56 punti è nitido sul Pixel 8a (147 px veri). Salvata come testo pesa un terzo in più: **circa 3 KB di media, meno di 8 KB al massimo**. Cento immagini aggiungono al backup circa 0,3 MB.
+
+**Corretto sul telefono (2026-12-24):** con le prime quattro immagini vere sono 7,4 KB di media e 10,5 al massimo, quindi circa 0,7 MB ogni cento. Detto all'utente; la misura dell'anteprima non cambia.
 
 ### L'elenco
 
@@ -122,6 +124,7 @@ Come Leggere (§7.2 di quella spec): barra con Indietro e titolo, chip di filtro
 2. L'app controlla il file e ne ricava l'anteprima.
 3. **Si apre subito il pannello «Nuova immagine»** [utente], con l'anteprima accanto al titolo [proposta], il campo «Nome», la categoria, «Annulla» e «Salva».
    - **Il nome parte vuoto,** con il fuoco nel campo, e sotto si legge «Se lo lasci vuoto resta «Screenshot_20261223-184212».» [proposta] «Salva» è quindi sempre attivo.
+   - **Se il nome del file è fatto di sole cifre,** al suo posto va il momento dell'import: «Immagine 24 dic, 0:22». [utente, 2026-12-24]
    - **La categoria parte dal filtro attivo,** come in Leggere. Dal pannello se ne può creare una con «Nuova».
 4. **Solo con «Salva»** il file viene copiato nella cartella privata (a pezzi, con «Importazione in corso…») e nasce la scheda. Snackbar «Immagine importata.»
 5. **«Annulla», Indietro o un tocco fuori:** l'immagine non viene importata. [proposta] Non essendo ancora stato copiato niente, non c'è niente da ripulire.
@@ -130,7 +133,7 @@ L'originale nella galleria non viene toccato e si può cancellare.
 
 ### 7.4 Importare più immagini insieme
 
-- Scegliendone due o più **non si apre nessun pannello:** entrano tutte con il nome del file, nella categoria filtrata, e si rinominano dopo con la pressione lunga. [proposta]
+- Scegliendone due o più **non si apre nessun pannello:** entrano tutte con il nome del file, nella categoria filtrata, e si rinominano dopo con la pressione lunga. [proposta] Quelle con un nome di sole cifre prendono la data dell'import, numerate nell'ordine di scelta: «Immagine 24 dic, 0:22», poi «(2)», «(3)». [utente, 2026-12-24]
 - Si importano una alla volta. L'avanzamento dice «Importazione in corso… 3 di 8».
 - **La prima scelta finisce in cima,** quindi a schermo intero si scorrono nell'ordine in cui sono state scelte. Dato che l'elenco va dalla più recente, si importano dall'ultima alla prima. [dalla revisione]
 - Se una non va, le altre entrano lo stesso. Alla fine una snackbar sola: «8 immagini importate.» oppure «7 immagini importate, 1 no: «IMG_0042.heic».» Con più rifiuti: «5 immagini importate, 3 no: «IMG_0042.heic» e altre 2.» Il nome serve a non cancellare dalla galleria proprio quella che non è entrata. [dalla revisione]

@@ -97,7 +97,7 @@ export interface PdfDocument extends DocumentBase {
 /** La scheda di un'immagine, che si guarda in «Immagini». */
 export interface ImageDocument extends DocumentBase {
   kind: 'image'
-  /** L'anteprima quadrata dell'elenco, piccola (circa 3 KB), come `data:` URL; null se non si è riusciti a crearla. */
+  /** L'anteprima quadrata dell'elenco, piccola (4-8 KB, misurati sul telefono), come `data:` URL; null se non si è riusciti a crearla. */
   thumb: string | null
 }
 

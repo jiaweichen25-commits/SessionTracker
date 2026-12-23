@@ -63,7 +63,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Sul branch `claude/immagini-9cf025`, non ancora unito. Le misure e le decisioni sono in `docs/superpowers/handoff-2026-12-23-immagini.md`.
 
-- [x] **Che nome dà il selettore, e se la scelta multipla c'è** (2026-12-24, Pixel 8a): la scelta multipla c'è, provata con quattro immagini. Il nome invece è solo un numero (`1000001781`), come temeva la spec §5: chi ne importa più d'una si ritrova quattro numeri nell'elenco. Da decidere con l'utente se sostituirlo.
+- [x] **Che nome dà il selettore, e se la scelta multipla c'è** (2026-12-24, Pixel 8a): la scelta multipla c'è, provata con quattro immagini. Il nome invece è solo un numero (`1000001781`), come temeva la spec §5: chi ne importa più d'una si ritrova quattro numeri nell'elenco. Deciso dall'utente: al suo posto la data dell'import, «Immagine 24 dic, 0:22», poi «(2)», «(3)». Fatto.
 - [ ] **Uno screenshot, uno lungo, una foto scattata in verticale** (l'anteprima deve essere dritta), **una GIF, un PNG trasparente.**
 - [ ] **Otto immagini insieme:** la prima scelta in cima all'elenco.
 - [ ] **Quanto ci mette l'import di una foto della fotocamera.** Misurato per ora solo con quattro immagini leggere (230-370 KB): circa 0,4 s l'una.

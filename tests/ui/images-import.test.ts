@@ -98,6 +98,14 @@ test('con il nome vuoto resta quello del file', async () => {
   await vi.waitFor(async () => expect((await repo.documents('image')).map(d => d.name)).toEqual(['Screenshot_1']))
 })
 
+test('se il telefono dà un numero al posto del nome, si propone e resta la data dell\'import', async () => {
+  const { wrapper, repo } = await importing([foto('1000001781.png')])
+  await panelOpen(wrapper)
+  expect(sheet(wrapper).get('.field-help').text()).toBe('Se lo lasci vuoto resta «Immagine 9 dic, 10:00».')
+  await button(sheet(wrapper), 'Salva').trigger('click')
+  await vi.waitFor(async () => expect((await repo.documents('image')).map(d => d.name)).toEqual(['Immagine 9 dic, 10:00']))
+})
+
 test('Annulla non copia niente e il «+» funziona ancora', async () => {
   const { wrapper, repo } = await importing([foto('Screenshot_1.png')])
   await panelOpen(wrapper)
@@ -214,6 +222,12 @@ test('con due o più non si apre nessun pannello, e la prima scelta sta in cima'
   expect(rows(wrapper).some(r => r.text().includes('File mancante'))).toBe(false)
 })
 
+test('più immagini con un numero al posto del nome prendono la data, numerate nell\'ordine di scelta', async () => {
+  const { wrapper } = await importing([foto('1000001781.png'), foto('1000001780.jpg'), foto('schema.png'), foto('1000001792.png')])
+  await vi.waitFor(() => expect(snack(wrapper)).toContain('4 immagini importate.'))
+  await vi.waitFor(() => expect(names(wrapper)).toEqual(['Immagine 9 dic, 10:00', 'Immagine 9 dic, 10:00 (2)', 'schema', 'Immagine 9 dic, 10:00 (3)']))
+})
+
 test('l\'avanzamento dice «3 di 8»', async () => {
   const copia = sospesaAlla(3)
   const { wrapper, repo } = await importing(otto())
@@ -292,5 +306,6 @@ test('una riga tenuta premuta mentre si apre «Nuova immagine» non fa sparire l
   await settle(LONG_PRESS_MS + 100)
   expect(sheet(wrapper).get('h2').text()).toBe('Nuova immagine')
   await button(sheet(wrapper), 'Salva').trigger('click')
-  await vi.waitFor(async () => expect((await repo.documents('image')).map(d => d.name)).toEqual(['nuova', 'Vecchia']))
+  // l'orologio dei test è fermo: le due schede hanno la stessa data, quindi l'ordine non conta
+  await vi.waitFor(async () => expect((await repo.documents('image')).map(d => d.name).sort()).toEqual(['Vecchia', 'nuova']))
 })

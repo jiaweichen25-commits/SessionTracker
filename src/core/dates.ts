@@ -1,5 +1,5 @@
 /**
- * Le date dell'app e i loro testi in italiano: tab, titoli, scadenze, riporto, note, Archivio, backup.
+ * Le date dell'app e i loro testi in italiano: tab, titoli, scadenze, riporto, note, Archivio, backup, immagini.
  * Un giorno è una DateKey 'YYYY-MM-DD' in ora locale.
  * Lo usano il repository (db/repo.ts) e l'interfaccia.
  */
@@ -141,6 +141,11 @@ export function archiveTitle(k: DateKey, today: DateKey): string {
 export function fullDate(at: number): string {
   const d = new Date(at)
   return `${d.getDate()} ${MONTH_LONG[d.getMonth()]} ${d.getFullYear()}`
+}
+
+/** '24 dic, 0:22', un momento preciso: il nome di un'immagine importata che non ne ha uno suo. */
+export function momentLabel(at: Date): string {
+  return `${at.getDate()} ${MONTH_SHORT[at.getMonth()]}, ${at.getHours()}:${pad(at.getMinutes())}`
 }
 
 /** '3 fatte, 1 non fatta'. */
