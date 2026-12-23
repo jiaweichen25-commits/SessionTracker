@@ -1,18 +1,18 @@
 /**
- * L'icona di «Più avanti» (src/ui/components/LaterIcon.vue): il cerchio con la freccia dentro,
- * il glifo `arrow_circle_right` di Material Symbols. Sta accanto alla spunta di Giornata (`task_alt`)
- * ed è dello stesso font, quindi le due voci del menù hanno cerchio, tratto e grandezza identici.
+ * L'icona di «Più avanti» (src/ui/components/LaterIcon.vue): l'orologio con la freccia,
+ * il glifo `update` di Material Symbols, scelto dall'utente il 2026-12-23. Sta accanto alla spunta
+ * di Giornata (`task_alt`) ed è dello stesso font, quindi le due voci del menù hanno lo stesso tratto.
  */
 import { mount } from '@vue/test-utils'
 import LaterIcon from '../../src/ui/components/LaterIcon.vue'
 
-test('è il cerchio con la freccia dentro, un glifo come quello di Giornata', () => {
+test('è l\'orologio con la freccia, un glifo come quello di Giornata', () => {
   const icona = mount(LaterIcon)
-  expect(icona.get('.ms').text()).toBe('arrow_circle_right')
+  expect(icona.get('.ms').text()).toBe('update')
 })
 
-test('non è più un disegno a mano: la freccia sta dentro il cerchio, che resta intero', () => {
-  // serviva un SVG finché la punta usciva dal cerchio, che andava interrotto; ora non esce più
+test('non è un disegno a mano: un glifo solo, nessun SVG', () => {
+  // serviva un SVG quando la punta della freccia usciva dal cerchio e l'anello andava interrotto
   const icona = mount(LaterIcon)
   expect(icona.find('svg').exists()).toBe(false)
   expect(icona.findAll('.ms')).toHaveLength(1)
