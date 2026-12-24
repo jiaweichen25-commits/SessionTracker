@@ -100,7 +100,7 @@ Unita in `main` il 2026-12-24. **Prima prova sul Pixel il 2026-12-24,** con l'ut
 - [ ] **Un MP3 a velocità variabile senza intestazione e un `.aac`,** ascoltati oltre la fine segnata: non devono chiudersi da soli (corretto dopo la revisione, da confermare).
 - [ ] **Finito l'ultimo audio, aspettare 15 minuti,** poi Play dall'app e dalla schermata di blocco: deve ripartire dall'inizio (corretto dopo la revisione, da confermare).
 - [x] `adb shell dumpsys audio | grep AudioHardening`: nessuna riga dell'app dopo l'ascolto lungo.
-- [ ] **Pulizia del telefono,** dopo averlo chiesto: «Prova audio» (`com.sessiontracker.audiotest`) e `Download/Prova 75 minuti.mp3`.
+- [x] **Pulizia del telefono** (2026-12-24, con l'ok dell'utente): tolti «Prova audio» e `Download/Prova 75 minuti.mp3`. Resta `com.sessiontracker.app.spike`, un'app di prova più vecchia, non di Audio.
 
 **Difetti minori di Audio** (dalla revisione finale, rimandati):
 
