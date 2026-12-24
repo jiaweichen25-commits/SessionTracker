@@ -49,6 +49,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 **Da tenere d'occhio** (visto una volta, non spiegato):
 
+- [ ] **Un gesto perso in Leggere:** il 2026-12-24, sfogliando a circa 5 pagine al secondo, un trascinamento di 230 px in 68 ms non ha girato pagina. L'utente non l'ha notato, e il codice del gesto (`src/ui/usePageTurn.ts`) è lo stesso di prima. Ipotesi, non verificata: i primi pixel del dito andavano in verticale, e il gesto è stato preso per uno scorrimento. Se si nota, partire da `DECIDE_PX`.
 - [ ] **Un salto di pagina:** il 2026-12-23, girando all'indietro a schermo intero, il contatore è passato una volta da 2 a 4. Forse un tocco dell'utente in quel momento; ripetuto registrando ogni tocco, 15 giri su 15 giusti. Se ricapita, partire da `src/ui/usePageTurn.ts`.
 - [ ] **L'import di un PDF pesante** con le fette da 1 MB è una stima (circa 15 s per 76 MB), non un import intero rifatto.
 - [ ] **Girare pagina in orizzontale** dopo la modifica della sensibilità: approvato dall'utente, ma senza misure. Se la pagina cambia da sola scorrendo in su e in giù, alzare `FLICK_SPEED` in `src/core/pageTurn.ts`.
@@ -75,7 +76,7 @@ Sul branch `claude/immagini-9cf025`, non ancora unito. Le misure e le decisioni 
 - [x] **Venti immagini scorse in fretta** (2026-12-24, gesti registrati sul telefono): 25 gesti orizzontali, 25 cambi, **zero persi**, fino a uno ogni 0,25 s; numeri tutti in ordine, detto dall'utente. Tra una e l'altra passano 33 ms senza immagine (mediana), 86 ms al massimo, con quella da 99 megapixel. L'utente non ha segnalato lampi.
 - [x] **Zoom, rotazione e uscita** (2026-12-24): bene, detto dall'utente.
 - [x] **Un gesto partito da sopra i comandi** (2026-12-24): gira, detto dall'utente e visto nei gesti registrati (due partiti dal contatore, due cambi). Lì restano fermi solo quelli lenti e sotto un quinto della larghezza, come da qualunque altro punto.
-- [ ] **Un PDF:** gesto e zoom come prima (il codice dello schermo intero ora è in comune).
+- [x] **Un PDF:** gesto e zoom come prima (2026-12-24), detto dall'utente su un PDF da 105 pagine. Nei gesti registrati, 32 su 33 di lato e oltre un quinto hanno girato pagina: vedi sotto quello perso.
 - [ ] **Il backup esportato e reimportato** (sostituisce tutti i dati: solo quando lo decide l'utente). Chiude anche la prova rimasta aperta per Leggere.
 
 **Difetto minore di Immagini** (dalla revisione finale, rimandato):
