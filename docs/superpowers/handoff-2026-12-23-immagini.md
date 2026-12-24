@@ -6,11 +6,12 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 ## Stato
 
 - **Spec:** `docs/superpowers/specs/2026-12-23-immagini-design.md`, approvata dall'utente con il mockup `mockup/immagini.html`.
-- **Piano:** `docs/superpowers/plans/2026-12-23-immagini.md`, 13 task. Mancano solo le prove sul telefono del Task 13.
+- **Piano:** `docs/superpowers/plans/2026-12-23-immagini.md`, 13 task, tutti fatti. Delle prove sul telefono manca solo quella del backup.
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task, poi la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/immagini-9cf025`, partito da `main` a `b6c441e`. **Non unito e non caricato:** lo decide l'utente.
-- **Verifiche:** 559 test in 66 file verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato. Provato nel browser con immagini vere: import di una e di cinque insieme (un HEIC rifiutato), foto da 12 megapixel, screenshot lungo, PNG trasparente, GIF, immagine bassa e larga, zoom, telefono in orizzontale, tema chiaro e scuro.
-- **Mai provato sul telefono.** L'elenco delle prove è in `TODO-v1.1.md`, sezione «Immagini (1.1 terza parte)».
+- **Verifiche:** 563 test in 66 file verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato. Provato nel browser con immagini vere: import di una e di cinque insieme (un HEIC rifiutato), foto da 12 megapixel, screenshot lungo, PNG trasparente, GIF, immagine bassa e larga, zoom, telefono in orizzontale, tema chiaro e scuro.
+- **Provato sul Pixel 8a il 2026-12-24,** con l'utente: import di una e di 23 insieme, screenshot lungo, GIF, PNG trasparente, foto ruotata, JPG da 99 e 101 megapixel, scorrimento veloce (25 gesti, zero persi), zoom, rotazione, gesto da sopra i comandi, un PDF in Leggere. Le misure sono in `TODO-v1.1.md`, sezione «Immagini (1.1 terza parte)».
+- **Resta da fare** il backup esportato e reimportato: l'utente l'ha rimandato.
 
 ## Cosa c'è di nuovo
 
@@ -35,7 +36,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 
 ## Crescita dell'APK (misurata, debug)
 
-Con lo stesso JDK e lo stesso SDK, contro `b6c441e`: da 11.923.075 a 11.928.143 byte, **5.068 byte in più**. Nessuna libreria nuova. Per misurare serve una compilazione da zero (`./gradlew assembleDebug --rerun-tasks`): quella incrementale lascia spazio vuoto nell'APK, qui 157 KB.
+Con lo stesso JDK e lo stesso SDK, contro `b6c441e`: da 11.923.075 a 11.928.143 byte, **5.068 byte in più**. Nessuna libreria nuova. Per misurare serve una compilazione da zero (`./gradlew assembleDebug --rerun-tasks`): quella incrementale lascia spazio vuoto nell'APK, qui 157 KB. La misura è di prima del nome con la data, che aggiunge poche righe.
 
 ## Decisioni prese durante l'esecuzione
 
@@ -44,6 +45,12 @@ Con lo stesso JDK e lo stesso SDK, contro `b6c441e`: da 11.923.075 a 11.928.143 
 - **Il pannello di modifica riceve subito il tipo dalla riga:** altrimenti per un attimo il titolo direbbe «Modifica PDF» per un'immagine. Nessun costo.
 - **Il tocco che fa ricomparire i comandi non fa mai uscire,** anche se il browser dà quel clic al pulsantino appena ricomparso. Costo se sbagliata: un tocco in più per uscire.
 - **I controlli tra un task e l'altro** hanno girato in modo più rapido (stessi test); alla fine si è rilanciato `npm test`.
+
+## Cambiato dopo le prove sul telefono
+
+- **Il nome con la data:** il selettore di foto di Android dà un numero interno al posto del nome («1000001781»). Un nome di sole cifre diventa «Immagine 24 dic, 0:22», poi «(2)», «(3)». Scelto dall'utente. Scritto dopo la revisione finale, con i suoi test: il revisore non l'ha visto.
+- **Le anteprime pesano più della stima:** nelle prime quattro immagini vere 7,4 KB di media nel backup, non 3. L'anteprima resta com'è.
+- **Il tetto dei 100 megapixel non scatta con i JPG:** la WebView li rimpicciolisce da sola, quindi entrano e si aprono. Resta per PNG, WebP e GIF, non provato sul telefono.
 
 ## Revisione finale
 

@@ -13,4 +13,4 @@ I documenti scritti con il metodo "superpowers": prima la spec, poi il piano, po
 | `handoff-2026-12-19-avvisi.md` | La 1.1, prima parte: Riservata e Importante come categorie speciali e gli avvisi delle task importanti; stato, prove sul telefono fatte, decisioni e revisione finale. |
 | `handoff-2026-12-19-leggere-pdf.md` | La 1.1, seconda parte: «Leggere», il lettore di PDF; stato, come è fatto, crescita dell'APK, decisioni, revisione finale e prove sul telefono da fare. |
 | `handoff-2026-12-19-pianificazione.md` | Il punto di partenza per una chat nuova di pianificazione: cos'è l'app, come lavora l'utente, quali file leggere, e il resto della 1.1 da progettare (Leggere, Immagini, Audio, Video). |
-| `handoff-2026-12-23-immagini.md` | La 1.1, terza parte: «Immagini»; stato, come è fatta, crescita dell'APK, decisioni, revisione finale. Le prove sul telefono da fare sono in `TODO-v1.1.md`. |
+| `handoff-2026-12-23-immagini.md` | La 1.1, terza parte: «Immagini»; stato, come è fatta, crescita dell'APK, decisioni, revisione finale. Le misure sul telefono, e la prova del backup che resta, sono in `TODO-v1.1.md`. |
