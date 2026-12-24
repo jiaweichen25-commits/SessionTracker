@@ -33,7 +33,7 @@ import SettingsScreen from './ui/screens/SettingsScreen.vue'
 import TrashScreen from './ui/screens/TrashScreen.vue'
 import { useConfirm } from './ui/confirm'
 import { useSnackbar } from './ui/snackbar'
-import { type ImageChoice, useCategorySheet, useNewImageSheet, useTaskSheet } from './ui/sheets'
+import { type MediaChoice, useCategorySheet, useNewMediaSheet, useTaskSheet } from './ui/sheets'
 import { useReminderSync } from './ui/reminderSync'
 import { useDayClock } from './ui/useDayClock'
 import { useLiveQuery } from './ui/useLiveQuery'
@@ -99,20 +99,20 @@ const documentRequest = computed(() => {
   const r = sheetRequest.value
   return r?.kind === 'document' ? r : null
 })
-const newImageRequest = computed(() => {
+const newMediaRequest = computed(() => {
   const r = sheetRequest.value
-  return r?.kind === 'newImage' ? r : null
+  return r?.kind === 'newMedia' ? r : null
 })
-// «Nuova immagine» risponde all'import che l'ha aperta: con la scelta dopo Salva, con null se si chiude in un altro modo.
-const newImageSheet = useNewImageSheet()
-function onImageDone(choice: ImageChoice): void {
-  newImageSheet.done(choice)
+// «Nuova immagine» e «Nuovo audio» rispondono all'import che li ha aperti: con la scelta dopo Salva, con null se si chiude in un altro modo.
+const newMediaSheet = useNewMediaSheet()
+function onMediaDone(choice: MediaChoice): void {
+  newMediaSheet.done(choice)
   closeSheet()
 }
 watch(
   () => layers.isOpen('sheet'),
   isOpen => {
-    if (!isOpen) newImageSheet.done(null)
+    if (!isOpen) newMediaSheet.done(null)
   },
 )
 // Il pannello della categoria ha la sua richiesta: si apre sopra quello della task o della nota.
@@ -231,14 +231,14 @@ onUnmounted(() => offBack?.())
       @close="closeSheet"
     />
     <DocumentSheet
-      v-if="newImageRequest"
-      :key="newImageRequest.id"
-      kind="image"
+      v-if="newMediaRequest"
+      :key="newMediaRequest.id"
+      :kind="newMediaRequest.draft.kind"
       :document-id="null"
-      :draft="newImageRequest.draft"
+      :draft="newMediaRequest.draft"
       :open="layers.isOpen('sheet')"
       @close="closeSheet"
-      @done="onImageDone"
+      @done="onMediaDone"
     />
     <!-- Il velo tra il pannello della task o della nota e quello della categoria: un tocco chiude solo il pannello della categoria. -->
     <div class="scrim cat-scrim" :class="{ show: layers.isOpen('categorySheet') }" @click="layers.isOpen('categorySheet') && layers.close()"></div>

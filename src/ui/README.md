@@ -10,13 +10,13 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `repo.ts` | Rende il repository del database disponibile a tutti i componenti (`useRepo()`). |
 | `layers.ts` | La pila dei livelli aperti (menù, pannello, pannello della categoria, dialog, schermate): Indietro chiude sempre quello in cima. |
 | `snackbar.ts` | Il messaggio in basso ("Task eliminata"), con "Annulla", che sparisce dopo 4,5 secondi. |
-| `sheets.ts` | Quale pannello dal basso è aperto (task, nota, documento o «Nuova immagine», che risponde all'import con nome e categoria) e il pannello della categoria, che si apre sopra e restituisce l'id della categoria creata. |
+| `sheets.ts` | Quale pannello dal basso è aperto (task, nota, documento, «Nuova immagine» o «Nuovo audio», che rispondono all'import con nome e categoria) e il pannello della categoria, che si apre sopra e restituisce l'id della categoria creata. |
 | `confirm.ts` | Le richieste di conferma (`await ask(testo, sì, no)`), mostrate dal dialog in `App.vue`. |
 | `reminderSync.ts` | Il ricalcolo degli avvisi delle task importanti: ogni volta che cambiano le task o l'orario degli avvisi, e al ritorno in primo piano, riprogramma tutto; toccare un avviso riporta alla Giornata. Lo avvia `App.vue`. |
 | `useLiveQuery.ts` | Legge dal database e si aggiorna da solo quando i dati cambiano. |
 | `useDayClock.ts` | Il giorno di oggi: cambia a mezzanotte e quando riapri l'app, e fa partire il riporto. |
 | `useDaySwipe.ts` | Lo scorrimento di lato sulla giornata per cambiare giorno. |
-| `mediaImport.ts` | L'import di PDF e immagini e i file presenti nella cartella privata, fuori dalle schermate: una copia continua anche uscendo. Cancella i file che nessuna scheda nomina, ma non quelli in corso di copia. |
+| `mediaImport.ts` | L'import di PDF, immagini e audio e i file presenti nella cartella privata, fuori dalle schermate: una copia continua anche uscendo. Cancella i file che nessuna scheda nomina, ma non quelli in corso di copia. |
 | `reader.ts` | Quale PDF sta leggendo il lettore: `open(id)` apre il livello 'reader' su quel PDF. |
 | `viewer.ts` | Quali immagini sta scorrendo lo schermo intero e da quale parte: `open(items, start)` le fissa e apre il livello 'viewer'. |
 | `player.ts` | L'audio caricato, condiviso da tutta l'app: stato, playlist e comandi. È l'unico che parla con il lettore (`platform/audioPlayer.ts`) e che riporta nelle schede i punti raggiunti; `usePlayerSync()` lo avvia da `App.vue`. |

@@ -3,6 +3,7 @@
  * «Riascolta piano», la playlist di un audio e l'estensione del file copiato. Funzioni pure, senza DOM: le usano il lettore
  * del browser (platform/webAudioPlayer.ts) e le schermate. Il servizio Android ha le stesse regole, riscritte in Java.
  */
+import { startNames } from './importText'
 import type { AudioDocument } from './model'
 
 /** Di quanto torna indietro «Riascolta piano». */
@@ -98,6 +99,9 @@ export function audioExtension(fileName: string): string {
   const letters = dot < 0 ? '' : fileName.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, '')
   return letters.slice(0, EXTENSION_MAX) || 'audio'
 }
+
+/** I nomi di partenza degli audio scelti insieme: quelli dei file senza l'estensione, o la data dell'import se sono solo un numero (core/importText.ts). */
+export const audioNames = (fileNames: string[], at: Date): string[] => startNames(fileNames, at, 'Audio', /\.[a-z0-9]{1,8}$/i)
 
 /** Un file che il telefono non sa suonare: il messaggio è già pronto per l'utente. */
 export class AudioRefusedError extends Error {

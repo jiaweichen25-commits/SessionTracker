@@ -100,7 +100,8 @@ test('toccare quello già caricato apre il lettore e basta', async () => {
 test('la riga dice «In ascolto», e «In pausa» quando si ferma; le altre niente', async () => {
   const { wrapper } = await withAudios()
   await rows(wrapper)[1].get('.row-main').trigger('click')
-  await vi.waitFor(() => expect(rows(wrapper)[1].find('.status').exists()).toBe(true))
+  await vi.waitFor(() => expect(fakePlayer.sent('play')).toHaveLength(1))
+  await nextTick()
   const status = () => rows(wrapper)[1].get('.status')
   expect(status().get('.ms').text()).toBe('graphic_eq')
   expect(pieces(wrapper, 1)).toEqual(['graphic_eqIn ascolto', '·', 'squareInglese', '·', '18:48', '·', 'lun 7 dic'])

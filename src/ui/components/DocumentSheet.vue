@@ -1,7 +1,7 @@
 <!--
-  Il pannello di un PDF o di un'immagine: rinominarlo, metterlo in una categoria dei media o mandarlo nel Cestino.
-  Si apre tenendo premuta la sua riga in «Leggere» o «Immagini» (useDocumentSheet) e lo monta App.vue.
-  È anche il pannello «Nuova immagine» dell'import (useNewImageSheet): lì chiede nome e categoria e non scrive niente,
+  Il pannello di un PDF, di un'immagine o di un audio: rinominarlo, metterlo in una categoria dei media o mandarlo nel Cestino.
+  Si apre tenendo premuta la sua riga in «Leggere», «Immagini» o «Audio» (useDocumentSheet) e lo monta App.vue.
+  È anche il pannello «Nuova immagine» e «Nuovo audio» dell'import (useNewMediaSheet): lì chiede nome e categoria e non scrive niente,
   risponde a chi l'ha aperto. Il file vero non si tocca qui: resta nella cartella privata finché il Cestino non si svuota.
 -->
 <script setup lang="ts">
@@ -10,28 +10,28 @@ import type { DocumentKind } from '../../core/model'
 import { useLayers } from '../layers'
 import { reducedMotion } from '../motion'
 import { useRepo } from '../repo'
-import type { ImageChoice, ImageDraft } from '../sheets'
+import type { MediaChoice, MediaDraft } from '../sheets'
 import { useSnackbar } from '../snackbar'
 import BottomSheet from './BottomSheet.vue'
 import CategoryChips from './CategoryChips.vue'
 import MediaThumb from './MediaThumb.vue'
 
-/** Uno solo tra `documentId` (si modifica) e `draft` (un'immagine nuova) non è null. */
+/** Uno solo tra `documentId` (si modifica) e `draft` (un file nuovo) non è null. */
 const { kind, documentId, draft, open } = defineProps<{
-  /** Un PDF o un'immagine: decide i testi, anche prima che la scheda arrivi dal database. */
+  /** Un PDF, un'immagine o un audio: decide i testi, anche prima che la scheda arrivi dal database. */
   kind: DocumentKind
   /** Il documento da modificare. */
   documentId: string | null
-  /** L'immagine che si sta importando. */
-  draft: ImageDraft | null
+  /** L'immagine o l'audio che si sta importando. */
+  draft: MediaDraft | null
   /** Pannello visibile. */
   open: boolean
 }>()
 const emit = defineEmits<{
   /** Chiede ad App.vue di chiuderlo. */
   close: []
-  /** «Salva» su un'immagine nuova: la scelta va a chi importa, e App.vue chiude il pannello. */
-  done: [choice: ImageChoice]
+  /** «Salva» su un file nuovo: la scelta va a chi importa, e App.vue chiude il pannello. */
+  done: [choice: MediaChoice]
 }>()
 
 const repo = useRepo()
@@ -49,11 +49,17 @@ const thumb = shallowRef<string | null>(null)
 const ready = shallowRef(false)
 /** Con sopra il pannello della categoria, o prima che la scheda sia arrivata, questo pannello non accetta input. */
 const covered = computed(() => layers.isOpen('categorySheet') || !ready.value)
-/** Un'immagine nuova si salva anche senza nome: resta quello del file. */
+/** Un file nuovo si salva anche senza nome: resta quello del file. */
 const canSave = computed(() => draft !== null || name.value.trim().length > 0)
-const heading = computed(() => (draft ? 'Nuova immagine' : kind === 'image' ? 'Modifica immagine' : 'Modifica PDF'))
+/** I testi di ogni tipo; un PDF si importa senza passare di qui. */
+const TEXTS = {
+  pdf: { create: '', edit: 'Modifica PDF', deleted: 'PDF eliminato' },
+  image: { create: 'Nuova immagine', edit: 'Modifica immagine', deleted: 'Immagine eliminata' },
+  audio: { create: 'Nuovo audio', edit: 'Modifica audio', deleted: 'Audio eliminato' },
+} as const satisfies Record<DocumentKind, unknown>
+const heading = computed(() => (draft ? TEXTS[kind].create : TEXTS[kind].edit))
 
-/* Un'immagine nuova parte con il nome vuoto e il fuoco nel campo; altrimenti carica la scheda e, se è sparita, il pannello si chiude. */
+/* Un file nuovo parte con il nome vuoto e il fuoco nel campo; altrimenti carica la scheda e, se è sparita, il pannello si chiude. */
 onMounted(async () => {
   if (draft) {
     category.value = draft.categoryId
@@ -74,7 +80,7 @@ onMounted(async () => {
   ready.value = true
 })
 
-/** Il pannello si chiude subito, poi si scrive; per un'immagine nuova scrive chi l'ha aperto. */
+/** Il pannello si chiude subito, poi si scrive; per un file nuovo scrive chi l'ha aperto. */
 async function save(): Promise<void> {
   if (!canSave.value) return
   if (draft) {
@@ -90,7 +96,7 @@ async function save(): Promise<void> {
 async function remove(): Promise<void> {
   if (!documentId) return
   emit('close')
-  snackbar.show(kind === 'image' ? 'Immagine eliminata' : 'PDF eliminato', await repo.deleteDocument(documentId))
+  snackbar.show(TEXTS[kind].deleted, await repo.deleteDocument(documentId))
 }
 </script>
 

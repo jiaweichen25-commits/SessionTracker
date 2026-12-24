@@ -1,18 +1,21 @@
 /**
- * L'import dei file (PDF e immagini) e l'elenco di quelli presenti nella cartella privata, condivisi da tutta l'app.
+ * L'import dei file (PDF, immagini e audio) e l'elenco di quelli presenti nella cartella privata, condivisi da tutta l'app.
  * Stanno fuori dalle schermate perché una copia continua anche se si esce: rientrando si vede l'avanzamento, e il file
  * appena arrivato non risulta mancante. Qui vive anche la pulizia dei file che nessuna scheda nomina più, che deve sapere
- * quali copie sono in corso (spec Immagini §8). Lo usano MediaList.vue e le schermate «Leggere» e «Immagini».
+ * quali copie sono in corso (spec Immagini §8). Lo usano MediaList.vue e le schermate «Leggere», «Immagini» e «Audio».
  */
 import { readonly, type Ref, shallowRef } from 'vue'
-import { imageNames, importSummary } from '../core/imageFile'
+import { audioExtension, audioNames } from '../core/audio'
+import { imageNames } from '../core/imageFile'
+import { summary } from '../core/importText'
 import type { Document } from '../core/model'
 import type { NewDocument, Repo } from '../db/repo'
+import { AudioRefusedError, audioPlayer } from '../platform/audioPlayer'
 import { copyToPrivate, deleteDocuments, documentSource, listDocumentFiles } from '../platform/documentFiles'
 import { ImageRefusedError, openImage } from '../platform/images'
 import { openPdf, PdfPasswordError } from '../platform/pdf'
-import { useLayers } from './layers'
-import { useNewImageSheet } from './sheets'
+import { type LayerName, useLayers } from './layers'
+import { useNewMediaSheet } from './sheets'
 import { useSnackbar } from './snackbar'
 
 /** A che punto è l'import: `label` è ciò che segue «Importazione in corso…» («40%»), `fraction` riempie la barra (da 0 a 1). */
@@ -107,35 +110,72 @@ async function importPdf(repo: Repo, file: File, categoryId: string | null): Pro
   }
 }
 
-/**
- * Importa un'immagine sola: la controlla, chiede nome e categoria con «Nuova immagine» (spec Immagini §7.3) e solo dopo «Salva» la copia.
- * Se intanto si è usciti dalla schermata o si è aperto altro, il pannello non si mette sopra quello che si sta facendo:
- * l'immagine entra con il suo nome di partenza (core/imageFile.ts), e si rinomina dopo.
- */
-async function importOneImage(repo: Repo, file: File, categoryId: string | null): Promise<void> {
-  const { format, thumb } = await openImage(file)
-  const [fallbackName] = imageNames([file.name], repo.now())
-  const free = useLayers().stack.value.at(-1) === 'images'
-  const choice = free ? await useNewImageSheet().open({ thumb, fallbackName, categoryId }) : { name: '', categoryId }
-  if (!choice) return
-  await store(repo, file, format, f => (progress.value = percent(f)), async base => ({
-    ...base,
-    kind: 'image',
-    name: choice.name || fallbackName,
-    thumb,
-    categoryId: choice.categoryId,
-  }))
-  useSnackbar().show('Immagine importata.')
+/** Quello che cambia tra un import di immagini e uno di audio. */
+interface MediaImport {
+  kind: 'image' | 'audio'
+  /** La schermata da cui si importa: il pannello si apre solo se c'è ancora lei. */
+  layer: LayerName
+  /** I nomi di partenza dei file scelti insieme. */
+  names: (fileNames: string[], at: Date) => string[]
+  /** Il messaggio quando entra un file solo. */
+  imported: string
+  /** Quello che si sa prima di copiare: l'estensione, l'anteprima, e i campi propri della scheda, chiesti quando la copia c'è già. Lancia un errore se il file non va. */
+  prepare: (file: File) => Promise<{ ext: string; thumb: string | null; fields: (fileName: string) => Promise<{ kind: 'image'; thumb: string | null } | { kind: 'audio'; durationMs: number | null }> }>
+}
+
+/** Le immagini si controllano prima di copiarle: il formato dai primi byte, e l'anteprima. */
+const IMAGES: MediaImport = {
+  kind: 'image',
+  layer: 'images',
+  names: imageNames,
+  imported: 'Immagine importata.',
+  async prepare(file) {
+    const { format, thumb } = await openImage(file)
+    return { ext: format, thumb, fields: async () => ({ kind: 'image', thumb }) }
+  },
+}
+
+/** Gli audio si controllano dopo: solo il lettore del telefono sa cosa sa suonare, e legge dalla cartella privata (spec Audio §7.3). */
+const AUDIOS: MediaImport = {
+  kind: 'audio',
+  layer: 'audio',
+  names: audioNames,
+  imported: 'Audio importato.',
+  prepare: async file => ({
+    ext: audioExtension(file.name),
+    thumb: null,
+    fields: async fileName => ({ kind: 'audio', durationMs: await audioPlayer.duration(fileName) }),
+  }),
 }
 
 /**
- * Importa più immagini insieme, senza chiedere niente: entrano con il nome del file, o la data se è solo un numero, nella categoria del filtro (spec Immagini §7.4).
- * Una alla volta, dall'ultima alla prima: l'elenco va dalla più recente, e così la prima scelta finisce in cima.
- * Se una non va le altre entrano lo stesso, e alla fine un messaggio solo dice quante e quale manca.
+ * Importa un file solo: chiede nome e categoria con «Nuova immagine» o «Nuovo audio» (spec Immagini §7.3, spec Audio §7.3) e solo dopo «Salva» lo copia.
+ * Se intanto si è usciti dalla schermata o si è aperto altro, il pannello non si mette sopra quello che si sta facendo:
+ * il file entra con il suo nome di partenza (core/importText.ts), e si rinomina dopo.
  */
-async function importManyImages(repo: Repo, files: File[], categoryId: string | null): Promise<void> {
+async function importOne(media: MediaImport, repo: Repo, file: File, categoryId: string | null): Promise<void> {
+  const { ext, thumb, fields } = await media.prepare(file)
+  const [fallbackName] = media.names([file.name], repo.now())
+  const free = useLayers().stack.value.at(-1) === media.layer
+  const choice = free ? await useNewMediaSheet().open({ kind: media.kind, thumb, fallbackName, categoryId }) : { name: '', categoryId }
+  if (!choice) return
+  await store(repo, file, ext, f => (progress.value = percent(f)), async base => ({
+    ...base,
+    ...(await fields(base.fileName)),
+    name: choice.name || fallbackName,
+    categoryId: choice.categoryId,
+  }))
+  useSnackbar().show(media.imported)
+}
+
+/**
+ * Importa più file insieme, senza chiedere niente: entrano con il nome del file, o la data se è solo un numero, nella categoria del filtro (spec Immagini §7.4).
+ * Uno alla volta, dall'ultimo al primo: l'elenco va dal più recente, e così il primo scelto finisce in cima.
+ * Se uno non va gli altri entrano lo stesso, e alla fine un messaggio solo dice quanti e quale manca.
+ */
+async function importMany(media: MediaImport, repo: Repo, files: File[], categoryId: string | null): Promise<void> {
   const refused: string[] = []
-  const names = imageNames(files.map(f => f.name), repo.now())
+  const names = media.names(files.map(f => f.name), repo.now())
   let after = 0
   for (let done = 0; done < files.length; done++) {
     const index = files.length - 1 - done
@@ -145,28 +185,28 @@ async function importManyImages(repo: Repo, files: File[], categoryId: string | 
     }
     report(0)
     try {
-      const { format, thumb } = await openImage(file)
-      const doc = await store(repo, file, format, report, async base => ({ ...base, kind: 'image', name: names[index], thumb, categoryId }), after)
+      const { ext, fields } = await media.prepare(file)
+      const doc = await store(repo, file, ext, report, async base => ({ ...base, ...(await fields(base.fileName)), name: names[index], categoryId }), after)
       after = doc.createdAt
     } catch (err) {
       console.error(err)
-      // Si va all'indietro: così l'elenco resta nell'ordine in cui le ha scelte l'utente.
+      // Si va all'indietro: così l'elenco resta nell'ordine in cui li ha scelti l'utente.
       refused.unshift(file.name)
     }
   }
-  useSnackbar().show(importSummary(files.length - refused.length, refused))
+  useSnackbar().show(summary(files.length - refused.length, refused, media.kind))
 }
 
-/** Importa le immagini scelte; la categoria di partenza è quella del filtro. Con un import già in corso non fa niente. */
-async function importImages(repo: Repo, files: File[], categoryId: string | null): Promise<void> {
+/** Importa i file scelti; la categoria di partenza è quella del filtro. Con un import già in corso non fa niente. */
+async function importMedia(media: MediaImport, repo: Repo, files: File[], categoryId: string | null): Promise<void> {
   if (busy.value || files.length === 0) return
   busy.value = true
   try {
-    if (files.length === 1) await importOneImage(repo, files[0], categoryId)
-    else await importManyImages(repo, files, categoryId)
+    if (files.length === 1) await importOne(media, repo, files[0], categoryId)
+    else await importMany(media, repo, files, categoryId)
   } catch (err) {
     console.error(err)
-    useSnackbar().show(err instanceof ImageRefusedError ? err.message : 'Importazione non riuscita.')
+    useSnackbar().show(err instanceof ImageRefusedError || err instanceof AudioRefusedError ? err.message : 'Importazione non riuscita.')
   } finally {
     busy.value = false
     progress.value = null
@@ -181,6 +221,7 @@ export function useMediaImport() {
     busy: readonly(busy),
     refresh,
     importPdf,
-    importImages,
+    importImages: (repo: Repo, files: File[], categoryId: string | null) => importMedia(IMAGES, repo, files, categoryId),
+    importAudio: (repo: Repo, files: File[], categoryId: string | null) => importMedia(AUDIOS, repo, files, categoryId),
   }
 }

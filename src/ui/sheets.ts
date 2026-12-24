@@ -1,6 +1,6 @@
 /**
- * Apre il pannello dal basso con il contenuto richiesto: una task, una nota, un documento o un'immagine
- * che si sta importando (useTaskSheet, useNoteSheet, useDocumentSheet, useNewImageSheet).
+ * Apre il pannello dal basso con il contenuto richiesto: una task, una nota, un documento, o un'immagine o un audio
+ * che si sta importando (useTaskSheet, useNoteSheet, useDocumentSheet, useNewMediaSheet).
  * Il pannello della categoria (useCategorySheet) è a parte: si apre sopra quello della task o della nota, dai chip.
  * App.vue legge le richieste e monta i pannelli giusti.
  */
@@ -22,8 +22,10 @@ export interface SheetRequest {
   taskId: string | null
 }
 
-/** Un'immagine che si sta importando, da mostrare nel pannello «Nuova immagine». */
-export interface ImageDraft {
+/** Un'immagine o un audio che si sta importando, da mostrare nel pannello «Nuova immagine» o «Nuovo audio». */
+export interface MediaDraft {
+  kind: 'image' | 'audio'
+  /** L'anteprima di un'immagine; null se non c'è, e per un audio. */
   thumb: string | null
   /** Il nome che resta se l'utente non ne scrive uno: quello del file, senza estensione, o la data dell'import se è solo un numero. */
   fallbackName: string
@@ -31,8 +33,8 @@ export interface ImageDraft {
   categoryId: string | null
 }
 
-/** Quello che l'utente ha deciso in «Nuova immagine»; `name` è senza spazi ai lati, e vuoto vuol dire «resta il nome del file». */
-export interface ImageChoice {
+/** Quello che l'utente ha deciso in quel pannello; `name` è senza spazi ai lati, e vuoto vuol dire «resta il nome del file». */
+export interface MediaChoice {
   name: string
   categoryId: string | null
 }
@@ -42,7 +44,7 @@ type Request =
   | ({ kind: 'task' } & SheetRequest)
   | { kind: 'note'; noteId: string | null; categoryId: string | null; reserved: boolean }
   | { kind: 'document'; documentId: string; documentKind: DocumentKind }
-  | { kind: 'newImage'; draft: ImageDraft }
+  | { kind: 'newMedia'; draft: MediaDraft }
 
 /**
  * Il pannello dal basso dell'app: una task, una nota, un documento. Ogni apertura ha un id nuovo, così i campi ripartono da zero.
@@ -53,8 +55,8 @@ let nextId = 1
 
 /** Imposta il contenuto e apre il livello 'sheet'. */
 function openSheet(r: Request): void {
-  // Il pannello è uno solo: se si apriva «Nuova immagine», questo ne prende il posto e chi la aspettava riceve null.
-  imageDone(null)
+  // Il pannello è uno solo: se si apriva «Nuova immagine» o «Nuovo audio», questo ne prende il posto e chi la aspettava riceve null.
+  mediaDone(null)
   request.value = { ...r, id: nextId++ }
   useLayers().open('sheet')
 }
@@ -78,36 +80,36 @@ export function useNoteSheet() {
   }
 }
 
-/** Il pannello di un PDF o di un'immagine (dalla pressione lunga su una riga dell'elenco): rinomina, categoria, elimina. Il tipo dà subito il titolo giusto, prima che la scheda arrivi. */
+/** Il pannello di un PDF, di un'immagine o di un audio (dalla pressione lunga su una riga dell'elenco): rinomina, categoria, elimina. Il tipo dà subito il titolo giusto, prima che la scheda arrivi. */
 export function useDocumentSheet() {
   return {
     open: (documentId: string, documentKind: DocumentKind): void => openSheet({ kind: 'document', documentId, documentKind }),
   }
 }
 
-/** Chi aspetta la risposta di «Nuova immagine» (l'import). */
-let imageWaiter: ((choice: ImageChoice | null) => void) | null = null
+/** Chi aspetta la risposta di «Nuova immagine» o «Nuovo audio» (l'import). */
+let mediaWaiter: ((choice: MediaChoice | null) => void) | null = null
 
-/** Chiude l'attesa di «Nuova immagine»: con la scelta dell'utente, o null. Una seconda chiamata non fa niente. */
-function imageDone(choice: ImageChoice | null): void {
-  const waiter = imageWaiter
-  imageWaiter = null
+/** Chiude quell'attesa: con la scelta dell'utente, o null. Una seconda chiamata non fa niente. */
+function mediaDone(choice: MediaChoice | null): void {
+  const waiter = mediaWaiter
+  mediaWaiter = null
   waiter?.(choice)
 }
 
 /**
- * Il pannello «Nuova immagine», durante l'import di un'immagine sola. `open` si risolve una volta sola: con la scelta dopo «Salva»,
+ * Il pannello «Nuova immagine» o «Nuovo audio», durante l'import di un file solo. `open` si risolve una volta sola: con la scelta dopo «Salva»,
  * con null in ogni altro caso (Annulla, Indietro, il velo, un altro pannello aperto al suo posto). `done` lo chiama App.vue.
  */
-export function useNewImageSheet() {
+export function useNewMediaSheet() {
   return {
-    open(draft: ImageDraft): Promise<ImageChoice | null> {
-      openSheet({ kind: 'newImage', draft })
+    open(draft: MediaDraft): Promise<MediaChoice | null> {
+      openSheet({ kind: 'newMedia', draft })
       return new Promise(resolve => {
-        imageWaiter = resolve
+        mediaWaiter = resolve
       })
     },
-    done: imageDone,
+    done: mediaDone,
   }
 }
 

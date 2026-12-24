@@ -6,7 +6,7 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 |---|---|
 | `TopBar.vue` | La barra in alto: pulsante del menù (con il pallino rosso) oppure freccia indietro, e il titolo. |
 | `ThemeButton.vue` | Il pulsante del tema nella barra della Giornata: la luna passa al tema scuro, il cerchio pieno torna al chiaro. |
-| `DocumentSheet.vue` | Il pannello di un PDF o di un'immagine: nome, categoria dei media ed «Elimina» (nel Cestino, con «Annulla»). Si apre tenendo premuta la riga in «Leggere» o «Immagini»; è anche «Nuova immagine», durante l'import. |
+| `DocumentSheet.vue` | Il pannello di un PDF, di un'immagine o di un audio: nome, categoria dei media ed «Elimina» (nel Cestino, con «Annulla»). Si apre tenendo premuta la riga in «Leggere», «Immagini» o «Audio»; è anche «Nuova immagine» o «Nuovo audio», durante l'import. |
 | `NavDrawer.vue` | Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere, Immagini e Audio (il gruppo dei media, tra due divisori), Esporta (con la data dell'ultimo backup) e Impostazioni. |
 | `DayTabs.vue` | Le tre tab dei giorni con l'indicatore sotto quella scelta; si usano anche con le frecce della tastiera. |
 | `TaskList.vue` | La lista di una giornata: le task da fare (riordinabili tenendo premuto) e la sezione "Completate (N)". |

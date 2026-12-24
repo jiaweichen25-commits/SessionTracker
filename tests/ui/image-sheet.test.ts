@@ -1,11 +1,11 @@
 /**
  * Il pannello di un'immagine (spec Immagini §7.3): «Modifica immagine», dalla pressione lunga su una riga, e «Nuova immagine»,
- * che chiede nome e categoria durante l'import e risponde una volta sola a chi l'ha aperto (useNewImageSheet).
+ * che chiede nome e categoria durante l'import e risponde una volta sola a chi l'ha aperto (useNewMediaSheet).
  */
 import { nextTick } from 'vue'
 import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
 import { useLayers } from '../../src/ui/layers'
-import { type ImageDraft, useNewImageSheet, useNoteSheet } from '../../src/ui/sheets'
+import { type MediaDraft, useNewMediaSheet, useNoteSheet } from '../../src/ui/sheets'
 import { useSnackbar } from '../../src/ui/snackbar'
 import { putImageRow } from '../db/helpers'
 import { button, categorySheet, chip, longPress, mountApp, openFromMenu, pressBack, screen, sheet, stack } from './helpers'
@@ -39,12 +39,12 @@ async function editing() {
 }
 
 /** Apre «Nuova immagine» sopra la schermata Immagini, come fa l'import; `risposte` raccoglie ciò che riceve chi aspetta. */
-async function creating(draft: Partial<ImageDraft> = {}) {
+async function creating(draft: Partial<MediaDraft> = {}) {
   const { wrapper, repo } = await mountApp()
   const net = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Immagini')
   const risposte: unknown[] = []
-  void useNewImageSheet().open({ thumb: THUMB, fallbackName: 'Screenshot_1', categoryId: net.id, ...draft }).then(r => risposte.push(r))
+  void useNewMediaSheet().open({ kind: 'image', thumb: THUMB, fallbackName: 'Screenshot_1', categoryId: net.id, ...draft }).then(r => risposte.push(r))
   await nextTick()
   await vi.waitFor(() => expect(chip(wrapper, 'Networking')).toBeTruthy())
   return { wrapper, repo, net, risposte }
