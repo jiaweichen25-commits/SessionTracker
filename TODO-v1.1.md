@@ -77,7 +77,7 @@ Unita in `main` il 2026-12-24. Le misure e le decisioni sono in `docs/superpower
 - [x] **Zoom, rotazione e uscita** (2026-12-24): bene, detto dall'utente.
 - [x] **Un gesto partito da sopra i comandi** (2026-12-24): gira, detto dall'utente e visto nei gesti registrati (due partiti dal contatore, due cambi). Lì restano fermi solo quelli lenti e sotto un quinto della larghezza, come da qualunque altro punto.
 - [x] **Un PDF:** gesto e zoom come prima (2026-12-24), detto dall'utente su un PDF da 105 pagine. Nei gesti registrati, 32 su 33 di lato e oltre un quinto hanno girato pagina: vedi sotto quello perso.
-- [ ] **Il backup esportato e reimportato** (sostituisce tutti i dati: solo quando lo decide l'utente). Rimandato dall'utente il 2026-12-24: consigliato insieme alla parte che porterà i file dentro il backup, copiando prima i dati dell'app sul computer. Chiude anche la prova rimasta aperta per Leggere.
+- [ ] **Il backup esportato e reimportato** (sostituisce tutti i dati: solo quando lo decide l'utente). Rimandato dall'utente il 2026-12-24 a quando saranno finiti anche Audio e Video. Copiare prima i dati dell'app sul computer. Chiude anche la prova rimasta aperta per Leggere.
 
 **Difetto minore di Immagini** (dalla revisione finale, rimandato):
 
