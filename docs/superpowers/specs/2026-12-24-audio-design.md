@@ -60,8 +60,8 @@ Quando non capisce una parola torna indietro di due secondi e rallenta. [utente,
 | Un'altra app che suona | l'audio si ferma [misurato] |
 | App tolta dalle recenti **da ferma** | il servizio si chiude, senza avanzi [misurato] |
 | A schermo spento, senza cavo, con l'app tolta dalle recenti **mentre suona** | 9 minuti di fila senza un salto: 545 secondi di audio in 545 secondi. Intanto Android è entrato due volte nel risparmio energetico pieno (`device_idle=full`) [misurato] |
-| L'audio zittito da Android | mai: nessuna riga su quest'app nel suo registro [misurato] |
-| Pausa dalla schermata di blocco | sì [misurato] |
+| L'audio zittito da Android | mai: nessuna riga su quest'app nel suo registro, e l'utente l'ha sempre sentito [misurato] |
+| Pausa e ripresa dalla schermata di blocco | sì, provate dall'utente [misurato]; gli altri tasti si guardano nell'app vera |
 | Ripresa dopo 14 minuti di pausa, senza riaprire l'app | sì, dallo stesso punto; il telefono era appena stato sbloccato [misurato] |
 | Un'ora intera, telefonata, cuffie scollegate, passaggio al prossimo a schermo spento | **non provati**: si provano nell'app vera (§10) [da provare] |
 
