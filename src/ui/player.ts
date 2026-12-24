@@ -37,6 +37,12 @@ let sentQueue = ''
 
 const { files } = useMediaImport()
 const playlist = computed(() => (id.value === null ? [] : playlistOf(docs.value, id.value, files.value)))
+/** Vero se suona, e già da quando lo si è chiesto: il lettore ci mette un attimo a rispondere. */
+const playing = computed(() => id.value !== null && (state.value === null || state.value.playing))
+/** Il pulsante che ferma e fa ripartire, uguale nel lettore e nella barretta. */
+const toggleButton = computed(() =>
+  playing.value ? { icon: 'pause', label: 'Pausa' } : state.value?.ended ? { icon: 'replay', label: 'Ricomincia' } : { icon: 'play_arrow', label: 'Riproduci' },
+)
 const doc = computed(() => docs.value.find(d => d.id === id.value) ?? null)
 
 /** Un comando senza niente da aspettare: se non riesce l'errore va nella console. */
@@ -164,8 +170,10 @@ export function usePlayer() {
     playlist: playlist as Readonly<Ref<AudioDocument[]>>,
     /** La scheda dell'audio caricato. */
     doc: doc as Readonly<Ref<AudioDocument | null>>,
+    playing: playing as Readonly<Ref<boolean>>,
+    toggleButton: toggleButton as Readonly<Ref<{ icon: string; label: string }>>,
     play,
-    toggle: () => send(state.value?.playing ? audioPlayer.pause() : audioPlayer.resume()),
+    toggle: () => send(playing.value ? audioPlayer.pause() : audioPlayer.resume()),
     seek: (ms: number) => send(audioPlayer.seek(ms)),
     skip: (step: 1 | -1) => send(audioPlayer.skip(step)),
     replaySlow: () => send(audioPlayer.replaySlow()),

@@ -77,7 +77,7 @@ test('un tocco apre il lettore e fa partire l\'audio; Indietro torna all\'elenco
   expect(stack()).toEqual(['audio', 'player'])
   await vi.waitFor(() => expect(fakePlayer.sent('play').map(c => c[1])).toEqual(['a']))
   await nextTick()
-  expect(screen(wrapper, 'Lettore').get('.title').text()).toBe('Podcast — lezione 4')
+  expect(screen(wrapper, 'Lettore audio').get('h1').text()).toBe('Podcast — lezione 4')
   // sotto, l'elenco non riceve più tocchi
   expect(audioScreen(wrapper).attributes('inert')).toBeDefined()
   pressBack()

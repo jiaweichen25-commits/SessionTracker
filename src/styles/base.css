@@ -243,3 +243,10 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .switch-row[aria-checked=true] .thumb{left:22px;width:24px;height:24px;background:var(--on-primary)}
 /* Il messaggio sotto un campo che manca (es. il titolo di una nota riservata) */
 .field-help{margin:-12px 16px 16px;font:400 12px/16px Roboto;color:var(--error)}
+
+/* La barra da trascinare (punto dell'audio e velocità nel lettore): --p è quanta parte è piena, in percentuale */
+.range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin:0;background:transparent;cursor:pointer;touch-action:none}
+.range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--primary),var(--primary)) 0/var(--p,0%) 100% no-repeat,var(--surface-c-highest)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--primary)}
+.range:disabled{cursor:default}
+.range:disabled::-webkit-slider-thumb{visibility:hidden}

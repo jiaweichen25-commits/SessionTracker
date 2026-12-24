@@ -205,10 +205,10 @@ function openRow(row: Row, missingText: string): void {
 .filter::-webkit-scrollbar{display:none}
 .filter .chip{flex:none}
 /* Niente menù di Android "copia/seleziona" sulla pressione lunga: la pressione lunga apre il pannello del documento. */
-.row-main{-webkit-touch-callout:none;user-select:none}
+.row-main{padding-left:16px;-webkit-touch-callout:none;user-select:none}
 /* Senza niente a sinistra le scritte stanno nella riga come se questo contenitore non ci fosse; con l'anteprima, le stanno accanto */
 .row-text{display:contents}
-.led{flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;min-height:72px;padding-left:16px}
+.led{flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;min-height:72px}
 .led .row-text{flex:1;min-width:0;display:flex;flex-direction:column}
 .led .headline{overflow-wrap:anywhere}
 /* Un file sparito: il motivo si legge nella riga, nel colore degli errori (come nel mockup) */

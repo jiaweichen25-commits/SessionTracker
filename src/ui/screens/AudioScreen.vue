@@ -20,7 +20,7 @@ defineProps<{ today: DateKey }>()
 
 const repo = useRepo()
 const media = useMediaImport()
-const { id: loadedId, state, play } = usePlayer()
+const { id: loadedId, playing, play } = usePlayer()
 
 /** La durata, se il file la dice. */
 const duration = (doc: AudioDocument): string | null => (doc.durationMs === null ? null : clock(doc.durationMs))
@@ -58,9 +58,8 @@ async function importAudio(categoryId: string | null): Promise<void> {
     @add="importAudio"
     @open="doc => play(repo, doc.id)"
   >
-    <!-- Appena toccato, prima che il lettore risponda, è già «In ascolto» -->
     <template #status>
-      <template v-if="state === null || state.playing"><span class="ms" aria-hidden="true">graphic_eq</span>In ascolto</template>
+      <template v-if="playing"><span class="ms" aria-hidden="true">graphic_eq</span>In ascolto</template>
       <template v-else><span class="ms" aria-hidden="true">pause</span>In pausa</template>
     </template>
   </MediaList>
