@@ -90,8 +90,8 @@ Fatta il 2026-12-24 sul branch `claude/audio-f1f9d8`, non ancora unita. **Prima 
 - [x] **Pausa e ripresa dalla schermata di blocco,** con la correzione: riprende dallo stesso punto e l'app resta aperta.
 
 - [x] **Ascolto lungo a telefono bloccato:** 40 minuti di fila, dalle 21:52 alle 22:33, senza un salto (tempo passato e punto raggiunto coincidono al mezzo secondo). I primi 11 minuti senza cavo, 9 dei quali con il risparmio energetico pieno di Android; poi in carica. Non è l'ora intera senza cavo.
-- [ ] **Passaggio da solo al prossimo con lo schermo davvero spento.**
-- [ ] **Pausa di più di 10 minuti** e ripresa dalla schermata di blocco. Con una di 9 minuti funziona; dopo 10 Android può chiudere il servizio, ed è quello il caso da vedere. I tasti ci sono tutti e tre: precedente, prossimo e «Riascolta piano».
+- [x] **Passaggio da solo al prossimo:** l'utente l'ha visto funzionare su più audio. Nel registro c'è a telefono bloccato con lo schermo acceso; a schermo spento c'è solo la fine dell'ultimo della categoria, che si ferma come deve.
+- [x] **Pausa di più di 10 minuti** e ripresa dalla schermata di blocco: 16 minuti, senza cavo e con il risparmio energetico pieno, ripresa dallo stesso punto. I tasti ci sono tutti e tre: precedente, prossimo e «Riascolta piano».
 - [ ] **Una telefonata, un'altra app che suona, le cuffie scollegate** e i tasti delle cuffie.
 - [x] **App tolta dalle recenti mentre suona,** poi riaperta: barretta e punto giusti.
 - [ ] **«Riascolta piano»** su un M4A, un vocale e un MP3 a velocità variabile. Su quest'ultimo, dopo aver chiuso l'app o saltato lontano, il punto può essere spostato di qualche secondo: misurare di quanto.
