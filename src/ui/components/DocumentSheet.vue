@@ -9,6 +9,7 @@ import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef } from
 import type { DocumentKind } from '../../core/model'
 import { useLayers } from '../layers'
 import { reducedMotion } from '../motion'
+import { usePlayer } from '../player'
 import { useRepo } from '../repo'
 import type { MediaChoice, MediaDraft } from '../sheets'
 import { useSnackbar } from '../snackbar'
@@ -37,6 +38,7 @@ const emit = defineEmits<{
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
+const player = usePlayer()
 const headingId = useId()
 const categoryLabelId = useId()
 const helpId = useId()
@@ -96,6 +98,8 @@ async function save(): Promise<void> {
 async function remove(): Promise<void> {
   if (!documentId) return
   emit('close')
+  // Quello in ascolto si ferma prima, e il suo punto torna nella scheda.
+  if (kind === 'audio') await player.letGo(repo, documentId)
   snackbar.show(TEXTS[kind].deleted, await repo.deleteDocument(documentId))
 }
 </script>

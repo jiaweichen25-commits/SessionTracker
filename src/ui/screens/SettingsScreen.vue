@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, shallowRef, useId, useTemplateRef } from 'vue'
 import { fullDate } from '../../core/dates'
-import { BackupError, parseBackup } from '../../core/export/backup'
+import { type BackupData, BackupError, parseBackup } from '../../core/export/backup'
 import type { ArchiveAutoClean } from '../../db/repo'
 import { onAppVisible } from '../../platform/appLifecycle'
 import { dndAllowed, notificationsAllowed, openDndSettings, openNotificationSettings } from '../../platform/reminders'
@@ -17,6 +17,7 @@ import { useConfirm } from '../confirm'
 import { useLayers } from '../layers'
 import { DEFAULT_REMINDER_TIME } from '../reminderSync'
 import { deleteDocuments } from '../../platform/documentFiles'
+import { usePlayer } from '../player'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
 import { useLiveQuery } from '../useLiveQuery'
@@ -33,6 +34,7 @@ const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
 const confirm = useConfirm()
+const player = usePlayer()
 // Id unici per i pulsanti radio: il nome comune del gruppo e l'id del titolo che lo descrive (aria-labelledby).
 const cleanName = useId()
 const cleanLabelId = useId()
@@ -115,6 +117,17 @@ async function importFile(e: Event): Promise<void> {
   const persi = (await repo.filesLostBy(data)).length
   const avviso = persi === 0 ? '' : persi === 1 ? ' 1 file importato dopo verrà eliminato.' : ` ${persi} file importati dopo verranno eliminati.`
   if (!(await confirm.ask(`Sostituire tutti i dati con quelli del backup${when}?${avviso}`, 'Sostituisci'))) return
+  // Da qui alla fine l'audio in ascolto sta fermo, e il lettore non scrive nelle schede: vale il punto del backup.
+  const resumePlayer = await player.suspend(repo)
+  try {
+    await replaceData(data)
+  } finally {
+    resumePlayer()
+  }
+}
+
+/** Mette i dati del backup al posto di quelli che ci sono, e cancella i file rimasti senza scheda. */
+async function replaceData(data: BackupData): Promise<void> {
   let orfani: string[]
   try {
     // L'import è una sola transazione: se la scrittura fallisce (per esempio record doppi), non cambia niente.

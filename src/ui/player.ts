@@ -137,21 +137,27 @@ async function play(repo: Repo, docId: string): Promise<void> {
 
 /** Ferma e toglie l'audio; il punto è già salvato, e torna nella scheda. */
 async function close(): Promise<void> {
-  await audioPlayer.close()
-  unload()
+  try {
+    await audioPlayer.close()
+  } finally {
+    unload()
+  }
 }
 
-/** Prima di eliminare un audio: se è quello caricato lo chiude, e ne riporta il punto nella scheda, così «Annulla» la rimette giusta. */
+/** Un passo che non deve fermare quello che viene dopo: se il lettore non risponde, l'errore va nella console. */
+const attempt = (step: Promise<void>): Promise<void> => step.catch(err => console.error(err))
+
+/** Prima di eliminare un audio: se è quello caricato lo chiude, e ne riporta il punto nella scheda, così «Annulla» la rimette giusta. Si elimina anche se il lettore non risponde. */
 async function letGo(repo: Repo, docId: string): Promise<void> {
-  if (id.value === docId) await close()
-  await collect(repo)
+  if (id.value === docId) await attempt(close())
+  await attempt(collect(repo))
 }
 
-/** Prima di importare un backup: chiude l'audio, riporta tutti i punti, e poi non scrive e non fa partire più niente finché non si chiama il risultato. */
+/** Prima di importare un backup: chiude l'audio, riporta tutti i punti, e poi non scrive e non fa partire più niente finché non si chiama il risultato. Se il lettore non risponde si importa lo stesso. */
 async function suspend(repo: Repo): Promise<() => void> {
-  await close()
+  await attempt(close())
   await collecting(async () => {
-    await collectNow(repo)
+    await attempt(collectNow(repo))
     // Qui dentro, non dopo: una raccolta già in coda non deve scrivere a import cominciato.
     suspended = true
   })

@@ -12,6 +12,7 @@ import { unlock } from '../../platform/deviceLock'
 import { saveAndShare } from '../../platform/files'
 import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
+import { usePlayer } from '../player'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
 import { useLiveQuery } from '../useLiveQuery'
@@ -23,6 +24,7 @@ const { today } = defineProps<{ today: DateKey }>()
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
+const player = usePlayer()
 // Quando è stato fatto l'ultimo backup JSON (in ms), o null se mai; si aggiorna da solo dopo markBackup().
 // undefined finché il database non risponde: intanto la scritta resta vuota, senza un testo provvisorio.
 const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), undefined as number | null | undefined)
@@ -36,6 +38,8 @@ async function run(kind: 'pdf' | 'csv' | 'json'): Promise<void> {
   if (busy.value) return
   busy.value = true
   try {
+    // Il punto dell'audio in ascolto è ancora nel lettore: prima si riporta nella scheda.
+    if (kind === 'json') await player.collect(repo).catch(err => console.error(err))
     const data = await repo.exportData()
     const name = `sessiontracker-${today}.${kind}`
     if (kind === 'pdf') {
