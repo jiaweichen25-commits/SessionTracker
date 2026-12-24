@@ -82,3 +82,14 @@ test('il selettore chiede solo audio, anche più d\'uno', async () => {
   await pickAudio()
   expect(pickFiles).toHaveBeenCalledWith('audio/*,application/ogg', true)
 })
+
+test('se il plugin non risponde, ascoltare lo stato lo scrive nella console e basta', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  env.plugin.addListener = vi.fn(async () => {
+    throw new Error('plugin assente')
+  })
+  const off = audioPlayer.onState(() => {})
+  off()
+  await vi.waitFor(() => expect(error).toHaveBeenCalledTimes(1))
+  error.mockRestore()
+})

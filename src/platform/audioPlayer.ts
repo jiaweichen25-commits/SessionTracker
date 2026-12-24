@@ -120,7 +120,8 @@ function androidPlayer(): AudioPlayer {
     },
     onState(cb) {
       const handle = plugin.addListener('state', s => cb(complete(s)))
-      return () => void handle.then(h => h.remove())
+      handle.catch(err => console.error(err))
+      return () => void handle.then(h => h.remove(), () => {})
     },
   }
 }
