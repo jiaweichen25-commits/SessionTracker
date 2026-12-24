@@ -1,7 +1,7 @@
 # SessionTracker 1.1 — Audio
 
 - Data: 2026-12-24
-- Stato: **bozza**, riletta da un revisore con il contesto pulito; completa degli esiti della prova sul telefono (§5); in attesa dell'approvazione dell'utente
+- Stato: riletta da un revisore con il contesto pulito; completa degli esiti della prova sul telefono (§5) e **approvata dall'utente il 2026-12-24** insieme al mockup
 - Parte da: `main` a `98549df`, cioè la v1, gli avvisi, «Leggere» e «Immagini». Questo documento estende `2026-12-19-leggere-pdf-design.md` e `2026-12-23-immagini-design.md`: ciò che qui non è detto è **come in Immagini**, e in mancanza come in Leggere.
 - Versione 1.1, quarta parte. Video e il backup dei file pesanti avranno spec proprie.
 - Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta del progettista, da approvare con questa spec e con il mockup · **[misurato]** = visto in una prova sul Pixel 8a · **[builder]** = scelta tecnica di chi progetta o costruisce · **[dalla revisione]** = aggiunto dopo la rilettura · **[da provare]** = dipende da una prova non ancora finita
