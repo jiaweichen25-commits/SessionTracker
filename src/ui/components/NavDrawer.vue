@@ -32,7 +32,7 @@ const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = 
 
 /** Il gruppo dei media, tra due divisori; poi arriverà Video. */
 const MEDIA: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
-  { dest: 'read', icon: 'menu_book', label: 'Leggere' },
+  { dest: 'read', icon: 'auto_stories', label: 'Leggere' },
   { dest: 'images', icon: 'image', label: 'Immagini' },
   { dest: 'audio', icon: 'audio', label: 'Audio' },
 ]

@@ -27,11 +27,11 @@ test('il gruppo dei media ha un divisore sopra e uno sotto', async () => {
   expect(wrapper.findAll('.drawer .divider')).toHaveLength(2)
 })
 
-test('Leggere ha l\'icona menu_book', async () => {
+test('Leggere ha l\'icona auto_stories', async () => {
   const { wrapper } = await mountApp()
   await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
   const voce = wrapper.findAll('.nav-item').find(i => i.get('.nav-label').element.firstChild?.textContent === 'Leggere')!
-  expect(voce.get('.ms').text()).toBe('menu_book')
+  expect(voce.get('.ms').text()).toBe('auto_stories')
 })
 
 test('Leggere apre la sua schermata', async () => {

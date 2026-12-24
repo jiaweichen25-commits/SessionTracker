@@ -20,7 +20,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Schermo spento e altre app:** suona un servizio Android con Media3, con i comandi in notifica, schermata di blocco e cuffie.
 - **Barretta** in tutte le schermate finché un audio è caricato, tranne nel lettore e a schermo intero.
 - **Backup:** schema 6, con le schede degli audio e il punto raggiunto. Legge anche da 1 a 5.
-- **In Leggere:** le righe dell'elenco hanno il margine di 16 px a sinistra.
+- **In Leggere:** le righe dell'elenco hanno il margine di 16 px a sinistra, e l'icona è il libro che si sfoglia (`auto_stories`), scelta dall'utente.
 
 ## Come è fatto
 

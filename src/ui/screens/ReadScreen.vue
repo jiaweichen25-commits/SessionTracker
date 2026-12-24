@@ -46,7 +46,7 @@ async function importPdf(categoryId: string | null): Promise<void> {
     all="Tutti"
     add-label="Importa un PDF"
     missing-text="Il file non c'è più. Reimporta il PDF."
-    :empty="{ icon: 'menu_book', title: 'Nessun PDF', text: 'Importa una dispensa o delle slide: restano solo sul telefono.' }"
+    :empty="{ icon: 'auto_stories', title: 'Nessun PDF', text: 'Importa una dispensa o delle slide: restano solo sul telefono.' }"
     empty-filtered="Nessun PDF in questa categoria"
     :meta="doc => (doc.pageCount === 1 ? '1 pagina' : `${doc.pageCount} pagine`)"
     @add="importPdf"
