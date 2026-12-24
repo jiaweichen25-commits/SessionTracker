@@ -85,7 +85,7 @@ Unita in `main` il 2026-12-24. Le misure e le decisioni sono in `docs/superpower
 
 ### Audio (1.1 quarta parte)
 
-Fatta il 2026-12-24 sul branch `claude/audio-f1f9d8`, non ancora unita. **Prima prova sul Pixel il 2026-12-24,** con l'utente e il registro del telefono: import, durata, punto, «Riascolta piano» (anche dalla notifica), velocità, precedente e prossimo dalla schermata di blocco, passaggio da solo al prossimo a telefono bloccato (ma con lo schermo acceso in quel momento). **Trovato e corretto un difetto grave:** la pausa dalla schermata di blocco chiudeva l'app. Restano, con l'APK di debug (`adb install -r`, i dati restano):
+Unita in `main` il 2026-12-24. **Prima prova sul Pixel il 2026-12-24,** con l'utente e il registro del telefono: import, durata, punto, «Riascolta piano» (anche dalla notifica), velocità, precedente e prossimo dalla schermata di blocco, passaggio da solo al prossimo a telefono bloccato (ma con lo schermo acceso in quel momento). **Trovato e corretto un difetto grave:** la pausa dalla schermata di blocco chiudeva l'app. Restano, con l'APK di debug (`adb install -r`, i dati restano):
 
 - [x] **Pausa e ripresa dalla schermata di blocco,** con la correzione: riprende dallo stesso punto e l'app resta aperta.
 
@@ -150,17 +150,10 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 
 - [x] Leggere (i PDF) — spec, piano e sviluppo fatti, uniti in `main` il 2026-12-23 dal branch `claude/leggere-pdf-630305`. Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Resta una prova sul telefono, il backup reimportato, qui sopra.
 - [x] Immagini — spec, piano e sviluppo fatti, unita in `main` il 2026-12-24. Spec: `docs/superpowers/specs/2026-12-23-immagini-design.md`; piano: `docs/superpowers/plans/2026-12-23-immagini.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-23-immagini.md`. Restano le prove sul telefono, qui sopra.
-- [ ] Audio — spec, piano e sviluppo fatti sul branch `claude/audio-f1f9d8`. Spec: `docs/superpowers/specs/2026-12-24-audio-design.md`; piano: `docs/superpowers/plans/2026-12-24-audio.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-24-audio.md`. Restano le prove sul telefono, qui sopra, e l'unione in `main`.
+- [x] Audio — spec, piano e sviluppo fatti, unita in `main` il 2026-12-24. Spec: `docs/superpowers/specs/2026-12-24-audio-design.md`; piano: `docs/superpowers/plans/2026-12-24-audio.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-24-audio.md`. Restano alcune prove sul telefono, qui sopra.
 - [ ] Video
 - [ ] Backup dei file pesanti
-
-## Sul PC, dopo aver unito Leggere
-
-- [ ] `npm install` nella cartella principale: PDF.js (`pdfjs-dist`) è una libreria nuova, e senza l'app non si avvia né si compila («Cannot find module 'pdfjs-dist'»).
-- [ ] L'APK sul telefono è quello di `fc507e1`: per vedere le modifiche venute dopo, compresa l'icona nuova di «Più avanti» (`000a972`), va ricompilato e reinstallato.
 
 ## Pulizia (non riguarda l'app)
 
 - [ ] **Fine riga:** gli script Python su Windows convertono i file da LF a CRLF e gonfiano i diff (è successo in Leggere, corretto in `2eed6db`, e di nuovo in `000a972`, 7 file). Rimetterli LF e aggiungere un `.gitattributes` con `* text=auto eol=lf` (e `*.bat eol=crlf`).
-- [ ] Cancellare i branch e i worktree locali già uniti in `main`: `claude/v1-1-avvisi-db18bd` e `claude/modest-payne-96b5b1`; dopo la prova del backup anche `claude/leggere-pdf-630305`.
-- [ ] Il vecchio branch `feat/sessiontracker-v1`, se non serve più.
