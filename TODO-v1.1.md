@@ -85,12 +85,14 @@ Unita in `main` il 2026-12-24. Le misure e le decisioni sono in `docs/superpower
 
 ### Audio (1.1 quarta parte)
 
-Fatta il 2026-12-24 sul branch `claude/audio-f1f9d8`, non ancora unita. Il servizio Android è compilato ma **non è mai partito sul telefono**: con un'app di prova separata si è visto solo che Media3 regge (spec §5). Da fare insieme, con l'APK di debug (`adb install -r`, i dati restano):
+Fatta il 2026-12-24 sul branch `claude/audio-f1f9d8`, non ancora unita. **Prima prova sul Pixel il 2026-12-24,** con l'utente e il registro del telefono: import, durata, punto, «Riascolta piano» (anche dalla notifica), velocità, precedente e prossimo dalla schermata di blocco, passaggio da solo al prossimo a schermo spento. **Trovato e corretto un difetto grave:** la pausa dalla schermata di blocco chiudeva l'app. Restano, con l'APK di debug (`adb install -r`, i dati restano):
+
+- [ ] **Pausa e ripresa dalla schermata di blocco,** con la correzione: senza, l'app si chiudeva.
 
 - [ ] **Un'ora a schermo spento, senza cavo,** passando da solo ad almeno un altro audio della categoria.
-- [ ] **Pausa di più di 10 minuti** e ripresa dalla schermata di blocco. Guardare quali tasti mostra Android: precedente, prossimo e «Riascolta piano».
+- [ ] **Pausa di più di 10 minuti** e ripresa dalla schermata di blocco. I tasti ci sono tutti e tre: precedente, prossimo e «Riascolta piano».
 - [ ] **Una telefonata, un'altra app che suona, le cuffie scollegate** e i tasti delle cuffie.
-- [ ] **App tolta dalle recenti mentre suona,** poi riaperta: barretta e punto giusti.
+- [x] **App tolta dalle recenti mentre suona,** poi riaperta: barretta e punto giusti.
 - [ ] **«Riascolta piano»** su un M4A, un vocale e un MP3 a velocità variabile. Su quest'ultimo, dopo aver chiuso l'app o saltato lontano, il punto può essere spostato di qualche secondo: misurare di quanto.
 - [ ] **Un file grande:** tempo di import e primo salto lontano.
 - [ ] **Barretta** con pannelli, tastiera, tema chiaro e scuro, carattere grande.

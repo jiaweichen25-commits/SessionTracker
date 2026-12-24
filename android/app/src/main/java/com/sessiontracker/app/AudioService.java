@@ -514,8 +514,9 @@ public class AudioService extends MediaSessionService {
 
         @Override
         protected ListenableFuture<?> handleSetPlayWhenReady(boolean playWhenReady) {
-            if (playWhenReady) resume();
-            else pause();
+            // Con il nome del servizio davanti: anche il lettore ha un pause(), e chiamerebbe di nuovo questo metodo senza fine.
+            if (playWhenReady) AudioService.this.resume();
+            else AudioService.this.pause();
             return Futures.immediateVoidFuture();
         }
 
@@ -524,21 +525,21 @@ public class AudioService extends MediaSessionService {
             switch (seekCommand) {
                 case Player.COMMAND_SEEK_TO_NEXT:
                 case Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM:
-                    skip(1);
+                    AudioService.this.skip(1);
                     break;
                 case Player.COMMAND_SEEK_TO_PREVIOUS:
                 case Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM:
-                    skip(-1);
+                    AudioService.this.skip(-1);
                     break;
                 default:
-                    seek(positionMs == C.TIME_UNSET ? 0 : positionMs);
+                    AudioService.this.seek(positionMs == C.TIME_UNSET ? 0 : positionMs);
             }
             return Futures.immediateVoidFuture();
         }
 
         @Override
         protected ListenableFuture<?> handleSetPlaybackParameters(PlaybackParameters parameters) {
-            setSpeed(parameters.speed);
+            AudioService.this.setSpeed(parameters.speed);
             return Futures.immediateVoidFuture();
         }
     }
