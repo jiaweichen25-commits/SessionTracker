@@ -6,6 +6,7 @@
 - Versione 1.1, quarta parte. Video e il backup dei file pesanti avranno spec proprie.
 - Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta del progettista, da approvare con questa spec e con il mockup · **[misurato]** = visto in una prova sul Pixel 8a · **[builder]** = scelta tecnica di chi progetta o costruisce · **[dalla revisione]** = aggiunto dopo la rilettura · **[da provare]** = dipende da una prova non ancora finita
 - Mockup cliccabile: `mockup/audio.html`.
+- Costruita il 2026-12-24. Le differenze, e le prove sul telefono ancora da fare, sono in `../handoff-2026-12-24-audio.md` e in `TODO-v1.1.md`.
 
 ## 1. Intento
 

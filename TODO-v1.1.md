@@ -45,7 +45,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 - [ ] **In orizzontale a schermo intero, la pagina girata resta scorsa** quanto quella di prima, invece di partire dall'alto. In Immagini riparte dall'alto: per i PDF basta passare `from-top` a `FullscreenPager` in `PdfReaderScreen.vue`.
 - [ ] **Girare pagina nei primissimi istanti** dopo l'apertura del lettore (circa 50 ms, prima dello scorrimento iniziale) riporta alla pagina di partenza. Dove: `onScroll` in `PdfReaderScreen.vue`. Con le dita è quasi impossibile.
-- [ ] **In Leggere le righe toccano il bordo sinistro:** il mockup ha 16px di margine, l'app niente. Correzione: aggiungere le righe di `MediaList.vue` a quelle con `padding-left:16px` in `src/styles/base.css` (riga 68), come Note e Archivio. In Immagini il margine c'è.
+- [x] **In Leggere le righe toccavano il bordo sinistro:** corretto facendo Audio (2026-12-24), perché valeva anche lì. Il margine di 16px è in `MediaList.vue`.
 
 **Da tenere d'occhio** (visto una volta, non spiegato):
 
@@ -82,6 +82,31 @@ Unita in `main` il 2026-12-24. Le misure e le decisioni sono in `docs/superpower
 **Difetto minore di Immagini** (dalla revisione finale, rimandato):
 
 - [ ] **I1:** importando un backup mentre un import di più immagini è ancora in corso, la conferma può contare meno file di quelli che verranno eliminati: quelli entrati con il dialog aperto non ci sono. Correzione: in `SettingsScreen.vue`, non cominciare finché `useMediaImport().busy` è vero, dicendolo all'utente.
+
+### Audio (1.1 quarta parte)
+
+Fatta il 2026-12-24 sul branch `claude/audio-f1f9d8`, non ancora unita. Il servizio Android è compilato ma **non è mai partito sul telefono**: con un'app di prova separata si è visto solo che Media3 regge (spec §5). Da fare insieme, con l'APK di debug (`adb install -r`, i dati restano):
+
+- [ ] **Un'ora a schermo spento, senza cavo,** passando da solo ad almeno un altro audio della categoria.
+- [ ] **Pausa di più di 10 minuti** e ripresa dalla schermata di blocco. Guardare quali tasti mostra Android: precedente, prossimo e «Riascolta piano».
+- [ ] **Una telefonata, un'altra app che suona, le cuffie scollegate** e i tasti delle cuffie.
+- [ ] **App tolta dalle recenti mentre suona,** poi riaperta: barretta e punto giusti.
+- [ ] **«Riascolta piano»** su un M4A, un vocale e un MP3 a velocità variabile. Su quest'ultimo, dopo aver chiuso l'app o saltato lontano, il punto può essere spostato di qualche secondo: misurare di quanto.
+- [ ] **Un file grande:** tempo di import e primo salto lontano.
+- [ ] **Barretta** con pannelli, tastiera, tema chiaro e scuro, carattere grande.
+- [ ] **Un MP3 a velocità variabile senza intestazione e un `.aac`,** ascoltati oltre la fine segnata: non devono chiudersi da soli (corretto dopo la revisione, da confermare).
+- [ ] **Finito l'ultimo audio, aspettare 15 minuti,** poi Play dall'app e dalla schermata di blocco: deve ripartire dall'inizio (corretto dopo la revisione, da confermare).
+- [ ] `adb shell dumpsys audio | grep AudioHardening`: nessuna riga dell'app.
+- [ ] **Pulizia del telefono,** dopo averlo chiesto: «Prova audio» (`com.sessiontracker.audiotest`) e `Download/Prova 75 minuti.mp3`.
+
+**Difetti minori di Audio** (dalla revisione finale, rimandati):
+
+- [ ] **A1:** riaprendo l'app su un audio che sta suonando, niente tiene legato il servizio: dopo una pausa di più di 10 minuti in un'altra app la barretta può sparire. Il punto è salvo. Correzione: collegare il controller in `state()` di `AudioPlayerPlugin.java`.
+- [ ] **A2:** finché non si apre un elenco (Leggere, Immagini o Audio), i file mancanti contano come presenti, e «Prossimo» può essere acceso su un file che non c'è. Correzione: rileggere i file all'avvio in `src/ui/player.ts`.
+- [ ] **A3:** toccare un altro audio nei pochi millisecondi in cui la × sta chiudendo può annullarlo. Dove: `close` in `src/ui/player.ts`.
+- [ ] **A4:** «Riascolta piano» premuto a 0:00 esatto potrebbe restare lento. Dove: `replaySlow` in `AudioService.java`. Non verificato.
+
+**Test saltuario, c'era già:** `tests/ui/important.test.ts:68` legge il dialog senza aspettarlo, e con il computer carico a volte fallisce. Correzione: `vi.waitFor`.
 
 ### Crescita dell'APK di Leggere (misurata, debug)
 
@@ -122,7 +147,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 
 - [x] Leggere (i PDF) — spec, piano e sviluppo fatti, uniti in `main` il 2026-12-23 dal branch `claude/leggere-pdf-630305`. Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Resta una prova sul telefono, il backup reimportato, qui sopra.
 - [x] Immagini — spec, piano e sviluppo fatti, unita in `main` il 2026-12-24. Spec: `docs/superpowers/specs/2026-12-23-immagini-design.md`; piano: `docs/superpowers/plans/2026-12-23-immagini.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-23-immagini.md`. Restano le prove sul telefono, qui sopra.
-- [ ] Audio
+- [ ] Audio — spec, piano e sviluppo fatti sul branch `claude/audio-f1f9d8`. Spec: `docs/superpowers/specs/2026-12-24-audio-design.md`; piano: `docs/superpowers/plans/2026-12-24-audio.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-24-audio.md`. Restano le prove sul telefono, qui sopra, e l'unione in `main`.
 - [ ] Video
 - [ ] Backup dei file pesanti
 
