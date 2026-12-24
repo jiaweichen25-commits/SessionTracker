@@ -94,6 +94,8 @@ public class AudioService extends MediaSessionService {
     private long durationMs = C.TIME_UNSET;
     /** Vero quando il file si è aperto: prima il suo punto non si salva, o un file rotto lo azzererebbe. */
     private boolean ready;
+    /** Vero se l'audio è arrivato in fondo. Non basta chiederlo al lettore: dopo una pausa lunga torna «fermo» e non lo sa più. */
+    private boolean finished;
     /** In che verso si sta passando a un altro audio (1 o -1); 0 se è stato chiesto proprio questo, o se si è già aperto. */
     private int moving;
     /** Il punto in cui la velocità torna normale; C.TIME_UNSET se non si va piano. */
@@ -136,6 +138,8 @@ public class AudioService extends MediaSessionService {
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
+            // Di alcuni MP3 e AAC la durata è una stima: se il parlato va oltre, di suo Media3 dopo un minuto lo fermerebbe con un errore.
+            .setStuckPlayingNotEndingTimeoutMs(Integer.MAX_VALUE)
             .build();
         player.addListener(new Events());
         sessionPlayer = new SessionPlayer(player);
@@ -230,14 +234,16 @@ public class AudioService extends MediaSessionService {
 
     void resume() {
         if (track == null) return;
+        if (finished) player.seekTo(0);
+        finished = false;
         prepareAgain();
-        if (player.getPlaybackState() == Player.STATE_ENDED) player.seekTo(0);
         player.play();
     }
 
     void seek(long positionMs) {
         if (track == null) return;
         normalSpeed();
+        finished = false;
         player.seekTo(Math.max(0, positionMs));
         save(false);
     }
@@ -256,6 +262,7 @@ public class AudioService extends MediaSessionService {
         long now = player.getCurrentPosition();
         if (slowUntil == C.TIME_UNSET) slowUntil = now;
         if (slowEnd != null) slowEnd.cancel();
+        finished = false;
         prepareAgain();
         player.seekTo(Math.max(0, now - REPLAY_MS));
         player.setPlaybackSpeed(SLOW);
@@ -314,6 +321,7 @@ public class AudioService extends MediaSessionService {
         track = next;
         moving = direction;
         ready = false;
+        finished = false;
         durationMs = next.durationMs;
         long start = positions(this).getLong(next.id, next.positionMs);
         if (durationMs != C.TIME_UNSET && start >= durationMs) start = 0;
@@ -344,7 +352,7 @@ public class AudioService extends MediaSessionService {
     }
 
     private boolean ended() {
-        return track != null && player.getPlaybackState() == Player.STATE_ENDED;
+        return track != null && finished;
     }
 
     /** Vero se si sente, o si sentirà appena il file è pronto; falso durante una telefonata. */
@@ -389,6 +397,11 @@ public class AudioService extends MediaSessionService {
         if (listener != null) listener.accept(state(this, failed));
     }
 
+    /** Vero se l'errore è del file: non c'è, è rovinato, o il telefono non lo sa leggere (i codici di Media3 da 2000 a 4999). */
+    private static boolean fileFault(PlaybackException error) {
+        return error.errorCode >= 2000 && error.errorCode < 5000 && error.errorCode != PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED;
+    }
+
     /** Quello che succede nel lettore: il file si apre, finisce, si rompe, si ferma per una telefonata o per le cuffie. */
     private final class Events implements Player.Listener {
 
@@ -399,6 +412,7 @@ public class AudioService extends MediaSessionService {
                 ready = true;
                 moving = 0;
             } else if (state == Player.STATE_ENDED) {
+                finished = true;
                 normalSpeed();
                 save(false);
                 Track next = neighbour(1);
@@ -413,11 +427,20 @@ public class AudioService extends MediaSessionService {
             if (!isPlaying) save(false);
         }
 
-        /** Il file non si legge: se ci si stava solo passando si va oltre, altrimenti ci si ferma e lo si dice. */
+        /**
+         * Il file non si legge: se ci si stava solo passando si va oltre, altrimenti ci si ferma e lo si dice. Se invece suonava e il
+         * guasto non è del file (l'uscita audio, un'attesa), l'audio resta caricato e in pausa: «riprendi» lo prepara di nuovo.
+         */
         @Override
         public void onPlayerError(PlaybackException error) {
             if (track == null) return;
             save(false);
+            if (ready && !fileFault(error)) {
+                normalSpeed();
+                player.pause();
+                emit(false);
+                return;
+            }
             Track next = moving == 0 ? null : neighbour(moving);
             if (next != null) load(next, moving);
             else close(true);

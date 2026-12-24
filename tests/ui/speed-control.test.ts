@@ -122,3 +122,31 @@ test('da tastiera si apre con il menù contestuale, e il fuoco va sulla barra', 
   await c.number.trigger('click')
   expect(c.emitted('keep')).toEqual([1.5])
 })
+
+test('l\'eco in ritardo del lettore non cambia la velocità scelta con il dito', async () => {
+  // sul telefono il lettore risponde un attimo dopo: qui la prop la cambia solo il test
+  const wrapper = mount(SpeedControl, { attachTo: document.body, props: { speed: 1 } })
+  const number = wrapper.get('button')
+  const range = wrapper.get<HTMLInputElement>('input[type=range]')
+  Object.defineProperty(range.element, 'clientWidth', { value: 300 })
+  await number.trigger('pointerdown', { button: 0, pointerId: 1, clientX: 100 })
+  vi.advanceTimersByTime(LONG_PRESS_MS + 10)
+  await number.trigger('pointermove', { pointerId: 1, clientX: 290 })
+  await number.trigger('pointermove', { pointerId: 1, clientX: 300 })
+  await wrapper.setProps({ speed: 1.95 })
+  expect(number.text()).toBe('2×')
+  await number.trigger('pointerup', { pointerId: 1 })
+  await number.trigger('click')
+  expect(wrapper.emitted('keep')).toEqual([[2]])
+
+  // lo stesso trascinando la barra aperta
+  range.element.value = '0.8'
+  await range.trigger('input')
+  await wrapper.setProps({ speed: 0.85 })
+  expect(range.element.value).toBe('0.8')
+  await range.trigger('change')
+  expect(wrapper.emitted('keep')).toEqual([[2], [0.8]])
+  // lasciata, segue di nuovo il lettore
+  await wrapper.setProps({ speed: 1.5 })
+  expect(number.text()).toBe('1,5×')
+})

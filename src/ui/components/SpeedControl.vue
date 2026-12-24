@@ -22,36 +22,39 @@ const MOVE_TOLERANCE = 10
 
 const open = shallowRef(false)
 const range = useTemplateRef<HTMLInputElement>('range')
-const label = computed(() => speedLabel(speed))
+/** La velocità mostrata: mentre si trascina è quella sotto il dito, perché il lettore risponde un attimo dopo e la riporterebbe indietro. */
+const shown = shallowRef(speed)
+let dragging = false
+watch(
+  () => speed,
+  v => {
+    if (!dragging) shown.value = v
+  },
+)
+const label = computed(() => speedLabel(shown.value))
 /** Quanta parte della barra è piena, da 0 a 100. */
-const filled = computed(() => ((speed - SPEED_MIN) / (SPEED_MAX - SPEED_MIN)) * 100)
+const filled = computed(() => ((shown.value - SPEED_MIN) / (SPEED_MAX - SPEED_MIN)) * 100)
 
 /** Il dito sul numero: da dove è partito e con che velocità; null se non c'è. */
 let from: { x: number; speed: number } | null = null
 let timer: ReturnType<typeof setTimeout> | undefined
 /** Vero da quando la barra si apre sotto il dito: il clic che arriva alla fine non è un tocco. */
 let held = false
-/** L'ultima velocità mandata: la prop può arrivare un attimo dopo. */
-let sent = speed
 
 function change(v: number): void {
-  if (v === sent) return
-  sent = v
+  if (v === shown.value) return
+  shown.value = v
   emit('change', v)
 }
-watch(
-  () => speed,
-  v => (sent = v),
-)
 
 function onDown(e: PointerEvent): void {
   if (e.button !== 0) return
   held = false
-  from = { x: e.clientX, speed }
+  from = { x: e.clientX, speed: shown.value }
   // Il dito può uscire dal numero, trascinando: gli eventi devono arrivare ancora qui.
   ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
   timer = setTimeout(() => {
-    held = true
+    held = dragging = true
     open.value = true
   }, LONG_PRESS_MS)
 }
@@ -71,8 +74,9 @@ function onMove(e: PointerEvent): void {
 /** Il dito si è staccato: se ha trascinato, la velocità è scelta. */
 function endHold(): void {
   clearTimeout(timer)
-  if (from && held && sent !== from.speed) emit('keep', sent)
+  if (from && held && shown.value !== from.speed) emit('keep', shown.value)
   from = null
+  dragging = false
 }
 
 function onClick(): void {
@@ -80,7 +84,7 @@ function onClick(): void {
     held = false
     return
   }
-  const v = nextSpeed(speed)
+  const v = nextSpeed(shown.value)
   change(v)
   emit('keep', v)
 }
@@ -90,11 +94,21 @@ async function onMenu(e: Event): Promise<void> {
   e.preventDefault()
   open.value = true
   if (from) {
-    held = true
+    held = dragging = true
     return
   }
   await nextTick()
   range.value?.focus({ preventScroll: true })
+}
+
+const valueOf = (e: Event): number => clampSpeed(Number((e.target as HTMLInputElement).value))
+function onRange(e: Event): void {
+  dragging = true
+  change(valueOf(e))
+}
+function onRangeEnd(e: Event): void {
+  dragging = false
+  emit('keep', valueOf(e))
 }
 
 /* Aperta, si chiude toccando un altro punto. */
@@ -135,11 +149,11 @@ onScopeDispose(() => {
       :min="SPEED_MIN"
       :max="SPEED_MAX"
       :step="SPEED_STEP"
-      :value="speed"
+      :value="shown"
       :aria-valuetext="label"
       :style="{ '--p': `${filled}%` }"
-      @input="change(clampSpeed(Number(($event.target as HTMLInputElement).value)))"
-      @change="emit('keep', clampSpeed(Number(($event.target as HTMLInputElement).value)))"
+      @input="onRange"
+      @change="onRangeEnd"
     />
   </div>
 </template>
