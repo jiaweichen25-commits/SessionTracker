@@ -74,7 +74,7 @@ Sul branch `claude/immagini-9cf025`, non ancora unito. Le misure e le decisioni 
 - [x] **Un'immagine vicina ai 100 megapixel** (2026-12-24): due JPG da 99 e da 101 megapixel sono entrati tutti e due, si sono aperti scorrendo, e l'app non si è chiusa. Quello da 101 non è stato rifiutato perché la WebView rimpicciolisce da sola i JPG enormi (qui a 7875 × 9821, 77 megapixel) e l'app vede già la misura ridotta. Il rifiuto resta per gli altri formati, non provato sul telefono.
 - [x] **Venti immagini scorse in fretta** (2026-12-24, gesti registrati sul telefono): 25 gesti orizzontali, 25 cambi, **zero persi**, fino a uno ogni 0,25 s; numeri tutti in ordine, detto dall'utente. Tra una e l'altra passano 33 ms senza immagine (mediana), 86 ms al massimo, con quella da 99 megapixel. L'utente non ha segnalato lampi.
 - [x] **Zoom, rotazione e uscita** (2026-12-24): bene, detto dall'utente.
-- [ ] **Un gesto partito da sopra i comandi:** nei gesti registrati nessuno parte da lì, quindi è ancora da provare.
+- [x] **Un gesto partito da sopra i comandi** (2026-12-24): gira, detto dall'utente e visto nei gesti registrati (due partiti dal contatore, due cambi). Lì restano fermi solo quelli lenti e sotto un quinto della larghezza, come da qualunque altro punto.
 - [ ] **Un PDF:** gesto e zoom come prima (il codice dello schermo intero ora è in comune).
 - [ ] **Il backup esportato e reimportato** (sostituisce tutti i dati: solo quando lo decide l'utente). Chiude anche la prova rimasta aperta per Leggere.
 
