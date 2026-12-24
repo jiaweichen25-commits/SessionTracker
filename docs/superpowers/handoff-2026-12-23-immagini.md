@@ -8,7 +8,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Spec:** `docs/superpowers/specs/2026-12-23-immagini-design.md`, approvata dall'utente con il mockup `mockup/immagini.html`.
 - **Piano:** `docs/superpowers/plans/2026-12-23-immagini.md`, 13 task, tutti fatti. Delle prove sul telefono manca solo quella del backup.
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task, poi la revisione di tutto il branch da un revisore con il contesto pulito.
-- **Branch:** `claude/immagini-9cf025`, partito da `main` a `b6c441e`. **Non unito e non caricato:** lo decide l'utente.
+- **Branch:** `claude/immagini-9cf025`, partito da `main` a `b6c441e`. Unito in `main` il 2026-12-24, non caricato su GitHub: lo decide l'utente.
 - **Verifiche:** 563 test in 66 file verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato. Provato nel browser con immagini vere: import di una e di cinque insieme (un HEIC rifiutato), foto da 12 megapixel, screenshot lungo, PNG trasparente, GIF, immagine bassa e larga, zoom, telefono in orizzontale, tema chiaro e scuro.
 - **Provato sul Pixel 8a il 2026-12-24,** con l'utente: import di una e di 23 insieme, screenshot lungo, GIF, PNG trasparente, foto ruotata, JPG da 99 e 101 megapixel, scorrimento veloce (25 gesti, zero persi), zoom, rotazione, gesto da sopra i comandi, un PDF in Leggere. Le misure sono in `TODO-v1.1.md`, sezione «Immagini (1.1 terza parte)».
 - **Resta da fare** il backup esportato e reimportato: l'utente l'ha rimandato.

@@ -62,7 +62,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ### Immagini (1.1 terza parte)
 
-Sul branch `claude/immagini-9cf025`, non ancora unito. Le misure e le decisioni sono in `docs/superpowers/handoff-2026-12-23-immagini.md`.
+Unita in `main` il 2026-12-24. Le misure e le decisioni sono in `docs/superpowers/handoff-2026-12-23-immagini.md`.
 
 - [x] **Che nome dà il selettore, e se la scelta multipla c'è** (2026-12-24, Pixel 8a): la scelta multipla c'è, provata con quattro immagini. Il nome invece è solo un numero (`1000001781`), come temeva la spec §5: chi ne importa più d'una si ritrova quattro numeri nell'elenco. Deciso dall'utente: al suo posto la data dell'import, «Immagine 24 dic, 0:22», poi «(2)», «(3)». Fatto.
 - [x] **Una foto scattata in verticale** (2026-12-24): dritta nell'anteprima e a schermo intero, detto dall'utente. Il nome di sole cifre è diventato «Immagine 24 dic, 0:32», letto nella scheda.
@@ -121,7 +121,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 ## Le altre parti della 1.1 (ognuna con spec e piano propri)
 
 - [x] Leggere (i PDF) — spec, piano e sviluppo fatti, uniti in `main` il 2026-12-23 dal branch `claude/leggere-pdf-630305`. Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Resta una prova sul telefono, il backup reimportato, qui sopra.
-- [x] Immagini — spec, piano e sviluppo fatti sul branch `claude/immagini-9cf025`, non ancora unito. Spec: `docs/superpowers/specs/2026-12-23-immagini-design.md`; piano: `docs/superpowers/plans/2026-12-23-immagini.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-23-immagini.md`. Restano le prove sul telefono, qui sopra.
+- [x] Immagini — spec, piano e sviluppo fatti, unita in `main` il 2026-12-24. Spec: `docs/superpowers/specs/2026-12-23-immagini-design.md`; piano: `docs/superpowers/plans/2026-12-23-immagini.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-23-immagini.md`. Restano le prove sul telefono, qui sopra.
 - [ ] Audio
 - [ ] Video
 - [ ] Backup dei file pesanti
