@@ -1,6 +1,6 @@
 <!--
   L'elenco di un tipo di media importato, dal più recente: la barra, i chip che filtrano per categoria, l'avanzamento dell'import,
-  le righe (segno e nome della categoria, data di import) e il «+». Lo usano le schermate «Leggere» (PDF) e «Immagini».
+  le righe (segno e nome della categoria, data di import) e il «+». Lo usano le schermate «Leggere» (PDF), «Immagini» e «Audio».
   Un tocco apre la riga, tenerla premuta apre il pannello per rinominare, cambiare categoria o eliminare. Una riga il cui file
   non c'è più dice «File mancante» e non si apre: succede dopo l'import di un backup fatto su un altro telefono (spec Leggere §7.2).
 -->
@@ -8,7 +8,7 @@
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
 import type { Category, DocumentKind, DocumentOf } from '../../core/model'
-import { useLayers } from '../layers'
+import { type LayerName, useLayers } from '../layers'
 import { useMediaImport } from '../mediaImport'
 import { useRepo } from '../repo'
 import { useDocumentSheet } from '../sheets'
@@ -22,7 +22,7 @@ import Fab from './Fab.vue'
 import TopBar from './TopBar.vue'
 
 const { kind, today } = defineProps<{
-  /** Che cosa elenca: 'pdf' o 'image'. */
+  /** Che cosa elenca: 'pdf', 'image' o 'audio'. */
   kind: K
   /** La data di oggi: decide come scrivere la data di import (con l'anno solo se non è quello in corso). */
   today: DateKey
@@ -106,9 +106,11 @@ const rows = computed<Row[] | null>(() => {
 const scrolled = shallowRef(false)
 const pane = useTemplateRef<HTMLElement>('pane')
 const content = useTemplateRef<HTMLElement>('content')
+/** La schermata che mostra ogni tipo di documento. */
+const SCREEN = { pdf: 'read', image: 'images', audio: 'audio' } as const satisfies Record<DocumentKind, LayerName>
 /** Tenendo premuta una riga si apre il suo pannello; non se intanto se n'è aperto un altro («Nuova immagine»), che ne verrebbe sostituito. */
 function editRow(id: string): void {
-  if (layers.stack.value.at(-1) === (kind === 'pdf' ? 'read' : 'images')) documentSheet.open(id, kind)
+  if (layers.stack.value.at(-1) === SCREEN[kind]) documentSheet.open(id, kind)
 }
 // Se la lista scorre, non è più una pressione lunga.
 const press = useLongPress({ onLongPress: editRow, scroller: () => content.value })

@@ -5,7 +5,7 @@
  */
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
 import { type BackupData, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
-import type { Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo } from '../core/model'
+import type { AudioDocument, Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo } from '../core/model'
 import type { ReminderTask } from '../core/reminders'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
@@ -71,7 +71,9 @@ interface NewDocumentBase {
 export type NewPdf = NewDocumentBase & Pick<PdfDocument, 'kind' | 'pageCount'>
 /** Un'immagine appena importata, con la sua anteprima. */
 export type NewImage = NewDocumentBase & Pick<ImageDocument, 'kind' | 'thumb'>
-export type NewDocument = NewPdf | NewImage
+/** Un audio appena importato, con la sua durata; punto e velocità li mette il repository. */
+export type NewAudio = NewDocumentBase & Pick<AudioDocument, 'kind' | 'durationMs'>
+export type NewDocument = NewPdf | NewImage | NewAudio
 
 /** Una nuova categoria come la compila il pannello della categoria: tipo, nome, colore e forma. */
 export interface NewCategory {
@@ -521,7 +523,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     },
 
     /**
-     * Le schede di un tipo, PDF o immagini, non eliminate, dalla più recente importata. Il tipo si chiede sempre:
+     * Le schede di un tipo (PDF, immagini o audio) non eliminate, dalla più recente importata. Il tipo si chiede sempre:
      * dimenticarlo farebbe comparire le immagini in Leggere, e così invece è un errore di compilazione.
      * `categoryId` non passato = tutte; una categoria = solo quelle; `null` = solo quelle senza categoria.
      */
@@ -552,13 +554,22 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     async addDocument(input: NewDocument, after = 0): Promise<Document> {
       const base = stamp()
       const common = { ...base, id: input.id ?? base.id, name: input.name.slice(0, DOCUMENT_NAME_MAX), createdAt: Math.max(base.createdAt, after + 1) }
-      const doc: Document = input.kind === 'pdf' ? { ...input, ...common, lastPage: 1 } : { ...input, ...common }
+      const doc: Document =
+        input.kind === 'pdf' ? { ...input, ...common, lastPage: 1 }
+        : input.kind === 'audio' ? { ...input, ...common, lastPositionMs: 0, speed: 1 }
+        : { ...input, ...common }
       await db.documents.add(doc)
       return doc
     },
 
-    /** Cambia nome, categoria o (per un PDF) pagina raggiunta. Il nome si taglia come all'import. */
-    async updateDocument(id: string, patch: Partial<Pick<PdfDocument, 'name' | 'categoryId' | 'lastPage'>>): Promise<void> {
+    /**
+     * Cambia nome, categoria, pagina raggiunta (di un PDF), punto raggiunto o velocità (di un audio). Il nome si taglia come all'import.
+     * Vale anche per una scheda nel Cestino; una che non esiste più si ignora.
+     */
+    async updateDocument(
+      id: string,
+      patch: Partial<Pick<PdfDocument, 'name' | 'categoryId' | 'lastPage'> & Pick<AudioDocument, 'lastPositionMs' | 'speed'>>,
+    ): Promise<void> {
       const name = patch.name === undefined ? {} : { name: patch.name.slice(0, DOCUMENT_NAME_MAX) }
       await db.documents.update(id, { ...patch, ...name, updatedAt: now() })
     },

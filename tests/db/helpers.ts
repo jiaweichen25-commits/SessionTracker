@@ -1,10 +1,10 @@
 /**
  * Strumenti per i test del database (tests/db) e dell'interfaccia (tests/ui).
  * freshRepo prepara un database vuoto con l'orologio fermo a mercoledì 9 dicembre 2026, ore 10;
- * putTask, putEntry, putNoteRow, putDocumentRow (un PDF) e putImageRow scrivono righe direttamente, per situazioni che l'app non crea in un passo solo;
- * docRow e imageRow preparano la scheda di un PDF e di un'immagine senza scriverla, per i backup dei test.
+ * putTask, putEntry, putNoteRow, putDocumentRow (un PDF), putImageRow e putAudioRow scrivono righe direttamente, per situazioni che l'app non crea in un passo solo;
+ * docRow, imageRow e audioRow preparano la scheda di un PDF, di un'immagine e di un audio senza scriverla, per i backup dei test.
  */
-import type { Entry, ImageDocument, Note, PdfDocument, Task } from '../../src/core/model'
+import type { AudioDocument, Entry, ImageDocument, Note, PdfDocument, Task } from '../../src/core/model'
 import { createRepo } from '../../src/db/repo'
 import { SessionDb } from '../../src/db/schema'
 
@@ -71,6 +71,18 @@ export function imageRow(over: Partial<ImageDocument> = {}): ImageDocument {
 /** Scrive direttamente la scheda di un'immagine; stessi valori di partenza di imageRow. */
 export async function putImageRow(db: SessionDb, over: Partial<ImageDocument> = {}): Promise<ImageDocument> {
   const doc = imageRow(over)
+  await db.documents.add(doc)
+  return doc
+}
+
+/** La scheda di un audio, senza scriverla nel database: di base un MP3 di un minuto chiamato «Podcast», mai ascoltato; `over` cambia i campi che servono. */
+export function audioRow(over: Partial<AudioDocument> = {}): AudioDocument {
+  return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'audio', name: 'Podcast', fileName: 'a.mp3', size: 4096, categoryId: null, durationMs: 60_000, lastPositionMs: 0, speed: 1, ...over }
+}
+
+/** Scrive direttamente la scheda di un audio; stessi valori di partenza di audioRow. */
+export async function putAudioRow(db: SessionDb, over: Partial<AudioDocument> = {}): Promise<AudioDocument> {
+  const doc = audioRow(over)
   await db.documents.add(doc)
   return doc
 }

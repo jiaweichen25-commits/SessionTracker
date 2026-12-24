@@ -14,4 +14,4 @@ Le schermate intere dell'app. La Giornata è sempre sotto. Le altre si aprono so
 | `ImageViewerScreen.vue` | Le immagini a schermo intero, una alla volta, nell'ordine dell'elenco; usa `FullscreenPager.vue`. | Immagini → un tocco su un'immagine. |
 | `ExportScreen.vue` | Export in PDF, CSV o backup JSON, da condividere o salvare. | Menù → Esporta. |
 | `SettingsScreen.vue` | Avvisi (orario, «Non disturbare», notifiche spente), Cestino, import di un backup, pulizia automatica dell'Archivio, versione dell'app. | Menù → Impostazioni. |
-| `TrashScreen.vue` | Gli elementi eliminati, da ripristinare o eliminare per sempre. | Impostazioni → Apri il Cestino. |
+| `TrashScreen.vue` | Gli elementi eliminati, ognuno con l'icona del suo tipo, da ripristinare o eliminare per sempre. | Impostazioni → Apri il Cestino. |

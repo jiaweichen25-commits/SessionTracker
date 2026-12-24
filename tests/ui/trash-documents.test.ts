@@ -9,7 +9,7 @@ import { deleteDocuments } from '../../src/platform/documentFiles'
 import { bootstrap } from '../../src/ui/bootstrap'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
-import { freshRepo, putDocumentRow, putImageRow } from '../db/helpers'
+import { freshRepo, putAudioRow, putDocumentRow, putImageRow } from '../db/helpers'
 import { mountApp, openFromMenu, screen } from './helpers'
 
 vi.mock('../../src/platform/documentFiles', () => ({
@@ -68,15 +68,16 @@ test('svuotando il Cestino i file dei PDF vengono cancellati', async () => {
   await vi.waitFor(() => expect(deleteDocuments).toHaveBeenCalledWith(['d1.pdf']))
 })
 
-test('nel Cestino un PDF e un\'immagine hanno ognuno la sua icona e la sua etichetta', async () => {
+test('nel Cestino un PDF, un\'immagine e un audio hanno ognuno la sua icona e la sua etichetta', async () => {
   const { wrapper, db } = await mountApp()
   await putDocumentRow(db, { id: 'a', name: 'Reti', deletedAt: NOW - DAY })
   await putImageRow(db, { id: 'b', name: 'Porte TCP', deletedAt: NOW - 2 * DAY })
+  await putAudioRow(db, { id: 'c', name: 'Podcast', deletedAt: NOW - 3 * DAY })
   await openFromMenu(wrapper, 'Impostazioni')
   await screen(wrapper, 'Impostazioni').findAll('button').find(b => b.text().includes('Cestino'))!.trigger('click')
-  await vi.waitFor(() => expect(trashScreen(wrapper).findAll('.row').length).toBe(2))
+  await vi.waitFor(() => expect(trashScreen(wrapper).findAll('.row').length).toBe(3))
   // il primo pezzo della riga di supporto: il glifo e l'etichetta
-  expect(trashScreen(wrapper).findAll('.row').map(r => r.get('.supporting .meta').text())).toEqual(['picture_as_pdfPDF', 'imageImmagine'])
+  expect(trashScreen(wrapper).findAll('.row').map(r => r.get('.supporting .meta').text())).toEqual(['picture_as_pdfPDF', 'imageImmagine', 'headphonesAudio'])
 })
 
 test('eliminando per sempre una task non si cancella nessun file', async () => {

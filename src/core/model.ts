@@ -73,7 +73,7 @@ export interface Note extends Stamped {
   reserved: boolean
 }
 
-/** Quello che ogni file importato ha in comune, PDF o immagine che sia. */
+/** Quello che ogni file importato ha in comune, che sia un PDF, un'immagine o un audio. */
 interface DocumentBase extends Stamped {
   /** Il nome mostrato, di partenza il nome del file senza estensione; si cambia dal suo pannello. */
   name: string
@@ -101,10 +101,21 @@ export interface ImageDocument extends DocumentBase {
   thumb: string | null
 }
 
-/** Un file importato nella cartella privata dell'app e la sua scheda: `kind` dice che cos'è. */
-export type Document = PdfDocument | ImageDocument
+/** La scheda di un audio, che si ascolta in «Audio». */
+export interface AudioDocument extends DocumentBase {
+  kind: 'audio'
+  /** Quanto dura, letto all'import; null se il file non lo dice. */
+  durationMs: number | null
+  /** Il punto in cui si era rimasti: 0 all'inizio, e di nuovo 0 quando l'audio finisce. */
+  lastPositionMs: number
+  /** La velocità scelta per questo audio, mai quella di «Riascolta piano»; parte da 1. */
+  speed: number
+}
 
-/** Che tipo di media è un documento: un PDF o un'immagine; audio e video arriveranno dopo. */
+/** Un file importato nella cartella privata dell'app e la sua scheda: `kind` dice che cos'è. */
+export type Document = PdfDocument | ImageDocument | AudioDocument
+
+/** Che tipo di media è un documento: un PDF, un'immagine o un audio; i video arriveranno dopo. */
 export type DocumentKind = Document['kind']
 
 /** La scheda di un certo tipo: `DocumentOf<'pdf'>` è PdfDocument. */

@@ -1,9 +1,9 @@
 /**
- * Le schede dei PDF di «Leggere» e delle immagini sul database: ogni tipo per conto suo, l'elenco (dal più recente, filtrato per categoria),
+ * Le schede dei PDF di «Leggere», delle immagini e degli audio sul database: ogni tipo per conto suo, l'elenco (dal più recente, filtrato per categoria),
  * l'aggiunta con il nome tagliato, la rinomina, il Cestino con «Annulla» e il ripristino,
  * e i `fileName` che il repository restituisce perché chi chiama cancelli i file veri.
  */
-import { docRow, freshRepo, putDocumentRow, putImageRow } from './helpers'
+import { docRow, freshRepo, putAudioRow, putDocumentRow, putImageRow } from './helpers'
 
 // un giorno in millisecondi
 const DAY = 86_400_000
@@ -182,4 +182,46 @@ test('un\'immagine eliminata per sempre, o scaduta, restituisce il suo file', as
   await putImageRow(db, { id: 'b', fileName: 'b.png', deletedAt: NOW - 40 * DAY })
   expect((await repo.purgeTrash()).fileNames).toEqual(['b.png'])
   expect(await repo.deleteForever((await repo.trash())[0])).toEqual(['a.png'])
+})
+
+test('un audio nasce dall\'inizio, a velocità normale', async () => {
+  const { repo } = await freshRepo()
+  const doc = await repo.addDocument({ kind: 'audio', name: 'Podcast', fileName: 'a.mp3', size: 9, durationMs: 60_000, categoryId: null })
+  expect(doc).toMatchObject({ kind: 'audio', durationMs: 60_000, lastPositionMs: 0, speed: 1 })
+  expect(doc).not.toHaveProperty('lastPage')
+})
+
+test('i tre elenchi non si mescolano', async () => {
+  const { db, repo } = await freshRepo()
+  await putDocumentRow(db, { id: 'p' })
+  await putImageRow(db, { id: 'i' })
+  await putAudioRow(db, { id: 'a' })
+  expect((await repo.documents('audio')).map(d => d.id)).toEqual(['a'])
+  expect((await repo.documents('pdf')).map(d => d.id)).toEqual(['p'])
+  expect((await repo.documents('image')).map(d => d.id)).toEqual(['i'])
+})
+
+test('un audio nel Cestino tiene il suo file, che si restituisce eliminandolo per sempre', async () => {
+  const { db, repo } = await freshRepo()
+  await putAudioRow(db, { id: 'a', fileName: 'a.m4a' })
+  await repo.deleteDocument('a')
+  expect(await repo.documentFileNames()).toEqual(['a.m4a'])
+  const [item] = await repo.trash()
+  expect(item).toMatchObject({ kind: 'document', documentKind: 'audio', label: 'Podcast' })
+  expect(await repo.deleteForever(item)).toEqual(['a.m4a'])
+})
+
+test('il punto e la velocità si scrivono anche nella scheda nel Cestino', async () => {
+  const { db, repo } = await freshRepo()
+  await putAudioRow(db, { id: 'a' })
+  await repo.deleteDocument('a')
+  await repo.updateDocument('a', { lastPositionMs: 5000, speed: 1.5 })
+  await repo.restore((await repo.trash())[0])
+  expect(await repo.getDocument('a')).toMatchObject({ lastPositionMs: 5000, speed: 1.5 })
+})
+
+test('un punto per una scheda che non esiste non fa niente', async () => {
+  const { db, repo } = await freshRepo()
+  await repo.updateDocument('x', { lastPositionMs: 5000 })
+  expect(await db.documents.count()).toBe(0)
 })

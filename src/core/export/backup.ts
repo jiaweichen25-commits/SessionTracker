@@ -10,9 +10,10 @@ import { upgradeCategory, upgradeDocument, upgradeNote, upgradeTask } from '../u
  * 2: categorie con tipo e forma, note con titolo, categoria e "riservata".
  * 3: task con "importante" e la scadenza già avvisata.
  * 4: le schede dei PDF di «Leggere» (i file veri non viaggiano con il backup).
- * 5: le schede delle immagini, con la loro anteprima. I backup da 1 a 4 si leggono ancora.
+ * 5: le schede delle immagini, con la loro anteprima.
+ * 6: le schede degli audio, con il punto raggiunto e la velocità. I backup da 1 a 5 si leggono ancora.
  */
-export const SCHEMA_VERSION = 5
+export const SCHEMA_VERSION = 6
 
 /** Le impostazioni che restano sul telefono: non si esportano e un backup non le porta. Il permesso di «Non disturbare» non viaggia con i dati, quindi il suo dialog deve ricomparire. */
 export const LOCAL_SETTINGS: ReadonlyArray<string> = ['dndPromptShown']
@@ -29,7 +30,7 @@ export interface BackupData {
   tasks: Task[]
   entries: Entry[]
   notes: Note[]
-  /** Le schede dei PDF e delle immagini: solo i dati e le anteprime, non i file, che restano sul telefono. */
+  /** Le schede dei PDF, delle immagini e degli audio: solo i dati e le anteprime, non i file, che restano sul telefono. */
   documents: Document[]
   settings: Setting[]
 }
@@ -53,7 +54,7 @@ export function toJson(data: BackupData): string {
 /**
  * Controlla, in ordine: JSON valido, la nostra app, uno schema che questa versione sa leggere, tutte le tabelle presenti.
  * Al primo problema lancia BackupError; i singoli record non vengono controllati.
- * Un backup da 1 a 4 esce aggiornato alla versione 5, con i valori di partenza di core/upgrade.ts.
+ * Un backup da 1 a 5 esce aggiornato alla versione 6, con i valori di partenza di core/upgrade.ts.
  * Le impostazioni che restano sul telefono (LOCAL_SETTINGS) si scartano, di qualunque versione sia il backup.
  */
 export function parseBackup(text: string): BackupData {

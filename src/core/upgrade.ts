@@ -21,7 +21,11 @@ export function upgradeTask(t: Record<string, unknown>): Task {
   return { important: false, remindedDue: null, remindedAt: null, ...t } as Task
 }
 
-/** La scheda di un PDF con i campi che un backup vecchio non aveva: quelli che mancano prendono i valori di partenza; il resto resta com'è. I backup fino al 4 hanno solo PDF. */
+/**
+ * La scheda di un documento con i campi che un backup vecchio non aveva: quelli che mancano prendono i valori di partenza; il resto
+ * resta com'è. Senza `kind` è un PDF, perché i backup fino al 4 hanno solo quelli; pagine e pagina raggiunta vanno solo ai PDF.
+ */
 export function upgradeDocument(d: Record<string, unknown>): Document {
-  return { kind: 'pdf', size: 0, pageCount: 0, lastPage: 1, categoryId: null, ...d } as Document
+  const kind = d.kind ?? 'pdf'
+  return { size: 0, categoryId: null, ...(kind === 'pdf' ? { pageCount: 0, lastPage: 1 } : {}), ...d, kind } as Document
 }
