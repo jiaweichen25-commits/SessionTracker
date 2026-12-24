@@ -116,7 +116,7 @@ Come Leggere (§7.2 di quella spec): barra con Indietro e titolo, chip di filtro
 - **«File mancante»:** l'anteprima resta visibile, sbiadita, così si capisce quale immagine reimportare. [proposta]
 - **Se l'anteprima non c'è** (non si è riusciti a crearla), al suo posto l'icona `image` su `surface-container-highest`.
 - **Stato vuoto:** «Nessuna immagine», «Importa uno screenshot o una foto: restano solo sul telefono.» Con un filtro: «Nessuna immagine in questa categoria». [proposta]
-- **I chip mostrano tutte le categorie dei media,** anche quelle usate finora solo dai PDF: l'elenco è condiviso.
+- **I chip mostrano tutte le categorie dei media,** anche quelle usate finora solo dai PDF: l'elenco è condiviso. **Dal 2026-12-24 non vale più:** ogni sezione ha le sue categorie. [utente] Vedi `2026-12-24-audio-design.md` §7.10.
 
 ### 7.3 Importare un'immagine
 

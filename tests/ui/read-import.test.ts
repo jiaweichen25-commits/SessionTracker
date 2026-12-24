@@ -95,7 +95,7 @@ test('se l\'import fallisce, la riga non resta nell\'elenco e il file non risult
 
 test('con un filtro attivo il PDF importato entra in quella categoria', async () => {
   const { wrapper, repo } = await openRead()
-  const net = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  const net = await repo.addCategory({ name: 'Networking', kind: 'pdf', colorIndex: 2, shape: 'square' })
   await vi.waitFor(() => expect(readScreen(wrapper).findAll('.chip')).toHaveLength(2))
   await readScreen(wrapper).findAll('.chip')[1].trigger('click')
   await fab(wrapper).trigger('click')

@@ -3,7 +3,7 @@
  * Lo usano il repository (exportData, importData), Esporta (toJson) e Impostazioni → Importa backup (parseBackup).
  */
 import type { Category, Document, Entry, Note, Setting, Task } from '../model'
-import { upgradeCategory, upgradeDocument, upgradeNote, upgradeTask } from '../upgrade'
+import { splitMediaCategories, upgradeCategory, upgradeDocument, upgradeNote, upgradeTask } from '../upgrade'
 
 /**
  * La versione del formato: va alzata quando cambia la forma dei dati, così un'app vecchia rifiuta i backup più nuovi.
@@ -11,9 +11,10 @@ import { upgradeCategory, upgradeDocument, upgradeNote, upgradeTask } from '../u
  * 3: task con "importante" e la scadenza già avvisata.
  * 4: le schede dei PDF di «Leggere» (i file veri non viaggiano con il backup).
  * 5: le schede delle immagini, con la loro anteprima.
- * 6: le schede degli audio, con il punto raggiunto e la velocità. I backup da 1 a 5 si leggono ancora.
+ * 6: le schede degli audio, con il punto raggiunto e la velocità.
+ * 7: Leggere, Immagini e Audio hanno ognuna le sue categorie. I backup da 1 a 6 si leggono ancora.
  */
-export const SCHEMA_VERSION = 6
+export const SCHEMA_VERSION = 7
 
 /** Le impostazioni che restano sul telefono: non si esportano e un backup non le porta. Il permesso di «Non disturbare» non viaggia con i dati, quindi il suo dialog deve ricomparire. */
 export const LOCAL_SETTINGS: ReadonlyArray<string> = ['dndPromptShown']
@@ -54,7 +55,7 @@ export function toJson(data: BackupData): string {
 /**
  * Controlla, in ordine: JSON valido, la nostra app, uno schema che questa versione sa leggere, tutte le tabelle presenti.
  * Al primo problema lancia BackupError; i singoli record non vengono controllati.
- * Un backup da 1 a 5 esce aggiornato alla versione 6, con i valori di partenza di core/upgrade.ts.
+ * Un backup da 1 a 6 esce aggiornato alla versione 7, con i valori di partenza di core/upgrade.ts e le categorie dei media divise.
  * Le impostazioni che restano sul telefono (LOCAL_SETTINGS) si scartano, di qualunque versione sia il backup.
  */
 export function parseBackup(text: string): BackupData {
@@ -78,13 +79,16 @@ export function parseBackup(text: string): BackupData {
   const data = record as unknown as BackupData
   const settings = portableSettings(data.settings)
   if (record.schemaVersion === SCHEMA_VERSION) return { ...data, settings }
+  const split = splitMediaCategories(
+    (record.categories as Array<Record<string, unknown>>).map(upgradeCategory),
+    ((record.documents as Array<Record<string, unknown>> | undefined) ?? []).map(upgradeDocument),
+  )
   return {
     ...data,
+    ...split,
     schemaVersion: SCHEMA_VERSION,
-    categories: (record.categories as Array<Record<string, unknown>>).map(upgradeCategory),
     notes: (record.notes as Array<Record<string, unknown>>).map(upgradeNote),
     tasks: (record.tasks as Array<Record<string, unknown>>).map(upgradeTask),
-    documents: ((record.documents as Array<Record<string, unknown>> | undefined) ?? []).map(upgradeDocument),
     settings,
   }
 }

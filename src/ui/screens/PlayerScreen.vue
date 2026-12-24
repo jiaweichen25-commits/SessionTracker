@@ -27,7 +27,7 @@ const doc = shallowRef(player.doc.value)
 watch(player.doc, d => {
   if (d) doc.value = d
 })
-const categories = useLiveQuery(() => repo.categories('media'), [] as Category[])
+const categories = useLiveQuery(() => repo.categories('audio'), [] as Category[])
 const category = computed(() => categories.value.find(c => c.id === doc.value?.categoryId) ?? null)
 /** Il posto nella playlist, da 0. */
 const index = computed(() => playlist.value.findIndex(d => d.id === player.id.value))

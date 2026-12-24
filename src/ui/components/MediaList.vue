@@ -65,8 +65,8 @@ const snackbar = useSnackbar()
 const documentSheet = useDocumentSheet()
 // Le schede; null finché il database non risponde (intanto niente stato vuoto).
 const documents = useLiveQuery(() => repo.documents(kind), null as DocumentOf<K>[] | null)
-// Le categorie dei media, per il filtro e per il segno nelle righe.
-const categories = useLiveQuery(() => repo.categories('media'), [] as Category[])
+// Le categorie di questa sezione, per il filtro e per il segno nelle righe.
+const categories = useLiveQuery(() => repo.categories(kind), [] as Category[])
 /** Il filtro: null = "Tutti", altrimenti l'id di una categoria. Riparte da "Tutti" ogni volta che la schermata si apre (si rimonta). */
 const filter = shallowRef<string | null>(null)
 // Se la categoria del filtro viene eliminata, il filtro torna a "Tutti".

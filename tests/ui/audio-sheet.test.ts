@@ -34,7 +34,7 @@ const nameValue = (w: VueWrapper) => (sheet(w).get('.field input').element as HT
 /** Un audio, «Podcast», con il suo pannello aperto dalla pressione lunga; se `suona`, è anche quello che si sta ascoltando. */
 async function editing({ suona = false } = {}) {
   const { wrapper, db, repo } = await mountApp()
-  const english = await repo.addCategory({ name: 'Inglese', kind: 'media', colorIndex: 2, shape: 'square' })
+  const english = await repo.addCategory({ name: 'Inglese', kind: 'audio', colorIndex: 2, shape: 'square' })
   await putAudioRow(db, { id: 'a', name: 'Podcast' })
   await openFromMenu(wrapper, 'Audio')
   await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))

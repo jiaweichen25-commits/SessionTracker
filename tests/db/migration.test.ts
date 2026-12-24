@@ -5,7 +5,8 @@
  */
 import Dexie from 'dexie'
 import { SessionDb } from '../../src/db/schema'
-import { freshRepo } from './helpers'
+import { createRepo } from '../../src/db/repo'
+import { audioRow, docRow, freshRepo } from './helpers'
 
 test('aggiornare dalla v1: categorie e note prendono i valori nuovi, il resto non cambia', async () => {
   const name = 't-' + crypto.randomUUID()
@@ -57,7 +58,7 @@ test('un database nuovo crea le predefinite come categorie delle task, con la st
   ])
 })
 
-test('aggiornare dalla 3 alla 4: nasce la tabella documents, vuota, e le categorie non cambiano', async () => {
+test('aggiornare dalla 3: nasce la tabella documents, vuota, e le categorie non cambiano', async () => {
   const name = 't-' + crypto.randomUUID()
   // Lo schema della versione 3 (categorie speciali e avvisi), come è sul telefono con la 1.1 prima parte.
   const old = new Dexie(name)
@@ -67,7 +68,7 @@ test('aggiornare dalla 3 alla 4: nasce la tabella documents, vuota, e le categor
   old.close()
 
   const db = new SessionDb(name)
-  expect(db.verno).toBe(4)
+  expect(db.verno).toBe(5)
   expect(await db.documents.count()).toBe(0)
   // le categorie hanno già il loro kind: l'aggiornamento non le tocca
   expect(await db.categories.get('c1')).toEqual({ id: 'c1', name: 'Appunti', colorIndex: 4, order: 0, kind: 'note', shape: 'circle', ...stamp })
@@ -75,6 +76,32 @@ test('aggiornare dalla 3 alla 4: nasce la tabella documents, vuota, e le categor
 
 test('un database nuovo ha la tabella documents, vuota', async () => {
   const { db } = await freshRepo()
-  expect(db.verno).toBe(4)
+  expect(db.verno).toBe(5)
   expect(await db.documents.count()).toBe(0)
+})
+
+test('aggiornare dalla 4: le categorie dei media si dividono tra Leggere, Immagini e Audio', async () => {
+  const name = 't-' + crypto.randomUUID()
+  // Lo schema della versione 4 (Leggere, Immagini e la prima prova di Audio), con un elenco solo per i media.
+  const old = new Dexie(name)
+  old.version(4).stores({ categories: 'id, order, kind', tasks: 'id, location, categoryId', entries: 'id, date, taskId', notes: 'id, createdAt, categoryId', documents: 'id, createdAt, categoryId, kind', settings: 'key' })
+  const stamp = { createdAt: 1, updatedAt: 1, deletedAt: null }
+  await old.table('categories').bulkAdd([
+    { id: 'studio', name: 'Studio', colorIndex: 1, order: 0, kind: 'task', shape: 'star', ...stamp },
+    { id: 'reti', name: 'Reti', colorIndex: 2, order: 0, kind: 'media', shape: 'square', ...stamp },
+  ])
+  const pdf = docRow({ id: 'p', categoryId: 'reti' })
+  const audio = audioRow({ id: 'a', categoryId: 'reti', lastPositionMs: 5000 })
+  await old.table('documents').bulkAdd([pdf, audio])
+  old.close()
+
+  const db = new SessionDb(name)
+  const repo = createRepo(db, () => new Date(2026, 11, 9, 10))
+  expect((await repo.categories('task')).map(c => c.id)).toEqual(['studio'])
+  expect(await repo.categories('pdf')).toMatchObject([{ id: 'reti', name: 'Reti', colorIndex: 2, shape: 'square' }])
+  expect(await repo.categories('image')).toEqual([])
+  const [forAudio] = await repo.categories('audio')
+  expect(forAudio).toMatchObject({ name: 'Reti', colorIndex: 2, shape: 'square' })
+  expect(await db.documents.get('p')).toEqual(pdf)
+  expect(await db.documents.get('a')).toEqual({ ...audio, categoryId: forAudio.id })
 })

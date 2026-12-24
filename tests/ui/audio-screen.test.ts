@@ -39,7 +39,7 @@ const pieces = (w: VueWrapper, i: number) => [...rows(w)[i].get('.supporting').e
 /** Un podcast di Inglese e un vocale senza durata né categoria, più un PDF; è aperta «Audio». */
 async function withAudios() {
   const { wrapper, db, repo } = await mountApp()
-  const english = await repo.addCategory({ name: 'Inglese', kind: 'media', colorIndex: 2, shape: 'square' })
+  const english = await repo.addCategory({ name: 'Inglese', kind: 'audio', colorIndex: 2, shape: 'square' })
   await putAudioRow(db, { id: 'a', fileName: 'a1.mp3', name: 'Podcast — lezione 4', durationMs: 1_128_000, categoryId: english.id, createdAt: new Date(2026, 11, 7).getTime() })
   await putAudioRow(db, { id: 'b', fileName: 'a2.m4a', name: 'Vocale', durationMs: null, createdAt: new Date(2026, 11, 8).getTime() })
   await putDocumentRow(db, { id: 'p', fileName: 'd1.pdf', name: 'Reti — lezione 4' })
@@ -124,7 +124,7 @@ test('«File mancante» non si apre', async () => {
 
 test('stati vuoti: senza audio, e con un filtro', async () => {
   const { wrapper, repo } = await mountApp()
-  await repo.addCategory({ name: 'Inglese', kind: 'media', colorIndex: 2, shape: 'square' })
+  await repo.addCategory({ name: 'Inglese', kind: 'audio', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Audio')
   await vi.waitFor(() => expect(audioScreen(wrapper).text()).toContain('Nessun audio'))
   expect(audioScreen(wrapper).text()).toContain('Importa un podcast o una lezione: restano solo sul telefono.')

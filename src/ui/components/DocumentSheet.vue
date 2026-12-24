@@ -1,5 +1,5 @@
 <!--
-  Il pannello di un PDF, di un'immagine o di un audio: rinominarlo, metterlo in una categoria dei media o mandarlo nel Cestino.
+  Il pannello di un PDF, di un'immagine o di un audio: rinominarlo, metterlo in una categoria della sua sezione o mandarlo nel Cestino.
   Si apre tenendo premuta la sua riga in «Leggere», «Immagini» o «Audio» (useDocumentSheet) e lo monta App.vue.
   È anche il pannello «Nuova immagine» e «Nuovo audio» dell'import (useNewMediaSheet): lì chiede nome e categoria e non scrive niente,
   risponde a chi l'ha aperto. Il file vero non si tocca qui: resta nella cartella privata finché il Cestino non si svuota.
@@ -116,7 +116,7 @@ async function remove(): Promise<void> {
     </label>
     <p v-if="draft" :id="helpId" class="field-help hint">Se lo lasci vuoto resta «{{ draft.fallbackName }}».</p>
     <div :id="categoryLabelId" class="label">Categoria</div>
-    <CategoryChips v-model="category" kind="media" :labelledby="categoryLabelId" />
+    <CategoryChips v-model="category" :kind="kind" :labelledby="categoryLabelId" />
     <div v-if="!draft" class="sheet-acts">
       <button class="act danger" @click="remove"><span class="ms" aria-hidden="true">delete</span>Elimina</button>
     </div>

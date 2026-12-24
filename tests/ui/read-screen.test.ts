@@ -39,7 +39,7 @@ const loaded = (w: VueWrapper) => vi.waitFor(() => expect(rows(w).length).toBeGr
 /** Tre PDF e due categorie dei media, dal più recente: Reti (Networking), Analisi (senza categoria), Appunti. */
 async function withDocs() {
   const { wrapper, db, repo } = await mountApp()
-  const net = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  const net = await repo.addCategory({ name: 'Networking', kind: 'pdf', colorIndex: 2, shape: 'square' })
   await putDocumentRow(db, { id: 'a', fileName: 'd1.pdf', name: 'Reti — lezione 4', pageCount: 32, categoryId: net.id, createdAt: new Date(2026, 11, 7).getTime() })
   await putDocumentRow(db, { id: 'b', fileName: 'd2.pdf', name: 'Dispensa di Analisi', pageCount: 18, categoryId: null, createdAt: new Date(2026, 11, 8).getTime() })
   await putDocumentRow(db, { id: 'c', fileName: 'd3.pdf', name: 'Appunti sparsi', pageCount: 5, categoryId: null, createdAt: new Date(2026, 11, 9).getTime() })
@@ -86,7 +86,7 @@ test('senza PDF mostra lo stato vuoto', async () => {
 
 test('con un filtro e nessun PDF dentro, lo dice', async () => {
   const { wrapper, repo } = await mountApp()
-  await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  await repo.addCategory({ name: 'Networking', kind: 'pdf', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Leggere')
   await vi.waitFor(() => expect(readScreen(wrapper).findAll('.chip')).toHaveLength(2))
   await readScreen(wrapper).findAll('.chip')[1].trigger('click')

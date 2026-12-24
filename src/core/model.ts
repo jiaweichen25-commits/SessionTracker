@@ -7,8 +7,8 @@ import type { DateKey } from './dates'
 /** Uno degli otto colori delle categorie: --cat-1 … --cat-8 in styles/tokens.css. */
 export type ColorIndex = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
-/** Di cosa è una categoria: delle task, delle note o dei media (PDF, e poi immagini, audio e video). I tre elenchi sono separati. */
-export type CategoryKind = 'task' | 'note' | 'media'
+/** Di cosa è una categoria: delle task, delle note, o di un tipo di documento (Leggere, Immagini, Audio). Ogni elenco è separato dagli altri. */
+export type CategoryKind = 'task' | 'note' | DocumentKind
 
 /** La forma del segno di una categoria, che prende il posto del pallino (i glifi sono in ui/shapes.ts). */
 export type Shape = 'star' | 'circle' | 'square' | 'triangle' | 'hexagon'
@@ -81,7 +81,7 @@ interface DocumentBase extends Stamped {
   fileName: string
   /** Quanto occupa, in byte. */
   size: number
-  /** Una categoria dei media, o null. */
+  /** Una categoria del suo stesso tipo (di Leggere per un PDF…), o null. */
   categoryId: string | null
 }
 

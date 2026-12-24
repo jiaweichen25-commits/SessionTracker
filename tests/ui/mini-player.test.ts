@@ -53,7 +53,7 @@ async function load(repo: Repo, id: string) {
 /** L'app con due audio di Inglese, un PDF e un'immagine; suona «Uno», dal minuto 1 di 10. */
 async function listening() {
   const { wrapper, db, repo } = await mountApp()
-  const english = await repo.addCategory({ name: 'Inglese', kind: 'media', colorIndex: 2, shape: 'square' })
+  const english = await repo.addCategory({ name: 'Inglese', kind: 'audio', colorIndex: 2, shape: 'square' })
   const common = { categoryId: english.id, durationMs: 600_000 }
   await putAudioRow(db, { ...common, id: 'a', name: 'Uno', fileName: 'a.mp3', createdAt: 2 })
   await putAudioRow(db, { ...common, id: 'b', name: 'Due', fileName: 'b.mp3', createdAt: 1 })

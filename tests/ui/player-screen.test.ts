@@ -37,7 +37,7 @@ const now = (w: VueWrapper) => lettore(w).get('.now').text()
 /** Tre audio di Inglese (nell'elenco: Tre, Due, Uno), aperti dalla schermata «Audio»; suona `id`, dal punto `at`. */
 async function listening(id = 'b', { at = 320_000, durationMs = 1_128_000 as number | null } = {}) {
   const { wrapper, db, repo } = await mountApp()
-  const english = await repo.addCategory({ name: 'Inglese', kind: 'media', colorIndex: 2, shape: 'square' })
+  const english = await repo.addCategory({ name: 'Inglese', kind: 'audio', colorIndex: 2, shape: 'square' })
   const common = { categoryId: english.id, durationMs }
   await putAudioRow(db, { ...common, id: 'a', name: 'Uno', fileName: 'a.mp3', createdAt: 1 })
   await putAudioRow(db, { ...common, id: 'b', name: 'Due', fileName: 'b.mp3', createdAt: 2 })

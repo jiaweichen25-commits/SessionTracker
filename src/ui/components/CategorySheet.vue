@@ -1,6 +1,6 @@
 <!--
   Il pannello della categoria: crearne una nuova (nome, colore, forma) o modificarne una esistente, anche eliminandola.
-  Si apre sopra il pannello della task o della nota, dai chip: "Nuova" o la pressione lunga (useCategorySheet).
+  Si apre sopra il pannello della task, della nota o del documento, dai chip: "Nuova" o la pressione lunga (useCategorySheet).
   Lo monta App.vue sul livello 'categorySheet'.
 -->
 <script setup lang="ts">
@@ -14,7 +14,7 @@ import { SHAPES } from '../shapes'
 import BottomSheet from './BottomSheet.vue'
 
 /**
- * Una categoria nuova o da modificare. `request`: 'new' con il tipo (task o nota), oppure 'edit' con l'id; `open`: pannello visibile.
+ * Una categoria nuova o da modificare. `request`: 'new' con il tipo (task, nota, PDF…), oppure 'edit' con l'id; `open`: pannello visibile.
  * Emette `done` con l'id della categoria creata (solo in 'new', dopo Salva), altrimenti null: App.vue chiude il pannello.
  */
 const { request, open } = defineProps<{ request: CategoryRequest; open: boolean }>()
@@ -24,6 +24,15 @@ const emit = defineEmits<{ done: [createdId: string | null] }>()
 const COLORS: ReadonlyArray<[ColorIndex, string]> = [
   [1, 'Verde'], [2, 'Blu'], [3, 'Arancione'], [4, 'Verde acqua'], [5, 'Rosa'], [6, 'Ocra'], [7, 'Indaco'], [8, 'Marrone'],
 ]
+
+/** Cosa resta quando si elimina una categoria, per tipo. */
+const KEPT = {
+  task: 'Le sue task restano',
+  note: 'Le sue note restano',
+  pdf: 'I suoi PDF restano',
+  image: 'Le sue immagini restano',
+  audio: 'I suoi audio restano',
+} as const satisfies Record<CategoryKind, string>
 
 const repo = useRepo()
 const layers = useLayers()
@@ -57,11 +66,10 @@ const shapes = computed(() => {
   return SHAPES.map(s => ({ ...s, selected: shape.value === s.shape, style: { color: tint } }))
 })
 
-/* In modifica carica la categoria (cercandola tra quelle delle task e delle note); se nel frattempo è sparita, il pannello si chiude. */
+/* In modifica carica la categoria; se nel frattempo è sparita, il pannello si chiude. */
 onMounted(async () => {
   if (request.mode !== 'edit') return
-  const all = [...(await repo.categories('task')), ...(await repo.categories('note'))]
-  const category = all.find(c => c.id === request.categoryId)
+  const category = await repo.getCategory(request.categoryId)
   if (!category) {
     emit('done', null)
     return
@@ -95,8 +103,7 @@ async function save(): Promise<void> {
 /** Chiede conferma prima, perché eliminare una categoria non si può annullare (non passa dal Cestino). */
 async function remove(): Promise<void> {
   if (request.mode !== 'edit' || !saved.value) return
-  const what = kind.value === 'note' ? 'note' : 'task'
-  const ok = await confirm.ask(`Eliminare la categoria «${saved.value.name}»? Le sue ${what} restano, senza categoria.`, 'Elimina')
+  const ok = await confirm.ask(`Eliminare la categoria «${saved.value.name}»? ${KEPT[kind.value]}, senza categoria.`, 'Elimina')
   if (!ok) return
   emit('done', null)
   await repo.deleteCategory(request.categoryId)

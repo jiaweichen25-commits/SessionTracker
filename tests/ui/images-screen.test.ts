@@ -32,7 +32,7 @@ const THUMB = 'data:image/webp;base64,AAAA'
 /** Due immagini, «Schema di rete» (Networking, con l'anteprima) e «Lavagna» (senza), e un PDF; sono aperte le Immagini. */
 async function withImages() {
   const { wrapper, db, repo } = await mountApp()
-  const net = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  const net = await repo.addCategory({ name: 'Networking', kind: 'image', colorIndex: 2, shape: 'square' })
   await putImageRow(db, { id: 'a', fileName: 'i1.png', name: 'Schema di rete', thumb: THUMB, categoryId: net.id, createdAt: new Date(2026, 11, 7).getTime() })
   await putImageRow(db, { id: 'b', fileName: 'i2.jpg', name: 'Lavagna', thumb: null, createdAt: new Date(2026, 11, 8).getTime() })
   await putDocumentRow(db, { id: 'p', fileName: 'd1.pdf', name: 'Reti — lezione 4' })
@@ -74,14 +74,16 @@ test('«File mancante» tiene l\'anteprima, sbiadita, e la riga non si apre', as
   expect(wrapper.get('.snackbar').text()).toContain("Il file non c'è più. Reimporta l'immagine.")
 })
 
-test('i chip dicono «Tutte» e le categorie dei media, anche quelle dei soli PDF', async () => {
+test('i chip dicono «Tutte» e le sole categorie delle immagini', async () => {
   const { wrapper, repo } = await withImages()
-  await repo.addCategory({ name: 'Dispense', kind: 'media', colorIndex: 3, shape: 'circle' })
+  await repo.addCategory({ name: 'Dispense', kind: 'pdf', colorIndex: 3, shape: 'circle' })
+  await repo.addCategory({ name: 'Podcast', kind: 'audio', colorIndex: 4, shape: 'circle' })
+  await repo.addCategory({ name: 'Lavagne', kind: 'image', colorIndex: 5, shape: 'circle' })
   const chips = () => imagesScreen(wrapper).findAll('.filter .chip')
   await vi.waitFor(() => expect(chips()).toHaveLength(3))
   expect(chips()[0].text()).toBe('checkTutte')
   expect(chips()[1].text()).toContain('Networking')
-  expect(chips()[2].text()).toContain('Dispense')
+  expect(chips()[2].text()).toContain('Lavagne')
   await chips()[1].trigger('click')
   await nextTick()
   expect(rows(wrapper).map(r => r.get('.headline').text())).toEqual(['Schema di rete'])
@@ -89,7 +91,7 @@ test('i chip dicono «Tutte» e le categorie dei media, anche quelle dei soli PD
 
 test('stati vuoti', async () => {
   const { wrapper, repo } = await mountApp()
-  await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  await repo.addCategory({ name: 'Networking', kind: 'image', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Immagini')
   await vi.waitFor(() => expect(imagesScreen(wrapper).text()).toContain('Nessuna immagine'))
   expect(imagesScreen(wrapper).text()).toContain('Importa uno screenshot o una foto: restano solo sul telefono.')

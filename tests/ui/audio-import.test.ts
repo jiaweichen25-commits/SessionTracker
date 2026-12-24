@@ -58,7 +58,7 @@ const file = (name: string) => new File(['12345678'], name)
 async function importing(scelti: File[], { filtro = false } = {}) {
   vi.mocked(pickAudio).mockResolvedValueOnce(scelti)
   const { wrapper, repo } = await mountApp()
-  const english = await repo.addCategory({ name: 'Inglese', kind: 'media', colorIndex: 2, shape: 'square' })
+  const english = await repo.addCategory({ name: 'Inglese', kind: 'audio', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Audio')
   await vi.waitFor(() => expect(audioScreen(wrapper).findAll('.filter .chip')).toHaveLength(2))
   if (filtro) await audioScreen(wrapper).findAll('.filter .chip')[1].trigger('click')

@@ -59,7 +59,7 @@ const src = (w: VueWrapper) => viewer(w).findAll('img').map(i => i.attributes('s
 /** Tre immagini, «Prima», «Seconda» e «Terza» (dall'alto); la prima e la terza sono in Networking. */
 async function withImages() {
   const { wrapper, db, repo } = await mountApp()
-  const net = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  const net = await repo.addCategory({ name: 'Networking', kind: 'image', colorIndex: 2, shape: 'square' })
   await putImageRow(db, { id: 'a', fileName: 'a.png', name: 'Prima', categoryId: net.id, createdAt: 3 })
   await putImageRow(db, { id: 'b', fileName: 'b.png', name: 'Seconda', createdAt: 2 })
   await putImageRow(db, { id: 'c', fileName: 'c.png', name: 'Terza', categoryId: net.id, createdAt: 1 })

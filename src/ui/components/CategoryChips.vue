@@ -1,7 +1,7 @@
 <!--
-  La scelta della categoria nei pannelli della task e della nota: un chip per categoria del tipo giusto, più "Nuova".
+  La scelta della categoria nei pannelli della task, della nota e del documento: un chip per categoria del tipo giusto, più "Nuova".
   Un tocco sceglie o toglie; la pressione lunga (o il menù contestuale, o Maiusc+F10) apre il pannello della categoria
-  per modificarla o eliminarla; "Nuova" lo apre per crearne una. La usano TaskSheet e NoteSheet, con v-model sull'id.
+  per modificarla o eliminarla; "Nuova" lo apre per crearne una. La usano TaskSheet, NoteSheet e DocumentSheet, con v-model sull'id.
 -->
 <script setup lang="ts">
 import { computed, onUnmounted, watch } from 'vue'
@@ -13,9 +13,9 @@ import { useLiveQuery } from '../useLiveQuery'
 import CategoryMark from './CategoryMark.vue'
 
 /**
- * La categoria di una task o di una nota: un chip per categoria, con la sua forma colorata (un secondo tocco la toglie),
- * e "Nuova" per crearne una. v-model: l'id della categoria scelta, o null; `kind`: quali categorie mostrare (delle task
- * o delle note); `labelledby`: id dell'etichetta "Categoria" che dà il nome al gruppo.
+ * La categoria di una task, di una nota o di un documento: un chip per categoria, con la sua forma colorata (un secondo tocco la toglie),
+ * e "Nuova" per crearne una. v-model: l'id della categoria scelta, o null; `kind`: quali categorie mostrare (delle task,
+ * delle note, di Leggere…); `labelledby`: id dell'etichetta "Categoria" che dà il nome al gruppo.
  */
 const model = defineModel<string | null>({ required: true })
 const { kind, labelledby } = defineProps<{ kind: CategoryKind; labelledby: string }>()

@@ -51,7 +51,7 @@ const foto = (name: string) => new File(['12345678'], name)
 async function importing(scelte: File[], { filtro = false } = {}) {
   vi.mocked(pickImages).mockResolvedValueOnce(scelte)
   const { wrapper, repo } = await mountApp()
-  const net = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  const net = await repo.addCategory({ name: 'Networking', kind: 'image', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Immagini')
   await vi.waitFor(() => expect(imagesScreen(wrapper).findAll('.filter .chip')).toHaveLength(2))
   if (filtro) await imagesScreen(wrapper).findAll('.filter .chip')[1].trigger('click')

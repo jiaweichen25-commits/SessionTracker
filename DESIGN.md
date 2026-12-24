@@ -340,7 +340,7 @@ Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è ne
 - **Filtro (categoria, scadenza):** 32px, angoli 8px, bordo `outline`, testo `on-surface-variant`; selezionato senza bordo su `secondary-container`, con il segno di spunta a sinistra. I chip di categoria portano il segno della categoria.
 - **Chip di categoria nei pannelli:** un tocco sceglie o toglie; la pressione lunga (450ms, annullata se il dito si sposta di più di 10px), il menù contestuale o Maiusc+F10 aprono il pannello della categoria. Sotto i chip, in body small `on-surface-variant`: "Tieni premuta una categoria per modificarla."
 - **Filtro della schermata Note:** sotto la barra, una fila che scorre di lato e c'è sempre: "Tutte", "Riservata" con lo scudo in `on-surface-variant`, poi un chip per ogni categoria delle note. Con "Riservata" il + crea una nota già riservata, senza categoria normale.
-- **Filtro delle schermate Leggere, Immagini e Audio:** come quella delle Note, ma senza chip speciali: "Tutti" (in Immagini "Tutte") e poi un chip per ogni categoria dei media. Filtra e basta: la pressione lunga non fa niente; le categorie dei media si creano dal pannello di un PDF, di un'immagine o di un audio.
+- **Filtro delle schermate Leggere, Immagini e Audio:** come quella delle Note, ma senza chip speciali: "Tutti" (in Immagini "Tutte") e poi un chip per ogni categoria di quella sezione. Filtra e basta: la pressione lunga non fa niente; queste categorie si creano dal pannello di un PDF, di un'immagine o di un audio.
 - **Assist ("+ Nuova"):** testo `on-surface` con icona in `primary`; apre il pannello della categoria.
 
 ### Inputs / Fields

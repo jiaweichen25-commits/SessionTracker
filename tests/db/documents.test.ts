@@ -23,7 +23,7 @@ test('documents elenca dal più recente e salta gli eliminati', async () => {
 
 test('documents filtra per categoria, e con null dà quelli senza categoria', async () => {
   const { db, repo } = await freshRepo()
-  const media = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  const media = await repo.addCategory({ name: 'Networking', kind: 'pdf', colorIndex: 2, shape: 'square' })
   await putDocumentRow(db, { id: 'a', name: 'Con', categoryId: media.id })
   await putDocumentRow(db, { id: 'b', name: 'Senza', categoryId: null })
   expect((await repo.documents('pdf', media.id)).map(d => d.name)).toEqual(['Con'])
@@ -46,7 +46,7 @@ test('addDocument tiene il resto com\'è e parte da pagina 1', async () => {
 test('updateDocument cambia nome, categoria e pagina raggiunta', async () => {
   const { repo } = await freshRepo()
   const d = await repo.addDocument(nuovo)
-  const media = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  const media = await repo.addCategory({ name: 'Networking', kind: 'pdf', colorIndex: 2, shape: 'square' })
   await repo.updateDocument(d.id, { name: 'Reti 4', categoryId: media.id, lastPage: 7 })
   expect((await repo.documents('pdf'))[0]).toMatchObject({ name: 'Reti 4', categoryId: media.id, lastPage: 7 })
 })
@@ -97,19 +97,22 @@ test('purgeTrash restituisce i fileName dei PDF scaduti, e non quelli ancora nel
   expect((await repo.trash()).map(i => i.id)).toEqual(['recente'])
 })
 
-test('eliminando una categoria dei media i PDF restano, senza categoria', async () => {
+test('eliminando una categoria di Leggere i PDF restano, senza categoria', async () => {
   const { repo } = await freshRepo()
-  const media = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  const media = await repo.addCategory({ name: 'Networking', kind: 'pdf', colorIndex: 2, shape: 'square' })
   await repo.addDocument({ ...nuovo, categoryId: media.id })
   await repo.deleteCategory(media.id)
-  expect(await repo.categories('media')).toHaveLength(0)
+  expect(await repo.categories('pdf')).toHaveLength(0)
   expect((await repo.documents('pdf'))[0]).toMatchObject({ categoryId: null })
 })
 
-test('le categorie dei media sono un elenco a parte', async () => {
+test('ogni sezione ha le sue categorie', async () => {
   const { repo } = await freshRepo()
-  await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
-  expect((await repo.categories('media')).map(c => c.name)).toEqual(['Networking'])
+  await repo.addCategory({ name: 'Networking', kind: 'pdf', colorIndex: 2, shape: 'square' })
+  await repo.addCategory({ name: 'Podcast', kind: 'audio', colorIndex: 2, shape: 'square' })
+  expect((await repo.categories('pdf')).map(c => c.name)).toEqual(['Networking'])
+  expect((await repo.categories('audio')).map(c => c.name)).toEqual(['Podcast'])
+  expect(await repo.categories('image')).toHaveLength(0)
   expect((await repo.categories('task')).map(c => c.name)).toEqual(['Studio', 'Progetti', 'Distrazioni'])
   expect(await repo.categories('note')).toHaveLength(0)
 })

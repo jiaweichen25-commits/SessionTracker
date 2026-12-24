@@ -228,6 +228,7 @@ Una volta su cinque la pagina si girerebbe a metà e tornerebbe indietro, o si u
 
 ### 7.8 Le categorie dei media
 
+- **Dal 2026-12-24 non vale più:** ogni sezione ha le sue categorie. [utente] Vedi `2026-12-24-audio-design.md` §7.10.
 - **Una sola lista condivisa** da PDF, immagini, audio e video, separata da quelle delle task e delle note. «Matematica» vale sia per una dispensa sia per uno screenshot, e quattro elenchi da tenere allineati sarebbero una seccatura. [proposta]
 - Funzionano **come le altre**: nome, colore, forma, si creano con «Nuova» e si modificano o eliminano tenendo premuto il chip.
 - **Si creano dal pannello di un PDF, non dalla fila dei filtri:** pressione lunga su un PDF → «Categoria» → «Nuova». È lo stesso `CategoryChips.vue` dei pannelli della task e della nota. La fila in cima alla schermata **filtra e basta**, come quella delle Note, dove la pressione lunga non fa niente. [proposta del progettista, dalla revisione]

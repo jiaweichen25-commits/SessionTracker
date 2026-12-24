@@ -4,9 +4,9 @@
  */
 import Dexie, { type Table } from 'dexie'
 import type { Category, Document, Entry, Note, Setting, Task } from '../core/model'
-import { upgradeCategory, upgradeNote, upgradeTask } from '../core/upgrade'
+import { splitMediaCategories, upgradeCategory, upgradeNote, upgradeTask } from '../core/upgrade'
 
-/** Il database: categorie, task, voci del giorno, note, schede dei PDF e impostazioni. */
+/** Il database: categorie, task, voci del giorno, note, schede dei documenti e impostazioni. */
 export class SessionDb extends Dexie {
   // `declare` dà solo il tipo a TypeScript (la chiave è una stringa): le tabelle le crea Dexie da stores() qui sotto.
   declare categories: Table<Category, string>
@@ -50,5 +50,14 @@ export class SessionDb extends Dexie {
       })
     // Versione 4 (1.1, «Leggere»): la tabella delle schede dei PDF, che nasce vuota. Le categorie hanno già il loro kind, quindi non serve nessun upgrade().
     this.version(4).stores({ documents: 'id, createdAt, categoryId, kind' })
+    // Versione 5 (1.1, dopo «Audio»): Leggere, Immagini e Audio hanno ognuna le sue categorie. Quelle condivise si dividono.
+    this.version(5)
+      .stores({})
+      .upgrade(async tx => {
+        const documents = (await tx.table('documents').toArray()) as Document[]
+        const split = splitMediaCategories((await tx.table('categories').toArray()) as Category[], documents)
+        await tx.table('categories').bulkPut(split.categories)
+        await tx.table('documents').bulkPut(split.documents.filter((d, i) => d !== documents[i]))
+      })
   }
 }

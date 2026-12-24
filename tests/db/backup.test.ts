@@ -35,7 +35,7 @@ test('file sbagliati rifiutati, dati intatti (Review Focus 3)', async () => {
   expect(() => parseBackup('{')).toThrow('Il file è danneggiato.')
   expect(() => parseBackup('{"app":"Altro"}')).toThrow('Questo file non è un backup di SessionTracker.')
   expect(() => parseBackup('42')).toThrow('Questo file non è un backup di SessionTracker.')
-  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 7 }))).toThrow("Questo backup viene da una versione più nuova dell'app.")
+  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 8 }))).toThrow("Questo backup viene da una versione più nuova dell'app.")
   expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 1, tasks: [] }))).toThrow('Il file è danneggiato.')
   // il database non è cambiato
   expect((await repo.exportData()).tasks.length).toBe(before)
@@ -70,7 +70,7 @@ test('un backup della v1 si importa: note e categorie, anche nel Cestino, prendo
     notes: [{ id: 'n1', text: 'Nel Cestino', createdAt: 1, updatedAt: 2, deletedAt: new Date(2026, 11, 8).getTime() }],
   }
   const data = parseBackup(JSON.stringify(v1))
-  expect(data.schemaVersion).toBe(6)
+  expect(data.schemaVersion).toBe(7)
   expect(data.categories[1]).toMatchObject({ kind: 'task', shape: 'star', deletedAt: 2 })
   await repo.importData(data)
   expect((await repo.categories('task')).map(c => [c.name, c.kind, c.shape])).toEqual([['Studio', 'task', 'star']])
@@ -89,7 +89,7 @@ test('Review Focus 5: un backup della 1.0 (schema 2) si importa con important fa
     settings: [{ key: 'reminderTime', value: '08:00' }, { key: 'dndPromptShown', value: true }],
   }
   const data = parseBackup(JSON.stringify(v2))
-  expect(data.schemaVersion).toBe(6)
+  expect(data.schemaVersion).toBe(7)
   expect(data.tasks[0]).toEqual({ ...v2.tasks[0], important: false, remindedDue: null, remindedAt: null })
   // reminderTime viaggia con il backup, dndPromptShown no: su un altro telefono il dialog deve ricomparire
   expect(data.settings).toEqual([{ key: 'reminderTime', value: '08:00' }])
@@ -125,7 +125,7 @@ const emptyBackup: BackupData = { app: 'SessionTracker', schemaVersion: SCHEMA_V
 
 test('un backup 3 si importa con documents vuoto', () => {
   const parsed = parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 3, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [], settings: [] }))
-  expect(parsed.schemaVersion).toBe(6)
+  expect(parsed.schemaVersion).toBe(7)
   expect(parsed.documents).toEqual([])
 })
 
@@ -165,7 +165,7 @@ test('una scheda di PDF va e torna con il backup', async () => {
 
 test('un backup 4 si importa con i suoi PDF', () => {
   const parsed = parseBackup(JSON.stringify({ ...emptyBackup, schemaVersion: 4, documents: [docRow({ id: 'd1' })] }))
-  expect(parsed.schemaVersion).toBe(6)
+  expect(parsed.schemaVersion).toBe(7)
   expect(parsed.documents[0]).toMatchObject({ id: 'd1', kind: 'pdf', pageCount: 32 })
 })
 
@@ -207,7 +207,24 @@ test('un audio va e torna con il suo punto e la sua velocità', async () => {
 test('le immagini di un backup 5 non prendono i campi dei PDF', () => {
   const img = imageRow({ id: 'i1' })
   const parsed = parseBackup(JSON.stringify({ ...emptyBackup, schemaVersion: 5, documents: [img, docRow({ id: 'd1', lastPage: 7 })] }))
-  expect(parsed.schemaVersion).toBe(6)
+  expect(parsed.schemaVersion).toBe(7)
   expect(parsed.documents[0]).toEqual(img)
   expect(parsed.documents[1]).toMatchObject({ kind: 'pdf', lastPage: 7 })
+})
+
+test('un backup 6 si importa con le categorie dei media divise per sezione', async () => {
+  const { repo } = await freshRepo()
+  const old = {
+    ...emptyBackup,
+    schemaVersion: 6,
+    categories: [{ id: 'reti', name: 'Reti', kind: 'media', colorIndex: 2, shape: 'square', order: 0, createdAt: 1, updatedAt: 1, deletedAt: null }],
+    documents: [docRow({ id: 'p', categoryId: 'reti' }), audioRow({ id: 'a', categoryId: 'reti' })],
+  }
+  await repo.importData(parseBackup(JSON.stringify(old)))
+  for (const kind of ['pdf', 'audio'] as const) {
+    const [category] = await repo.categories(kind)
+    expect(category.name).toBe('Reti')
+    expect(await repo.documents(kind, category.id)).toHaveLength(1)
+  }
+  expect(await repo.categories('image')).toEqual([])
 })

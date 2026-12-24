@@ -41,7 +41,7 @@ async function editing() {
 /** Apre «Nuova immagine» sopra la schermata Immagini, come fa l'import; `risposte` raccoglie ciò che riceve chi aspetta. */
 async function creating(draft: Partial<MediaDraft> = {}) {
   const { wrapper, repo } = await mountApp()
-  const net = await repo.addCategory({ name: 'Networking', kind: 'media', colorIndex: 2, shape: 'square' })
+  const net = await repo.addCategory({ name: 'Networking', kind: 'image', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Immagini')
   const risposte: unknown[] = []
   void useNewMediaSheet().open({ kind: 'image', thumb: THUMB, fallbackName: 'Screenshot_1', categoryId: net.id, ...draft }).then(r => risposte.push(r))
@@ -122,7 +122,7 @@ test('una categoria creata con «Nuova» risulta scelta', async () => {
   // il pannello dell'immagine è rimasto aperto, e chi aspetta aspetta ancora
   expect(risposte).toEqual([])
   await button(sheet(wrapper), 'Salva').trigger('click')
-  const lavagne = (await repo.categories('media')).find(c => c.name === 'Lavagne')!
+  const lavagne = (await repo.categories('image')).find(c => c.name === 'Lavagne')!
   await vi.waitFor(() => expect(risposte).toEqual([{ name: '', categoryId: lavagne.id }]))
 })
 

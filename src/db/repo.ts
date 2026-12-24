@@ -228,9 +228,15 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** Le categorie non eliminate di un tipo (delle task o delle note), in ordine. */
+    /** Le categorie non eliminate di un tipo (delle task, delle note, di Leggere…), in ordine. */
     async categories(kind: CategoryKind): Promise<Category[]> {
       return (await db.categories.where('kind').equals(kind).sortBy('order')).filter(alive)
+    },
+
+    /** Una categoria di qualunque tipo; undefined se non c'è o è eliminata. */
+    async getCategory(id: string): Promise<Category | undefined> {
+      const category = await db.categories.get(id)
+      return category && alive(category) ? category : undefined
     },
 
     /** Crea una task: in un giorno, in fondo alle da fare, oppure in "Più avanti". */
@@ -456,12 +462,12 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         if (category.kind === 'note') {
           const notes = await db.notes.where('categoryId').equals(id).toArray()
           await db.notes.bulkPut(notes.map(note => ({ ...note, categoryId: null, updatedAt: t })))
-        } else if (category.kind === 'media') {
-          const documents = await db.documents.where('categoryId').equals(id).toArray()
-          await db.documents.bulkPut(documents.map(doc => ({ ...doc, categoryId: null, updatedAt: t })))
-        } else {
+        } else if (category.kind === 'task') {
           const tasks = await db.tasks.where('categoryId').equals(id).toArray()
           await db.tasks.bulkPut(tasks.map(task => ({ ...task, categoryId: null, updatedAt: t })))
+        } else {
+          const documents = await db.documents.where('categoryId').equals(id).toArray()
+          await db.documents.bulkPut(documents.map(doc => ({ ...doc, categoryId: null, updatedAt: t })))
         }
       })
     },

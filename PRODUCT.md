@@ -46,7 +46,7 @@ Prima versione (v1), dalla spec approvata:
 
 Aggiunto nella 1.1 (seconda parte), dalla spec `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`:
 
-- **Leggere:** importare PDF dal telefono e leggerli dentro l'app. Elenco diviso per categorie dei media (un elenco condiviso con Immagini e Audio, e con il futuro Video), lettura a scorrimento con le pagine una sotto l'altra, e schermo intero con una pagina alla volta che si gira trascinando il dito dentro la pagina (mai dal bordo: lì il gesto appartiene ad Android). Il file viene copiato nella cartella privata dell'app, a pezzi, senza limiti di dimensione; il backup JSON porta le schede, non i file.
+- **Leggere:** importare PDF dal telefono e leggerli dentro l'app. Elenco diviso per categorie sue (anche Immagini e Audio hanno ognuna le proprie, e così il futuro Video), lettura a scorrimento con le pagine una sotto l'altra, e schermo intero con una pagina alla volta che si gira trascinando il dito dentro la pagina (mai dal bordo: lì il gesto appartiene ad Android). Il file viene copiato nella cartella privata dell'app, a pezzi, senza limiti di dimensione; il backup JSON porta le schede, non i file.
 
 Aggiunto nella 1.1 (terza parte), dalla spec `docs/superpowers/specs/2026-12-23-immagini-design.md`:
 

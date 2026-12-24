@@ -9,7 +9,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Piano:** `docs/superpowers/plans/2026-12-24-audio.md`, 11 task, fatti tutti tranne le prove sul telefono.
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task, poi la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/audio-f1f9d8`, partito da `main` a `98549df`. Non unito e non caricato su GitHub: lo decide l'utente.
-- **Verifiche:** 703 test in 79 file verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato. Provato nel browser con audio generati: import di più file con uno rotto, «Riascolta piano», passaggio da solo al prossimo, velocità, barretta, tema chiaro e scuro, telefono in orizzontale. Il carattere grande no.
+- **Verifiche:** 710 test in 79 file verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato. Provato nel browser con audio generati: import di più file con uno rotto, «Riascolta piano», passaggio da solo al prossimo, velocità, barretta, tema chiaro e scuro, telefono in orizzontale. Il carattere grande no.
 - **Provata una prima volta sul Pixel il 2026-12-24.** Lì è uscito un difetto grave, corretto: la pausa dalla schermata di blocco chiudeva l'app. In `SessionPlayer`, dentro `AudioService.java`, `pause()` senza il nome del servizio davanti chiamava il lettore stesso, senza fine. I comandi ora sono scritti `AudioService.this.…`: chi ne aggiunge uno faccia lo stesso. Le prove che restano sono in `TODO-v1.1.md`, «Audio (1.1 quarta parte)».
 
 ## Cosa c'è di nuovo
@@ -19,7 +19,9 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Lettore:** barra del punto, precedente e prossimo nella categoria, «Riascolta piano» (2 secondi indietro a 0,5×, poi la velocità di prima), velocità da 0,5× a 2× per ogni audio. Alla fine parte il prossimo.
 - **Schermo spento e altre app:** suona un servizio Android con Media3, con i comandi in notifica, schermata di blocco e cuffie.
 - **Barretta** in tutte le schermate finché un audio è caricato, tranne nel lettore e a schermo intero.
-- **Backup:** schema 6, con le schede degli audio e il punto raggiunto. Legge anche da 1 a 5.
+- **Categorie separate per Leggere, Immagini e Audio,** chieste dall'utente a fine lavoro: `CategoryKind` è `task`, `note` o il tipo del documento. Le condivise si dividono con `splitMediaCategories` (`src/core/upgrade.ts`), nel database (versione 5) e nei backup vecchi. **Video:** basta aggiungere il suo `DocumentKind`; chi non lo prevede non compila.
+- **Una categoria di Leggere, Immagini o Audio ora si può modificare** tenendola premuta: prima il pannello si chiudeva subito.
+- **Backup:** schema 7, con le schede degli audio, il punto raggiunto e le categorie divise. Legge anche da 1 a 6.
 - **In Leggere:** le righe dell'elenco hanno il margine di 16 px a sinistra, e l'icona è il libro che si sfoglia (`auto_stories`), scelta dall'utente.
 
 ## Come è fatto

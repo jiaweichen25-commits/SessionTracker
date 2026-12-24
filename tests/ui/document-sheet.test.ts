@@ -1,12 +1,12 @@
 /**
  * Il pannello di un PDF (spec §7.2 e §7.7): si apre tenendo premuta la riga, rinomina, cambia categoria
- * — anche creandone una nuova tra le categorie dei media — ed elimina mandando nel Cestino, con «Annulla».
+ * — anche creandone una nuova tra le categorie di Leggere — ed elimina mandando nel Cestino, con «Annulla».
  */
 import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
 import { putDocumentRow } from '../db/helpers'
-import { button, categorySheet, chip, longPress, mountApp, openFromMenu, screen, sheet, stack } from './helpers'
+import { button, categorySheet, chip, dialog, longPress, mountApp, openFromMenu, screen, sheet, stack } from './helpers'
 
 // La cartella privata è finta: `files` dice quali file ci sono davvero.
 const env = vi.hoisted(() => ({ files: ['d1.pdf', 'd2.pdf'] as string[] }))
@@ -70,7 +70,7 @@ test('Rinomina cambia il nome nell\'elenco', async () => {
   await vi.waitFor(() => expect(readScreen(wrapper).text()).toContain('Reti 4'))
 })
 
-test('Categoria → Nuova crea una categoria dei media e la assegna', async () => {
+test('Categoria → Nuova crea una categoria di Leggere e la assegna', async () => {
   const { wrapper, repo } = await withDocs()
   await longPress(rowOf(wrapper, 'Reti — lezione 4').get('.row-main'))
   // il pannello accetta tocchi solo quando la scheda è arrivata dal database
@@ -81,14 +81,16 @@ test('Categoria → Nuova crea una categoria dei media e la assegna', async () =
   await cat.get('.field input').setValue('Networking')
   await cat.get('.swatch[data-color="2"]').trigger('click')
   await button(cat, 'Salva').trigger('click')
-  await vi.waitFor(async () => expect(await repo.categories('media')).toHaveLength(1))
+  await vi.waitFor(async () => expect(await repo.categories('pdf')).toHaveLength(1))
   // la categoria nuova è già scelta nel pannello
   await vi.waitFor(() => expect(chip(wrapper, 'Networking')?.attributes('aria-pressed')).toBe('true'))
   await button(sheet(wrapper), 'Salva').trigger('click')
-  const media = (await repo.categories('media'))[0]
+  const media = (await repo.categories('pdf'))[0]
   await vi.waitFor(async () => expect((await repo.documents('pdf')).find(d => d.id === 'a')?.categoryId).toBe(media.id))
-  // e non è finita tra le categorie delle task o delle note
+  // e non è finita tra le categorie delle task
   expect((await repo.categories('task')).map(c => c.name)).not.toContain('Networking')
+  // né in quelle di Immagini o Audio
+  expect([...(await repo.categories('image')), ...(await repo.categories('audio'))]).toEqual([])
 })
 
 test('Elimina manda nel Cestino, e Annulla lo rimette', async () => {
@@ -111,4 +113,18 @@ test('una riga «File mancante» si può comunque eliminare', async () => {
   expect(stack()).toContain('sheet')
   await sheet(wrapper).get('.act.danger').trigger('click')
   await vi.waitFor(async () => expect((await repo.documents('pdf')).map(d => d.name)).toEqual(['Reti — lezione 4']))
+})
+
+test('tenendo premuta una categoria di Leggere si modifica, ed eliminarla dice che i PDF restano', async () => {
+  const { wrapper, repo } = await withDocs()
+  const net = await repo.addCategory({ name: 'Networking', kind: 'pdf', colorIndex: 2, shape: 'square' })
+  await longPress(rowOf(wrapper, 'Reti — lezione 4').get('.row-main'))
+  await vi.waitFor(() => expect(chip(wrapper, 'Networking')).toBeTruthy())
+  await longPress(chip(wrapper, 'Networking'))
+  const cat = categorySheet(wrapper)
+  await vi.waitFor(() => expect((cat.get('.field input').element as HTMLInputElement).value).toBe('Networking'))
+  await cat.get('.act.danger').trigger('click')
+  await vi.waitFor(() => expect(dialog(wrapper).text()).toContain('I suoi PDF restano, senza categoria.'))
+  await button(dialog(wrapper), 'Elimina').trigger('click')
+  await vi.waitFor(async () => expect((await repo.categories('pdf')).some(c => c.id === net.id)).toBe(false))
 })

@@ -17,7 +17,7 @@ Quando non capisce una parola torna indietro di due secondi e rallenta. [utente,
 ## 2. Obiettivi
 
 1. Una voce **«Audio»** nel menù, sotto Immagini, nello stesso gruppo tra i due divisori. [utente]
-2. Si importano file audio dal telefono con il **«+»** e si dividono con **le stesse categorie** di PDF e immagini. [utente]
+2. Si importano file audio dal telefono con il **«+»** e si dividono in categorie. [utente] Dal 2026-12-24 **ogni sezione ha le sue** (Leggere, Immagini, Audio, e poi Video), non più un elenco condiviso. [utente]
 3. L'audio **continua a schermo spento e nelle altre app**, con la pausa dalla schermata di blocco. [utente]
 4. Nel resto di SessionTracker una **barretta in basso** con titolo e pausa; un tocco riapre il lettore, e il «+» sta più su. [utente]
 5. Un pulsante **«Riascolta piano»**, piccolo, con la freccia e il 2: indietro di 2 secondi a 0,5×, poi la velocità torna da sola quella di prima. [utente: 0,5× dopo averlo provato, forma e posto dopo il mockup] Prende il posto di «indietro di 2»; non ci sono nemmeno «indietro di 10» e «avanti di 30». [utente]
@@ -213,6 +213,9 @@ velocità aperta:
 
 ### 7.10 Le categorie come playlist
 
+- **Leggere, Immagini e Audio hanno ognuna le sue categorie;** Video avrà le proprie. [utente, 2026-12-24] Il tipo della categoria (`CategoryKind`) è quello del documento, quindi Video lo riceve insieme al suo tipo.
+- **Le categorie che c'erano si dividono una volta sola,** all'aggiornamento (database 5) o importando un backup fino al 6: ognuna va nelle sezioni dove ha dei file, Cestino compreso, con lo stesso nome, colore e forma. Una mai usata va in tutte e tre: l'utente la elimina dove non serve. [proposta]
+
 - **La playlist di un audio** sono gli audio della sua stessa categoria, **nell'ordine dell'elenco**: il prossimo è la riga sotto, il precedente quella sopra. [utente: categorie come playlist; proposta: l'ordine] Vale anche se l'elenco è su «Tutti» o su un altro filtro.
 - **Senza categoria** non c'è playlist: un vocale non deve far partire un audio che non c'entra. [proposta]
 - **Dopo l'ultimo** non si ricomincia: «prossimo» è spento, come «precedente» sul primo.
@@ -233,7 +236,7 @@ velocità aperta:
   | `speed` | la velocità scelta; parte da 1 |
 
 - **Database:** resta alla versione **4**. L'indice `kind` c'è già.
-- **Backup:** `SCHEMA_VERSION` **6**, così un'app vecchia lo rifiuta invece di mostrare gli audio come PDF rotti. Da 1 a 5 si leggono ancora. I valori di riserva dei backup vecchi vanno dati secondo il `kind`: oggi `upgradeDocument` li dà a tutti come fossero PDF, e le immagini di un backup 5 si ritroverebbero le pagine. [dalla revisione]
+- **Backup:** `SCHEMA_VERSION` **6** (poi **7**, con le categorie divise), così un'app vecchia lo rifiuta invece di mostrare gli audio come PDF rotti. Da 1 a 5 si leggono ancora. I valori di riserva dei backup vecchi vanno dati secondo il `kind`: oggi `upgradeDocument` li dà a tutti come fossero PDF, e le immagini di un backup 5 si ritroverebbero le pagine. [dalla revisione]
 - **I file:** `documents/<id>.<estensione>`. L'estensione è quella del file scelto, ridotta a lettere minuscole e cifre, o `audio` se manca: chi lo suona guarda il contenuto, non il nome. [builder]
 
 ### Quando si salva il punto
