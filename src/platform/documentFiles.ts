@@ -1,5 +1,5 @@
 /**
- * I file importati, PDF e immagini: scegliere uno o più file dal telefono, copiarli nella cartella privata dell'app
+ * I file importati (PDF, immagini e audio): scegliere uno o più file dal telefono, copiarli nella cartella privata dell'app
  * (a pezzi, senza tenerlo tutto in memoria), darne la sorgente a chi li mostra, elencare i file che ci sono e cancellarli.
  * Li usano l'import (ui/mediaImport.ts), platform/images.ts, il lettore, il Cestino e l'import di un backup. Il database non passa mai di qui.
  */
@@ -8,7 +8,7 @@ import { Directory, Filesystem } from '@capacitor/filesystem'
 import { toBase64 } from './files'
 import type { PdfSource } from './pdf'
 
-/** La sottocartella della cartella privata (Directory.Data) in cui stanno i PDF e le immagini. */
+/** La sottocartella della cartella privata (Directory.Data) in cui stanno i PDF, le immagini e gli audio. La stessa cartella la legge il servizio Java che suona (AudioService). */
 export const DOCUMENTS_DIR = 'documents'
 
 /**

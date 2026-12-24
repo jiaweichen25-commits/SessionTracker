@@ -98,3 +98,11 @@ export function audioExtension(fileName: string): string {
   const letters = dot < 0 ? '' : fileName.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, '')
   return letters.slice(0, EXTENSION_MAX) || 'audio'
 }
+
+/** Un file che il telefono non sa suonare: il messaggio è già pronto per l'utente. */
+export class AudioRefusedError extends Error {
+  override name = 'AudioRefusedError'
+  constructor() {
+    super('Questo audio non si può riprodurre.')
+  }
+}
