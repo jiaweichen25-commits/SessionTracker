@@ -148,7 +148,7 @@ Una schermata intera, con i comandi in basso, dove arriva il pollice. [proposta]
 - **Barra di avanzamento** che si trascina. Mentre il dito trascina, il tempo a sinistra segue il dito; l'audio salta solo al rilascio.
 - **Tre pulsanti:** «Riascolta piano» (§7.5), play/pausa grande al centro, «Prossimo audio» (§7.10). [utente]
 - **Velocità:** 0,75×, 1×, 1,25×, 1,5×, 2×. [proposta] Il tono della voce non cambia. **Ogni audio ricorda la sua.** [proposta]
-- **Alla fine parte il prossimo** della categoria. [proposta, da confermare: nel mockup si prova anche «si ferma»] Dopo l'ultimo, o senza categoria, si ferma: il lettore resta in fondo, così «Riascolta piano» fa risentire l'ultima parola; Play ricomincia da capo, e riaprendolo un altro giorno parte dall'inizio. [dalla revisione]
+- **Alla fine parte il prossimo** della categoria. [utente] Dopo l'ultimo, o senza categoria, si ferma: il lettore resta in fondo, così «Riascolta piano» fa risentire l'ultima parola; Play ricomincia da capo, e riaprendolo un altro giorno parte dall'inizio. [dalla revisione]
 - **Uscendo dal lettore l'audio continua,** e compare la barretta. Indietro torna dov'eri.
 - **In orizzontale** tutti i comandi restano raggiungibili, scorrendo se serve.
 - Con TalkBack la barra dice «5 minuti e 20 secondi di 18 minuti e 48».
