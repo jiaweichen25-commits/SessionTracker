@@ -28,5 +28,6 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `CategorySheet.vue` | Il pannello della categoria, sopra quello della task o della nota: crearne una (nome, colore, forma) o modificarla ed eliminarla. |
 | `ConfirmDialog.vue` | La finestra di conferma per le azioni che non si possono annullare, e per l'invito ad autorizzare «Non disturbare» («Non ora» / «Apri Impostazioni»). |
 | `CategoryMark.vue` | Il segno di una categoria: la sua forma piena nel suo colore, al posto del pallino. |
+| `AppIcon.vue` | Un'icona dell'app: un glifo di Material Symbols, o il disegno di «Audio» (Play con le onde), pieno nella voce attiva del menù. |
 | `LaterIcon.vue` | L'icona di Più avanti: l'orologio con la freccia (`update`), lo stesso font della spunta di Giornata. |
 | `ArchiveDay.vue` | Una giornata dell'Archivio in sola lettura. |

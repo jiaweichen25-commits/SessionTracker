@@ -9,12 +9,12 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Piano:** `docs/superpowers/plans/2026-12-24-audio.md`, 11 task, fatti tutti tranne le prove sul telefono.
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task, poi la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/audio-f1f9d8`, partito da `main` a `98549df`. Non unito e non caricato su GitHub: lo decide l'utente.
-- **Verifiche:** 700 test in 78 file verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato. Provato nel browser con audio generati: import di più file con uno rotto, «Riascolta piano», passaggio da solo al prossimo, velocità, barretta, tema chiaro e scuro, telefono in orizzontale. Il carattere grande no.
+- **Verifiche:** 703 test in 79 file verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato. Provato nel browser con audio generati: import di più file con uno rotto, «Riascolta piano», passaggio da solo al prossimo, velocità, barretta, tema chiaro e scuro, telefono in orizzontale. Il carattere grande no.
 - **Il servizio Android non è mai partito sul telefono.** Con un'app di prova separata si è visto solo che Media3 regge in sottofondo (spec §5). Le prove da fare sono in `TODO-v1.1.md`, «Audio (1.1 quarta parte)».
 
 ## Cosa c'è di nuovo
 
-- **Voce «Audio» nel menù,** sotto «Immagini», icona `headphones`; elenco con durata, categoria e «In ascolto» sull'audio caricato.
+- **Voce «Audio» nel menù,** sotto «Immagini», icona Play con le onde (disegnata, `AppIcon.vue`); elenco con durata, categoria e «In ascolto» sull'audio caricato.
 - **Import:** uno solo → chiede nome e categoria; più d'uno → entrano con il nome del file. Un file che il telefono non sa leggere viene rifiutato.
 - **Lettore:** barra del punto, precedente e prossimo nella categoria, «Riascolta piano» (2 secondi indietro a 0,5×, poi la velocità di prima), velocità da 0,5× a 2× per ogni audio. Alla fine parte il prossimo.
 - **Schermo spento e altre app:** suona un servizio Android con Media3, con i comandi in notifica, schermata di blocco e cuffie.

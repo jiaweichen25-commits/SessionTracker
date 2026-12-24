@@ -7,6 +7,7 @@
 import { computed, shallowRef, watch } from 'vue'
 import { clock, spokenTime } from '../../core/audio'
 import type { Category } from '../../core/model'
+import AppIcon from '../components/AppIcon.vue'
 import CategoryMark from '../components/CategoryMark.vue'
 import SpeedControl from '../components/SpeedControl.vue'
 import { useLayers } from '../layers'
@@ -65,7 +66,7 @@ const keepSpeed = (v: number): void => void player.keepSpeed(repo, v).catch(err 
       <button class="icon-btn" aria-label="Indietro" @click="layers.close()"><span class="ms" aria-hidden="true">arrow_back</span></button>
     </header>
     <div class="body">
-      <div class="art" aria-hidden="true"><span class="ms">headphones</span></div>
+      <div class="art" aria-hidden="true"><span><AppIcon name="audio" /></span></div>
       <h1>{{ doc?.name }}</h1>
       <div class="cat">
         <template v-if="category">

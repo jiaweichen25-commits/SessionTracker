@@ -9,6 +9,7 @@ import { type DateKey, noteDate } from '../../core/dates'
 import type { DocumentKind } from '../../core/model'
 import type { TrashItem } from '../../db/repo'
 import { deleteDocuments } from '../../platform/documentFiles'
+import AppIcon from '../components/AppIcon.vue'
 import EmptyState from '../components/EmptyState.vue'
 import TopBar from '../components/TopBar.vue'
 import { useConfirm } from '../confirm'
@@ -35,7 +36,7 @@ const KIND: Record<Exclude<TrashItem['kind'], 'document'>, Kind> = {
 const DOCUMENT_KIND: Record<DocumentKind, Kind> = {
   pdf: { icon: 'picture_as_pdf', label: 'PDF' },
   image: { icon: 'image', label: 'Immagine' },
-  audio: { icon: 'headphones', label: 'Audio' },
+  audio: { icon: 'audio', label: 'Audio' },
 }
 const kindOf = (item: TrashItem): Kind => (item.kind === 'document' ? DOCUMENT_KIND[item.documentKind ?? 'pdf'] : KIND[item.kind])
 
@@ -92,7 +93,7 @@ async function deleteForever(item: TrashItem): Promise<void> {
               <div class="row-main">
                 <span class="headline"><span>{{ row.item.label }}</span></span>
                 <span class="supporting">
-                  <span class="meta"><span class="ms" aria-hidden="true">{{ row.icon }}</span>{{ row.kind }}</span>
+                  <span class="meta"><AppIcon :name="row.icon" />{{ row.kind }}</span>
                   <span aria-hidden="true">·</span>
                   <span class="meta">{{ row.deleted }}</span>
                 </span>

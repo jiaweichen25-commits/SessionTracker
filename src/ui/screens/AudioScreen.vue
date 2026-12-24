@@ -51,7 +51,7 @@ async function importAudio(categoryId: string | null): Promise<void> {
     all="Tutti"
     add-label="Importa audio"
     missing-text="Il file non c'è più. Reimporta l'audio."
-    :empty="{ icon: 'headphones', title: 'Nessun audio', text: 'Importa un podcast o una lezione: restano solo sul telefono.' }"
+    :empty="{ icon: 'audio', title: 'Nessun audio', text: 'Importa un podcast o una lezione: restano solo sul telefono.' }"
     empty-filtered="Nessun audio in questa categoria"
     :meta="duration"
     :has-status="isLoaded"

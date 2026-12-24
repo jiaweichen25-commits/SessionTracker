@@ -77,7 +77,8 @@ test('nel Cestino un PDF, un\'immagine e un audio hanno ognuno la sua icona e la
   await screen(wrapper, 'Impostazioni').findAll('button').find(b => b.text().includes('Cestino'))!.trigger('click')
   await vi.waitFor(() => expect(trashScreen(wrapper).findAll('.row').length).toBe(3))
   // il primo pezzo della riga di supporto: il glifo e l'etichetta
-  expect(trashScreen(wrapper).findAll('.row').map(r => r.get('.supporting .meta').text())).toEqual(['picture_as_pdfPDF', 'imageImmagine', 'headphonesAudio'])
+  expect(trashScreen(wrapper).findAll('.row').map(r => r.get('.supporting .meta').text())).toEqual(['picture_as_pdfPDF', 'imageImmagine', 'Audio'])
+  expect(trashScreen(wrapper).findAll('.row')[2].find('.supporting svg.ms').exists()).toBe(true)
 })
 
 test('eliminando per sempre una task non si cancella nessun file', async () => {

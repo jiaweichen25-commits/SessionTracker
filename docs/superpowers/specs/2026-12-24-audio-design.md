@@ -98,7 +98,7 @@ La regola «Java solo dove Android non lascia alternative» è rispettata: il se
 
 ### 7.1 La voce del menù
 
-«Audio», icona `headphones` [proposta], sotto Immagini. [utente]
+«Audio», sotto Immagini. [utente] Icona: Play con le onde, disegnata per l'app (`AppIcon.vue`), al posto delle cuffie. [utente, 2026-12-24]
 
 ### 7.2 L'elenco
 
@@ -206,7 +206,7 @@ velocità aperta:
 
 - **Pressione lunga** → «Modifica audio»: nome, categoria, «Elimina». Rinominando l'audio caricato cambiano anche barretta e notifica.
 - **Eliminare l'audio caricato lo ferma subito** e toglie la barretta; il punto resta. «Annulla» rimette la scheda con il punto giusto, e non fa ripartire l'audio.
-- Nel Cestino: icona `headphones`, etichetta «Audio».
+- Nel Cestino: la stessa icona del menù, etichetta «Audio».
 - **Importare un backup:** dopo la conferma l'audio si ferma, qualunque sia, e solo allora si sostituiscono i dati. I punti ancora nel servizio non devono sovrascrivere quelli del backup: l'ordine è al §8. Se l'import fallisce i dati sono quelli di prima, e il punto non è perso.
 - **Esportare un backup** scrive prima il punto dell'audio in ascolto, senza fermarlo.
 - **Un file che non si legge più,** toccato nell'elenco o mentre suona: l'audio si chiude con «Questo audio non si può riprodurre.» Passando al prossimo o al precedente, invece, si salta (§7.10).

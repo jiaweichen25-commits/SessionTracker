@@ -6,6 +6,7 @@
 <script setup lang="ts">
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import type { Destination } from '../layers'
+import AppIcon from './AppIcon.vue'
 import LaterIcon from './LaterIcon.vue'
 
 const { open, current, soon, backup } = defineProps<{
@@ -33,7 +34,7 @@ const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = 
 const MEDIA: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
   { dest: 'read', icon: 'menu_book', label: 'Leggere' },
   { dest: 'images', icon: 'image', label: 'Immagini' },
-  { dest: 'audio', icon: 'headphones', label: 'Audio' },
+  { dest: 'audio', icon: 'audio', label: 'Audio' },
 ]
 
 const mainItems = computed(() => MAIN.map(item => ({ ...item, active: current === item.dest, badge: item.dest === 'later' && soon })))
@@ -82,7 +83,7 @@ watch(
       :aria-current="item.active ? 'page' : undefined"
       @click="emit('go', item.dest)"
     >
-      <span class="ms" aria-hidden="true">{{ item.icon }}</span><span class="nav-label">{{ item.label }}</span>
+      <AppIcon :name="item.icon" :filled="item.active" /><span class="nav-label">{{ item.label }}</span>
     </button>
     <div class="divider" role="separator"></div>
     <button class="nav-item" :class="{ active: exportActive }" :aria-current="exportActive ? 'page' : undefined" @click="emit('go', 'export')">

@@ -26,6 +26,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `audio-screen.test.ts` | La schermata «Audio»: voce del menù, righe con durata, categoria e data, «In ascolto» e «In pausa», il tocco che fa partire, «File mancante», stati vuoti. |
 | `audio-import.test.ts` | L'import degli audio: uno solo chiede nome e categoria, più d'uno entrano da soli, la durata letta dopo la copia, un file che non si può suonare non lascia avanzi. |
 | `audio-sheet.test.ts` | «Modifica audio»: rinominare e cambiare categoria, anche di quello che suona, ed eliminare. |
+| `app-icon.test.ts` | Un'icona dell'app: glifo o disegno, stessa grandezza, piena nella voce attiva. |
 | `audio-delete.test.ts` | Eliminare, importare un backup ed esportarlo mentre si ascolta: cosa si ferma e quale punto resta, anche se il lettore non risponde. |
 | `mini-player.test.ts` | La barretta dell'audio: dove c'è e dove no (lettore, schermo intero), i suoi tasti, inerte con un pannello aperto. |
 | `player-screen.test.ts` | Il lettore di un audio: testi, tasti, barra che salta solo al rilascio, playlist, velocità salvata, un audio senza durata, Indietro che non ferma. |

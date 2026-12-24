@@ -49,14 +49,14 @@ async function withAudios() {
   return { wrapper, db, repo }
 }
 
-test('la voce apre la sua schermata, ha l\'icona headphones e il menù la segna come attuale', async () => {
+test('la voce apre la sua schermata, ha la sua icona e il menù la segna come attuale', async () => {
   const { wrapper } = await mountApp()
   await openFromMenu(wrapper, 'Audio')
   expect(stack()).toEqual(['audio'])
   expect(audioScreen(wrapper).get('.title').text()).toBe('Audio')
   await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
   const voce = wrapper.findAll('.nav-item').find(i => i.get('.nav-label').element.firstChild?.textContent === 'Audio')!
-  expect(voce.get('.ms').text()).toBe('headphones')
+  expect(voce.find('svg.ms').exists()).toBe(true)
   expect(voce.attributes('aria-current')).toBe('page')
 })
 
