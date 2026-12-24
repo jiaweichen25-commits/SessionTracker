@@ -10,7 +10,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, un commit per task, poi la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/audio-f1f9d8`, partito da `main` a `98549df`. Non unito e non caricato su GitHub: lo decide l'utente.
 - **Verifiche:** 710 test in 79 file verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato. Provato nel browser con audio generati: import di più file con uno rotto, «Riascolta piano», passaggio da solo al prossimo, velocità, barretta, tema chiaro e scuro, telefono in orizzontale. Il carattere grande no.
-- **Provata una prima volta sul Pixel il 2026-12-24.** Lì è uscito un difetto grave, corretto: la pausa dalla schermata di blocco chiudeva l'app. In `SessionPlayer`, dentro `AudioService.java`, `pause()` senza il nome del servizio davanti chiamava il lettore stesso, senza fine. I comandi ora sono scritti `AudioService.this.…`: chi ne aggiunge uno faccia lo stesso. Le prove che restano sono in `TODO-v1.1.md`, «Audio (1.1 quarta parte)».
+- **Provata una prima volta sul Pixel il 2026-12-24.** Lì è uscito un difetto grave, corretto e riprovato lì: la pausa dalla schermata di blocco chiudeva l'app. In `SessionPlayer`, dentro `AudioService.java`, `pause()` senza il nome del servizio davanti chiamava il lettore stesso, senza fine. I comandi ora sono scritti `AudioService.this.…`: chi ne aggiunge uno faccia lo stesso. Le prove che restano sono in `TODO-v1.1.md`, «Audio (1.1 quarta parte)».
 
 ## Cosa c'è di nuovo
 

@@ -87,7 +87,7 @@ Unita in `main` il 2026-12-24. Le misure e le decisioni sono in `docs/superpower
 
 Fatta il 2026-12-24 sul branch `claude/audio-f1f9d8`, non ancora unita. **Prima prova sul Pixel il 2026-12-24,** con l'utente e il registro del telefono: import, durata, punto, «Riascolta piano» (anche dalla notifica), velocità, precedente e prossimo dalla schermata di blocco, passaggio da solo al prossimo a schermo spento. **Trovato e corretto un difetto grave:** la pausa dalla schermata di blocco chiudeva l'app. Restano, con l'APK di debug (`adb install -r`, i dati restano):
 
-- [ ] **Pausa e ripresa dalla schermata di blocco,** con la correzione: senza, l'app si chiudeva.
+- [x] **Pausa e ripresa dalla schermata di blocco,** con la correzione: riprende dallo stesso punto e l'app resta aperta.
 
 - [ ] **Un'ora a schermo spento, senza cavo,** passando da solo ad almeno un altro audio della categoria.
 - [ ] **Pausa di più di 10 minuti** e ripresa dalla schermata di blocco. I tasti ci sono tutti e tre: precedente, prossimo e «Riascolta piano».
