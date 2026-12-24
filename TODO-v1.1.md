@@ -126,13 +126,6 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [ ] Video
 - [ ] Backup dei file pesanti
 
-## Sul PC, dopo aver unito Leggere
-
-- [ ] `npm install` nella cartella principale: PDF.js (`pdfjs-dist`) è una libreria nuova, e senza l'app non si avvia né si compila («Cannot find module 'pdfjs-dist'»).
-- [ ] L'APK sul telefono è quello di `fc507e1`: per vedere le modifiche venute dopo, compresa l'icona nuova di «Più avanti» (`000a972`), va ricompilato e reinstallato.
-
 ## Pulizia (non riguarda l'app)
 
 - [ ] **Fine riga:** gli script Python su Windows convertono i file da LF a CRLF e gonfiano i diff (è successo in Leggere, corretto in `2eed6db`, e di nuovo in `000a972`, 7 file). Rimetterli LF e aggiungere un `.gitattributes` con `* text=auto eol=lf` (e `*.bat eol=crlf`).
-- [ ] Cancellare i branch e i worktree locali già uniti in `main`: `claude/v1-1-avvisi-db18bd` e `claude/modest-payne-96b5b1`; dopo la prova del backup anche `claude/leggere-pdf-630305`.
-- [ ] Il vecchio branch `feat/sessiontracker-v1`, se non serve più.

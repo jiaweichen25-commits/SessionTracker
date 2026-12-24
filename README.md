@@ -71,7 +71,7 @@ L'app è divisa in quattro livelli. Ognuno usa solo quelli sotto di sé.
 
 All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, pulizia del Cestino, riporto). Poi monta `src/App.vue`, che mostra la giornata e apre sopra di essa le altre schermate, il menù e i pannelli.
 
-Due plugin Android sono scritti a mano, in `android/app/src/main/java/com/sessiontracker/app/`: `DynamicColorPlugin` (il colore dello sfondo del telefono) e `DeviceLockPlugin` (impronta o PIN, schermo protetto).
+Tre plugin Android sono scritti a mano, in `android/app/src/main/java/com/sessiontracker/app/`: `DynamicColorPlugin` (il colore dello sfondo del telefono), `DeviceLockPlugin` (impronta o PIN, schermo protetto) e `ImportantChannelPlugin` (il canale degli avvisi importanti, anche con «Non disturbare»).
 
 ## Cartelle
 
