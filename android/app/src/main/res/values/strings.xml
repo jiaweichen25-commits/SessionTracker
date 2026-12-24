@@ -4,4 +4,7 @@
     <string name="title_activity_main">SessionTracker</string>
     <string name="package_name">com.sessiontracker.app</string>
     <string name="custom_url_scheme">com.sessiontracker.app</string>
+    <!-- Il canale di notifica dell'audio in ascolto e il suo pulsante (AudioService.java) -->
+    <string name="audio_channel">Audio in ascolto</string>
+    <string name="audio_replay_slow">Riascolta piano</string>
 </resources>

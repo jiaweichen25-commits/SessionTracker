@@ -1,7 +1,7 @@
 /*
  * L'unica schermata Android dell'app: la WebView di Capacitor che carica il sito in dist/.
- * Registra i plugin DynamicColor (il colore dello sfondo del telefono), DeviceLock (impronta o PIN per le note riservate)
- * e ImportantChannel (il canale degli avvisi delle task importanti)
+ * Registra i plugin DynamicColor (il colore dello sfondo del telefono), DeviceLock (impronta o PIN per le note riservate),
+ * ImportantChannel (il canale degli avvisi delle task importanti) e AudioPlayer (gli audio, che suona AudioService)
  * e fa disegnare l'app fino ai bordi dello schermo;
  * lo spazio delle barre di sistema lo lasciano gli stili (--status-h e --nav-h in src/styles/tokens.css).
  */
@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DynamicColorPlugin.class);
         registerPlugin(DeviceLockPlugin.class);
         registerPlugin(ImportantChannelPlugin.class);
+        registerPlugin(AudioPlayerPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

@@ -27,6 +27,17 @@
 
         </activity>
 
+        <!-- L'audio che continua a schermo spento e nelle altre app (spec Audio §5). È esportato perché schermata di blocco, cuffie e
+             auto gli mandano i comandi: è il modo previsto da Media3. -->
+        <service
+            android:name=".AudioService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -51,4 +62,10 @@
          Se Android non concede gli allarmi esatti, src/platform/reminders.ts li programma inesatti. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" tools:node="replace" />
+    <!-- L'audio in sottofondo: Android li concede all'installazione, senza chiedere niente. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Lo aggiunge Media3 per scegliere la qualità degli audio da internet: qui sono tutti sul telefono. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 </manifest>
