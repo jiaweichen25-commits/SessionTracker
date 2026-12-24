@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Mockup cliccabile di «Audio» (SessionTracker 1.1, quarta parte): l'elenco, l'import, il lettore con «Riascolta piano» e la
+  Mockup cliccabile di «Audio» (SessionTracker 1.1, quarta parte): l'elenco, l'import, il lettore con «Riascolta piano», il prossimo della categoria e la
   barretta che segue nelle altre schermate. Serve a provare aspetto e comportamento prima di costruire e non fa parte dell'app.
   Gli audio in elenco ripetono una voce di prova generata al computer; il «+» ne apre di veri, che non escono dalla pagina.
   Riferimento: docs/superpowers/specs/2026-12-24-audio-design.md. Si apre con un server statico sulla cartella.
@@ -211,17 +211,19 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .p-seek::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(var(--primary),var(--primary)) 0/var(--p,0%) 100% no-repeat,var(--surface-c-highest)}
 .p-seek::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--primary)}
 .p-times{display:flex;justify-content:space-between;margin-top:-8px;font:400 12px/16px Roboto;color:var(--on-surface-variant);font-variant-numeric:tabular-nums}
-.p-keys{display:flex;align-items:center;justify-content:center;gap:28px;margin:16px 0 20px}
+.p-keys{display:flex;align-items:center;justify-content:center;gap:28px;margin:16px 0 8px}
 .p-key{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--on-surface)}
 .p-key .ms{font-size:36px}
-/* Material Symbols non ha un «indietro di 2»: il numero si scrive dentro la freccia */
+/* «Riascolta piano»: Material Symbols non ha una freccia con il 2, il numero si scrive dentro */
 .p-key b{position:absolute;left:0;right:0;top:23px;text-align:center;font:500 12px/14px Roboto}
-.p-key::before,.p-play::before,.p-slow::before,.p-speed button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
-.p-key:active::before,.p-play:active::before,.p-slow:active::before,.p-speed button:active::before{opacity:.12}
+.p-key::before,.p-play::before,.p-speed button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.p-key:active::before,.p-play:active::before,.p-speed button:active::before{opacity:.12}
 .p-play{position:relative;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--on-primary)}
 .p-play .ms{font-size:36px}
-.p-slow{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:28px;border:1px solid var(--outline);font:500 14px/20px Roboto;color:var(--primary)}
-.p-slow[aria-pressed=true]{background:var(--secondary-container);border-color:transparent;color:var(--on-secondary-container)}
+/* Mentre si va piano il pulsante è acceso */
+.p-key[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container)}
+.p-key:disabled{color:color-mix(in srgb,var(--on-surface) 38%,transparent);cursor:default}
+.p-key:disabled::before{display:none}
 .p-speed{display:flex;margin-top:20px}
 .p-speed button{position:relative;flex:1;height:48px;margin-left:-1px;text-align:center;border:1px solid var(--outline);font:500 14px/20px Roboto;color:var(--on-surface-variant)}
 .p-speed button:first-child{margin-left:0;border-radius:24px 0 0 24px}
@@ -276,11 +278,10 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
             <input class="p-seek" id="pSeek" type="range" min="0" step="1000" aria-label="Punto dell'audio">
             <div class="p-times"><span id="pNow"></span><span id="pEnd"></span></div>
             <div class="p-keys">
-              <button class="p-key" id="pBack2" aria-label="Indietro di 2 secondi"><span class="ms" aria-hidden="true">replay</span><b aria-hidden="true">2</b></button>
+              <button class="p-key" id="pSlow" aria-label="Riascolta piano" aria-pressed="false"><span class="ms" aria-hidden="true">replay</span><b aria-hidden="true">2</b></button>
               <button class="p-play" id="pPlay"><span class="ms fill" aria-hidden="true"></span></button>
-              <button class="p-key" id="pFwd" aria-label="Avanti di 30 secondi"><span class="ms" aria-hidden="true">forward_30</span></button>
+              <button class="p-key" id="pNext" aria-label="Prossimo audio"><span class="ms fill" aria-hidden="true">skip_next</span></button>
             </div>
-            <button class="p-slow" id="pSlow" aria-pressed="false"><span class="ms" aria-hidden="true">slow_motion_video</span>Riascolta piano</button>
             <div class="p-speed" id="pSpeed" role="group" aria-label="Velocità"></div>
           </div>
         </section>
@@ -337,21 +338,26 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
     <fieldset class="grp"><span class="lbl">Importando un audio solo</span>
       <div class="seg"><button id="askYes" aria-pressed="true">Chiede il nome</button><button id="askNo" aria-pressed="false">Entra e basta</button></div>
     </fieldset>
+    <fieldset class="grp"><span class="lbl">Quando un audio finisce</span>
+      <div class="seg"><button id="endGo" aria-pressed="true">Parte il prossimo</button><button id="endStop" aria-pressed="false">Si ferma</button></div>
+    </fieldset>
     <fieldset class="grp"><span class="lbl">Prove senza scegliere file</span>
       <div class="seg" style="margin-bottom:8px"><button id="doOne">Importa uno</button><button id="doMany">Importane tre</button></div>
       <div class="seg" style="margin-bottom:8px"><button id="doBad">File rovinato</button><button id="doMissing">File mancante</button></div>
       <div class="seg"><button id="doEnd">Vai quasi alla fine</button><button id="doEmpty" aria-pressed="false">Elenco vuoto</button></div>
     </fieldset>
     <p class="hint">
-      <b>1.</b> Tocca un audio: parte da dov'eri rimasto. Prova «Riascolta piano», anche due volte di fila.
+      <b>1.</b> Tocca un audio: parte da dov'eri rimasto. La freccia con il 2 è «Riascolta piano»: provala anche due volte di fila.
       <br><br>
-      <b>2.</b> Torna indietro: compare la barretta. Dal menù apri «Giornata» e «Leggere»: ti segue, e il «+» sta più su.
+      <b>2.</b> Il pulsante a destra passa al prossimo della stessa categoria. «Vai quasi alla fine» mostra cosa succede quando finisce.
       <br><br>
-      <b>3.</b> In «Leggere» prova lo schermo intero: la barretta sparisce, l'audio no.
+      <b>3.</b> Torna indietro: compare la barretta. Dal menù apri «Giornata» e «Leggere»: ti segue, e il «+» sta più su.
       <br><br>
-      <b>4.</b> Tocca il titolo nella barretta per riaprire il lettore, la × per chiudere l'audio.
+      <b>4.</b> In «Leggere» prova lo schermo intero: la barretta sparisce, l'audio no.
       <br><br>
-      <b>5.</b> Tieni premuta una riga per rinominare, cambiare categoria o eliminare.
+      <b>5.</b> Tocca il titolo nella barretta per riaprire il lettore, la × per chiudere l'audio.
+      <br><br>
+      <b>6.</b> Tieni premuta una riga per rinominare, cambiare categoria o eliminare.
     </p>
   </aside>
 </main>
@@ -377,9 +383,10 @@ let docs = [
   { id: 'a2', name: 'Reti, lezione 4: incapsulamento e instradamento (registrazione intera)', cat: 'net', date: 'mer 23 dic', ms: 62 * MIN + 5000, pos: 0, speed: 1 },
   { id: 'a3', name: 'Ripasso Rivoluzione francese', cat: 'sto', date: 'lun 21 dic', ms: 9 * MIN + 41000, pos: 0, speed: 1 },
   { id: 'a4', name: 'Vocale di Marco', cat: null, date: 'ven 18 dic', ms: 74000, pos: 0, speed: 1 },
+  { id: 'a6', name: 'Unit 5: listening', cat: 'ing', date: 'ven 18 dic', ms: 3 * MIN + 12000, pos: 0, speed: 1 },
   { id: 'a5', name: 'Podcast — episodio 11', cat: 'ing', date: 'gio 17 dic', ms: 21 * MIN + 3000, pos: 0, speed: 1 },
 ]
-let filter = null, empty = false, askName = true, nextId = 1
+let filter = null, empty = false, askName = true, goOn = true, nextId = 1
 const params = new URLSearchParams(location.search)
 if (params.has('statico')) document.body.classList.add('no-motion')
 
@@ -436,11 +443,11 @@ function toggle() {
   playing = !playing
   keep(); sync(again); draw()
 }
-/** Un salto rimette la velocità normale; solo «indietro di 2» la lascia lenta. */
-function seek(ms, stay = false) {
+/** Un salto rimette la velocità normale. */
+function seek(ms) {
   hold()
   base = Math.max(0, Math.min(cur.ms, ms))
-  if (!stay || (slowUntil !== null && base >= slowUntil)) slowUntil = null
+  slowUntil = null
   keep()
   sync(true); draw()
 }
@@ -466,12 +473,22 @@ setInterval(() => {
   const p = position()
   if (slowUntil !== null && p >= slowUntil) { hold(); slowUntil = null; sync(false); draw() }
   if (p >= cur.ms) {
-    // Alla fine si ferma in fondo, e la barretta resta finché non la si chiude
+    const next = goOn && nextOf(cur)
     hold(); base = cur.ms; playing = false; slowUntil = null
-    keep(); sync(false); draw()
+    keep()
+    // Alla fine passa al prossimo della categoria; dopo l'ultimo si ferma in fondo, e la barretta resta finché non la si chiude
+    if (next) load(next, true)
+    else { sync(false); draw() }
   }
   tick()
 }, 100)
+
+/* ---------- Le categorie come playlist ---------- */
+
+/** Gli audio della stessa categoria, nell'ordine dell'elenco, senza quelli con «File mancante». Chi non ha categoria sta da solo. */
+const listOf = d => (d.cat ? docs.filter(x => x.cat === d.cat && !x.missing) : [d])
+/** Il prossimo: la riga sotto, nella stessa categoria; null dopo l'ultimo. */
+const nextOf = d => listOf(d)[listOf(d).indexOf(d) + 1] ?? null
 
 /* ---------- Schermate ---------- */
 
@@ -497,7 +514,9 @@ function draw() {
     $('miniTitle').textContent = $('pName').textContent = cur.name
     $('miniTitle').setAttribute('aria-label', `Apri il lettore: ${cur.name}`)
     const c = catOf(cur.cat)
-    $('pCat').innerHTML = c ? `<span class="meta">${mark(c)}${c.name}</span>` : ''
+    const list = listOf(cur)
+    $('pCat').innerHTML = c ? `<span class="meta">${mark(c)}${c.name}</span>${list.length > 1 ? `<span class="meta">&nbsp;· ${list.indexOf(cur) + 1} di ${list.length}</span>` : ''}` : ''
+    $('pNext').disabled = !nextOf(cur)
     $('pSeek').max = cur.ms
     $('pEnd').textContent = clock(cur.ms)
     $('pSlow').setAttribute('aria-pressed', String(slowUntil !== null))
@@ -523,8 +542,7 @@ $('pPlay').addEventListener('click', toggle)
 $('miniPlay').addEventListener('click', toggle)
 $('miniClose').addEventListener('click', closeAudio)
 $('miniTitle').addEventListener('click', () => go('sPlayer'))
-$('pBack2').addEventListener('click', () => seek(position() - 2000, true))
-$('pFwd').addEventListener('click', () => seek(position() + 30000))
+$('pNext').addEventListener('click', () => load(nextOf(cur), true))
 $('pSlow').addEventListener('click', replaySlow)
 $('pSpeed').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(Number(b.dataset.v)) })
 
@@ -784,10 +802,14 @@ function pressState() {
   $('doEmpty').setAttribute('aria-pressed', String(empty))
   $('askYes').setAttribute('aria-pressed', String(askName))
   $('askNo').setAttribute('aria-pressed', String(!askName))
+  $('endGo').setAttribute('aria-pressed', String(goOn))
+  $('endStop').setAttribute('aria-pressed', String(!goOn))
 }
 $('doEmpty').addEventListener('click', () => { empty = !empty; pressState(); go('sAudio') })
 $('askYes').addEventListener('click', () => { askName = true; pressState() })
 $('askNo').addEventListener('click', () => { askName = false; pressState() })
+$('endGo').addEventListener('click', () => { goOn = true; pressState() })
+$('endStop').addEventListener('click', () => { goOn = false; pressState() })
 
 setTheme(params.get('tema') === 'scuro')
 empty = params.get('stato') === 'vuoto'
