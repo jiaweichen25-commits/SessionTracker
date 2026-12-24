@@ -48,9 +48,8 @@ async function importPdf(categoryId: string | null): Promise<void> {
     missing-text="Il file non c'è più. Reimporta il PDF."
     :empty="{ icon: 'menu_book', title: 'Nessun PDF', text: 'Importa una dispensa o delle slide: restano solo sul telefono.' }"
     empty-filtered="Nessun PDF in questa categoria"
+    :meta="doc => (doc.pageCount === 1 ? '1 pagina' : `${doc.pageCount} pagine`)"
     @add="importPdf"
     @open="doc => reader.open(doc.id)"
-  >
-    <template #meta="{ doc }">{{ doc.pageCount === 1 ? '1 pagina' : `${doc.pageCount} pagine` }}</template>
-  </MediaList>
+  />
 </template>

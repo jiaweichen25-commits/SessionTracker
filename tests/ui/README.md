@@ -10,7 +10,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata; le barre di sistema di Android lo seguono. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
 | `bootstrap.test.ts` | I passi dell'avvio in ordine e la richiesta di archiviazione persistente. |
-| `read-menu.test.ts` | Le voci «Leggere» e «Immagini» nel menù: posto, icona, i due divisori attorno, la schermata che aprono e Indietro che la chiude. |
+| `read-menu.test.ts` | Le voci «Leggere», «Immagini» e «Audio» nel menù: posto, icona, i due divisori attorno, la schermata che aprono e Indietro che la chiude. |
 | `read-screen.test.ts` | L'elenco dei PDF: ordine, categoria, pagine e data, i chip che filtrano, gli stati vuoti, la riga «File mancante» che non si apre e il controllo dei file fatto una volta sola. |
 | `read-import.test.ts` | L'import di un PDF: l'avanzamento, la categoria del filtro, il nome del file dall'id, e i casi storti (password, PDF illeggibile o senza pagine, copia interrotta, doppio tocco sul «+»). |
 | `fullscreen-pager.test.ts` | Lo schermo intero comune, da solo: gesto e tocchi sopra i comandi, cornice minima, nome, ritorno in cima, quando chiede di ridisegnare, uscita mai al primo tocco. |
@@ -23,6 +23,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `document-sheet.test.ts` | Il pannello di un PDF: si apre tenendo premuta la riga, rinomina, «Nuova» tra le categorie dei media, elimina con «Annulla», e una riga «File mancante» che si elimina lo stesso. |
 | `reader.test.ts` | Il lettore a scorrimento: una pagina per ogni pagina del PDF, la pagina ricordata (e quella fuori dall'intervallo che riparte da 1), il salvataggio scorrendo, l'icona dello schermo intero e Indietro. |
 | `reader-fullscreen.test.ts` | Lo schermo intero: barre nascoste e rimesse, una pagina alla volta, il gesto che la gira, i comandi che spariscono e che spariti non ricevono tocchi, «Riduci» sempre visibile con l'ingrandimento, e l'uscita che resta sulla stessa pagina senza `scrollIntoView`. |
+| `audio-screen.test.ts` | La schermata «Audio»: voce del menù, righe con durata, categoria e data, «In ascolto» e «In pausa», il tocco che fa partire, «File mancante», stati vuoti. |
 | `player.test.ts` | L'audio caricato: da dove riparte, quando i punti tornano nelle schede, due tocchi in fretta, l'app riaperta mentre suona, eliminare e importare un backup, la playlist rimandata quando cambia, un file che non si apre. |
 | `trash-documents.test.ts` | I file dei PDF e delle immagini cancellati solo quando non servono, e la conferma che dice quanti ne spariscono: «Elimina per sempre», la pulizia dei 30 giorni e l'import di un backup, che riconcilia invece di cancellare prima (un backup rifatto sullo stesso telefono non perde nessun PDF). |
 | `later-icon.test.ts` | L'icona di Più avanti: un disegno e non due glifi sovrapposti, il cerchio aperto dove passa la freccia, la punta che supera il bordo, il colore del testo attorno. |

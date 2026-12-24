@@ -1,5 +1,5 @@
 <!--
-  Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere e Immagini (il gruppo dei media, tra due divisori),
+  Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere, Immagini e Audio (il gruppo dei media, tra due divisori),
   Esporta (con la data dell'ultimo backup) e Impostazioni in basso.
   Lo monta App.vue sul livello 'drawer'; la voce scelta torna ad App.vue, che apre la schermata.
 -->
@@ -29,10 +29,11 @@ const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = 
   { dest: 'archive', icon: 'inventory_2', label: 'Archivio' },
 ]
 
-/** Il gruppo dei media, tra due divisori; poi arriveranno Audio e Video. */
+/** Il gruppo dei media, tra due divisori; poi arriverà Video. */
 const MEDIA: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
   { dest: 'read', icon: 'menu_book', label: 'Leggere' },
   { dest: 'images', icon: 'image', label: 'Immagini' },
+  { dest: 'audio', icon: 'headphones', label: 'Audio' },
 ]
 
 const mainItems = computed(() => MAIN.map(item => ({ ...item, active: current === item.dest, badge: item.dest === 'later' && soon })))

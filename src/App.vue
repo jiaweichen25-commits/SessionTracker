@@ -1,6 +1,6 @@
 <!--
   Il componente radice, montato da main.ts. Mostra la giornata e, sopra, le schermate aperte dal menù
-  (Più avanti, Note, Archivio, Leggere, Immagini, Esporta, Impostazioni, Cestino), poi snackbar, menù, pannelli e dialog di conferma.
+  (Più avanti, Note, Archivio, Leggere, Immagini, Audio, Esporta, Impostazioni, Cestino), poi snackbar, menù, pannelli e dialog di conferma.
   Solo il livello in cima riceve l'input (gli altri sono inert) e Indietro chiude il livello in cima.
 -->
 <script setup lang="ts">
@@ -19,6 +19,7 @@ import { usePlayerSync } from './ui/player'
 import { useReader } from './ui/reader'
 import { useRepo } from './ui/repo'
 import ArchiveScreen from './ui/screens/ArchiveScreen.vue'
+import AudioScreen from './ui/screens/AudioScreen.vue'
 import DayScreen from './ui/screens/DayScreen.vue'
 import ExportScreen from './ui/screens/ExportScreen.vue'
 import ImageViewerScreen from './ui/screens/ImageViewerScreen.vue'
@@ -26,6 +27,7 @@ import ImagesScreen from './ui/screens/ImagesScreen.vue'
 import LaterScreen from './ui/screens/LaterScreen.vue'
 import NotesScreen from './ui/screens/NotesScreen.vue'
 import PdfReaderScreen from './ui/screens/PdfReaderScreen.vue'
+import PlayerScreen from './ui/screens/PlayerScreen.vue'
 import ReadScreen from './ui/screens/ReadScreen.vue'
 import SettingsScreen from './ui/screens/SettingsScreen.vue'
 import TrashScreen from './ui/screens/TrashScreen.vue'
@@ -179,6 +181,9 @@ onUnmounted(() => offBack?.())
         <ImageViewerScreen v-if="layers.isOpen('viewer')" :inert="topScreen !== 'viewer'" />
       </Transition>
       <Transition name="screen">
+        <AudioScreen v-if="layers.isOpen('audio')" :today="today" :inert="topScreen !== 'audio'" />
+      </Transition>
+      <Transition name="screen">
         <ExportScreen v-if="layers.isOpen('export')" :today="today" :inert="topScreen !== 'export'" />
       </Transition>
       <Transition name="screen">
@@ -186,6 +191,10 @@ onUnmounted(() => offBack?.())
       </Transition>
       <Transition name="screen">
         <TrashScreen v-if="layers.isOpen('trash')" :today="today" :inert="topScreen !== 'trash'" />
+      </Transition>
+      <!-- Per ultimo: si apre sopra qualunque schermata -->
+      <Transition name="screen">
+        <PlayerScreen v-if="layers.isOpen('player')" :inert="topScreen !== 'player'" />
       </Transition>
     </div>
     <Snackbar />

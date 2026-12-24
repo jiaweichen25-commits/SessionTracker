@@ -7,12 +7,12 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `TopBar.vue` | La barra in alto: pulsante del menù (con il pallino rosso) oppure freccia indietro, e il titolo. |
 | `ThemeButton.vue` | Il pulsante del tema nella barra della Giornata: la luna passa al tema scuro, il cerchio pieno torna al chiaro. |
 | `DocumentSheet.vue` | Il pannello di un PDF o di un'immagine: nome, categoria dei media ed «Elimina» (nel Cestino, con «Annulla»). Si apre tenendo premuta la riga in «Leggere» o «Immagini»; è anche «Nuova immagine», durante l'import. |
-| `NavDrawer.vue` | Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere e Immagini (il gruppo dei media, tra due divisori), Esporta (con la data dell'ultimo backup) e Impostazioni. |
+| `NavDrawer.vue` | Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere, Immagini e Audio (il gruppo dei media, tra due divisori), Esporta (con la data dell'ultimo backup) e Impostazioni. |
 | `DayTabs.vue` | Le tre tab dei giorni con l'indicatore sotto quella scelta; si usano anche con le frecce della tastiera. |
 | `TaskList.vue` | La lista di una giornata: le task da fare (riordinabili tenendo premuto) e la sezione "Completate (N)". |
 | `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (Importante con la campanella, categoria, scadenza, riporto). |
 | `EmptyState.vue` | Icona, titolo e testo quando una lista è vuota. |
-| `MediaList.vue` | L'elenco comune di «Leggere» e «Immagini»: chip delle categorie dei media, righe (con uno spazio a sinistra per l'anteprima), avanzamento dell'import, stati vuoti, «File mancante» e «+». |
+| `MediaList.vue` | L'elenco comune di «Leggere», «Immagini» e «Audio»: chip delle categorie dei media, righe (con uno spazio a sinistra per l'anteprima, uno in testa per lo stato, e le pagine o la durata), avanzamento dell'import, stati vuoti, «File mancante» e «+». |
 | `MediaThumb.vue` | L'anteprima quadrata di un'immagine (56 punti), nell'elenco e nel pannello; un'icona se manca. |
 | `FullscreenPager.vue` | Lo schermo intero comune a PDF e immagini: una alla volta, il gesto che gira (anche da sopra i comandi), zoom, «Riduci», nome, numero e uscita. |
 | `Fab.vue` | Il pulsante tondo "+" in basso a destra. |

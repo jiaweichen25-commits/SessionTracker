@@ -12,6 +12,8 @@ Le schermate intere dell'app. La Giornata è sempre sotto. Le altre si aprono so
 | `PdfReaderScreen.vue` | Il lettore di un PDF: le pagine una sotto l'altra, la pagina ricordata, lo zoom con due dita, e lo schermo intero (quello comune, `FullscreenPager.vue`) con una pagina alla volta. | Leggere → un tocco su un PDF. |
 | `ImagesScreen.vue` | «Immagini»: le immagini importate, nell'elenco comune `MediaList.vue`, con l'anteprima a sinistra. | Menù → Immagini. |
 | `ImageViewerScreen.vue` | Le immagini a schermo intero, una alla volta, nell'ordine dell'elenco; usa `FullscreenPager.vue`. | Immagini → un tocco su un'immagine. |
+| `AudioScreen.vue` | «Audio»: gli audio importati, nell'elenco comune `MediaList.vue`, con la durata e «In ascolto» o «In pausa» su quello caricato. | Menù → Audio. |
+| `PlayerScreen.vue` | Il lettore di un audio, sopra qualunque schermata; uscendo l'audio continua. | Audio → un tocco su un audio. |
 | `ExportScreen.vue` | Export in PDF, CSV o backup JSON, da condividere o salvare. | Menù → Esporta. |
 | `SettingsScreen.vue` | Avvisi (orario, «Non disturbare», notifiche spente), Cestino, import di un backup, pulizia automatica dell'Archivio, versione dell'app. | Menù → Impostazioni. |
 | `TrashScreen.vue` | Gli elementi eliminati, ognuno con l'icona del suo tipo, da ripristinare o eliminare per sempre. | Impostazioni → Apri il Cestino. |

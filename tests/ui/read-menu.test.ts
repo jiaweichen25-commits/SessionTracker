@@ -14,16 +14,16 @@ afterEach(() => useLayers().closeAll())
 /** I nomi delle voci del menù, in ordine (il primo testo di ogni voce, senza la scritta sotto). */
 const voci = (w: VueWrapper) => w.findAll('.nav-item').map(i => i.get('.nav-label').element.firstChild?.textContent)
 
-test('il menù ha Leggere e Immagini tra Archivio ed Esporta', async () => {
+test('il menù ha Leggere, Immagini e Audio tra Archivio ed Esporta', async () => {
   const { wrapper } = await mountApp()
   await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
-  expect(voci(wrapper)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Leggere', 'Immagini', 'Esporta', 'Impostazioni'])
+  expect(voci(wrapper)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Leggere', 'Immagini', 'Audio', 'Esporta', 'Impostazioni'])
 })
 
 test('il gruppo dei media ha un divisore sopra e uno sotto', async () => {
   const { wrapper } = await mountApp()
   await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
-  // uno prima di Leggere, uno tra Immagini ed Esporta
+  // uno prima di Leggere, uno tra Audio ed Esporta
   expect(wrapper.findAll('.drawer .divider')).toHaveLength(2)
 })
 
