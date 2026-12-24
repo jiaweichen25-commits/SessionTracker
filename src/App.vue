@@ -1,6 +1,6 @@
 <!--
   Il componente radice, montato da main.ts. Mostra la giornata e, sopra, le schermate aperte dal menù
-  (Più avanti, Note, Archivio, Leggere, Immagini, Audio, Esporta, Impostazioni, Cestino), poi snackbar, menù, pannelli e dialog di conferma.
+  (Più avanti, Note, Archivio, Leggere, Immagini, Audio, Esporta, Impostazioni, Cestino), poi la barretta dell'audio, snackbar, menù, pannelli e dialog di conferma.
   Solo il livello in cima riceve l'input (gli altri sono inert) e Indietro chiude il livello in cima.
 -->
 <script setup lang="ts">
@@ -9,13 +9,14 @@ import { backupLabel, fromKey, isSoon } from './core/dates'
 import { onBack } from './platform/backButton'
 import CategorySheet from './ui/components/CategorySheet.vue'
 import ConfirmDialog from './ui/components/ConfirmDialog.vue'
+import MiniPlayer from './ui/components/MiniPlayer.vue'
 import NavDrawer from './ui/components/NavDrawer.vue'
 import DocumentSheet from './ui/components/DocumentSheet.vue'
 import NoteSheet from './ui/components/NoteSheet.vue'
 import Snackbar from './ui/components/Snackbar.vue'
 import TaskSheet from './ui/components/TaskSheet.vue'
 import { type Destination, isDestination, isScreen, type ScreenLayer, useLayers } from './ui/layers'
-import { usePlayerSync } from './ui/player'
+import { usePlayer, usePlayerSync } from './ui/player'
 import { useReader } from './ui/reader'
 import { useRepo } from './ui/repo'
 import ArchiveScreen from './ui/screens/ArchiveScreen.vue'
@@ -74,6 +75,11 @@ const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].re
 // Con un livello aperto sopra, le schermate sotto diventano inert.
 const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet'))
 const overlayOpen = computed(() => scrimShown.value || layers.isOpen('dialog'))
+// La barretta c'è finché un audio è caricato, tranne nel suo lettore e a schermo intero (PDF e immagini).
+const { id: audioId } = usePlayer()
+const miniShown = computed(
+  () => audioId.value !== null && topScreen.value !== 'player' && topScreen.value !== 'viewer' && !(topScreen.value === 'reader' && reader.full.value),
+)
 
 /** Le destinazioni del menù si sostituiscono: il menù si chiude e la nuova schermata si apre sopra la giornata. Scegliere quella già aperta chiude solo il menù. */
 function go(dest: Destination): void {
@@ -156,7 +162,7 @@ onUnmounted(() => offBack?.())
 </script>
 
 <template>
-  <div class="app" :class="{ 'has-snack': snackbar.state.visible }">
+  <div class="app" :class="{ 'has-snack': snackbar.state.visible, 'has-mini': miniShown }">
     <div class="screens" :inert="overlayOpen">
       <DayScreen :key="today" :today="today" :badge="soon" :inert="topScreen !== 'day'" />
       <Transition name="screen">
@@ -197,6 +203,7 @@ onUnmounted(() => offBack?.())
         <PlayerScreen v-if="layers.isOpen('player')" :inert="topScreen !== 'player'" />
       </Transition>
     </div>
+    <MiniPlayer v-if="miniShown" :inert="overlayOpen" />
     <Snackbar />
     <!-- Un tocco sul velo chiude il livello in cima, ma solo mentre il velo è mostrato: mentre sfuma non chiude niente. -->
     <div class="scrim" :class="{ show: scrimShown }" @click="scrimShown && layers.close()"></div>

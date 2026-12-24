@@ -17,6 +17,8 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 /* Quando la lista è scorsa, la barra in alto cambia colore per staccarsi dal contenuto */
 .app.scrolled,.screen.scrolled{--bar-bg:var(--surface-c)}
 .screens{position:relative;flex:1;min-height:0}
+/* Con la barretta dell'audio (MiniPlayer.vue) la barra di Android sta sotto di lei: le schermate non la contano più, menù e pannelli sì */
+.has-mini .screens{--nav-h:0px}
 .screen{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;background:var(--surface)}
 /* Le schermate aperte dal menù entrano da destra (260 ms, curva emphasized) ed escono in 150 ms, accelerando */
 .screen-enter-from,.screen-leave-to{opacity:0;transform:translateX(32px)}
@@ -138,6 +140,8 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 /* visibility cambia solo a fine uscita: l'elemento si vede mentre sparisce, poi non si può più toccare né raggiungere con Tab. Lo stesso vale per velo, menù, pannello e dialog */
 .snackbar{position:absolute;left:8px;right:8px;bottom:calc(var(--nav-h) + 8px);z-index:15;min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-radius:4px;background:var(--inverse-surface);color:var(--inverse-on-surface);font:400 14px/20px Roboto;box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s linear .25s}
 .snackbar.show{transform:none;opacity:1;visibility:visible;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s}
+/* Sopra la barretta dell'audio, alta 64 px */
+.has-mini .snackbar{bottom:calc(var(--nav-h) + 64px + 8px)}
 .snack-action{flex:none;margin-left:auto;height:40px;padding:0 12px;border-radius:20px;font:500 14px/20px Roboto;color:var(--inverse-primary)}
 .snack-action:hover{background:color-mix(in srgb,var(--inverse-primary) 8%,transparent)}
 /* Livelli sopra le schermate: velo scuro, menù, pannello (con campi, chip e pulsanti) e dialog della data */

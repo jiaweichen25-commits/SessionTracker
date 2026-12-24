@@ -15,6 +15,7 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `MediaList.vue` | L'elenco comune di «Leggere», «Immagini» e «Audio»: chip delle categorie dei media, righe (con uno spazio a sinistra per l'anteprima, uno in testa per lo stato, e le pagine o la durata), avanzamento dell'import, stati vuoti, «File mancante» e «+». |
 | `MediaThumb.vue` | L'anteprima quadrata di un'immagine (56 punti), nell'elenco e nel pannello; un'icona se manca. |
 | `FullscreenPager.vue` | Lo schermo intero comune a PDF e immagini: una alla volta, il gesto che gira (anche da sopra i comandi), zoom, «Riduci», nome, numero e uscita. |
+| `MiniPlayer.vue` | La barretta in basso finché un audio è caricato: titolo che apre il lettore, play o pausa, × che lo chiude, filo del punto raggiunto. |
 | `SpeedControl.vue` | La velocità nel lettore degli audio: un tocco sul numero passa a quella dopo, tenerlo premuto apre una barra da trascinare. |
 | `Fab.vue` | Il pulsante tondo "+" in basso a destra. |
 | `Snackbar.vue` | Il messaggio in basso con "Annulla". |

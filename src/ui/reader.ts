@@ -9,10 +9,14 @@ import { useLayers } from './layers'
 /** Il PDF aperto nel lettore; resta impostato dopo la chiusura, così la schermata può uscire con la sua animazione. */
 const documentId = shallowRef<string | null>(null)
 
-/** Il lettore: `open(id)` apre il PDF, `documentId` dice quale sta leggendo. */
+/** Vero mentre il PDF è a schermo intero: lo cambia PdfReaderScreen, e App.vue toglie la barretta dell'audio. */
+const full = shallowRef(false)
+
+/** Il lettore: `open(id)` apre il PDF, `documentId` dice quale sta leggendo, `full` se è a schermo intero. */
 export function useReader() {
   return {
     documentId: readonly(documentId),
+    full,
     open(id: string): void {
       documentId.value = id
       useLayers().open('reader')

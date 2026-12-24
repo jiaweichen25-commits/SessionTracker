@@ -18,6 +18,7 @@ import { type OpenPdf, openPdf } from '../../platform/pdf'
 import FullscreenPager from '../components/FullscreenPager.vue'
 import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
+import { useReader } from '../reader'
 import { useRepo } from '../repo'
 import { useSnackbar } from '../snackbar'
 import { usePinchZoom } from '../usePinchZoom'
@@ -54,8 +55,9 @@ const ratios = shallowRef(new Map<number, number>())
  * tutte insieme appena lette, spostando l'elenco sotto le dita.
  */
 const ratioOf = (n: number) => ratios.value.get(n) ?? ratios.value.values().next().value ?? A4_RATIO
-/** Vero a schermo intero. */
-const full = shallowRef(false)
+/** Vero a schermo intero. È condiviso: la barretta dell'audio, che la mette App.vue, lì non c'è. */
+const { full } = useReader()
+full.value = false
 /** Quanto è larga la pagina a schermo intero, compreso l'ingrandimento: lo dice il pager quando chiede di disegnare. */
 let fullWidth = 0
 
@@ -273,7 +275,10 @@ onUnmounted(() => {
   gone = true
   clearTimeout(zoomTimer)
   // Le barre di sistema tornano anche se si esce dal lettore mentre si è a schermo intero.
-  if (full.value) void exitFullscreen()
+  if (full.value) {
+    full.value = false
+    void exitFullscreen()
+  }
   pdf?.close()
   pdf = null
 })
