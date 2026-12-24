@@ -1,7 +1,7 @@
 # SessionTracker 1.1 — Audio
 
 - Data: 2026-12-24
-- Stato: **bozza**, riletta da un revisore con il contesto pulito; in attesa della prova di ascolto sul telefono (§5) e dell'approvazione dell'utente
+- Stato: **bozza**, riletta da un revisore con il contesto pulito; completa degli esiti della prova sul telefono (§5); in attesa dell'approvazione dell'utente
 - Parte da: `main` a `98549df`, cioè la v1, gli avvisi, «Leggere» e «Immagini». Questo documento estende `2026-12-19-leggere-pdf-design.md` e `2026-12-23-immagini-design.md`: ciò che qui non è detto è **come in Immagini**, e in mancanza come in Leggere.
 - Versione 1.1, quarta parte. Video e il backup dei file pesanti avranno spec proprie.
 - Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta del progettista, da approvare con questa spec e con il mockup · **[misurato]** = visto in una prova sul Pixel 8a · **[builder]** = scelta tecnica di chi progetta o costruisce · **[dalla revisione]** = aggiunto dopo la rilettura · **[da provare]** = dipende da una prova non ancora finita
@@ -59,10 +59,13 @@ Quando non capisce una parola torna indietro di due secondi e rallenta. [utente,
 | «Riascolta piano» | sei usi, anche premuto due volte di fila: la velocità è sempre tornata quella di prima, anche quando era 0,75× [misurato] |
 | Un'altra app che suona | l'audio si ferma [misurato] |
 | App tolta dalle recenti **da ferma** | il servizio si chiude, senza avanzi [misurato] |
-| Un'ora a schermo spento, senza cavo | [da provare] |
-| App tolta dalle recenti mentre suona | [da provare] |
-| Pausa e ripresa dalla schermata di blocco, anche dopo più di 10 minuti | [da provare] |
-| Telefonata, cuffie scollegate | [da provare] |
+| A schermo spento, senza cavo, con l'app tolta dalle recenti **mentre suona** | 9 minuti di fila senza un salto: 545 secondi di audio in 545 secondi. Intanto Android è entrato due volte nel risparmio energetico pieno (`device_idle=full`) [misurato] |
+| L'audio zittito da Android | mai: nessuna riga su quest'app nel suo registro [misurato] |
+| Pausa dalla schermata di blocco | sì [misurato] |
+| Ripresa dopo 14 minuti di pausa, senza riaprire l'app | sì, dallo stesso punto; il telefono era appena stato sbloccato [misurato] |
+| Un'ora intera, telefonata, cuffie scollegate, passaggio al prossimo a schermo spento | **non provati**: si provano nell'app vera (§10) [da provare] |
+
+Durante la pausa lunga il lettore è tornato «fermo» (`STATE_IDLE`) pur restando caricato: «riprendi» deve quindi poter preparare di nuovo il file. [misurato]
 
 ## 6. Approcci considerati
 
@@ -194,7 +197,7 @@ velocità aperta:
 | Un'altra app comincia a suonare | si ferma e resta in pausa |
 | Cuffie scollegate | si ferma: non deve uscire dall'altoparlante |
 | App tolta dalle recenti mentre suona | continua; si ferma dalla notifica. In pausa, invece, si chiude |
-| Pausa di più di 10 minuti | la notifica può sparire; il punto è salvo, e si riprende dall'app o, se Android lo permette, dalla schermata di blocco [da provare] |
+| Pausa di più di 10 minuti | si riprende dalla notifica finché Android tiene vivo il servizio: dopo 14 minuti c'era ancora [misurato]. Se lo chiude, la notifica sparisce, il punto è salvo e si riprende dall'app |
 | Telefono riavviato | niente riparte da solo; il punto è salvo |
 | «Precedente» e «successivo» da cuffie, auto o orologio | passano all'audio precedente e al prossimo della categoria, come nel lettore. Sul primo «precedente» non fa niente: quello normale di Android riporterebbe all'inizio e farebbe perdere il punto [dalla revisione] |
 
@@ -205,7 +208,7 @@ velocità aperta:
 - Nel Cestino: icona `headphones`, etichetta «Audio».
 - **Importare un backup:** dopo la conferma l'audio si ferma, qualunque sia, e solo allora si sostituiscono i dati. I punti ancora nel servizio non devono sovrascrivere quelli del backup: l'ordine è al §8. Se l'import fallisce i dati sono quelli di prima, e il punto non è perso.
 - **Esportare un backup** scrive prima il punto dell'audio in ascolto, senza fermarlo.
-- **Un file che non si legge più** mentre suona: l'audio si chiude con «Questo audio non si può riprodurre.»
+- **Un file che non si legge più,** toccato nell'elenco o mentre suona: l'audio si chiude con «Questo audio non si può riprodurre.» Passando al prossimo o al precedente, invece, si salta (§7.10).
 
 ### 7.10 Le categorie come playlist
 
@@ -213,7 +216,7 @@ velocità aperta:
 - **Senza categoria** non c'è playlist: un vocale non deve far partire un audio che non c'entra. [proposta]
 - **Dopo l'ultimo** non si ricomincia: «prossimo» è spento, come «precedente» sul primo.
 - **Quello a cui si passa parte dal suo punto** e con la sua velocità, come toccandolo nell'elenco. Quello lasciato a metà tiene il suo punto; quello finito torna all'inizio.
-- **Chi ha «File mancante» si salta.** Se il prossimo non si apre, si passa a quello dopo; se non se ne apre nessuno, l'audio si ferma.
+- **Chi ha «File mancante» si salta.** Se quello a cui si passa non si apre, si va oltre nella stessa direzione; se non se ne apre nessuno, l'audio si ferma.
 - **A schermo spento funziona lo stesso,** sia da solo sia dai comandi della schermata di blocco e delle cuffie. [da provare nell'app vera]
 - **La playlist segue le modifiche** fatte mentre si ascolta: import, eliminazione, «Annulla», rinomina, cambio di categoria.
 - Nel lettore, accanto alla categoria, «1 di 3»; con un audio solo non c'è.
@@ -288,5 +291,5 @@ Le regole che evitano di perderlo [dalla revisione]:
 ## 11. Lasciato al builder
 
 - Come `mediaImport.ts` riceve ciò che cambia tra immagini e audio.
-- Se la ripresa dalla schermata di blocco dopo la chiusura del servizio passa da `onPlaybackResumption`: dipende dalla prova. Costerebbe un `MediaLibraryService` al posto del `MediaSessionService`, e il servizio dovrebbe ricordare anche file, titolo e velocità.
+- **Riprendere dalla schermata di blocco dopo che Android ha chiuso il servizio** non si fa: costerebbe un `MediaLibraryService` e una copia di file, titolo e velocità nel servizio, e nella prova dopo 14 minuti il servizio c'era ancora. [builder]
 - Il disegno del «2» sull'icona: Material Symbols ha 5, 10 e 30, non 2.
