@@ -85,12 +85,13 @@ Unita in `main` il 2026-12-24. Le misure e le decisioni sono in `docs/superpower
 
 ### Audio (1.1 quarta parte)
 
-Fatta il 2026-12-24 sul branch `claude/audio-f1f9d8`, non ancora unita. **Prima prova sul Pixel il 2026-12-24,** con l'utente e il registro del telefono: import, durata, punto, «Riascolta piano» (anche dalla notifica), velocità, precedente e prossimo dalla schermata di blocco, passaggio da solo al prossimo a schermo spento. **Trovato e corretto un difetto grave:** la pausa dalla schermata di blocco chiudeva l'app. Restano, con l'APK di debug (`adb install -r`, i dati restano):
+Fatta il 2026-12-24 sul branch `claude/audio-f1f9d8`, non ancora unita. **Prima prova sul Pixel il 2026-12-24,** con l'utente e il registro del telefono: import, durata, punto, «Riascolta piano» (anche dalla notifica), velocità, precedente e prossimo dalla schermata di blocco, passaggio da solo al prossimo a telefono bloccato (ma con lo schermo acceso in quel momento). **Trovato e corretto un difetto grave:** la pausa dalla schermata di blocco chiudeva l'app. Restano, con l'APK di debug (`adb install -r`, i dati restano):
 
 - [x] **Pausa e ripresa dalla schermata di blocco,** con la correzione: riprende dallo stesso punto e l'app resta aperta.
 
-- [ ] **Un'ora a schermo spento, senza cavo,** passando da solo ad almeno un altro audio della categoria.
-- [ ] **Pausa di più di 10 minuti** e ripresa dalla schermata di blocco. I tasti ci sono tutti e tre: precedente, prossimo e «Riascolta piano».
+- [x] **Ascolto lungo a telefono bloccato:** 40 minuti di fila, dalle 21:52 alle 22:33, senza un salto (tempo passato e punto raggiunto coincidono al mezzo secondo). I primi 11 minuti senza cavo, 9 dei quali con il risparmio energetico pieno di Android; poi in carica. Non è l'ora intera senza cavo.
+- [ ] **Passaggio da solo al prossimo con lo schermo davvero spento.**
+- [ ] **Pausa di più di 10 minuti** e ripresa dalla schermata di blocco. Con una di 9 minuti funziona; dopo 10 Android può chiudere il servizio, ed è quello il caso da vedere. I tasti ci sono tutti e tre: precedente, prossimo e «Riascolta piano».
 - [ ] **Una telefonata, un'altra app che suona, le cuffie scollegate** e i tasti delle cuffie.
 - [x] **App tolta dalle recenti mentre suona,** poi riaperta: barretta e punto giusti.
 - [ ] **«Riascolta piano»** su un M4A, un vocale e un MP3 a velocità variabile. Su quest'ultimo, dopo aver chiuso l'app o saltato lontano, il punto può essere spostato di qualche secondo: misurare di quanto.
@@ -98,7 +99,7 @@ Fatta il 2026-12-24 sul branch `claude/audio-f1f9d8`, non ancora unita. **Prima 
 - [ ] **Barretta** con pannelli, tastiera, tema chiaro e scuro, carattere grande.
 - [ ] **Un MP3 a velocità variabile senza intestazione e un `.aac`,** ascoltati oltre la fine segnata: non devono chiudersi da soli (corretto dopo la revisione, da confermare).
 - [ ] **Finito l'ultimo audio, aspettare 15 minuti,** poi Play dall'app e dalla schermata di blocco: deve ripartire dall'inizio (corretto dopo la revisione, da confermare).
-- [ ] `adb shell dumpsys audio | grep AudioHardening`: nessuna riga dell'app.
+- [x] `adb shell dumpsys audio | grep AudioHardening`: nessuna riga dell'app dopo l'ascolto lungo.
 - [ ] **Pulizia del telefono,** dopo averlo chiesto: «Prova audio» (`com.sessiontracker.audiotest`) e `Download/Prova 75 minuti.mp3`.
 
 **Difetti minori di Audio** (dalla revisione finale, rimandati):
