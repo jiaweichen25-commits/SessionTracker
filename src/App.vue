@@ -15,6 +15,7 @@ import NoteSheet from './ui/components/NoteSheet.vue'
 import Snackbar from './ui/components/Snackbar.vue'
 import TaskSheet from './ui/components/TaskSheet.vue'
 import { type Destination, isDestination, isScreen, type ScreenLayer, useLayers } from './ui/layers'
+import { usePlayerSync } from './ui/player'
 import { useReader } from './ui/reader'
 import { useRepo } from './ui/repo'
 import ArchiveScreen from './ui/screens/ArchiveScreen.vue'
@@ -49,6 +50,8 @@ const question = computed(() => confirm.question.value)
 const today = useDayClock()
 // Gli avvisi delle task importanti si ricalcolano da soli quando cambiano le task o l'orario, e al ritorno in primo piano.
 useReminderSync()
+// L'audio caricato: i punti raggiunti tornano nelle schede, e se suonava già si ritrova.
+usePlayerSync()
 // Per il menù: il pallino delle scadenze vicine in "Più avanti" e la scritta dell'ultimo backup.
 const laterDues = useLiveQuery(async () => (await repo.laterTasks()).map(t => t.due), [] as Array<string | null>)
 // undefined finché il database non risponde: intanto la scritta resta vuota, invece di un "Nessun backup ancora" provvisorio.

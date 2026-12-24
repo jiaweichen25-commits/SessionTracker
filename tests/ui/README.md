@@ -5,6 +5,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | File | Cosa controlla |
 |---|---|
 | `helpers.ts` | `mountApp` (monta l'app su un database nuovo), `pressBack` (Indietro sul web, cioè Esc), `settle` (una breve attesa), i selettori comuni (pannelli, chip, pulsanti, dialog, schermate) e `longPress` (una pressione lunga con l'orologio finto). |
+| `fakePlayer.ts` | Un lettore degli audio finto, in memoria: segna i comandi e cambia stato come quello vero, senza suonare. |
 | `app.test.ts` | La data di oggi come titolo, all'apertura. |
 | `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata; le barre di sistema di Android lo seguono. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
@@ -22,6 +23,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `document-sheet.test.ts` | Il pannello di un PDF: si apre tenendo premuta la riga, rinomina, «Nuova» tra le categorie dei media, elimina con «Annulla», e una riga «File mancante» che si elimina lo stesso. |
 | `reader.test.ts` | Il lettore a scorrimento: una pagina per ogni pagina del PDF, la pagina ricordata (e quella fuori dall'intervallo che riparte da 1), il salvataggio scorrendo, l'icona dello schermo intero e Indietro. |
 | `reader-fullscreen.test.ts` | Lo schermo intero: barre nascoste e rimesse, una pagina alla volta, il gesto che la gira, i comandi che spariscono e che spariti non ricevono tocchi, «Riduci» sempre visibile con l'ingrandimento, e l'uscita che resta sulla stessa pagina senza `scrollIntoView`. |
+| `player.test.ts` | L'audio caricato: da dove riparte, quando i punti tornano nelle schede, due tocchi in fretta, l'app riaperta mentre suona, eliminare e importare un backup, la playlist rimandata quando cambia, un file che non si apre. |
 | `trash-documents.test.ts` | I file dei PDF e delle immagini cancellati solo quando non servono, e la conferma che dice quanti ne spariscono: «Elimina per sempre», la pulizia dei 30 giorni e l'import di un backup, che riconcilia invece di cancellare prima (un backup rifatto sullo stesso telefono non perde nessun PDF). |
 | `later-icon.test.ts` | L'icona di Più avanti: un disegno e non due glifi sovrapposti, il cerchio aperto dove passa la freccia, la punta che supera il bordo, il colore del testo attorno. |
 | `page-turn.test.ts` | Il gesto per girare pagina: il puntatore catturato, un trascinamento che finisce fuori dalla pagina, la fascia del bordo ignorata, il gesto spento con la pagina ingrandita e un secondo dito che lo annulla. |

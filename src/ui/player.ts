@@ -1,0 +1,216 @@
+/**
+ * L'audio caricato, condiviso da tutta l'app: quale è, com'è il lettore, la sua playlist, e i comandi (spec Audio §7 e §8).
+ * È l'unico che parla con platform/audioPlayer.ts, e l'unico che riporta nelle schede i punti raggiunti: il lettore li salva da sé,
+ * anche con l'app ferma, e qui si raccolgono a ogni pausa, chiusura o cambio di audio, uscendo dall'app, rientrando e all'avvio.
+ * Lo usano l'elenco, il lettore e la barretta; App.vue chiama una volta usePlayerSync().
+ */
+import { liveQuery } from 'dexie'
+import { computed, onScopeDispose, readonly, type Ref, shallowRef, watch } from 'vue'
+import { AudioRefusedError, playlistOf } from '../core/audio'
+import type { AudioDocument } from '../core/model'
+import { serialQueue } from '../core/serial'
+import type { Repo } from '../db/repo'
+import { onAppHidden, onAppVisible } from '../platform/appLifecycle'
+import { audioPlayer, type PlayerState, type Track } from '../platform/audioPlayer'
+import { useLayers } from './layers'
+import { useMediaImport } from './mediaImport'
+import { useRepo } from './repo'
+import { useSnackbar } from './snackbar'
+
+/** Gli audio dell'elenco, dal più recente, tenuti aggiornati da usePlayerSync. */
+const docs = shallowRef<AudioDocument[]>([])
+/** L'audio caricato: cambia già al tocco, prima che il lettore risponda. */
+const id = shallowRef<string | null>(null)
+/** L'ultimo stato dell'audio caricato; null finché il lettore non risponde. */
+const state = shallowRef<PlayerState | null>(null)
+
+/** Il numero dell'ultimo stato ricevuto: quelli più vecchi si ignorano. */
+let lastSeq = -1
+/** L'audio chiesto e non ancora partito: fino ad allora gli stati parlano di quello di prima. */
+let asked: string | null = null
+/** Cambia a ogni richiesta: chi stava aspettando per farne partire un'altra si accorge di essere superato. */
+let request = 0
+/** Vero durante l'import di un backup: niente si scrive e niente parte. */
+let suspended = false
+/** L'ultima playlist mandata al lettore, senza i punti: si rimanda solo se cambia qualcos'altro. */
+let sentQueue = ''
+
+const { files } = useMediaImport()
+const playlist = computed(() => (id.value === null ? [] : playlistOf(docs.value, id.value, files.value)))
+const doc = computed(() => docs.value.find(d => d.id === id.value) ?? null)
+
+/** Un comando senza niente da aspettare: se non riesce l'errore va nella console. */
+const send = (command: Promise<void>): void => void command.catch(err => console.error(err))
+
+const toTracks = (list: AudioDocument[]): Track[] =>
+  list.map(d => ({ id: d.id, fileName: d.fileName, title: d.name, speed: d.speed, positionMs: d.lastPositionMs, durationMs: d.durationMs }))
+
+const fingerprint = (tracks: Track[]): string => JSON.stringify(tracks.map(t => [t.id, t.fileName, t.title, t.speed]))
+
+// Una raccolta alla volta: due insieme potrebbero scrivere nella scheda un punto vecchio sopra uno nuovo.
+const collecting = serialQueue()
+
+/** Scrive nelle schede i punti salvati dal lettore, anche in quelle nel Cestino, e glieli fa dimenticare. Una scheda che non esiste più si ignora. */
+async function collectNow(repo: Repo): Promise<void> {
+  const positions = await audioPlayer.savedPositions()
+  for (const [docId, ms] of Object.entries(positions)) await repo.updateDocument(docId, { lastPositionMs: ms })
+  if (Object.keys(positions).length > 0) await audioPlayer.forget(positions)
+}
+
+function collect(repo: Repo): Promise<void> {
+  return collecting(async () => {
+    if (!suspended) await collectNow(repo)
+  })
+}
+
+/** Non c'è più un audio caricato: il lettore, se è aperto, si chiude con quello che ha sopra. */
+function unload(): void {
+  request++
+  asked = null
+  id.value = null
+  state.value = null
+  sentQueue = ''
+  const layers = useLayers()
+  while (layers.isOpen('player')) layers.close()
+}
+
+/** Un nuovo stato dal lettore. */
+function receive(repo: Repo, s: PlayerState): void {
+  if (s.seq <= lastSeq) return
+  lastSeq = s.seq
+  // A ogni pausa, fine, chiusura e cambio di audio c'è un punto da riportare.
+  if (!s.playing || s.id !== state.value?.id) send(collect(repo))
+  if (asked !== null && s.id !== asked) return
+  asked = null
+  if (s.id === null) {
+    if (id.value !== null) unload()
+    if (s.failed) useSnackbar().show(new AudioRefusedError().message)
+    return
+  }
+  id.value = s.id
+  state.value = s
+}
+
+/** Manda al lettore la playlist, se è cambiata: un nome, l'ordine, una categoria, un audio in più o in meno. */
+function syncQueue(): void {
+  if (id.value === null || asked !== null || playlist.value.length === 0) return
+  const tracks = toTracks(playlist.value)
+  const print = fingerprint(tracks)
+  if (print === sentQueue) return
+  sentQueue = print
+  send(audioPlayer.setQueue(tracks))
+}
+
+/** Apre il lettore su un audio e lo fa partire dal suo punto. Se è già lui quello caricato, apre soltanto. */
+async function play(repo: Repo, docId: string): Promise<void> {
+  if (suspended) return
+  useLayers().open('player')
+  if (id.value === docId) return
+  const mine = ++request
+  asked = docId
+  id.value = docId
+  state.value = null
+  try {
+    // Prima i punti nelle schede, poi le schede: così si parte da quelli giusti.
+    await collect(repo).catch(err => console.error(err))
+    const list = playlistOf(await repo.documents('audio'), docId, files.value)
+    if (mine !== request) return
+    if (list.length === 0) throw new Error(`Document ${docId} not found`)
+    const tracks = toTracks(list)
+    sentQueue = fingerprint(tracks)
+    await audioPlayer.play(tracks, docId)
+    // Le schede possono essere cambiate mentre partiva.
+    if (mine === request) syncQueue()
+  } catch (err) {
+    if (mine !== request) return
+    console.error(err)
+    unload()
+    useSnackbar().show(new AudioRefusedError().message)
+  }
+}
+
+/** Ferma e toglie l'audio; il punto è già salvato, e torna nella scheda. */
+async function close(): Promise<void> {
+  await audioPlayer.close()
+  unload()
+}
+
+/** Prima di eliminare un audio: se è quello caricato lo chiude, e ne riporta il punto nella scheda, così «Annulla» la rimette giusta. */
+async function letGo(repo: Repo, docId: string): Promise<void> {
+  if (id.value === docId) await close()
+  await collect(repo)
+}
+
+/** Prima di importare un backup: chiude l'audio, riporta tutti i punti, e poi non scrive e non fa partire più niente finché non si chiama il risultato. */
+async function suspend(repo: Repo): Promise<() => void> {
+  await close()
+  await collecting(async () => {
+    await collectNow(repo)
+    // Qui dentro, non dopo: una raccolta già in coda non deve scrivere a import cominciato.
+    suspended = true
+  })
+  return () => {
+    suspended = false
+    send(collect(repo))
+  }
+}
+
+/** L'audio caricato e i comandi. */
+export function usePlayer() {
+  return {
+    id: readonly(id),
+    state: readonly(state) as Readonly<Ref<PlayerState | null>>,
+    /** La playlist dell'audio caricato, lui compreso. */
+    playlist: playlist as Readonly<Ref<AudioDocument[]>>,
+    /** La scheda dell'audio caricato. */
+    doc: doc as Readonly<Ref<AudioDocument | null>>,
+    play,
+    toggle: () => send(state.value?.playing ? audioPlayer.pause() : audioPlayer.resume()),
+    seek: (ms: number) => send(audioPlayer.seek(ms)),
+    skip: (step: 1 | -1) => send(audioPlayer.skip(step)),
+    replaySlow: () => send(audioPlayer.replaySlow()),
+    /** La velocità mentre si trascina: solo nel lettore. */
+    setSpeed: (v: number) => send(audioPlayer.setSpeed(v)),
+    /** La velocità scelta: nel lettore e nella scheda. */
+    async keepSpeed(repo: Repo, v: number): Promise<void> {
+      const docId = id.value
+      if (docId === null) return
+      send(audioPlayer.setSpeed(v))
+      await repo.updateDocument(docId, { speed: v })
+    },
+    close,
+    collect,
+    letGo,
+    suspend,
+  }
+}
+
+/** Collega il lettore ai dati e al ciclo di vita dell'app. La chiama App.vue, una volta: se l'app si riapre mentre un audio suona, lo ritrova. */
+export function usePlayerSync(): void {
+  const repo = useRepo()
+  // Il lettore conta gli stati da capo quando riparte insieme all'app.
+  lastSeq = -1
+  suspended = false
+  unload()
+  const refresh = (): void => {
+    send(audioPlayer.state().then(s => receive(repo, s)))
+    send(collect(repo))
+  }
+  const subscription = liveQuery(() => repo.documents('audio')).subscribe({
+    next: list => (docs.value = list),
+    error: err => console.error(err),
+  })
+  const stopWatch = watch(playlist, syncQueue)
+  const offState = audioPlayer.onState(s => receive(repo, s))
+  const offHidden = onAppHidden(() => send(collect(repo)))
+  // Rientrando si richiede lo stato: con la pagina ferma qualche evento può essersi perso.
+  const offVisible = onAppVisible(refresh)
+  refresh()
+  onScopeDispose(() => {
+    subscription.unsubscribe()
+    stopWatch()
+    offState()
+    offHidden()
+    offVisible()
+  })
+}

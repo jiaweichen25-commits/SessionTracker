@@ -19,6 +19,8 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `mediaImport.ts` | L'import di PDF e immagini e i file presenti nella cartella privata, fuori dalle schermate: una copia continua anche uscendo. Cancella i file che nessuna scheda nomina, ma non quelli in corso di copia. |
 | `reader.ts` | Quale PDF sta leggendo il lettore: `open(id)` apre il livello 'reader' su quel PDF. |
 | `viewer.ts` | Quali immagini sta scorrendo lo schermo intero e da quale parte: `open(items, start)` le fissa e apre il livello 'viewer'. |
+| `player.ts` | L'audio caricato, condiviso da tutta l'app: stato, playlist e comandi. È l'unico che parla con il lettore (`platform/audioPlayer.ts`) e che riporta nelle schede i punti raggiunti; `usePlayerSync()` lo avvia da `App.vue`. |
+| `usePosition.ts` | Il punto dell'audio che scorre mentre suona, calcolato senza chiederlo di continuo al lettore. |
 | `usePinchZoom.ts` | Lo zoom con due dita attorno al punto che tengono: nell'elenco delle pagine del lettore e nello schermo intero. |
 | `useLongPress.ts` | La pressione lunga su una riga di elenco: apre il pannello di quella riga. Non si annulla su `pointercancel`; solo se il dito si sposta davvero o se la lista scorre. |
 | `usePageTurn.ts` | Il gesto che gira pagina a schermo intero: parte dentro la pagina, cattura il puntatore, dà `dx` e `side` per muovere la pagina e la freccia, e un secondo dito lo annulla. Lo ascolta tutto lo schermo intero, comandi compresi. |
