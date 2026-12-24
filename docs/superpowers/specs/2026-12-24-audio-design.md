@@ -20,14 +20,13 @@ Quando non capisce una parola torna indietro di due secondi e rallenta. [utente,
 3. L'audio **continua a schermo spento e nelle altre app**, con la pausa dalla schermata di blocco. [utente]
 4. Nel resto di SessionTracker una **barretta in basso** con titolo e pausa; un tocco riapre il lettore, e il «+» sta più su. [utente]
 5. Un pulsante **«Riascolta piano»**, piccolo, con la freccia e il 2: indietro di 2 secondi a 0,5×, poi la velocità torna da sola quella di prima. [utente: 0,5× dopo averlo provato, forma e posto dopo il mockup] Prende il posto di «indietro di 2»; non ci sono nemmeno «indietro di 10» e «avanti di 30». [utente]
-6. **Le categorie sono le playlist:** un pulsante passa al prossimo audio della stessa categoria. [utente]
+6. **Le categorie sono le playlist:** due tasti ai lati di Play passano al precedente e al prossimo della stessa categoria. [utente]
 7. Ogni audio **riprende da dove si era rimasti**. [proposta]
 
 ## 3. Non-obiettivi
 
 - Registrare dall'app. [proposta]
 - Playlist diverse dalle categorie, ordine scelto a mano, ripetizione e ordine casuale. [proposta]
-- Un pulsante «precedente»: si tocca la riga nell'elenco. [proposta]
 - Ascoltare audio da internet, o riceverli da «Condividi».
 - Trascrizione, segnalibri, tagli, equalizzatore, spegnimento a tempo.
 - Comandi per Android Auto, orologi e widget oltre a quelli che Android mostra da sé.
@@ -139,15 +138,17 @@ Una schermata intera, con i comandi in basso, dove arriva il pollice. [proposta]
 │  ━━━━━●───────────────────   │
 │  5:20                 18:48  │
 │                              │
-│      (↺2)    ( ⏸ )    (⏭)    │
-│                              │
-│  0,75×  1×  1,25×  1,5×  2×  │
+│   1×                    ↺2   │
+│        ⏮    ( ⏸ )    ⏭      │
 └──────────────────────────────┘
+
+velocità aperta:
+│  (1,5× ━━━━━━━●────)    ↺2   │
 ```
 
 - **Barra di avanzamento** che si trascina. Mentre il dito trascina, il tempo a sinistra segue il dito; l'audio salta solo al rilascio.
-- **Tre pulsanti:** «Riascolta piano» (§7.5), play/pausa grande al centro, «Prossimo audio» (§7.10). [utente]
-- **Velocità:** 0,75×, 1×, 1,25×, 1,5×, 2×. [proposta] Il tono della voce non cambia. **Ogni audio ricorda la sua.** [proposta]
+- **I tasti:** play/pausa grande al centro, «Audio precedente» e «Prossimo audio» ai lati (§7.10). «Riascolta piano» (§7.5) sta più in alto, in diagonale, a destra. [utente]
+- **Velocità:** si vede solo il numero («1×»), in alto a sinistra, di fronte a «Riascolta piano». [utente: niente fila di pulsanti; proposta: il posto] Toccandolo si allunga in una barra da **trascinare**, da 0,5× a 2× a passi di 0,05. [utente: la barra; proposta: gli estremi] Cambia mentre si trascina; si richiude toccando il numero o un altro punto. Il tono della voce non cambia. **Ogni audio ricorda la sua.** [proposta] Il volume resta ai tasti del telefono.
 - **Alla fine parte il prossimo** della categoria. [utente] Dopo l'ultimo, o senza categoria, si ferma: il lettore resta in fondo, così «Riascolta piano» fa risentire l'ultima parola; Play ricomincia da capo, e riaprendolo un altro giorno parte dall'inizio. [dalla revisione]
 - **Uscendo dal lettore l'audio continua,** e compare la barretta. Indietro torna dov'eri.
 - **In orizzontale** tutti i comandi restano raggiungibili, scorrendo se serve.
@@ -158,9 +159,9 @@ Una schermata intera, con i comandi in basso, dove arriva il pollice. [proposta]
 - Torna indietro di **2 secondi**, suona a **0,5×** e, arrivato al punto in cui eri, rimette la velocità di prima. [utente: 0,5×]
 - **Premuto ancora** mentre è lento, torna indietro di altri 2 secondi; il punto in cui la velocità torna normale resta il primo.
 - **In pausa** fa ripartire l'audio.
-- **Torna normale anche se** salti in un altro punto, avanti o indietro (dalla barra del lettore o della schermata di blocco), scegli una velocità, cambi audio, o l'audio finisce. [dalla revisione] Altrimenti, premuto al minuto 15 e poi tornati al minuto 1, 14 minuti andrebbero a 0,5×.
+- **Torna normale anche se** salti in un altro punto, avanti o indietro (dalla barra del lettore o della schermata di blocco), trascini la velocità, cambi audio, o l'audio finisce. [dalla revisione] Altrimenti, premuto al minuto 15 e poi tornati al minuto 1, 14 minuti andrebbero a 0,5×.
 - **Resta lento** solo con un altro «Riascolta piano». In pausa resta lento e riprende lento.
-- Mentre è lento il pulsante è acceso (`secondary-container`), e la velocità scelta non cambia né si salva: 0,5× non deve mai diventare la velocità dell'audio.
+- Mentre è lento il pulsante è acceso (`secondary-container`), e la velocità scelta non cambia né si salva: lo 0,5× di «Riascolta piano» non deve mai diventare la velocità dell'audio.
 - Nei primi 2 secondi torna all'inizio.
 
 ### 7.6 La barretta
@@ -174,13 +175,13 @@ Una schermata intera, con i comandi in basso, dove arriva il pollice. [proposta]
 - Se l'audio si chiude da solo per un errore mentre il lettore è aperto, si chiude anche il lettore. [dalla revisione]
 - **Un tocco sul titolo** apre il lettore sopra la schermata in cui sei; Indietro ti riporta lì. [utente: il tocco]
 - **Aspetto:** alta 64 px più la barra di Android, `surface-container-high`, senza ombra (Regola Tonale). Segue il tema chiaro e scuro. [proposta]
-- **Il «+»** le sta sopra, sempre a 16 px. [utente: si sposta] **La snackbar** sta tra la barretta e il «+», che sale come adesso; nel lettore copre per un attimo la fila delle velocità.
+- **Il «+»** le sta sopra, sempre a 16 px. [utente: si sposta] **La snackbar** sta tra la barretta e il «+», che sale come adesso; nel lettore copre per un attimo i tasti in basso.
 - **Pannelli, menù e dialog** la coprono con il loro velo, come coprono il resto; finché sono aperti non si tocca. **La tastiera** si apre solo dentro i pannelli, che stanno già sopra.
 - **Nel lettore di PDF non a schermo intero** c'è: si può ascoltare una lezione leggendo le sue slide.
 
 ### 7.7 Notifica e schermata di blocco
 
-- Le crea Android dal servizio: titolo, barra, e gli stessi tre pulsanti del lettore. [proposta] Quali pulsanti mostrare e in che ordine lo decide Android. [da provare]
+- Le crea Android dal servizio: titolo, barra, play/pausa, precedente, prossimo e «Riascolta piano». [proposta] Quali pulsanti mostrare e in che ordine lo decide Android. [da provare]
 - **Un tocco** apre l'app dov'era, con la barretta. Non apre il lettore: coprirebbe quello che stavi scrivendo. [builder]
 - Android la mostra solo mentre un audio è caricato: niente notifica fissa quando non si ascolta.
 - Nella schermata di blocco si legge il titolo dell'audio: non esistono audio riservati.
@@ -195,8 +196,7 @@ Una schermata intera, con i comandi in basso, dove arriva il pollice. [proposta]
 | App tolta dalle recenti mentre suona | continua; si ferma dalla notifica. In pausa, invece, si chiude |
 | Pausa di più di 10 minuti | la notifica può sparire; il punto è salvo, e si riprende dall'app o, se Android lo permette, dalla schermata di blocco [da provare] |
 | Telefono riavviato | niente riparte da solo; il punto è salvo |
-| «Successivo» da cuffie, auto o orologio | passa al prossimo audio della categoria |
-| «Precedente» da cuffie, auto o orologio | vale «Riascolta piano» [proposta]. Il «precedente» normale riporterebbe all'inizio e farebbe perdere il punto [dalla revisione] |
+| «Precedente» e «successivo» da cuffie, auto o orologio | passano all'audio precedente e al prossimo della categoria, come nel lettore. Sul primo «precedente» non fa niente: quello normale di Android riporterebbe all'inizio e farebbe perdere il punto [dalla revisione] |
 
 ### 7.9 Rinominare, eliminare, backup
 
@@ -209,10 +209,10 @@ Una schermata intera, con i comandi in basso, dove arriva il pollice. [proposta]
 
 ### 7.10 Le categorie come playlist
 
-- **La playlist di un audio** sono gli audio della sua stessa categoria, **nell'ordine dell'elenco**: il prossimo è la riga sotto. [utente: categorie come playlist; proposta: l'ordine] Vale anche se l'elenco è su «Tutti» o su un altro filtro.
+- **La playlist di un audio** sono gli audio della sua stessa categoria, **nell'ordine dell'elenco**: il prossimo è la riga sotto, il precedente quella sopra. [utente: categorie come playlist; proposta: l'ordine] Vale anche se l'elenco è su «Tutti» o su un altro filtro.
 - **Senza categoria** non c'è playlist: un vocale non deve far partire un audio che non c'entra. [proposta]
-- **Dopo l'ultimo** non si ricomincia: il pulsante è spento.
-- **Il prossimo parte dal suo punto** e con la sua velocità, come toccandolo nell'elenco. Quello lasciato a metà tiene il suo punto; quello finito torna all'inizio.
+- **Dopo l'ultimo** non si ricomincia: «prossimo» è spento, come «precedente» sul primo.
+- **Quello a cui si passa parte dal suo punto** e con la sua velocità, come toccandolo nell'elenco. Quello lasciato a metà tiene il suo punto; quello finito torna all'inizio.
 - **Chi ha «File mancante» si salta.** Se il prossimo non si apre, si passa a quello dopo; se non se ne apre nessuno, l'audio si ferma.
 - **A schermo spento funziona lo stesso,** sia da solo sia dai comandi della schermata di blocco e delle cuffie. [da provare nell'app vera]
 - **La playlist segue le modifiche** fatte mentre si ascolta: import, eliminazione, «Annulla», rinomina, cambio di categoria.
@@ -248,7 +248,7 @@ Le regole che evitano di perderlo [dalla revisione]:
 6. **Importare un backup:** si chiude l'audio, si riportano tutti i punti nelle schede, si svuota l'archivio del servizio, e solo allora si importa. Fino alla fine dell'import gli eventi del lettore non scrivono niente.
 7. **Ogni stato dice di quale audio è,** con un numero che cresce e il momento in cui è stato preso: una pausa di A che arriva quando si ascolta già B non deve finire nella scheda di B.
 8. **Il servizio passa al prossimo da solo,** anche con la pagina ferma: il punto di quello lasciato si scrive **prima** di caricare l'altro, e al ritorno l'app riporta nelle schede i punti di tutti quelli ascoltati, non solo dell'ultimo.
-9. **Lo stato dice a parte la velocità scelta e se si va piano:** così 0,5× non si può salvare per sbaglio. Cambiando audio, il ritorno alla velocità normale si annulla prima di caricare l'altro, che parte con la sua.
+9. **Lo stato dice a parte la velocità scelta e se si va piano:** così lo 0,5× di «Riascolta piano» non si può salvare per sbaglio. Cambiando audio, il ritorno alla velocità normale si annulla prima di caricare l'altro, che parte con la sua.
 
 - La barra del lettore non chiede il punto di continuo: l'app riceve gli eventi (parte, si ferma, salta, cambia velocità) e tra uno e l'altro lo calcola dal tempo passato.
 
@@ -256,11 +256,11 @@ Le regole che evitano di perderlo [dalla revisione]:
 
 - **Android** (`android/app/src/main/java/com/sessiontracker/app/`):
   - `AudioService.java`: il `MediaSessionService` di Media3 con il lettore, i pulsanti, «Riascolta piano» e il salvataggio del punto;
-  - `AudioPlayerPlugin.java`: il ponte con l'app. Comandi: carica e suona, playlist, pausa, riprendi, vai a, prossimo, riascolta piano, velocità, chiudi, stato, punti salvati, durata di un file. Un solo evento: lo stato;
+  - `AudioPlayerPlugin.java`: il ponte con l'app. Comandi: carica e suona, playlist, pausa, riprendi, vai a, precedente, prossimo, riascolta piano, velocità, chiudi, stato, punti salvati, durata di un file. Un solo evento: lo stato;
   - **La playlist la tiene il servizio,** perché deve andare avanti anche con la pagina ferma: l'app gli manda per ogni audio id, file, titolo, velocità e punto, e la rimanda quando cambia qualcosa. Il servizio carica un audio alla volta, così ognuno parte dal suo punto (regola 2 del §8);
   - `androidx.media3:media3-exoplayer` e `media3-session` **1.11.2**, l'ultima stabile; nel manifest il servizio, i due permessi e `WAKE_LOCK`. Media3 aggiunge da sé `ACCESS_NETWORK_STATE`: l'app non ne ha bisogno, si toglie se la riproduzione funziona lo stesso.
   - Il lettore ha l'attributo «parlato»: per un suono breve di un'altra app fa pausa invece di abbassare il volume. **Negli MP3 il salto usa l'indice costruito leggendo il file** (`FLAG_ENABLE_INDEX_SEEKING`): in un MP3 a velocità variabile il salto approssimato può sbagliare di più di 2 secondi, cioè rovinare proprio «Riascolta piano» e il punto salvato. [dalla revisione] Su un file lungo può costare un attimo al primo salto lontano: si misura. Per AAC e AMR, che non hanno indice, resta il salto a tempo costante.
-- **`src/core/`:** il tipo in `model.ts`; `audio.ts`, nuovo, con funzioni pure: durata scritta, punto calcolato tra due eventi, regole di «Riascolta piano» per il browser, velocità ammesse, playlist di un audio e prossimo.
+- **`src/core/`:** il tipo in `model.ts`; `audio.ts`, nuovo, con funzioni pure: durata scritta, punto calcolato tra due eventi, regole di «Riascolta piano» per il browser, velocità ammesse, playlist di un audio, precedente e prossimo.
 - **`src/db/repo.ts`:** `addDocument`, `updateDocument` (punto e velocità), righe del Cestino.
 - **`src/platform/audioPlayer.ts`,** nuovo: i comandi e lo stato. Su Android il plugin; **nel browser un `<audio>`** con le stesse regole, così `npm run dev` e i test funzionano.
 - **`src/ui/`:**
@@ -279,7 +279,7 @@ Le regole che evitano di perderlo [dalla revisione]:
 - **Interfaccia** (con un lettore finto al posto del plugin):
   - voce nel menù, elenco, durata, «In ascolto», filtro, stati vuoti, «File mancante»;
   - import di uno (pannello, nome vuoto, annullamento che non copia) e di più, uno rifiutato in mezzo;
-  - lettore: comandi, trascinamento, velocità ricordata, prossimo, fine con e senza prossimo, playlist che cambia durante l'ascolto;
+  - lettore: comandi, trascinamento, velocità trascinata e ricordata, precedente e prossimo, fine con e senza prossimo, playlist che cambia durante l'ascolto;
   - barretta: compare in tutte le schermate, non nel lettore né a schermo intero; × ferma e tiene il punto; il tocco apre il lettore e Indietro torna dov'eri; con un pannello aperto è inerte;
   - le nove regole del §8, una per una, compresi un evento in ritardo dell'audio di prima, «Annulla» dopo aver eliminato quello in ascolto e un backup importato mentre suona.
 - **I test di Leggere e Immagini restano verdi senza cambiare quello che si aspettano;** nei test del backup può cambiare il numero dello schema.

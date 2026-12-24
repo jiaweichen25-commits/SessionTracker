@@ -204,14 +204,14 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .p-art{flex:1;display:grid;place-items:center;min-height:120px}
 .p-art span{width:112px;height:112px;border-radius:28px;display:grid;place-items:center;background:var(--surface-c-highest);color:var(--on-surface-variant);font-size:48px}
 .p-name{margin:0;font:400 22px/28px Roboto;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.p-cat{min-height:20px;margin:4px 0 12px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.p-cat{display:flex;align-items:center;min-height:20px;margin:4px 0 12px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
 .p-seek{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin:0;background:transparent;cursor:pointer;touch-action:none}
 .p-seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--primary),var(--primary)) 0/var(--p,0%) 100% no-repeat,var(--surface-c-highest)}
 .p-seek::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--primary)}
 .p-seek::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(var(--primary),var(--primary)) 0/var(--p,0%) 100% no-repeat,var(--surface-c-highest)}
 .p-seek::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--primary)}
 .p-times{display:flex;justify-content:space-between;margin-top:-8px;font:400 12px/16px Roboto;color:var(--on-surface-variant);font-variant-numeric:tabular-nums}
-.p-keys{display:flex;align-items:center;justify-content:center;gap:28px;margin:16px 0 8px}
+.p-keys{display:flex;align-items:center;justify-content:center;gap:28px;margin:0 0 16px}
 .p-key{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--on-surface)}
 .p-key .ms{font-size:36px}
 /* «Riascolta piano»: Material Symbols non ha una freccia con il 2, il numero si scrive dentro */
@@ -224,11 +224,15 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .p-key[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container)}
 .p-key:disabled{color:color-mix(in srgb,var(--on-surface) 38%,transparent);cursor:default}
 .p-key:disabled::before{display:none}
-.p-speed{display:flex;margin-top:20px}
-.p-speed button{position:relative;flex:1;height:48px;margin-left:-1px;text-align:center;border:1px solid var(--outline);font:500 14px/20px Roboto;color:var(--on-surface-variant)}
-.p-speed button:first-child{margin-left:0;border-radius:24px 0 0 24px}
-.p-speed button:last-child{border-radius:0 24px 24px 0}
-.p-speed button[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container)}
+/* Sopra i tasti, in diagonale: la velocità a sinistra e «Riascolta piano» a destra */
+.p-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px}
+/* Chiusa è solo il numero; aperta si allunga e mostra la barra da trascinare */
+.p-speed{display:flex;align-items:center;flex:0 1 64px;min-width:0;height:48px;border-radius:24px;overflow:hidden;transition:flex-basis .25s cubic-bezier(.2,0,0,1),background-color .2s}
+.p-speed button{position:relative;flex:none;width:64px;height:48px;border-radius:24px;text-align:center;font:500 16px/24px Roboto;color:var(--on-surface);font-variant-numeric:tabular-nums}
+.p-speed .p-seek{flex:1;min-width:0;margin-right:20px;visibility:hidden}
+.p-speed.open{flex-basis:100%;background:var(--surface-c-high)}
+.p-speed.open .p-seek{visibility:visible}
+@media (prefers-reduced-motion:reduce){.p-speed{transition:none}}
 
 /* Le altre schermate, finte: servono solo a vedere la barretta */
 .fake-row{display:flex;align-items:center;gap:16px;min-height:56px;padding:0 16px;font:400 16px/24px Roboto}
@@ -277,12 +281,18 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
             <div class="p-cat" id="pCat"></div>
             <input class="p-seek" id="pSeek" type="range" min="0" step="1000" aria-label="Punto dell'audio">
             <div class="p-times"><span id="pNow"></span><span id="pEnd"></span></div>
-            <div class="p-keys">
+            <div class="p-tools">
+              <div class="p-speed" id="pSpeed">
+                <button id="pSpeedBtn" aria-expanded="false" aria-controls="pRate"></button>
+                <input class="p-seek" id="pRate" type="range" min="0.5" max="2" step="0.05" aria-label="Velocità" tabindex="-1">
+              </div>
               <button class="p-key" id="pSlow" aria-label="Riascolta piano" aria-pressed="false"><span class="ms" aria-hidden="true">replay</span><b aria-hidden="true">2</b></button>
+            </div>
+            <div class="p-keys">
+              <button class="p-key" id="pPrev" aria-label="Audio precedente"><span class="ms fill" aria-hidden="true">skip_previous</span></button>
               <button class="p-play" id="pPlay"><span class="ms fill" aria-hidden="true"></span></button>
               <button class="p-key" id="pNext" aria-label="Prossimo audio"><span class="ms fill" aria-hidden="true">skip_next</span></button>
             </div>
-            <div class="p-speed" id="pSpeed" role="group" aria-label="Velocità"></div>
           </div>
         </section>
       </div>
@@ -349,7 +359,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
     <p class="hint">
       <b>1.</b> Tocca un audio: parte da dov'eri rimasto. La freccia con il 2 è «Riascolta piano»: provala anche due volte di fila.
       <br><br>
-      <b>2.</b> Il pulsante a destra passa al prossimo della stessa categoria. «Vai quasi alla fine» mostra cosa succede quando finisce.
+      <b>2.</b> I tasti ai lati di Play passano al precedente e al prossimo della stessa categoria. Tocca «1×» per aprire la velocità e trascinala. «Vai quasi alla fine» mostra cosa succede quando finisce.
       <br><br>
       <b>3.</b> Torna indietro: compare la barretta. Dal menù apri «Giornata» e «Leggere»: ti segue, e il «+» sta più su.
       <br><br>
@@ -489,6 +499,9 @@ setInterval(() => {
 const listOf = d => (d.cat ? docs.filter(x => x.cat === d.cat && !x.missing) : [d])
 /** Il prossimo: la riga sotto, nella stessa categoria; null dopo l'ultimo. */
 const nextOf = d => listOf(d)[listOf(d).indexOf(d) + 1] ?? null
+/** Il precedente: la riga sopra; null prima del primo. */
+const prevOf = d => listOf(d)[listOf(d).indexOf(d) - 1] ?? null
+const speedText = v => `${String(v).replace('.', ',')}×`
 
 /* ---------- Schermate ---------- */
 
@@ -517,10 +530,15 @@ function draw() {
     const list = listOf(cur)
     $('pCat').innerHTML = c ? `<span class="meta">${mark(c)}${c.name}</span>${list.length > 1 ? `<span class="meta">&nbsp;· ${list.indexOf(cur) + 1} di ${list.length}</span>` : ''}` : ''
     $('pNext').disabled = !nextOf(cur)
+    $('pPrev').disabled = !prevOf(cur)
     $('pSeek').max = cur.ms
     $('pEnd').textContent = clock(cur.ms)
     $('pSlow').setAttribute('aria-pressed', String(slowUntil !== null))
-    $('pSpeed').innerHTML = [0.75, 1, 1.25, 1.5, 2].map(v => `<button data-v="${v}" aria-pressed="${cur.speed === v}">${String(v).replace('.', ',')}×</button>`).join('')
+    $('pSpeedBtn').textContent = speedText(cur.speed)
+    $('pSpeedBtn').setAttribute('aria-label', `Velocità ${speedText(cur.speed)}`)
+    $('pRate').value = cur.speed
+    $('pRate').style.setProperty('--p', `${((cur.speed - 0.5) / 1.5) * 100}%`)
+    $('pRate').setAttribute('aria-valuetext', speedText(cur.speed))
   }
   tick()
   drawList()
@@ -543,8 +561,17 @@ $('miniPlay').addEventListener('click', toggle)
 $('miniClose').addEventListener('click', closeAudio)
 $('miniTitle').addEventListener('click', () => go('sPlayer'))
 $('pNext').addEventListener('click', () => load(nextOf(cur), true))
+$('pPrev').addEventListener('click', () => load(prevOf(cur), true))
 $('pSlow').addEventListener('click', replaySlow)
-$('pSpeed').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(Number(b.dataset.v)) })
+/* La velocità si apre toccando il numero e si richiude toccandolo ancora, o toccando altrove */
+function openSpeed(open) {
+  $('pSpeed').classList.toggle('open', open)
+  $('pSpeedBtn').setAttribute('aria-expanded', String(open))
+  $('pRate').tabIndex = open ? 0 : -1
+}
+$('pSpeedBtn').addEventListener('click', () => openSpeed(!$('pSpeed').classList.contains('open')))
+$('pRate').addEventListener('input', () => setSpeed(Number($('pRate').value)))
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#pSpeed')) openSpeed(false) })
 
 $('dayPane').innerHTML = ['Slide di Reti', 'ProgettoArcieri2: menù', 'Compiti di inglese', 'Finire il video sulle reti', 'Allenamento', 'Leggere il capitolo 3', 'Sistemare gli appunti', 'Ripasso di storia', 'Esercizi SQL', 'Messaggio al prof', 'Backup del portatile', 'Ultima riga: si deve vedere tutta']
   .map(t => `<div class="fake-row"><span class="ms" aria-hidden="true">check_box_outline_blank</span>${t}</div>`).join('')
