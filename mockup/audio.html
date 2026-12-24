@@ -228,7 +228,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .p-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px}
 /* Chiusa è solo il numero; aperta si allunga e mostra la barra da trascinare */
 .p-speed{display:flex;align-items:center;flex:0 1 64px;min-width:0;height:48px;border-radius:24px;overflow:hidden;transition:flex-basis .25s cubic-bezier(.2,0,0,1),background-color .2s}
-.p-speed button{position:relative;flex:none;width:64px;height:48px;border-radius:24px;text-align:center;font:500 16px/24px Roboto;color:var(--on-surface);font-variant-numeric:tabular-nums}
+.p-speed button{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;flex:none;width:64px;height:48px;border-radius:24px;text-align:center;font:500 16px/24px Roboto;color:var(--on-surface);font-variant-numeric:tabular-nums}
 .p-speed .p-seek{flex:1;min-width:0;margin-right:20px;visibility:hidden}
 .p-speed.open{flex-basis:100%;background:var(--surface-c-high)}
 .p-speed.open .p-seek{visibility:visible}
@@ -283,7 +283,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
             <div class="p-times"><span id="pNow"></span><span id="pEnd"></span></div>
             <div class="p-tools">
               <div class="p-speed" id="pSpeed">
-                <button id="pSpeedBtn" aria-expanded="false" aria-controls="pRate"></button>
+                <button id="pSpeedBtn" aria-expanded="false" aria-controls="pRate" aria-description="Tieni premuto per regolarla trascinando"></button>
                 <input class="p-seek" id="pRate" type="range" min="0.5" max="2" step="0.05" aria-label="Velocità" tabindex="-1">
               </div>
               <button class="p-key" id="pSlow" aria-label="Riascolta piano" aria-pressed="false"><span class="ms" aria-hidden="true">replay</span><b aria-hidden="true">2</b></button>
@@ -359,7 +359,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
     <p class="hint">
       <b>1.</b> Tocca un audio: parte da dov'eri rimasto. La freccia con il 2 è «Riascolta piano»: provala anche due volte di fila.
       <br><br>
-      <b>2.</b> I tasti ai lati di Play passano al precedente e al prossimo della stessa categoria. Tocca «1×» per aprire la velocità e trascinala. «Vai quasi alla fine» mostra cosa succede quando finisce.
+      <b>2.</b> I tasti ai lati di Play passano al precedente e al prossimo della stessa categoria. Tocca «1×» per cambiare velocità; tienilo premuto e trascina per sceglierla di preciso. «Vai quasi alla fine» mostra cosa succede quando finisce.
       <br><br>
       <b>3.</b> Torna indietro: compare la barretta. Dal menù apri «Giornata» e «Leggere»: ti segue, e il «+» sta più su.
       <br><br>
@@ -563,13 +563,36 @@ $('miniTitle').addEventListener('click', () => go('sPlayer'))
 $('pNext').addEventListener('click', () => load(nextOf(cur), true))
 $('pPrev').addEventListener('click', () => load(prevOf(cur), true))
 $('pSlow').addEventListener('click', replaySlow)
-/* La velocità si apre toccando il numero e si richiude toccandolo ancora, o toccando altrove */
+/* Un tocco sul numero passa alla velocità dopo, in giro. Tenendolo premuto si apre la barra, che si trascina subito, senza staccare il dito, o dopo; si richiude toccando altrove. */
+const ROUND = [0.5, 1, 1.5, 2]
+const nextSpeed = v => ROUND.find(x => x > v) ?? ROUND[0]
 function openSpeed(open) {
   $('pSpeed').classList.toggle('open', open)
   $('pSpeedBtn').setAttribute('aria-expanded', String(open))
   $('pRate').tabIndex = open ? 0 : -1
 }
-$('pSpeedBtn').addEventListener('click', () => openSpeed(!$('pSpeed').classList.contains('open')))
+let holdTimer, holdFrom = null, held = false
+const endHold = () => { clearTimeout(holdTimer); holdFrom = null }
+$('pSpeedBtn').addEventListener('pointerdown', e => {
+  if (e.button !== 0) return
+  held = false
+  holdFrom = { x: e.clientX, speed: cur.speed }
+  $('pSpeedBtn').setPointerCapture(e.pointerId)
+  holdTimer = setTimeout(() => { held = true; openSpeed(true) }, 450)
+})
+$('pSpeedBtn').addEventListener('pointermove', e => {
+  if (!holdFrom) return
+  const dx = e.clientX - holdFrom.x
+  if (!held) { if (Math.abs(dx) > 10) endHold(); return }
+  // Il dito parte dal numero, non dalla barra: conta quanto si sposta, non dov'è
+  const v = holdFrom.speed + (dx / $('pRate').clientWidth) * 1.5
+  const speed = Math.round(Math.max(0.5, Math.min(2, v)) * 20) / 20
+  if (speed !== cur.speed) setSpeed(speed)
+})
+$('pSpeedBtn').addEventListener('pointerup', endHold)
+$('pSpeedBtn').addEventListener('pointercancel', endHold)
+$('pSpeedBtn').addEventListener('contextmenu', e => { e.preventDefault(); held = true; openSpeed(true) })
+$('pSpeedBtn').addEventListener('click', () => { if (held) held = false; else setSpeed(nextSpeed(cur.speed)) })
 $('pRate').addEventListener('input', () => setSpeed(Number($('pRate').value)))
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#pSpeed')) openSpeed(false) })
 

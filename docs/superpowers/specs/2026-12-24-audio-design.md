@@ -148,7 +148,7 @@ velocità aperta:
 
 - **Barra di avanzamento** che si trascina. Mentre il dito trascina, il tempo a sinistra segue il dito; l'audio salta solo al rilascio.
 - **I tasti:** play/pausa grande al centro, «Audio precedente» e «Prossimo audio» ai lati (§7.10). «Riascolta piano» (§7.5) sta più in alto, in diagonale, a destra. [utente]
-- **Velocità:** si vede solo il numero («1×»), in alto a sinistra, di fronte a «Riascolta piano». [utente: niente fila di pulsanti; proposta: il posto] Toccandolo si allunga in una barra da **trascinare**, da 0,5× a 2× a passi di 0,05. [utente: la barra; proposta: gli estremi] Cambia mentre si trascina; si richiude toccando il numero o un altro punto. Il tono della voce non cambia. **Ogni audio ricorda la sua.** [proposta] Il volume resta ai tasti del telefono.
+- **Velocità:** si vede solo il numero («1×»), in alto a sinistra, di fronte a «Riascolta piano». [utente: niente fila di pulsanti; proposta: il posto] **Un tocco** passa a quella dopo, in giro: 1× → 1,5× → 2× → 0,5× → 1×; da una velocità intermedia va alla prima più alta del giro. [utente: il giro] **Tenendolo premuto** si allunga in una barra da **trascinare**, da 0,5× a 2× a passi di 0,05: subito, senza staccare il dito, o dopo. [utente: la barra e la pressione lunga; proposta: gli estremi e i passi] Cambia mentre si trascina; si richiude toccando un altro punto. Il tono della voce non cambia. **Ogni audio ricorda la sua.** [proposta] Il volume resta ai tasti del telefono.
 - **Alla fine parte il prossimo** della categoria. [utente] Dopo l'ultimo, o senza categoria, si ferma: il lettore resta in fondo, così «Riascolta piano» fa risentire l'ultima parola; Play ricomincia da capo, e riaprendolo un altro giorno parte dall'inizio. [dalla revisione]
 - **Uscendo dal lettore l'audio continua,** e compare la barretta. Indietro torna dov'eri.
 - **In orizzontale** tutti i comandi restano raggiungibili, scorrendo se serve.
@@ -159,7 +159,7 @@ velocità aperta:
 - Torna indietro di **2 secondi**, suona a **0,5×** e, arrivato al punto in cui eri, rimette la velocità di prima. [utente: 0,5×]
 - **Premuto ancora** mentre è lento, torna indietro di altri 2 secondi; il punto in cui la velocità torna normale resta il primo.
 - **In pausa** fa ripartire l'audio.
-- **Torna normale anche se** salti in un altro punto, avanti o indietro (dalla barra del lettore o della schermata di blocco), trascini la velocità, cambi audio, o l'audio finisce. [dalla revisione] Altrimenti, premuto al minuto 15 e poi tornati al minuto 1, 14 minuti andrebbero a 0,5×.
+- **Torna normale anche se** salti in un altro punto, avanti o indietro (dalla barra del lettore o della schermata di blocco), cambi la velocità, cambi audio, o l'audio finisce. [dalla revisione] Altrimenti, premuto al minuto 15 e poi tornati al minuto 1, 14 minuti andrebbero a 0,5×.
 - **Resta lento** solo con un altro «Riascolta piano». In pausa resta lento e riprende lento.
 - Mentre è lento il pulsante è acceso (`secondary-container`), e la velocità scelta non cambia né si salva: lo 0,5× di «Riascolta piano» non deve mai diventare la velocità dell'audio.
 - Nei primi 2 secondi torna all'inizio.
@@ -260,7 +260,7 @@ Le regole che evitano di perderlo [dalla revisione]:
   - **La playlist la tiene il servizio,** perché deve andare avanti anche con la pagina ferma: l'app gli manda per ogni audio id, file, titolo, velocità e punto, e la rimanda quando cambia qualcosa. Il servizio carica un audio alla volta, così ognuno parte dal suo punto (regola 2 del §8);
   - `androidx.media3:media3-exoplayer` e `media3-session` **1.11.2**, l'ultima stabile; nel manifest il servizio, i due permessi e `WAKE_LOCK`. Media3 aggiunge da sé `ACCESS_NETWORK_STATE`: l'app non ne ha bisogno, si toglie se la riproduzione funziona lo stesso.
   - Il lettore ha l'attributo «parlato»: per un suono breve di un'altra app fa pausa invece di abbassare il volume. **Negli MP3 il salto usa l'indice costruito leggendo il file** (`FLAG_ENABLE_INDEX_SEEKING`): in un MP3 a velocità variabile il salto approssimato può sbagliare di più di 2 secondi, cioè rovinare proprio «Riascolta piano» e il punto salvato. [dalla revisione] Su un file lungo può costare un attimo al primo salto lontano: si misura. Per AAC e AMR, che non hanno indice, resta il salto a tempo costante.
-- **`src/core/`:** il tipo in `model.ts`; `audio.ts`, nuovo, con funzioni pure: durata scritta, punto calcolato tra due eventi, regole di «Riascolta piano» per il browser, velocità ammesse, playlist di un audio, precedente e prossimo.
+- **`src/core/`:** il tipo in `model.ts`; `audio.ts`, nuovo, con funzioni pure: durata scritta, punto calcolato tra due eventi, regole di «Riascolta piano» per il browser, giro e limiti delle velocità, playlist di un audio, precedente e prossimo.
 - **`src/db/repo.ts`:** `addDocument`, `updateDocument` (punto e velocità), righe del Cestino.
 - **`src/platform/audioPlayer.ts`,** nuovo: i comandi e lo stato. Su Android il plugin; **nel browser un `<audio>`** con le stesse regole, così `npm run dev` e i test funzionano.
 - **`src/ui/`:**
@@ -274,12 +274,12 @@ Le regole che evitano di perderlo [dalla revisione]:
 ## 10. Test
 
 - **Unit test:**
-  - durata scritta; punto calcolato, con velocità diverse e mai oltre la fine; «Riascolta piano» (premuto due volte, vicino all'inizio, salto avanti e indietro, cambio di velocità, fine e ultima parola); playlist (ordine, senza categoria, ultimo, file mancante);
+  - durata scritta; punto calcolato, con velocità diverse e mai oltre la fine; «Riascolta piano» (premuto due volte, vicino all'inizio, salto avanti e indietro, cambio di velocità, fine e ultima parola); giro delle velocità, anche da una intermedia; playlist (ordine, senza categoria, ultimo, file mancante);
   - `documents('audio')` non dà PDF né immagini, e viceversa; backup da 1 a 5 letti, con le immagini del 5 senza campi da PDF, e 6 completo di punto e velocità; Cestino e file orfani con un audio.
 - **Interfaccia** (con un lettore finto al posto del plugin):
   - voce nel menù, elenco, durata, «In ascolto», filtro, stati vuoti, «File mancante»;
   - import di uno (pannello, nome vuoto, annullamento che non copia) e di più, uno rifiutato in mezzo;
-  - lettore: comandi, trascinamento, velocità trascinata e ricordata, precedente e prossimo, fine con e senza prossimo, playlist che cambia durante l'ascolto;
+  - lettore: comandi, trascinamento, velocità toccata, trascinata e ricordata, precedente e prossimo, fine con e senza prossimo, playlist che cambia durante l'ascolto;
   - barretta: compare in tutte le schermate, non nel lettore né a schermo intero; × ferma e tiene il punto; il tocco apre il lettore e Indietro torna dov'eri; con un pannello aperto è inerte;
   - le nove regole del §8, una per una, compresi un evento in ritardo dell'audio di prima, «Annulla» dopo aver eliminato quello in ascolto e un backup importato mentre suona.
 - **I test di Leggere e Immagini restano verdi senza cambiare quello che si aspettano;** nei test del backup può cambiare il numero dello schema.
