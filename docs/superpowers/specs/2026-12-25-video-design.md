@@ -1,10 +1,10 @@
 # SessionTracker 1.1 — Video
 
 - Data: 2026-12-25
-- Stato: bozza, da approvare insieme al mockup
+- Stato: approvata dall'utente il 2026-12-25, insieme al mockup
 - Parte da: `main` a `59566dc`, cioè la v1, gli avvisi, «Leggere», «Immagini», «Audio» e «Riservata». Estende `2026-12-23-immagini-design.md`, `2026-12-24-audio-design.md` e `2026-12-25-riservata-media-design.md`: ciò che qui non è detto è **come in Immagini** per l'elenco e l'import, e **come in Audio** per i comandi.
 - Versione 1.1, ultima funzione prima del backup dei file pesanti, che avrà una spec propria.
-- Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta del progettista, da approvare con questa spec e con il mockup · **[misurato]** = visto in una prova, con il dispositivo indicato · **[builder]** = scelta tecnica di chi progetta o costruisce · **[da provare]** = si conferma sul Pixel 8a
+- Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta del progettista, approvata con questa spec e con il mockup · **[misurato]** = visto in una prova, con il dispositivo indicato · **[builder]** = scelta tecnica di chi progetta o costruisce · **[da provare]** = si conferma sul Pixel 8a
 - Mockup cliccabile: `mockup/video.html`.
 
 ## 1. Intento
