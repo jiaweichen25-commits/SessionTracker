@@ -1,6 +1,6 @@
 <!--
   Lo stato vuoto di una lista: un'icona, un titolo e una frase che spiega cosa fare.
-  Lo usano le schermate Giornata, Più avanti, Note, Archivio, Cestino, Leggere, Immagini e Audio.
+  Lo usano le schermate Giornata, Più avanti, Note, Archivio, Cestino, Leggere, Immagini, Audio e Video.
 -->
 <script setup lang="ts">
 import AppIcon from './AppIcon.vue'

@@ -19,6 +19,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `image-viewer.test.ts` | Le immagini a schermo intero: quale si apre, l'ordine, il filtro, nome, numero e immagine sempre insieme, una che non si apre, l'uscita e gli indirizzi liberati. |
 | `images-import.test.ts` | L'import delle immagini: una sola chiede nome e categoria, più d'una entrano da sole; rifiuti, copie fallite, uscita a metà. |
 | `images-screen.test.ts` | La schermata «Immagini»: anteprima, categoria e data nelle righe, chip, stati vuoti, «File mancante», e i due elenchi che non si mescolano. |
+| `video-screen.test.ts` | La schermata «Video»: la voce del menù con la pellicola mai riempita, anteprima, durata e data nelle righe, stati vuoti, «File mancante», il video riservato, «Modifica video» e il tocco che apre il lettore. |
 | `media-import.test.ts` | L'import fuori dalle schermate: uscire e rientrare durante una copia non la interrompe, non ne cancella il file e non la fa sembrare mancante. |
 | `long-press.test.ts` | La pressione lunga sulle righe: non si annulla su `pointercancel`, si annulla su uno spostamento vero o sullo scorrimento, ferma il menù contestuale e non lascia passare il clic che segue. |
 | `document-sheet.test.ts` | Il pannello di un PDF: si apre tenendo premuta la riga, rinomina, «Nuova» tra le categorie di Leggere, una categoria modificata ed eliminata dal suo chip, elimina con «Annulla», e una riga «File mancante» che si elimina lo stesso. |

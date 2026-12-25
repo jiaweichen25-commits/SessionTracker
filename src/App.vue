@@ -1,6 +1,6 @@
 <!--
   Il componente radice, montato da main.ts. Mostra la giornata e, sopra, le schermate aperte dal menù
-  (Più avanti, Note, Archivio, Leggere, Immagini, Audio, Esporta, Impostazioni, Cestino), poi la barretta dell'audio, snackbar, menù, pannelli e dialog di conferma.
+  (Più avanti, Note, Archivio, Leggere, Immagini, Audio, Video, Esporta, Impostazioni, Cestino), poi la barretta dell'audio, snackbar, menù, pannelli e dialog di conferma.
   Solo il livello in cima riceve l'input (gli altri sono inert) e Indietro chiude il livello in cima.
 -->
 <script setup lang="ts">
@@ -32,6 +32,7 @@ import PlayerScreen from './ui/screens/PlayerScreen.vue'
 import ReadScreen from './ui/screens/ReadScreen.vue'
 import SettingsScreen from './ui/screens/SettingsScreen.vue'
 import TrashScreen from './ui/screens/TrashScreen.vue'
+import VideoScreen from './ui/screens/VideoScreen.vue'
 import { useConfirm } from './ui/confirm'
 import { useSnackbar } from './ui/snackbar'
 import { type MediaChoice, useCategorySheet, useNewMediaSheet, useTaskSheet } from './ui/sheets'
@@ -188,6 +189,9 @@ onUnmounted(() => offBack?.())
       </Transition>
       <Transition name="screen">
         <AudioScreen v-if="layers.isOpen('audio')" :today="today" :inert="topScreen !== 'audio'" />
+      </Transition>
+      <Transition name="screen">
+        <VideoScreen v-if="layers.isOpen('video')" :today="today" :inert="topScreen !== 'video'" />
       </Transition>
       <Transition name="screen">
         <ExportScreen v-if="layers.isOpen('export')" :today="today" :inert="topScreen !== 'export'" />

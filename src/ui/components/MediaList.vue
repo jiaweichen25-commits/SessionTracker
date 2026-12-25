@@ -1,6 +1,6 @@
 <!--
   L'elenco di un tipo di media importato, dal più recente: la barra, i chip che filtrano per categoria, l'avanzamento dell'import,
-  le righe (segno e nome della categoria, un dato del tipo, data di import) e il «+». Lo usano le schermate «Leggere» (PDF), «Immagini» e «Audio».
+  le righe (segno e nome della categoria, un dato del tipo, data di import) e il «+». Lo usano le schermate «Leggere» (PDF), «Immagini», «Audio» e «Video».
   Un tocco apre la riga, tenerla premuta apre il pannello per rinominare, cambiare categoria o eliminare. Una riga il cui file
   non c'è più dice «File mancante» e non si apre: succede dopo l'import di un backup fatto su un altro telefono (spec Leggere §7.2).
   Una riservata ha lo scudo nella riga e il chip «Riservata» che le raccoglie; per aprirla e per modificarla serve impronta o PIN.
@@ -41,7 +41,7 @@ const { kind, today } = defineProps<{
   empty: { icon: string; title: string; text: string }
   /** Il titolo dello stato vuoto quando un filtro è attivo. */
   emptyFiltered: string
-  /** Il dato proprio di questo tipo, tra la categoria e la data: le pagine di un PDF, la durata di un audio. Con null la riga non ce l'ha. */
+  /** Il dato proprio di questo tipo, tra la categoria e la data: le pagine di un PDF, la durata di un audio o di un video. Con null la riga non ce l'ha. */
   meta?: (doc: DocumentOf<K>) => string | null
   /** Vero per la riga che mostra lo slot `status`: l'audio che si sta ascoltando. */
   hasStatus?: (doc: DocumentOf<K>) => boolean
@@ -58,7 +58,7 @@ const emit = defineEmits<{
 }>()
 
 const slots = defineSlots<{
-  /** A sinistra delle scritte: l'anteprima di un'immagine. */
+  /** A sinistra delle scritte: l'anteprima di un'immagine o di un video. */
   lead?(props: { doc: DocumentOf<K>; missing: boolean }): unknown
   /** In testa alla riga di supporto, dove `hasStatus` è vero: «In ascolto» o «In pausa». */
   status?(): unknown
