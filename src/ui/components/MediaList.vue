@@ -9,8 +9,9 @@
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
 import type { Category, DocumentKind, DocumentOf } from '../../core/model'
+import { lockAvailable } from '../../platform/deviceLock'
 import { type LayerName, useLayers } from '../layers'
-import { useMediaImport } from '../mediaImport'
+import { type ImportTarget, useMediaImport } from '../mediaImport'
 import { useRepo } from '../repo'
 import { askUnlock, RESERVED } from '../reserved'
 import { useDocumentSheet } from '../sheets'
@@ -47,8 +48,8 @@ const { kind, today } = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  /** Toccato il «+»: porta la categoria del filtro attivo, che diventa quella dei file importati. */
-  add: [categoryId: string | null]
+  /** Toccato il «+»: `target` dice dove entrano i file, secondo il filtro attivo. */
+  add: [target: ImportTarget]
   /**
    * Toccata una riga che ha il suo file, dopo impronta o PIN se è riservata; `present` sono le righe visibili che ce l'hanno, nell'ordine
    * dell'elenco, e del suo stesso gruppo: scorrendo da una normale non si arriva mai a una riservata.
@@ -134,6 +135,13 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
+/** Il «+»: i file entrano nella categoria del filtro; dal filtro «Riservata» entrano riservati, e senza blocco schermo non si può. */
+async function add(): Promise<void> {
+  if (filter.value !== RESERVED) emit('add', { categoryId: filter.value, reserved: false })
+  else if (await lockAvailable()) emit('add', { categoryId: null, reserved: true })
+  else snackbar.show('Imposta un blocco schermo per importare file riservati')
+}
+
 /** Un tocco apre la riga, una riservata dopo impronta o PIN; una riga senza il suo file non si apre e lo dice. */
 async function openRow(row: Row, missingText: string): Promise<void> {
   // Il clic che segue una pressione lunga non deve aprire anche la riga.
@@ -212,7 +220,7 @@ async function openRow(row: Row, missingText: string): Promise<void> {
         <EmptyState v-else-if="rows" v-bind="empty" />
       </div>
     </div>
-    <Fab :label="addLabel" @click="emit('add', filter === RESERVED ? null : filter)" />
+    <Fab :label="addLabel" @click="add" />
   </section>
 </template>
 

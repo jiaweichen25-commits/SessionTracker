@@ -111,9 +111,9 @@ const newMediaRequest = computed(() => {
 })
 // «Nuova immagine» e «Nuovo audio» rispondono all'import che li ha aperti: con la scelta dopo Salva, con null se si chiude in un altro modo.
 const newMediaSheet = useNewMediaSheet()
-function onMediaDone(choice: MediaChoice): void {
+function onMediaDone(choice: MediaChoice, force = false): void {
   newMediaSheet.done(choice)
-  closeSheet()
+  closeSheet(force)
 }
 watch(
   () => layers.isOpen('sheet'),

@@ -10,7 +10,7 @@ import type { DateKey } from '../../core/dates'
 import type { AudioDocument } from '../../core/model'
 import { pickAudio } from '../../platform/audioPlayer'
 import MediaList from '../components/MediaList.vue'
-import { useMediaImport } from '../mediaImport'
+import { type ImportTarget, useMediaImport } from '../mediaImport'
 import { usePlayer } from '../player'
 import { useRepo } from '../repo'
 
@@ -29,8 +29,8 @@ const isLoaded = (doc: AudioDocument): boolean => doc.id === loadedId.value
 /** Vero mentre il selettore del telefono è aperto. Sta qui e non in mediaImport.ts: se Android lo chiude senza avvisare, riaprire la schermata sblocca il «+». */
 const choosing = shallowRef(false)
 
-/** Il «+»: fa scegliere uno o più audio e li importa nella categoria del filtro. Con un import già in corso non fa niente. */
-async function importAudio(categoryId: string | null): Promise<void> {
+/** Il «+»: fa scegliere uno o più audio e li importa dove dice `target`. Con un import già in corso non fa niente. */
+async function importAudio(target: ImportTarget): Promise<void> {
   if (choosing.value || media.busy.value) return
   choosing.value = true
   let files: File[]
@@ -39,7 +39,7 @@ async function importAudio(categoryId: string | null): Promise<void> {
   } finally {
     choosing.value = false
   }
-  await media.importAudio(repo, files, categoryId)
+  await media.importAudio(repo, files, target)
 }
 </script>
 

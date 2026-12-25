@@ -10,7 +10,7 @@ import type { ImageDocument } from '../../core/model'
 import { pickImages } from '../../platform/images'
 import MediaList from '../components/MediaList.vue'
 import MediaThumb from '../components/MediaThumb.vue'
-import { useMediaImport } from '../mediaImport'
+import { type ImportTarget, useMediaImport } from '../mediaImport'
 import { useRepo } from '../repo'
 import { useViewer } from '../viewer'
 
@@ -25,8 +25,8 @@ const viewer = useViewer()
 /** Vero mentre il selettore del telefono è aperto. Sta qui e non in mediaImport.ts: se Android lo chiude senza avvisare, riaprire la schermata sblocca il «+». */
 const choosing = shallowRef(false)
 
-/** Il «+»: fa scegliere una o più immagini e le importa nella categoria del filtro. Con un import già in corso non fa niente. */
-async function importImages(categoryId: string | null): Promise<void> {
+/** Il «+»: fa scegliere una o più immagini e le importa dove dice `target`. Con un import già in corso non fa niente. */
+async function importImages(target: ImportTarget): Promise<void> {
   if (choosing.value || media.busy.value) return
   choosing.value = true
   let files: File[]
@@ -35,7 +35,7 @@ async function importImages(categoryId: string | null): Promise<void> {
   } finally {
     choosing.value = false
   }
-  await media.importImages(repo, files, categoryId)
+  await media.importImages(repo, files, target)
 }
 
 /** Un tocco apre quell'immagine a schermo intero; si scorrono quelle visibili con questo filtro, senza quelle con «File mancante». */
