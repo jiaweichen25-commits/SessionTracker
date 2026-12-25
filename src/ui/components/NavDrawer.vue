@@ -1,5 +1,5 @@
 <!--
-  Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere, Immagini e Audio (il gruppo dei media, tra due divisori),
+  Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere, Immagini, Audio e Video (il gruppo dei media, tra due divisori),
   Esporta (con la data dell'ultimo backup) e Impostazioni in basso.
   Lo monta App.vue sul livello 'drawer'; la voce scelta torna ad App.vue, che apre la schermata.
 -->
@@ -30,11 +30,12 @@ const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = 
   { dest: 'archive', icon: 'shelves', label: 'Archivio' },
 ]
 
-/** Il gruppo dei media, tra due divisori; poi arriverà Video. */
-const MEDIA: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
+/** Il gruppo dei media, tra due divisori. `lined`: l'icona resta di sole linee anche da attiva, perché riempita la pellicola avrebbe il centro scuro. */
+const MEDIA: ReadonlyArray<{ dest: Destination; icon: string; label: string; lined?: boolean }> = [
   { dest: 'read', icon: 'auto_stories', label: 'Leggere' },
   { dest: 'images', icon: 'photo_library', label: 'Immagini' },
   { dest: 'audio', icon: 'audio', label: 'Audio' },
+  { dest: 'video', icon: 'theaters', label: 'Video', lined: true },
 ]
 
 const mainItems = computed(() => MAIN.map(item => ({ ...item, active: current === item.dest, badge: item.dest === 'later' && soon })))
@@ -83,7 +84,7 @@ watch(
       :aria-current="item.active ? 'page' : undefined"
       @click="emit('go', item.dest)"
     >
-      <AppIcon :name="item.icon" :filled="item.active" /><span class="nav-label">{{ item.label }}</span>
+      <AppIcon :name="item.icon" :filled="item.active" :class="{ lined: item.lined }" /><span class="nav-label">{{ item.label }}</span>
     </button>
     <div class="divider" role="separator"></div>
     <button class="nav-item" :class="{ active: exportActive }" :aria-current="exportActive ? 'page' : undefined" @click="emit('go', 'export')">

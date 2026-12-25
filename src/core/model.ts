@@ -10,7 +10,7 @@ import type { DateKey } from './dates'
  */
 export type ColorIndex = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
 
-/** Di cosa è una categoria: delle task, delle note, o di un tipo di documento (Leggere, Immagini, Audio). Ogni elenco è separato dagli altri. */
+/** Di cosa è una categoria: delle task, delle note, o di un tipo di documento (Leggere, Immagini, Audio, Video). Ogni elenco è separato dagli altri. */
 export type CategoryKind = 'task' | 'note' | DocumentKind
 
 /**
@@ -79,7 +79,7 @@ export interface Note extends Stamped {
   reserved: boolean
 }
 
-/** Quello che ogni file importato ha in comune, che sia un PDF, un'immagine o un audio. */
+/** Quello che ogni file importato ha in comune, che sia un PDF, un'immagine, un audio o un video. */
 interface DocumentBase extends Stamped {
   /** Il nome mostrato, di partenza il nome del file senza estensione; si cambia dal suo pannello. */
   name: string
@@ -120,10 +120,23 @@ export interface AudioDocument extends DocumentBase {
   speed: number
 }
 
-/** Un file importato nella cartella privata dell'app e la sua scheda: `kind` dice che cos'è. */
-export type Document = PdfDocument | ImageDocument | AudioDocument
+/** La scheda di un video, che si guarda in «Video». */
+export interface VideoDocument extends DocumentBase {
+  kind: 'video'
+  /** Un fotogramma quadrato per l'elenco, come `data:` URL; null se non si è riusciti a ricavarlo. */
+  thumb: string | null
+  /** Quanto dura, letto all'import; null se il file non lo dice. */
+  durationMs: number | null
+  /** Il punto in cui si era rimasti: 0 all'inizio, e di nuovo 0 quando il video finisce. */
+  lastPositionMs: number
+  /** La velocità scelta per questo video, mai quella di «Riascolta piano» né il 2× di quando si tiene premuto; parte da 1. */
+  speed: number
+}
 
-/** Che tipo di media è un documento: un PDF, un'immagine o un audio; i video arriveranno dopo. */
+/** Un file importato nella cartella privata dell'app e la sua scheda: `kind` dice che cos'è. */
+export type Document = PdfDocument | ImageDocument | AudioDocument | VideoDocument
+
+/** Che tipo di media è un documento: un PDF, un'immagine, un audio o un video. */
 export type DocumentKind = Document['kind']
 
 /** La scheda di un certo tipo: `DocumentOf<'pdf'>` è PdfDocument. */

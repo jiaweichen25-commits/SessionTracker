@@ -5,12 +5,12 @@
  */
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
 import { type BackupData, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
-import type { AudioDocument, Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo } from '../core/model'
+import type { AudioDocument, Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo, VideoDocument } from '../core/model'
 import type { ReminderTask } from '../core/reminders'
 import { planRollover } from '../core/rollover'
 import type { SessionDb } from './schema'
 
-/** Una riga del Cestino: una task, una nota, un documento (PDF o immagine) o una giornata intera. */
+/** Una riga del Cestino: una task, una nota, un documento (PDF, immagine, audio o video) o una giornata intera. */
 export interface TrashItem {
   kind: 'task' | 'note' | 'document' | 'day'
   /** L'id del record, oppure la data per una giornata intera. */
@@ -74,7 +74,9 @@ export type NewPdf = NewDocumentBase & Pick<PdfDocument, 'kind' | 'pageCount'>
 export type NewImage = NewDocumentBase & Pick<ImageDocument, 'kind' | 'thumb'>
 /** Un audio appena importato, con la sua durata; punto e velocità li mette il repository. */
 export type NewAudio = NewDocumentBase & Pick<AudioDocument, 'kind' | 'durationMs'>
-export type NewDocument = NewPdf | NewImage | NewAudio
+/** Un video appena importato, con anteprima e durata; punto e velocità li mette il repository. */
+export type NewVideo = NewDocumentBase & Pick<VideoDocument, 'kind' | 'thumb' | 'durationMs'>
+export type NewDocument = NewPdf | NewImage | NewAudio | NewVideo
 
 /** Una nuova categoria come la compila il pannello della categoria: tipo, nome, colore e forma. */
 export interface NewCategory {
@@ -530,15 +532,15 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     },
 
     /**
-     * Le schede di un tipo (PDF, immagini o audio) non eliminate, dalla più recente importata. Il tipo si chiede sempre:
+     * Le schede di un tipo (PDF, immagini, audio o video) non eliminate, dalla più recente importata. Il tipo si chiede sempre:
      * dimenticarlo farebbe comparire le immagini in Leggere, e così invece è un errore di compilazione.
-     * L'anteprima di un'immagine riservata non esce da qui: c'è solo nella scheda intera (getDocument).
+     * L'anteprima di un'immagine o di un video riservati non esce da qui: c'è solo nella scheda intera (getDocument).
      * `categoryId` non passato = tutte; una categoria = solo quelle; `null` = solo quelle senza categoria.
      */
     async documents<K extends DocumentKind>(kind: K, categoryId?: string | null): Promise<DocumentOf<K>[]> {
       const all = (await db.documents.orderBy('createdAt').reverse().toArray())
         .filter((d): d is DocumentOf<K> => alive(d) && d.kind === kind)
-        .map(d => (d.kind === 'image' && d.reserved ? { ...d, thumb: null } : d))
+        .map(d => ('thumb' in d && d.reserved ? { ...d, thumb: null } : d))
       return categoryId === undefined ? all : all.filter(d => d.categoryId === categoryId)
     },
 
@@ -566,14 +568,14 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       const common = { ...base, id: input.id ?? base.id, name: input.name.slice(0, DOCUMENT_NAME_MAX), createdAt: Math.max(base.createdAt, after + 1) }
       const doc: Document =
         input.kind === 'pdf' ? { ...input, ...common, lastPage: 1 }
-        : input.kind === 'audio' ? { ...input, ...common, lastPositionMs: 0, speed: 1 }
+        : input.kind === 'audio' || input.kind === 'video' ? { ...input, ...common, lastPositionMs: 0, speed: 1 }
         : { ...input, ...common }
       await db.documents.add(doc)
       return doc
     },
 
     /**
-     * Cambia nome, categoria, «Riservata», pagina raggiunta (di un PDF), punto raggiunto o velocità (di un audio). Il nome si taglia come all'import.
+     * Cambia nome, categoria, «Riservata», pagina raggiunta (di un PDF), punto raggiunto o velocità (di un audio o di un video). Il nome si taglia come all'import.
      * Vale anche per una scheda nel Cestino; una che non esiste più si ignora.
      */
     async updateDocument(

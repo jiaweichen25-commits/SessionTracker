@@ -18,7 +18,7 @@ Un solo utente: il proprietario, uno studente. Usa l'app sul suo telefono Androi
 
 ## Product Purpose
 
-Segnare le task della giornata, portarle avanti insieme e barrarle quando sono fatte. Quelle non fatte passano da sole al giorno dopo; quelle a lungo termine stanno in «Più avanti». Accanto alle task, le note e i file che servono: PDF, immagini e audio, poi i video.
+Segnare le task della giornata, portarle avanti insieme e barrarle quando sono fatte. Quelle non fatte passano da sole al giorno dopo; quelle a lungo termine stanno in «Più avanti». Accanto alle task, le note e i file che servono: PDF, immagini, audio e video.
 
 Successo: l'utente la usa ogni giorno senza fatica, senza manutenzione a mano e senza che i suoi dati escano dal telefono.
 

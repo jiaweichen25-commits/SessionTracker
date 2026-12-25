@@ -1,6 +1,6 @@
 <!--
   L'elenco di un tipo di media importato, dal più recente: la barra, i chip che filtrano per categoria, l'avanzamento dell'import,
-  le righe (segno e nome della categoria, un dato del tipo, data di import) e il «+». Lo usano le schermate «Leggere» (PDF), «Immagini» e «Audio».
+  le righe (segno e nome della categoria, un dato del tipo, data di import) e il «+». Lo usano le schermate «Leggere» (PDF), «Immagini», «Audio» e «Video».
   Un tocco apre la riga, tenerla premuta apre il pannello per rinominare, cambiare categoria o eliminare. Una riga il cui file
   non c'è più dice «File mancante» e non si apre: succede dopo l'import di un backup fatto su un altro telefono (spec Leggere §7.2).
   Una riservata ha lo scudo nella riga e il chip «Riservata» che le raccoglie; per aprirla e per modificarla serve impronta o PIN.
@@ -25,7 +25,7 @@ import Fab from './Fab.vue'
 import TopBar from './TopBar.vue'
 
 const { kind, today } = defineProps<{
-  /** Che cosa elenca: 'pdf', 'image' o 'audio'. */
+  /** Che cosa elenca: 'pdf', 'image', 'audio' o 'video'. */
   kind: K
   /** La data di oggi: decide come scrivere la data di import (con l'anno solo se non è quello in corso). */
   today: DateKey
@@ -41,7 +41,7 @@ const { kind, today } = defineProps<{
   empty: { icon: string; title: string; text: string }
   /** Il titolo dello stato vuoto quando un filtro è attivo. */
   emptyFiltered: string
-  /** Il dato proprio di questo tipo, tra la categoria e la data: le pagine di un PDF, la durata di un audio. Con null la riga non ce l'ha. */
+  /** Il dato proprio di questo tipo, tra la categoria e la data: le pagine di un PDF, la durata di un audio o di un video. Con null la riga non ce l'ha. */
   meta?: (doc: DocumentOf<K>) => string | null
   /** Vero per la riga che mostra lo slot `status`: l'audio che si sta ascoltando. */
   hasStatus?: (doc: DocumentOf<K>) => boolean
@@ -58,7 +58,7 @@ const emit = defineEmits<{
 }>()
 
 const slots = defineSlots<{
-  /** A sinistra delle scritte: l'anteprima di un'immagine. */
+  /** A sinistra delle scritte: l'anteprima di un'immagine o di un video. */
   lead?(props: { doc: DocumentOf<K>; missing: boolean }): unknown
   /** In testa alla riga di supporto, dove `hasStatus` è vero: «In ascolto» o «In pausa». */
   status?(): unknown
@@ -117,7 +117,7 @@ const scrolled = shallowRef(false)
 const pane = useTemplateRef<HTMLElement>('pane')
 const content = useTemplateRef<HTMLElement>('content')
 /** La schermata che mostra ogni tipo di documento. */
-const SCREEN = { pdf: 'read', image: 'images', audio: 'audio' } as const satisfies Record<DocumentKind, LayerName>
+const SCREEN = { pdf: 'read', image: 'images', audio: 'audio', video: 'video' } as const satisfies Record<DocumentKind, LayerName>
 /** Vero se questa schermata è ancora in cima: se intanto si è aperto altro («Nuova immagine»), non ci si apre niente sopra. */
 const onTop = (): boolean => layers.stack.value.at(-1) === SCREEN[kind]
 /** Tenendo premuta una riga si apre il suo pannello; di una riservata dopo impronta o PIN, perché da lì si può togliere la protezione. */
@@ -135,9 +135,10 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
-/** Il «+»: i file entrano nella categoria del filtro; dal filtro «Riservata» entrano riservati, e senza blocco schermo non si può. */
+/** Il «+»: con un import in corso, anche di un'altra sezione, lo dice e basta. Altrimenti i file entrano nella categoria del filtro; dal filtro «Riservata» entrano riservati, e senza blocco schermo non si può. */
 async function add(): Promise<void> {
-  if (filter.value !== RESERVED) emit('add', { categoryId: filter.value, reserved: false })
+  if (media.busy.value) snackbar.show("Un'importazione è già in corso.")
+  else if (filter.value !== RESERVED) emit('add', { categoryId: filter.value, reserved: false })
   else if (await lockAvailable()) emit('add', { categoryId: null, reserved: true })
   else snackbar.show('Imposta un blocco schermo per importare file riservati')
 }
@@ -168,9 +169,12 @@ async function openRow(row: Row, missingText: string): Promise<void> {
           <span class="ms chk" aria-hidden="true">check</span><CategoryMark :shape="c.shape" :color-index="c.colorIndex" />{{ c.name }}
         </button>
       </div>
-      <div v-if="progress !== null" class="prog">
-        Importazione in corso… <span>{{ progress.label }}</span>
-        <div class="prog-bar"><i :style="{ width: `${progress.fraction * 100}%` }"></i></div>
+      <div v-if="progress !== null" class="prog" :class="{ stoppable: progress.cancel }">
+        <div>
+          Importazione in corso… <span>{{ progress.label }}</span>
+          <div class="prog-bar"><i :style="{ width: `${progress.fraction * 100}%` }"></i></div>
+        </div>
+        <button v-if="progress.cancel" class="btn text" @click="progress.cancel()">Annulla</button>
       </div>
       <div ref="pane" class="pane">
         <ul v-if="rows && rows.length > 0" class="list">
@@ -244,6 +248,10 @@ async function openRow(row: Row, missingText: string): Promise<void> {
 .status{color:var(--primary)}
 /* «Importazione in corso…»: una copia pesante ci mette qualche secondo e l'utente deve vederlo (spec §7.3) */
 .prog{margin:0 16px 8px;padding:12px 16px;border-radius:12px;background:var(--surface-c)}
+/* Con «Annulla» accanto, per i video */
+.prog.stoppable{display:flex;align-items:center;gap:8px;padding:8px 4px 8px 16px}
+.stoppable>div{flex:1;min-width:0}
+.stoppable .btn::after{content:"";position:absolute;inset:-4px 0}
 .prog-bar{height:4px;margin-top:8px;border-radius:2px;background:var(--surface-c-highest);overflow:hidden}
 .prog-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s linear}
 </style>

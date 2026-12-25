@@ -6,6 +6,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 |---|---|
 | `helpers.ts` | `mountApp` (monta l'app su un database nuovo), `pressBack` (Indietro sul web, cioè Esc), `settle` (una breve attesa), i selettori comuni (pannelli, chip, pulsanti, dialog, schermate) e `longPress` (una pressione lunga con l'orologio finto). |
 | `fakePlayer.ts` | Un lettore degli audio finto, in memoria: segna i comandi e cambia stato come quello vero, senza suonare. |
+| `fakeVideo.ts` | Un `<video>` finto: misure, durata, punto, velocità ed eventi come nella WebView, senza immagini; il tempo lo fa scorrere il test. |
 | `app.test.ts` | La data di oggi come titolo, all'apertura. |
 | `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata; le barre di sistema di Android lo seguono. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
@@ -18,6 +19,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `image-viewer.test.ts` | Le immagini a schermo intero: quale si apre, l'ordine, il filtro, nome, numero e immagine sempre insieme, una che non si apre, l'uscita e gli indirizzi liberati. |
 | `images-import.test.ts` | L'import delle immagini: una sola chiede nome e categoria, più d'una entrano da sole; rifiuti, copie fallite, uscita a metà. |
 | `images-screen.test.ts` | La schermata «Immagini»: anteprima, categoria e data nelle righe, chip, stati vuoti, «File mancante», e i due elenchi che non si mescolano. |
+| `video-screen.test.ts` | La schermata «Video»: la voce del menù con la pellicola mai riempita, anteprima, durata e data nelle righe, stati vuoti, «File mancante», il video riservato, «Modifica video» e il tocco che apre il lettore. |
 | `media-import.test.ts` | L'import fuori dalle schermate: uscire e rientrare durante una copia non la interrompe, non ne cancella il file e non la fa sembrare mancante. |
 | `long-press.test.ts` | La pressione lunga sulle righe: non si annulla su `pointercancel`, si annulla su uno spostamento vero o sullo scorrimento, ferma il menù contestuale e non lascia passare il clic che segue. |
 | `document-sheet.test.ts` | Il pannello di un PDF: si apre tenendo premuta la riga, rinomina, «Nuova» tra le categorie di Leggere, una categoria modificata ed eliminata dal suo chip, elimina con «Annulla», e una riga «File mancante» che si elimina lo stesso. |
@@ -25,6 +27,10 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `reader-fullscreen.test.ts` | Lo schermo intero: barre nascoste e rimesse, una pagina alla volta, il gesto che la gira, i comandi che spariscono e che spariti non ricevono tocchi, «Riduci» sempre visibile con l'ingrandimento, e l'uscita che resta sulla stessa pagina senza `scrollIntoView`. |
 | `audio-screen.test.ts` | La schermata «Audio»: voce del menù, righe con durata, categoria e data, «In ascolto» e «In pausa», il tocco che fa partire, «File mancante», stati vuoti. |
 | `audio-import.test.ts` | L'import degli audio: uno solo chiede nome e categoria, più d'uno entrano da soli, la durata letta dopo la copia, un file che non si può suonare non lascia avanzi. |
+| `video-import.test.ts` | L'import dei video: pannello con l'anteprima, più d'uno insieme, originale e copia controllati, spazio per tutti prima di cominciare, «Annulla» in ogni momento anche da un'altra sezione, e chi manca quando ci si ferma a metà. |
+| `video-playback.test.ts` | La riproduzione dei video: da dove riparte, quando il punto torna nella scheda, salti, velocità, «Riascolta piano», 2× tenendo premuto, trascinare la barra, e chi ferma chi tra video, audio, cuffie e uscita dall'app. |
+| `video-player.test.ts` | Il lettore di un video: testi, comandi, barra, tocco che ferma, velocità salvata, senza durata, un file che non si apre, la barretta dell'audio, «Riservata» e la regola del minuto. |
+| `video-fullscreen.test.ts` | Lo schermo intero dei video: chi si gira, l'orientamento che torna giusto in ogni modo di uscire, il video che non si interrompe, i comandi che spariscono, il 2× tenendo premuto. |
 | `audio-sheet.test.ts` | «Modifica audio»: rinominare e cambiare categoria, anche di quello che suona, ed eliminare. |
 | `app-icon.test.ts` | Un'icona dell'app: glifo o disegno, stessa grandezza, piena nella voce attiva. |
 | `icon-color.test.ts` | La scelta del colore dell'icona dell'app nelle Impostazioni. |

@@ -17,9 +17,11 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `useLiveQuery.ts` | Legge dal database e si aggiorna da solo quando i dati cambiano. |
 | `useDayClock.ts` | Il giorno di oggi: cambia a mezzanotte e quando riapri l'app, e fa partire il riporto. |
 | `useDaySwipe.ts` | Lo scorrimento di lato sulla giornata per cambiare giorno. |
-| `mediaImport.ts` | L'import di PDF, immagini e audio e i file presenti nella cartella privata, fuori dalle schermate: una copia continua anche uscendo. Cancella i file che nessuna scheda nomina, ma non quelli in corso di copia. |
+| `mediaImport.ts` | L'import di PDF, immagini e audio e i file presenti nella cartella privata, fuori dalle schermate: una copia continua anche uscendo. Cancella i file che nessuna scheda nomina, ma non quelli in corso di copia. Per i video controlla lo spazio prima di cominciare, l'originale prima di copiarlo e la copia prima di farne una scheda, e si può annullare. |
 | `reader.ts` | Quale PDF sta leggendo il lettore: `open(id)` apre il livello 'reader' su quel PDF. |
 | `viewer.ts` | Quali immagini sta scorrendo lo schermo intero e da quale parte: `open(items, start, reserved)` le fissa e apre il livello 'viewer'. |
+| `watching.ts` | Quale video si sta guardando: `open(doc)` lo imposta e apre il livello 'watch'. |
+| `useVideoPlayback.ts` | La riproduzione di un video: comanda il `<video>`, ne salva punto e velocità nella scheda, e tiene le regole (2× tenendo premuto, «Riascolta piano», trascinare la barra, fermarsi uscendo dall'app, staccando le cuffie o quando riparte un audio). |
 | `player.ts` | L'audio caricato, condiviso da tutta l'app: stato, playlist e comandi. È l'unico che parla con il lettore (`platform/audioPlayer.ts`) e che riporta nelle schede i punti raggiunti; un audio riservato fuori dall'app si chiama «Audio riservato», e se non suona si chiude dopo più di un minuto; `usePlayerSync()` lo avvia da `App.vue`. |
 | `usePosition.ts` | Il punto dell'audio che scorre mentre suona, calcolato senza chiederlo di continuo al lettore. |
 | `usePinchZoom.ts` | Lo zoom con due dita attorno al punto che tengono: nell'elenco delle pagine del lettore e nello schermo intero. |

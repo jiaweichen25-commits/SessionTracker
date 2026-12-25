@@ -20,6 +20,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.KeyEvent;
+import androidx.core.content.IntentCompat;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.ForwardingSimpleBasePlayer;
@@ -84,6 +86,8 @@ public class AudioService extends MediaSessionService {
     static AudioService current;
     /** Chi riceve ogni nuovo stato: il plugin, finché l'app è aperta. */
     static Consumer<JSObject> listener;
+    /** Mentre si guarda un video il tasto delle cuffie è suo, anche con un audio caricato (VideoPlugin); null se non se ne guarda nessuno. */
+    static Runnable videoButton;
     /** Cresce a ogni stato e non riparte se il servizio rinasce: l'app butta gli stati più vecchi dell'ultimo. */
     private static final AtomicLong seq = new AtomicLong();
 
@@ -497,6 +501,23 @@ public class AudioService extends MediaSessionService {
             if (!command.equals(REPLAY_SLOW)) return Futures.immediateFuture(new SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED));
             replaySlow();
             return Futures.immediateFuture(new SessionResult(SessionResult.RESULT_SUCCESS));
+        }
+
+        /** Un tasto delle cuffie: play e pausa vanno al video che si sta guardando, se c'è; il resto, e senza video tutto, fa quello che ha sempre fatto. */
+        @Override
+        public boolean onMediaButtonEvent(MediaSession s, MediaSession.ControllerInfo controller, Intent intent) {
+            KeyEvent key = videoButton == null ? null : IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent.class);
+            if (key == null) return false;
+            switch (key.getKeyCode()) {
+                case KeyEvent.KEYCODE_HEADSETHOOK:
+                case KeyEvent.KEYCODE_MEDIA_PLAY:
+                case KeyEvent.KEYCODE_MEDIA_PAUSE:
+                case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                    if (key.getAction() == KeyEvent.ACTION_DOWN && key.getRepeatCount() == 0) videoButton.run();
+                    return true;
+                default:
+                    return false;
+            }
         }
     }
 

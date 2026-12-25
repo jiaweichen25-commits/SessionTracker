@@ -11,7 +11,8 @@ Provano le funzioni di `src/core/` con dati scritti a mano, senza database né i
 | `theme.test.ts` | Lo schema di colori dal colore del telefono: 18 variabili in `#rrggbb`, diverse tra chiaro e scuro, senza toccare categorie, avvisi e scadenze. |
 | `pageTurn.test.ts` | Il gesto per girare pagina: soglia, direzione, prima e ultima pagina, e la fascia dei bordi. |
 | `audio.test.ts` | Durate scritte e a parole, giro e limiti delle velocità, punto calcolato (piano, in pausa, oltre la fine, durata ignota), «Riascolta piano», playlist ed estensioni strane. |
-| `importText.test.ts` | Per gli audio: il nome di partenza di una scheda e la frase che chiude un import di più file. |
+| `importText.test.ts` | Per gli audio: il nome di partenza di una scheda e la frase che chiude un import di più file; per i video, anche quali mancano e quali sono da ricontrollare. |
+| `video.test.ts` | Se un video è largo, il fotogramma dell'anteprima, il punto da cui si riparte, le dimensioni scritte e lo spazio che manca, nomi ed estensioni. |
 | `imageFile.test.ts` | Il formato riconosciuto dai primi byte (HEIC, WAV e file vuoti rifiutati), il ritaglio, il tetto dei megapixel, i nomi strani e la frase finale dell'import. |
 | `pdfRender.test.ts` | La scala del disegno (densità fermata a 2, tetto ai pixel del canvas) e la pagina che sta tutta dentro, in verticale come in orizzontale. |
 | `serial.test.ts` | La coda dei disegni: uno alla volta, nell'ordine, e un errore che non blocca quelli dopo. |

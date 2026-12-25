@@ -1,5 +1,5 @@
 /**
- * Apre il pannello dal basso con il contenuto richiesto: una task, una nota, un documento, o un'immagine o un audio
+ * Apre il pannello dal basso con il contenuto richiesto: una task, una nota, un documento, o un'immagine, un audio o un video
  * che si sta importando (useTaskSheet, useNoteSheet, useDocumentSheet, useNewMediaSheet).
  * Il pannello della categoria (useCategorySheet) è a parte: si apre sopra quello della task o della nota, dai chip.
  * App.vue legge le richieste e monta i pannelli giusti.
@@ -22,10 +22,10 @@ export interface SheetRequest {
   taskId: string | null
 }
 
-/** Un'immagine o un audio che si sta importando, da mostrare nel pannello «Nuova immagine» o «Nuovo audio». */
+/** Un'immagine, un audio o un video che si sta importando, da mostrare nel pannello «Nuova immagine», «Nuovo audio» o «Nuovo video». */
 export interface MediaDraft {
-  kind: 'image' | 'audio'
-  /** L'anteprima di un'immagine; null se non c'è, e per un audio. */
+  kind: 'image' | 'audio' | 'video'
+  /** L'anteprima di un'immagine o di un video; null se non c'è, e per un audio. */
   thumb: string | null
   /** Il nome che resta se l'utente non ne scrive uno: quello del file, senza estensione, o la data dell'import se è solo un numero. */
   fallbackName: string

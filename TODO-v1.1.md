@@ -128,6 +128,32 @@ Provato dall'utente il 2026-12-25, tutto bene: impronta o PIN e «annulla» apre
 - [ ] **«+» dal filtro «Riservata»:** i file entrano già riservati, dopo il selettore di Android.
 - [ ] **Creare il backup** con un solo file riservato: chiede l'impronta. L'import di un backup resta rimandato, come per Immagini.
 
+### Video (1.1 quinta parte)
+
+Unita in `main` il 2026-12-26. Consegne: `docs/superpowers/handoff-2026-12-25-video.md`. **Sul Pixel non è stato provato niente:** finora solo sull'emulatore, con filmati generati. Da provare con l'APK di debug installato sopra (`adb install -r`, i dati restano):
+
+- [ ] **Aggiornamento con i dati già presenti:** PDF, immagini, audio e categorie ci sono tutti.
+- [ ] **Riprese vere del telefono:** H.264, HEVC e HDR. Si aprono, i colori sono giusti, l'anteprima non è vuota né nera.
+- [ ] **Fluidità a 4K,** anche a 2×.
+- [ ] **Una ripresa oltre 2 GB:** import, salto lontano, ritorno.
+- [ ] **Tempo di copia per 1 GB,** da misurare.
+- [ ] **«Annulla» a metà copia, e app chiusa a metà:** nessuna riga, e lo spazio torna libero (Impostazioni di Android → spazio dell'app, dopo aver riaperto un elenco).
+- [ ] **Schermo intero con la rotazione bloccata e libera:** si gira dal lato in cui si tiene il telefono, e torna verticale con il pulsante, con Indietro e lasciando l'app. La fotocamera non copre i comandi e accanto non c'è una striscia chiara.
+- [ ] **2× tenendo premuto,** con il dito che esce dallo schermo e con una notifica che arriva.
+- [ ] **Una telefonata** mentre si guarda: alla fine il video non deve ripartire da solo. Lo stesso spegnendo e riaccendendo lo schermo con il tasto laterale.
+- [ ] **Cuffie staccate:** il video si ferma. **Il loro tasto** lo ferma e lo fa ripartire, con un audio caricato; senza, non fa niente. Con l'app in secondo piano comanda l'audio, non il video.
+- [ ] **Un video preso da un archivio in rete** (per esempio Google Drive, se il selettore lo mostra): entra, con l'avanzamento.
+- [ ] **Lo schermo non si spegne** mentre un video va.
+- [ ] **Un video riservato:** niente screenshot, anteprima coperta tra le app recenti, e dopo un minuto fuori si torna all'elenco, dritti.
+- [ ] **Un MKV con un audio che il telefono non legge:** entra, muto.
+
+**Difetti minori di Video** (dalla revisione finale, rimandati):
+
+- [ ] **V1:** il messaggio alla fine di un import dura 4,5 secondi anche a schermo spento: se l'import si ferma a metà mentre non si guarda, non si legge quali video mancano. Correzione: in `src/ui/mediaImport.ts`, aspettare che l'app sia in vista prima di mostrarlo.
+- [ ] **V2:** a schermo intero, con i comandi spariti, TalkBack non ha niente da toccare per farli tornare. Dove: `src/ui/screens/VideoPlayerScreen.vue`.
+
+**Test saltuario, c'era già:** `tests/ui/images-screen.test.ts`, «ogni riga ha anteprima, categoria e data»: con il computer carico a volte guarda le righe prima che arrivino le categorie. Correzione: `vi.waitFor`.
+
 **Test saltuario, c'era già:** `tests/ui/important.test.ts:68` legge il dialog senza aspettarlo, e con il computer carico a volte fallisce. Correzione: `vi.waitFor`.
 
 ### Crescita dell'APK di Leggere (misurata, debug)
@@ -170,8 +196,8 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [x] Leggere (i PDF) — spec, piano e sviluppo fatti, uniti in `main` il 2026-12-23 dal branch `claude/leggere-pdf-630305`. Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Resta una prova sul telefono, il backup reimportato, qui sopra.
 - [x] Immagini — spec, piano e sviluppo fatti, unita in `main` il 2026-12-24. Spec: `docs/superpowers/specs/2026-12-23-immagini-design.md`; piano: `docs/superpowers/plans/2026-12-23-immagini.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-23-immagini.md`. Restano le prove sul telefono, qui sopra.
 - [x] Audio — spec, piano e sviluppo fatti, unita in `main` il 2026-12-24. Spec: `docs/superpowers/specs/2026-12-24-audio-design.md`; piano: `docs/superpowers/plans/2026-12-24-audio.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-24-audio.md`. Restano alcune prove sul telefono, qui sopra.
-- [ ] Riservata in Leggere, Immagini e Audio — spec, piano e sviluppo fatti sul branch `claude/riservata-media-71a6bc`, da unire. Spec: `docs/superpowers/specs/2026-12-25-riservata-media-design.md`; piano: `docs/superpowers/plans/2026-12-25-riservata-media.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Restano le prove sul telefono, qui sopra.
-- [ ] Video
+- [x] Riservata in Leggere, Immagini e Audio — spec, piano e sviluppo fatti, unita in `main` il 2026-12-25. Spec: `docs/superpowers/specs/2026-12-25-riservata-media-design.md`; piano: `docs/superpowers/plans/2026-12-25-riservata-media.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Restano le prove sul telefono, qui sopra.
+- [x] Video — spec, piano e sviluppo fatti, unita in `main` il 2026-12-26. Spec: `docs/superpowers/specs/2026-12-25-video-design.md`; piano: `docs/superpowers/plans/2026-12-25-video.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-video.md`. Restano le prove sul telefono, qui sopra.
 - [ ] Backup dei file pesanti
 
 ## Pulizia (non riguarda l'app)
