@@ -3,11 +3,12 @@
  * Il CSV ha intestazione, BOM e righe CRLF, elenca le giornate dalla più recente, poi Più avanti, e salta ciò che è eliminato.
  * Con titoli pieni di ";", virgolette, a capo ed emoji il CSV resta corretto e il PDF si crea lo stesso (Review Focus 4).
  */
-import { type BackupData, hasReservedNotes, SCHEMA_VERSION } from '../../src/core/export/backup'
+import { type BackupData, hasReserved, SCHEMA_VERSION } from '../../src/core/export/backup'
 import { toCsv } from '../../src/core/export/csv'
 import { buildPdf } from '../../src/core/export/pdf'
 import { noteRows } from '../../src/core/export/rows'
 import type { Category, Entry, Note, Task } from '../../src/core/model'
+import { docRow, imageRow } from '../db/helpers'
 
 // campi comuni a ogni record; deletedAt null vuol dire "non eliminato"
 const stamp = { createdAt: 0, updatedAt: 0, deletedAt: null }
@@ -89,11 +90,17 @@ test('righe delle note: titolo e categoria, senza riservate né eliminate', () =
     ],
   })
   expect(noteRows(data)).toEqual([['09/12/2026', 'Idea', 'Pensieri', 'Le fonti'], ['07/12/2026', '', '', 'Senza titolo']])
-  expect(hasReservedNotes(data)).toBe(true)
+  expect(hasReserved(data)).toBe(true)
 })
 
 test('note riservate nel backup: contano anche quelle nel Cestino', () => {
   const plain = { ...stamp, id: 'n1', title: '', text: 'a', categoryId: null, reserved: false }
-  expect(hasReservedNotes(backupWith({ notes: [plain] }))).toBe(false)
-  expect(hasReservedNotes(backupWith({ notes: [plain, { ...plain, id: 'n2', reserved: true, deletedAt: 3 }] }))).toBe(true)
+  expect(hasReserved(backupWith({ notes: [plain] }))).toBe(false)
+  expect(hasReserved(backupWith({ notes: [plain, { ...plain, id: 'n2', reserved: true, deletedAt: 3 }] }))).toBe(true)
+})
+
+test('contenuti riservati nel backup: anche un file solo, anche nel Cestino', () => {
+  expect(hasReserved(backupWith({ documents: [docRow(), imageRow()] }))).toBe(false)
+  expect(hasReserved(backupWith({ documents: [docRow(), imageRow({ reserved: true })] }))).toBe(true)
+  expect(hasReserved(backupWith({ documents: [docRow({ reserved: true, deletedAt: 3 })] }))).toBe(true)
 })

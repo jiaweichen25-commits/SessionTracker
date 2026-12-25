@@ -293,7 +293,7 @@ test('una riga tenuta premuta mentre si apre «Nuova immagine» non fa sparire l
   let pronta = () => {}
   vi.mocked(openImage).mockImplementationOnce(() => new Promise(r => { pronta = () => r({ format: 'png', thumb: THUMB }) }))
   const { wrapper, repo } = await mountApp()
-  await repo.addDocument({ kind: 'image', name: 'Vecchia', fileName: 'v.png', size: 1, thumb: null, categoryId: null })
+  await repo.addDocument({ kind: 'image', name: 'Vecchia', fileName: 'v.png', size: 1, thumb: null, categoryId: null, reserved: false })
   vi.mocked(pickImages).mockResolvedValueOnce([foto('nuova.png')])
   await openFromMenu(wrapper, 'Immagini')
   await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))

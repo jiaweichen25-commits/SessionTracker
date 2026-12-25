@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import { backupLabel, type DateKey, fromKey } from '../../core/dates'
-import { hasReservedNotes, toJson } from '../../core/export/backup'
+import { hasReserved, toJson } from '../../core/export/backup'
 import { toCsv } from '../../core/export/csv'
 import { unlock } from '../../platform/deviceLock'
 import { saveAndShare } from '../../platform/files'
@@ -33,7 +33,7 @@ const backup = computed(() => (lastBackupAt.value === undefined ? { text: '', st
 /** Un'esportazione alla volta: creare un PDF richiede qualche istante. */
 const busy = shallowRef(false)
 
-/** Legge tutti i dati, crea il file nel formato scelto e lo passa a saveAndShare; se qualcosa va storto, lo dice una snackbar. Un backup con note riservate chiede prima impronta o PIN. */
+/** Legge tutti i dati, crea il file nel formato scelto e lo passa a saveAndShare; se qualcosa va storto, lo dice una snackbar. Un backup con note o file riservati chiede prima impronta o PIN. */
 async function run(kind: 'pdf' | 'csv' | 'json'): Promise<void> {
   if (busy.value) return
   busy.value = true
@@ -48,8 +48,8 @@ async function run(kind: 'pdf' | 'csv' | 'json'): Promise<void> {
     } else if (kind === 'csv') {
       await saveAndShare(name, 'text/csv', toCsv(data, today))
     } else {
-      // Il backup contiene in chiaro le note riservate: senza impronta o PIN chiunque abbia il telefono le leggerebbe da lì.
-      if (hasReservedNotes(data) && !(await unlock('Crea il backup con le note riservate'))) return
+      // Il backup contiene in chiaro le note riservate e le anteprime delle immagini: senza impronta o PIN chiunque abbia il telefono le leggerebbe da lì.
+      if (hasReserved(data) && !(await unlock('Crea il backup con i contenuti riservati'))) return
       await saveAndShare(name, 'application/json', toJson(data))
       await repo.markBackup() // solo dopo che il file è stato davvero consegnato
     }

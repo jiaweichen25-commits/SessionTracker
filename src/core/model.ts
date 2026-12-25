@@ -83,6 +83,8 @@ interface DocumentBase extends Stamped {
   size: number
   /** Una categoria del suo stesso tipo (di Leggere per un PDF…), o null. */
   categoryId: string | null
+  /** Riservato: si apre solo dopo impronta o PIN del telefono, e l'elenco non ne mostra l'anteprima. */
+  reserved: boolean
 }
 
 /** La scheda di un PDF, che si legge in «Leggere». */

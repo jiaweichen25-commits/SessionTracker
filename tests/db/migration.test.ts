@@ -6,7 +6,7 @@
 import Dexie from 'dexie'
 import { SessionDb } from '../../src/db/schema'
 import { createRepo } from '../../src/db/repo'
-import { audioRow, docRow, freshRepo } from './helpers'
+import { audioRow, docRow, freshRepo, imageRow } from './helpers'
 
 test('aggiornare dalla v1: categorie e note prendono i valori nuovi, il resto non cambia', async () => {
   const name = 't-' + crypto.randomUUID()
@@ -68,7 +68,7 @@ test('aggiornare dalla 3: nasce la tabella documents, vuota, e le categorie non 
   old.close()
 
   const db = new SessionDb(name)
-  expect(db.verno).toBe(5)
+  expect(db.verno).toBe(6)
   expect(await db.documents.count()).toBe(0)
   // le categorie hanno già il loro kind: l'aggiornamento non le tocca
   expect(await db.categories.get('c1')).toEqual({ id: 'c1', name: 'Appunti', colorIndex: 4, order: 0, kind: 'note', shape: 'circle', ...stamp })
@@ -76,7 +76,7 @@ test('aggiornare dalla 3: nasce la tabella documents, vuota, e le categorie non 
 
 test('un database nuovo ha la tabella documents, vuota', async () => {
   const { db } = await freshRepo()
-  expect(db.verno).toBe(5)
+  expect(db.verno).toBe(6)
   expect(await db.documents.count()).toBe(0)
 })
 
@@ -104,4 +104,17 @@ test('aggiornare dalla 4: le categorie dei media si dividono tra Leggere, Immagi
   expect(forAudio).toMatchObject({ name: 'Reti', colorIndex: 2, shape: 'square' })
   expect(await db.documents.get('p')).toEqual(pdf)
   expect(await db.documents.get('a')).toEqual({ ...audio, categoryId: forAudio.id })
+})
+
+test('aggiornare dalla 5: i file già presenti non sono riservati, il resto non cambia', async () => {
+  const name = 't-' + crypto.randomUUID()
+  // Lo schema della versione 5 (Audio), come è sul telefono prima di «Riservata» nei file.
+  const old = new Dexie(name)
+  old.version(5).stores({ categories: 'id, order, kind', tasks: 'id, location, categoryId', entries: 'id, date, taskId', notes: 'id, createdAt, categoryId', documents: 'id, createdAt, categoryId, kind', settings: 'key' })
+  const present = [docRow({ id: 'p', lastPage: 7 }), imageRow({ id: 'i' }), audioRow({ id: 'a', lastPositionMs: 5000, deletedAt: 9 })]
+  await old.table('documents').bulkAdd(present.map(({ reserved: _, ...before }) => before))
+  old.close()
+
+  const db = new SessionDb(name)
+  for (const doc of present) expect(await db.documents.get(doc.id)).toEqual({ ...doc, reserved: false })
 })

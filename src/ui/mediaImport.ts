@@ -98,7 +98,7 @@ async function importPdf(repo: Repo, file: File, categoryId: string | null): Pro
       const pdf = await openPdf(await documentSource(base.fileName))
       const { pageCount } = pdf
       pdf.close()
-      return { ...base, kind: 'pdf', name: file.name.replace(/\.pdf$/i, ''), pageCount, categoryId }
+      return { ...base, kind: 'pdf', name: file.name.replace(/\.pdf$/i, ''), pageCount, categoryId, reserved: false }
     })
     snackbar.show('PDF importato.')
   } catch (err) {
@@ -164,6 +164,7 @@ async function importOne(media: MediaImport, repo: Repo, file: File, categoryId:
     ...(await fields(base.fileName)),
     name: choice.name || fallbackName,
     categoryId: choice.categoryId,
+    reserved: false,
   }))
   useSnackbar().show(media.imported)
 }
@@ -186,7 +187,7 @@ async function importMany(media: MediaImport, repo: Repo, files: File[], categor
     report(0)
     try {
       const { ext, fields } = await media.prepare(file)
-      const doc = await store(repo, file, ext, report, async base => ({ ...base, ...(await fields(base.fileName)), name: names[index], categoryId }), after)
+      const doc = await store(repo, file, ext, report, async base => ({ ...base, ...(await fields(base.fileName)), name: names[index], categoryId, reserved: false }), after)
       after = doc.createdAt
     } catch (err) {
       console.error(err)

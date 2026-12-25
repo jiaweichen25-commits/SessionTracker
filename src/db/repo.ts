@@ -58,7 +58,7 @@ export interface NewTask {
   important: boolean
 }
 
-/** Quello che la scheda di un file appena importato ha in comune: il nome mostrato, il file nella cartella privata, quanto occupa e la categoria. */
+/** Quello che la scheda di un file appena importato ha in comune: il nome mostrato, il file nella cartella privata, quanto occupa, la categoria e se è riservato. */
 interface NewDocumentBase {
   /** L'id, quando chi importa l'ha già deciso per dare il nome al file (`<id>.pdf`); altrimenti lo genera il repository. */
   id?: string
@@ -66,6 +66,7 @@ interface NewDocumentBase {
   fileName: string
   size: number
   categoryId: string | null
+  reserved: boolean
 }
 /** Un PDF appena importato, con le sue pagine. */
 export type NewPdf = NewDocumentBase & Pick<PdfDocument, 'kind' | 'pageCount'>
@@ -531,10 +532,13 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     /**
      * Le schede di un tipo (PDF, immagini o audio) non eliminate, dalla più recente importata. Il tipo si chiede sempre:
      * dimenticarlo farebbe comparire le immagini in Leggere, e così invece è un errore di compilazione.
+     * L'anteprima di un'immagine riservata non esce da qui: c'è solo nella scheda intera (getDocument).
      * `categoryId` non passato = tutte; una categoria = solo quelle; `null` = solo quelle senza categoria.
      */
     async documents<K extends DocumentKind>(kind: K, categoryId?: string | null): Promise<DocumentOf<K>[]> {
-      const all = (await db.documents.orderBy('createdAt').reverse().toArray()).filter((d): d is DocumentOf<K> => alive(d) && d.kind === kind)
+      const all = (await db.documents.orderBy('createdAt').reverse().toArray())
+        .filter((d): d is DocumentOf<K> => alive(d) && d.kind === kind)
+        .map(d => (d.kind === 'image' && d.reserved ? { ...d, thumb: null } : d))
       return categoryId === undefined ? all : all.filter(d => d.categoryId === categoryId)
     },
 
@@ -546,7 +550,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return (await db.documents.toArray()).map(d => d.fileName)
     },
 
-    /** La scheda di un documento, se non è eliminata. */
+    /** La scheda di un documento, se non è eliminata. Per uno riservato l'interfaccia la chiede solo dopo impronta o PIN. */
     async getDocument(id: string): Promise<Document | undefined> {
       const doc = await db.documents.get(id)
       return alive(doc) ? doc : undefined
@@ -569,12 +573,12 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     },
 
     /**
-     * Cambia nome, categoria, pagina raggiunta (di un PDF), punto raggiunto o velocità (di un audio). Il nome si taglia come all'import.
+     * Cambia nome, categoria, «Riservata», pagina raggiunta (di un PDF), punto raggiunto o velocità (di un audio). Il nome si taglia come all'import.
      * Vale anche per una scheda nel Cestino; una che non esiste più si ignora.
      */
     async updateDocument(
       id: string,
-      patch: Partial<Pick<PdfDocument, 'name' | 'categoryId' | 'lastPage'> & Pick<AudioDocument, 'lastPositionMs' | 'speed'>>,
+      patch: Partial<Pick<PdfDocument, 'name' | 'categoryId' | 'reserved' | 'lastPage'> & Pick<AudioDocument, 'lastPositionMs' | 'speed'>>,
     ): Promise<void> {
       const name = patch.name === undefined ? {} : { name: patch.name.slice(0, DOCUMENT_NAME_MAX) }
       await db.documents.update(id, { ...patch, ...name, updatedAt: now() })
@@ -674,17 +678,20 @@ export function createRepo(db: SessionDb, clock: () => Date) {
      * telefono nomina ancora gli stessi file, e nessun documento deve andare perso.
      * I documenti che nel backup sono nel Cestino ripartono da 30 giorni interi: con la data di allora la pulizia che segue
      * l'import cancellerebbe subito il file di un documento che intanto era stato ripristinato (spec Immagini §8).
+     * Un file che su questo telefono è riservato lo resta, anche se il backup è più vecchio: il file è già qui, e si aprirebbe senza impronta.
      */
     async importData(data: BackupData): Promise<string[]> {
       return db.transaction('rw', [db.categories, db.tasks, db.entries, db.notes, db.documents, db.settings], async () => {
-        const prima = (await db.documents.toArray()).map(d => d.fileName)
+        const present = await db.documents.toArray()
+        const prima = present.map(d => d.fileName)
+        const riservati = new Set(present.filter(d => d.reserved).map(d => d.fileName))
         await Promise.all([db.categories.clear(), db.tasks.clear(), db.entries.clear(), db.notes.clear(), db.documents.clear(), db.settings.clear()])
         await db.categories.bulkAdd(data.categories)
         await db.tasks.bulkAdd(data.tasks)
         await db.entries.bulkAdd(data.entries)
         await db.notes.bulkAdd(data.notes)
         const t = now()
-        await db.documents.bulkAdd(data.documents.map(d => (d.deletedAt === null ? d : { ...d, deletedAt: t })))
+        await db.documents.bulkAdd(data.documents.map(d => ({ ...d, deletedAt: d.deletedAt === null ? null : t, reserved: d.reserved || riservati.has(d.fileName) })))
         await db.settings.bulkAdd(data.settings)
         const nominati = new Set(data.documents.map(d => d.fileName))
         return prima.filter(f => !nominati.has(f))

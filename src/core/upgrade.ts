@@ -2,8 +2,8 @@
  * I valori di partenza per i dati scritti da una versione più vecchia dell'app: dalla v1 le categorie diventano
  * categorie delle task con la stella e le note restano senza titolo, senza categoria e non riservate; dalla 1.0 le task
  * non sono importanti e non hanno avvisi già gestiti; dalla 1.1 prima parte non ci sono PDF. Le categorie dei
- * media, che erano un elenco solo, si dividono tra Leggere, Immagini e Audio.
- * Li usano l'aggiornamento del database (db/schema.ts, versioni 2, 3 e 5) e l'import di un backup vecchio (export/backup.ts).
+ * media, che erano un elenco solo, si dividono tra Leggere, Immagini e Audio. I file importati prima di «Riservata» non sono riservati.
+ * Li usano l'aggiornamento del database (db/schema.ts, versioni 2, 3, 5 e 6) e l'import di un backup vecchio (export/backup.ts).
  */
 import type { Category, Document, Note, Task } from './model'
 
@@ -28,7 +28,7 @@ export function upgradeTask(t: Record<string, unknown>): Task {
  */
 export function upgradeDocument(d: Record<string, unknown>): Document {
   const kind = d.kind ?? 'pdf'
-  return { size: 0, categoryId: null, ...(kind === 'pdf' ? { pageCount: 0, lastPage: 1 } : {}), ...d, kind } as Document
+  return { size: 0, categoryId: null, reserved: false, ...(kind === 'pdf' ? { pageCount: 0, lastPage: 1 } : {}), ...d, kind } as Document
 }
 
 /** Le sezioni che si dividono le categorie condivise. «Video» non c'era ancora, quindi parte senza. */

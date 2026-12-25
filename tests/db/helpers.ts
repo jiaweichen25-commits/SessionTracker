@@ -53,7 +53,7 @@ export async function putNoteRow(db: SessionDb, over: Partial<Note> = {}): Promi
  * Di base è un PDF di 32 pagine chiamato «Reti», creato al tempo 0; `over` cambia i campi che servono.
  */
 export function docRow(over: Partial<PdfDocument> = {}): PdfDocument {
-  return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'pdf', name: 'Reti', fileName: 'd.pdf', size: 1024, pageCount: 32, lastPage: 1, categoryId: null, ...over }
+  return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'pdf', name: 'Reti', fileName: 'd.pdf', size: 1024, pageCount: 32, lastPage: 1, categoryId: null, reserved: false, ...over }
 }
 
 /** Scrive direttamente la scheda di un PDF; stessi valori di partenza di docRow. */
@@ -65,7 +65,7 @@ export async function putDocumentRow(db: SessionDb, over: Partial<PdfDocument> =
 
 /** La scheda di un'immagine, senza scriverla nel database: di base un PNG chiamato «Schema» con un'anteprima finta; `over` cambia i campi che servono. */
 export function imageRow(over: Partial<ImageDocument> = {}): ImageDocument {
-  return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'image', name: 'Schema', fileName: 'i.png', size: 2048, categoryId: null, thumb: 'data:image/webp;base64,AAAA', ...over }
+  return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'image', name: 'Schema', fileName: 'i.png', size: 2048, categoryId: null, reserved: false, thumb: 'data:image/webp;base64,AAAA', ...over }
 }
 
 /** Scrive direttamente la scheda di un'immagine; stessi valori di partenza di imageRow. */
@@ -77,7 +77,7 @@ export async function putImageRow(db: SessionDb, over: Partial<ImageDocument> = 
 
 /** La scheda di un audio, senza scriverla nel database: di base un MP3 di un minuto chiamato «Podcast», mai ascoltato; `over` cambia i campi che servono. */
 export function audioRow(over: Partial<AudioDocument> = {}): AudioDocument {
-  return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'audio', name: 'Podcast', fileName: 'a.mp3', size: 4096, categoryId: null, durationMs: 60_000, lastPositionMs: 0, speed: 1, ...over }
+  return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'audio', name: 'Podcast', fileName: 'a.mp3', size: 4096, categoryId: null, reserved: false, durationMs: 60_000, lastPositionMs: 0, speed: 1, ...over }
 }
 
 /** Scrive direttamente la scheda di un audio; stessi valori di partenza di audioRow. */
