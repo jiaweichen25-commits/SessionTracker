@@ -1,9 +1,9 @@
 /**
  * I conti sugli audio: durate scritte e lette, velocità, il punto calcolato tra un evento del lettore e l'altro, le regole di
  * «Riascolta piano», la playlist di un audio e l'estensione del file copiato. Funzioni pure, senza DOM: le usano il lettore
- * del browser (platform/webAudioPlayer.ts) e le schermate. Il servizio Android ha le stesse regole, riscritte in Java.
+ * del browser (platform/webAudioPlayer.ts), le schermate e il lettore dei video. Il servizio Android ha le stesse regole, riscritte in Java.
  */
-import { startNames } from './importText'
+import { extensionOf, startNames } from './importText'
 import type { AudioDocument } from './model'
 
 /** Di quanto torna indietro «Riascolta piano». */
@@ -15,8 +15,6 @@ export const SPEED_MAX = 2
 export const SPEED_STEP = 0.05
 /** Il giro che si fa toccando il numero della velocità: dopo l'ultima si torna alla prima. */
 const ROUND = [0.5, 1, 1.5, 2]
-/** Quanto può essere lunga l'estensione di un file copiato. */
-const EXTENSION_MAX = 8
 
 /** Un tempo in ore, minuti e secondi interi. */
 function parts(ms: number): { h: number; m: number; s: number } {
@@ -95,11 +93,7 @@ export function playlistOf(docs: AudioDocument[], id: string, present: ReadonlyS
 }
 
 /** L'estensione del file copiato, presa dal nome di quello scelto: solo lettere minuscole e cifre, 'audio' se non ne resta niente. */
-export function audioExtension(fileName: string): string {
-  const dot = fileName.lastIndexOf('.')
-  const letters = dot < 0 ? '' : fileName.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, '')
-  return letters.slice(0, EXTENSION_MAX) || 'audio'
-}
+export const audioExtension = (fileName: string): string => extensionOf(fileName, 'audio')
 
 /** I nomi di partenza degli audio scelti insieme: quelli dei file senza l'estensione, o la data dell'import se sono solo un numero (core/importText.ts). */
 export const audioNames = (fileNames: string[], at: Date): string[] => startNames(fileNames, at, 'Audio', /\.[a-z0-9]{1,8}$/i)
