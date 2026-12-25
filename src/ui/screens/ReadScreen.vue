@@ -8,7 +8,7 @@ import { shallowRef } from 'vue'
 import type { DateKey } from '../../core/dates'
 import { pickPdf } from '../../platform/documentFiles'
 import MediaList from '../components/MediaList.vue'
-import { useMediaImport } from '../mediaImport'
+import { type ImportTarget, useMediaImport } from '../mediaImport'
 import { useReader } from '../reader'
 import { useRepo } from '../repo'
 
@@ -24,8 +24,8 @@ const reader = useReader()
 /** Vero mentre il selettore del telefono è aperto. Sta qui e non in mediaImport.ts: se Android lo chiude senza avvisare, riaprire la schermata sblocca il «+». */
 const choosing = shallowRef(false)
 
-/** Il «+»: fa scegliere un PDF e lo importa nella categoria del filtro. Con un import già in corso non fa niente. */
-async function importPdf(categoryId: string | null): Promise<void> {
+/** Il «+»: fa scegliere un PDF e lo importa dove dice `target`. Con un import già in corso non fa niente. */
+async function importPdf(target: ImportTarget): Promise<void> {
   if (choosing.value || media.busy.value) return
   choosing.value = true
   let file: File | null
@@ -34,7 +34,7 @@ async function importPdf(categoryId: string | null): Promise<void> {
   } finally {
     choosing.value = false
   }
-  if (file) await media.importPdf(repo, file, categoryId)
+  if (file) await media.importPdf(repo, file, target)
 }
 </script>
 

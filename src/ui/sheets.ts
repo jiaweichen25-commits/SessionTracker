@@ -31,12 +31,15 @@ export interface MediaDraft {
   fallbackName: string
   /** La categoria già scelta: quella del filtro attivo, o null. */
   categoryId: string | null
+  /** Vero se si importa dal filtro «Riservata»: l'interruttore parte acceso. */
+  reserved: boolean
 }
 
 /** Quello che l'utente ha deciso in quel pannello; `name` è senza spazi ai lati, e vuoto vuol dire «resta il nome del file». */
 export interface MediaChoice {
   name: string
   categoryId: string | null
+  reserved: boolean
 }
 
 /** Una richiesta per il pannello, di uno dei quattro tipi; per la nota, null vuol dire una nota nuova. */

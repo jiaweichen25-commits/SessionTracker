@@ -16,8 +16,10 @@ export interface Track {
   id: string
   /** Il nome del file nella cartella privata. */
   fileName: string
-  /** Quello che si legge nella notifica. */
+  /** Quello che si legge nella notifica; per uno riservato non è il suo nome. */
   title: string
+  /** Riservato: fuori dall'app si vede solo `title`, senza l'autore e la copertina scritti nel file. */
+  reserved: boolean
   speed: number
   /** Il punto della scheda: vale solo se il lettore non ne ha salvato uno suo. */
   positionMs: number
@@ -31,6 +33,8 @@ export interface PlayerState {
   /** L'audio caricato; null se non ce n'è. */
   id: string | null
   playing: boolean
+  /** Vero se un'altra app l'ha zittito per un momento (un avviso, il navigatore) e ripartirà da solo. Una telefonata non conta: dura. */
+  interrupted: boolean
   positionMs: number
   /** Quando si è letto positionMs, con l'orologio del telefono: da lì il punto si calcola (core/audio.ts, positionAt). */
   at: number

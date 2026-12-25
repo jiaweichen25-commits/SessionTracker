@@ -15,15 +15,19 @@ export interface ViewerItem {
 /** Restano impostate dopo la chiusura, così la schermata può uscire con la sua animazione. */
 const items = shallowRef<readonly ViewerItem[]>([])
 const start = shallowRef(1)
+/** Vero se sono riservate: normali e riservate non si scorrono mai insieme, quindi vale per tutte. */
+const reserved = shallowRef(false)
 
-/** Le immagini a schermo intero: `items` nell'ordine in cui si scorrono, `start` quella da cui si parte (da 1). */
+/** Le immagini a schermo intero: `items` nell'ordine in cui si scorrono, `start` quella da cui si parte (da 1), `reserved` se sono riservate. */
 export function useViewer() {
   return {
     items: items as Readonly<Ref<readonly ViewerItem[]>>,
     start: readonly(start),
-    open(list: ViewerItem[], first: number): void {
+    reserved: readonly(reserved),
+    open(list: ViewerItem[], first: number, areReserved: boolean): void {
       items.value = list
       start.value = first
+      reserved.value = areReserved
       useLayers().open('viewer')
     },
   }

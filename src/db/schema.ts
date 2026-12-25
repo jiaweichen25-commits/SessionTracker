@@ -4,7 +4,7 @@
  */
 import Dexie, { type Table } from 'dexie'
 import type { Category, Document, Entry, Note, Setting, Task } from '../core/model'
-import { splitMediaCategories, upgradeCategory, upgradeNote, upgradeTask } from '../core/upgrade'
+import { splitMediaCategories, upgradeCategory, upgradeDocument, upgradeNote, upgradeTask } from '../core/upgrade'
 
 /** Il database: categorie, task, voci del giorno, note, schede dei documenti e impostazioni. */
 export class SessionDb extends Dexie {
@@ -58,6 +58,14 @@ export class SessionDb extends Dexie {
         const split = splitMediaCategories((await tx.table('categories').toArray()) as Category[], documents)
         await tx.table('categories').bulkPut(split.categories)
         await tx.table('documents').bulkPut(split.documents.filter((d, i) => d !== documents[i]))
+      })
+    // Versione 6 (1.1, «Riservata» nei file): i PDF, le immagini e gli audio già importati non sono riservati. Nessun indice nuovo.
+    this.version(6)
+      .stores({})
+      .upgrade(async tx => {
+        await tx.table('documents').toCollection().modify((d: Record<string, unknown>) => {
+          Object.assign(d, upgradeDocument(d))
+        })
       })
   }
 }

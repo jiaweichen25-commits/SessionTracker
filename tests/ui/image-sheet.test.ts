@@ -44,7 +44,7 @@ async function creating(draft: Partial<MediaDraft> = {}) {
   const net = await repo.addCategory({ name: 'Networking', kind: 'image', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Immagini')
   const risposte: unknown[] = []
-  void useNewMediaSheet().open({ kind: 'image', thumb: THUMB, fallbackName: 'Screenshot_1', categoryId: net.id, ...draft }).then(r => risposte.push(r))
+  void useNewMediaSheet().open({ kind: 'image', thumb: THUMB, fallbackName: 'Screenshot_1', categoryId: net.id, reserved: false, ...draft }).then(r => risposte.push(r))
   await nextTick()
   await vi.waitFor(() => expect(chip(wrapper, 'Networking')).toBeTruthy())
   return { wrapper, repo, net, risposte }
@@ -101,14 +101,14 @@ test('Salva restituisce nome e categoria', async () => {
   const { wrapper, net, risposte } = await creating()
   await nameInput(wrapper).setValue('  Schema di rete ')
   await button(sheet(wrapper), 'Salva').trigger('click')
-  await vi.waitFor(() => expect(risposte).toEqual([{ name: 'Schema di rete', categoryId: net.id }]))
+  await vi.waitFor(() => expect(risposte).toEqual([{ name: 'Schema di rete', categoryId: net.id, reserved: false }]))
   expect(stack()).toEqual(['images'])
 })
 
 test('Invio con il campo vuoto vale Salva, con il nome vuoto', async () => {
   const { wrapper, risposte } = await creating({ categoryId: null })
   await nameInput(wrapper).trigger('keydown', { key: 'Enter' })
-  await vi.waitFor(() => expect(risposte).toEqual([{ name: '', categoryId: null }]))
+  await vi.waitFor(() => expect(risposte).toEqual([{ name: '', categoryId: null, reserved: false }]))
 })
 
 test('una categoria creata con «Nuova» risulta scelta', async () => {
@@ -123,7 +123,7 @@ test('una categoria creata con «Nuova» risulta scelta', async () => {
   expect(risposte).toEqual([])
   await button(sheet(wrapper), 'Salva').trigger('click')
   const lavagne = (await repo.categories('image')).find(c => c.name === 'Lavagne')!
-  await vi.waitFor(() => expect(risposte).toEqual([{ name: '', categoryId: lavagne.id }]))
+  await vi.waitFor(() => expect(risposte).toEqual([{ name: '', categoryId: lavagne.id, reserved: false }]))
 })
 
 test.each([
@@ -152,7 +152,7 @@ test('Salva toccato due volte vale una volta sola', async () => {
   // due tocchi di fila, prima che l'app si ridisegni
   salva.click()
   salva.click()
-  await vi.waitFor(() => expect(risposte).toEqual([{ name: 'Schema', categoryId: net.id }]))
+  await vi.waitFor(() => expect(risposte).toEqual([{ name: 'Schema', categoryId: net.id, reserved: false }]))
   await nextTick()
   expect(risposte).toHaveLength(1)
   expect(stack()).toEqual(['images'])

@@ -10,7 +10,7 @@ import { toJson } from '../../src/core/export/backup'
 import { saveAndShare } from '../../src/platform/files'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
-import { freshRepo, putTask } from '../db/helpers'
+import { freshRepo, putImageRow, putTask } from '../db/helpers'
 import { SAMPLE_LAST_BACKUP } from '../fixtures/sample'
 import { mountApp, pressBack } from './helpers'
 
@@ -258,7 +258,7 @@ describe('Esporta', () => {
     await openFromMenu(wrapper, 'Esporta')
     lock.unlock.mockResolvedValueOnce(false)
     await byText(screen(wrapper, 'Esporta'), '.set-row', 'Backup completo (JSON)').trigger('click')
-    await vi.waitFor(() => expect(lock.unlock).toHaveBeenCalledWith('Crea il backup con le note riservate'))
+    await vi.waitFor(() => expect(lock.unlock).toHaveBeenCalledWith('Crea il backup con i contenuti riservati'))
     // Lascia tempo a un eventuale file o markBackup, che non devono arrivare.
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(saveAndShare).not.toHaveBeenCalled()
@@ -267,6 +267,18 @@ describe('Esporta', () => {
     // Riconosciuti: il backup si fa.
     await byText(screen(wrapper, 'Esporta'), '.set-row', 'Backup completo (JSON)').trigger('click')
     await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.json', 'application/json', expect.any(String)))
+  })
+
+  test('backup JSON con un solo file riservato: chiede impronta o PIN; annullando non si fa', async () => {
+    const { wrapper, db, repo } = await mountApp()
+    await putImageRow(db, { reserved: true })
+    await openFromMenu(wrapper, 'Esporta')
+    lock.unlock.mockResolvedValueOnce(false)
+    await byText(screen(wrapper, 'Esporta'), '.set-row', 'Backup completo (JSON)').trigger('click')
+    await vi.waitFor(() => expect(lock.unlock).toHaveBeenCalledWith('Crea il backup con i contenuti riservati'))
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(saveAndShare).not.toHaveBeenCalled()
+    expect(await repo.getSetting('lastBackupAt', null)).toBe(SAMPLE_LAST_BACKUP)
   })
 
   test('backup JSON senza note riservate, PDF e CSV: nessuna richiesta', async () => {

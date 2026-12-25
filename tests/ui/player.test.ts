@@ -60,7 +60,7 @@ test('toccare un audio apre il lettore e lo fa partire, con la sua categoria com
   const [queue, id] = fakePlayer.sent('play')[0] as [Track[], string]
   expect(id).toBe('b')
   expect(queue.map(t => t.id)).toEqual(['c', 'b', 'a'])
-  expect(queue[1]).toEqual({ id: 'b', fileName: 'b.mp3', title: 'Due', speed: 1.5, positionMs: 0, durationMs: 60_000 })
+  expect(queue[1]).toEqual({ id: 'b', fileName: 'b.mp3', title: 'Due', reserved: false, speed: 1.5, positionMs: 0, durationMs: 60_000 })
   expect(player.playlist.value.map(d => d.id)).toEqual(['c', 'b', 'a'])
   expect(player.state.value).toMatchObject({ id: 'b', playing: true })
 })

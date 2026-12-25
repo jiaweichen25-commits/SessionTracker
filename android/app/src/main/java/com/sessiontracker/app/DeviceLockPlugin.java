@@ -1,5 +1,5 @@
 /*
- * Il plugin Capacitor "DeviceLock", per le note riservate: dice se il telefono ha un blocco schermo, chiede impronta
+ * Il plugin Capacitor "DeviceLock", per i contenuti riservati (note, PDF, immagini, audio): dice se il telefono ha un blocco schermo, chiede impronta
  * o PIN con la richiesta di sistema di Android (BiometricPrompt di AndroidX) e protegge lo schermo (FLAG_SECURE: niente
  * screenshot, anteprima coperta tra le app recenti). Lo chiama src/platform/deviceLock.ts; si registra in MainActivity.
  */
@@ -43,6 +43,11 @@ public class DeviceLockPlugin extends Plugin {
     public void authenticate(PluginCall call) {
         String reason = call.getString("reason", "SessionTracker");
         getActivity().runOnUiThread(() -> {
+            // Con l'app già in secondo piano BiometricPrompt non mostra niente e non risponde mai: l'app resterebbe ad aspettare.
+            if (getActivity().getSupportFragmentManager().isStateSaved()) {
+                resolveOk(call, false);
+                return;
+            }
             BiometricPrompt.AuthenticationCallback callback = new BiometricPrompt.AuthenticationCallback() {
                 @Override
                 public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
@@ -51,7 +56,7 @@ public class DeviceLockPlugin extends Plugin {
 
                 @Override
                 public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
-                    // Annullato, troppi tentativi o nessun blocco: la nota resta chiusa.
+                    // Annullato, troppi tentativi o nessun blocco: il contenuto resta chiuso.
                     resolveOk(call, false);
                 }
                 // onAuthenticationFailed (un dito non riconosciuto) non chiude la richiesta: l'utente può riprovare.

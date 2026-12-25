@@ -8,13 +8,13 @@
 import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
 import type { Category, NoteSummary } from '../../core/model'
-import { unlock } from '../../platform/deviceLock'
 import CategoryMark from '../components/CategoryMark.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Fab from '../components/Fab.vue'
 import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
 import { useRepo } from '../repo'
+import { askUnlock, RESERVED } from '../reserved'
 import { useNoteSheet } from '../sheets'
 import { useFlip } from '../useFlip'
 import { useLiveQuery } from '../useLiveQuery'
@@ -23,8 +23,6 @@ import { useLiveQuery } from '../useLiveQuery'
 // Prop: `today`, la data di oggi; decide come scrivere la data delle note (con l'anno solo se non è quello in corso).
 const { today } = defineProps<{ today: DateKey }>()
 
-/** Il filtro della categoria speciale «Riservata»: non è un record delle categorie, solo un valore del filtro. */
-const RESERVED = 'reserved'
 /** Il nome di una nota riservata senza titolo (arriva solo da dati incoerenti): il testo non si mostra mai. */
 const RESERVED_LABEL = 'Nota riservata'
 
@@ -79,22 +77,9 @@ function newNote(): void {
   else noteSheet.open(null, { categoryId: filter.value })
 }
 
-/** Vero mentre si aspetta la risposta a impronta o PIN: altri tocchi non chiedono di nuovo. */
-let unlocking = false
-
 /** Apre la nota nel pannello; una riservata solo dopo impronta o PIN (se l'utente annulla, non succede niente). */
 async function openNote(row: { id: string; reserved: boolean; headline: string }): Promise<void> {
-  if (!row.reserved) {
-    noteSheet.open(row.id)
-    return
-  }
-  if (unlocking) return
-  unlocking = true
-  try {
-    if (await unlock(`Apri la nota «${row.headline}»`)) noteSheet.open(row.id)
-  } finally {
-    unlocking = false
-  }
+  if (!row.reserved || (await askUnlock(`Apri la nota «${row.headline}»`))) noteSheet.open(row.id)
 }
 </script>
 

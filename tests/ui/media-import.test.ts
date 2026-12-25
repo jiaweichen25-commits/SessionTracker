@@ -97,7 +97,7 @@ test('un file arrivato mentre si legge la cartella risulta presente', async () =
     rispondi = r
   }))
   const lettura = media.refresh(repo)
-  await media.importPdf(repo, new File(['%PDF-1.4'], 'Reti.pdf'), null)
+  await media.importPdf(repo, new File(['%PDF-1.4'], 'Reti.pdf'), { categoryId: null, reserved: false })
   // la risposta di Android è di prima della copia
   rispondi([])
   await lettura
@@ -112,7 +112,7 @@ test('se la copia fallisce il suo file si cancella, e non resta segnato', async 
     env.presenti.push(name)
     throw new Error('disco pieno')
   })
-  await media.importPdf(repo, new File(['%PDF-1.4'], 'Reti.pdf'), null)
+  await media.importPdf(repo, new File(['%PDF-1.4'], 'Reti.pdf'), { categoryId: null, reserved: false })
   const [[[nome]]] = vi.mocked(deleteDocuments).mock.calls
   expect(env.presenti).toEqual([])
   expect(media.busy.value).toBe(false)

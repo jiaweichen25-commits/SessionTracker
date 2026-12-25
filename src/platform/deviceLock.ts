@@ -1,8 +1,8 @@
 /**
- * Le note riservate: impronta o PIN del telefono per aprirle, e schermo protetto (niente screenshot, anteprima
- * coperta tra le app recenti) mentre sono aperte. Su Android passa dal plugin Java DeviceLock
- * (android/.../DeviceLockPlugin.java). Nel browser l'impronta non esiste: la nota si apre senza richiesta.
- * Lo usano il pannello e la schermata Note e la schermata Esporta (backup con note riservate).
+ * Ciò che è riservato (note, PDF, immagini, audio): impronta o PIN del telefono per aprirlo, e schermo protetto (niente screenshot,
+ * anteprima coperta tra le app recenti) mentre è aperto. Su Android passa dal plugin Java DeviceLock
+ * (android/.../DeviceLockPlugin.java). Nel browser l'impronta non esiste: si apre senza richiesta.
+ * Lo usano ui/reserved.ts, l'interruttore «Riservata» (ReservedSwitch.vue), gli elenchi dei media e la schermata Esporta (backup con contenuti riservati).
  */
 import { Capacitor, registerPlugin } from '@capacitor/core'
 

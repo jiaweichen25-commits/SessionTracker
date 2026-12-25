@@ -13,7 +13,7 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 - **Più avanti:** le cose a lungo termine, divise per categoria; "In oggi" le porta nella giornata.
 - **Categorie:** due elenchi separati, per le task e per le note. Ognuna ha un colore e una forma (stella, esagono, rombo, cuore, mezzaluna, semicerchio, fulmine) scelti da te. Si creano con "Nuova" e si modificano o eliminano tenendo premuto il loro chip.
 - **Note:** titolo facoltativo, categoria e filtro per categoria.
-- **Note riservate:** «Riservata» è una categoria speciale delle note, con lo scudo e un suo chip di filtro; la nota tiene anche la sua categoria normale. Il testo non compare nell'elenco e si apre solo con l'impronta o il PIN del telefono. Mentre sono aperte non si possono fare screenshot, e si richiudono dopo un minuto fuori dall'app. Non finiscono nel PDF.
+- **Riservata:** una categoria speciale di note, PDF, immagini e audio, con lo scudo e un suo chip di filtro, accanto alla categoria normale. Il testo di una nota e l'anteprima di un'immagine non compaiono nell'elenco, e per aprirli serve l'impronta o il PIN del telefono. Mentre sono aperti non si possono fare screenshot, e si richiudono dopo un minuto fuori dall'app. Un audio riservato che suona continua, ma nella notifica e nella schermata di blocco si legge solo «Audio riservato». Le note riservate non finiscono nel PDF.
 - **Task importanti e avvisi:** «Importante» è una categoria speciale delle task, con la campanella nella riga. Una task importante con scadenza manda un avviso il giorno prima, all'orario scelto nelle Impostazioni (di base le 9:00), anche con «Non disturbare» se lo autorizzi nelle Impostazioni di Android. Gli avvisi sono locali: niente server né rete.
 - **Leggere (i PDF):** importi un PDF dal telefono e lo leggi dentro l'app, senza passare da un'altra applicazione. I PDF si dividono per categoria (ogni sezione, da Leggere ad Audio, ha le sue), si scorrono con le pagine una sotto l'altra, e a schermo intero si vede una pagina alla volta, che si gira trascinando il dito **dentro** la pagina. Il file viene copiato nella cartella privata dell'app, quindi resta anche se lo sposti o lo cancelli dal telefono.
 - **Immagini:** importi screenshot e foto dal telefono (JPG, PNG, WebP, GIF), una alla volta scegliendo subito nome e categoria, o tante insieme. L'elenco ha l'anteprima di ognuna e lo stesso filtro per categoria; un tocco apre l'immagine a schermo intero, e trascinando il dito si passa alla successiva. Come per i PDF, il file viene copiato nella cartella privata dell'app.
@@ -27,8 +27,9 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 
 - Nessun server, nessun account, nessuna chiamata di rete mentre l'app gira: caratteri, icone e PDF.js (il suo worker compreso) sono inclusi nell'APK.
 - Il backup automatico di Android su Google Drive è spento (`android:allowBackup="false"`).
-- I dati escono dal telefono solo con l'export, che fai tu. Il backup JSON contiene tutto in chiaro, note riservate comprese, e per crearlo l'app chiede l'impronta se ce ne sono. I file dei PDF, delle immagini e degli audio **non** ci finiscono, solo le schede e le anteprime: su un altro telefono le righe compaiono con «File mancante» e vanno reimportate.
-- La nota riservata è un lucchetto sull'interfaccia, non una cifratura: dentro il telefono i dati restano in IndexedDB.
+- I dati escono dal telefono solo con l'export, che fai tu. Il backup JSON contiene tutto in chiaro, contenuti riservati compresi, e per crearlo l'app chiede l'impronta se ce ne sono. I file dei PDF, delle immagini e degli audio **non** ci finiscono, solo le schede e le anteprime: su un altro telefono le righe compaiono con «File mancante» e vanno reimportate.
+- «Riservata» è un lucchetto sull'interfaccia, non una cifratura: dentro il telefono i dati restano in IndexedDB e i file nella cartella privata dell'app.
+- L'app importa una **copia**: l'originale di un file riservato resta nella galleria o in Download, finché non lo cancelli tu.
 
 ## Installare l'app
 
@@ -58,7 +59,7 @@ Gradle vuole il JDK di Android Studio: `JAVA_HOME` deve puntare alla sua cartell
 | `npm run build` | Controlla i tipi e crea la versione finale in `dist/`. |
 | `npx cap sync android` | Copia `dist/` e i plugin nel progetto Android. |
 
-Nel browser le funzioni del telefono hanno una versione di ripiego: i file si scaricano invece di passare dal menù Condividi, le note riservate si aprono senza impronta e gli avvisi non esistono.
+Nel browser le funzioni del telefono hanno una versione di ripiego: i file si scaricano invece di passare dal menù Condividi, i contenuti riservati si aprono senza impronta e gli avvisi non esistono.
 
 Ogni cartella ha un `README.md` che spiega a cosa serve, e ogni file si apre con un commento che dice cosa fa.
 

@@ -60,8 +60,8 @@ async function importing(scelti: File[], { filtro = false } = {}) {
   const { wrapper, repo } = await mountApp()
   const english = await repo.addCategory({ name: 'Inglese', kind: 'audio', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Audio')
-  await vi.waitFor(() => expect(audioScreen(wrapper).findAll('.filter .chip')).toHaveLength(2))
-  if (filtro) await audioScreen(wrapper).findAll('.filter .chip')[1].trigger('click')
+  await vi.waitFor(() => expect(audioScreen(wrapper).findAll('.filter .chip')).toHaveLength(3))
+  if (filtro) await audioScreen(wrapper).findAll('.filter .chip')[2].trigger('click')
   await audioScreen(wrapper).get('.fab').trigger('click')
   return { wrapper, repo, english }
 }
@@ -76,7 +76,7 @@ test('uno solo: si apre «Nuovo audio», e niente è ancora copiato', async () =
   const { wrapper, repo } = await importing([file('podcast_completo.mp3')], { filtro: true })
   await panelOpen(wrapper)
   expect(sheet(wrapper).get('.field-help').text()).toBe('Se lo lasci vuoto resta «podcast_completo».')
-  expect(sheet(wrapper).find('.thumb').exists()).toBe(false)
+  expect(sheet(wrapper).find('.sheet-head').exists()).toBe(false)
   await vi.waitFor(() => expect(chip(wrapper, 'Inglese')?.attributes('aria-pressed')).toBe('true'))
   expect(copyToPrivate).not.toHaveBeenCalled()
   expect(await repo.documents('audio')).toHaveLength(0)

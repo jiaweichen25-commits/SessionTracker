@@ -83,6 +83,7 @@ export function startReplay(positionMs: number, slowUntil: number | null): { pos
 
 /**
  * La playlist di un audio: quelli della sua stessa categoria, nell'ordine di `docs` (quello dell'elenco), senza i file mancanti.
+ * Normali e riservati non si mescolano: passando al prossimo, a telefono bloccato, da un normale non si arriva mai a un riservato.
  * Senza categoria è da solo. L'audio chiesto c'è sempre; se la sua scheda non c'è, la playlist è vuota.
  * `present` sono i file che ci sono davvero, null finché non si sono letti.
  */
@@ -90,7 +91,7 @@ export function playlistOf(docs: AudioDocument[], id: string, present: ReadonlyS
   const own = docs.find(d => d.id === id)
   if (!own) return []
   if (own.categoryId === null) return [own]
-  return docs.filter(d => d === own || (d.categoryId === own.categoryId && (present === null || present.has(d.fileName))))
+  return docs.filter(d => d === own || (d.categoryId === own.categoryId && d.reserved === own.reserved && (present === null || present.has(d.fileName))))
 }
 
 /** L'estensione del file copiato, presa dal nome di quello scelto: solo lettere minuscole e cifre, 'audio' se non ne resta niente. */

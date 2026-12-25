@@ -3,14 +3,17 @@
   le righe (segno e nome della categoria, un dato del tipo, data di import) e il «+». Lo usano le schermate «Leggere» (PDF), «Immagini» e «Audio».
   Un tocco apre la riga, tenerla premuta apre il pannello per rinominare, cambiare categoria o eliminare. Una riga il cui file
   non c'è più dice «File mancante» e non si apre: succede dopo l'import di un backup fatto su un altro telefono (spec Leggere §7.2).
+  Una riservata ha lo scudo nella riga e il chip «Riservata» che le raccoglie; per aprirla e per modificarla serve impronta o PIN.
 -->
 <script setup lang="ts" generic="K extends DocumentKind">
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
 import type { Category, DocumentKind, DocumentOf } from '../../core/model'
+import { lockAvailable } from '../../platform/deviceLock'
 import { type LayerName, useLayers } from '../layers'
-import { useMediaImport } from '../mediaImport'
+import { type ImportTarget, useMediaImport } from '../mediaImport'
 import { useRepo } from '../repo'
+import { askUnlock, RESERVED } from '../reserved'
 import { useDocumentSheet } from '../sheets'
 import { useSnackbar } from '../snackbar'
 import { useFlip } from '../useFlip'
@@ -45,9 +48,12 @@ const { kind, today } = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  /** Toccato il «+»: porta la categoria del filtro attivo, che diventa quella dei file importati. */
-  add: [categoryId: string | null]
-  /** Toccata una riga che ha il suo file; `present` sono tutte le righe visibili che ce l'hanno, nell'ordine dell'elenco. */
+  /** Toccato il «+»: `target` dice dove entrano i file, secondo il filtro attivo. */
+  add: [target: ImportTarget]
+  /**
+   * Toccata una riga che ha il suo file, dopo impronta o PIN se è riservata; `present` sono le righe visibili che ce l'hanno, nell'ordine
+   * dell'elenco, e del suo stesso gruppo: scorrendo da una normale non si arriva mai a una riservata.
+   */
   open: [doc: DocumentOf<K>, present: DocumentOf<K>[]]
 }>()
 
@@ -67,11 +73,11 @@ const documentSheet = useDocumentSheet()
 const documents = useLiveQuery(() => repo.documents(kind), null as DocumentOf<K>[] | null)
 // Le categorie di questa sezione, per il filtro e per il segno nelle righe.
 const categories = useLiveQuery(() => repo.categories(kind), [] as Category[])
-/** Il filtro: null = "Tutti", altrimenti l'id di una categoria. Riparte da "Tutti" ogni volta che la schermata si apre (si rimonta). */
+/** Il filtro: null = "Tutti", RESERVED = «Riservata», altrimenti l'id di una categoria. Riparte da "Tutti" ogni volta che la schermata si apre (si rimonta). */
 const filter = shallowRef<string | null>(null)
-// Se la categoria del filtro viene eliminata, il filtro torna a "Tutti".
+// Se la categoria del filtro viene eliminata, il filtro torna a "Tutti". «Riservata» non si elimina.
 watch(categories, list => {
-  if (filter.value && !list.some(c => c.id === filter.value)) filter.value = null
+  if (filter.value && filter.value !== RESERVED && !list.some(c => c.id === filter.value)) filter.value = null
 })
 
 // I file presenti e l'import in corso: condivisi, perché una copia continua anche uscendo da qui (ui/mediaImport.ts).
@@ -96,7 +102,7 @@ const rows = computed<Row[] | null>(() => {
   if (!documents.value) return null
   const byId = new Map(categories.value.map(c => [c.id, c]))
   return documents.value
-    .filter(d => filter.value === null || d.categoryId === filter.value)
+    .filter(d => filter.value === null || (filter.value === RESERVED ? d.reserved : d.categoryId === filter.value))
     .map(d => ({
       id: d.id,
       doc: d,
@@ -112,9 +118,13 @@ const pane = useTemplateRef<HTMLElement>('pane')
 const content = useTemplateRef<HTMLElement>('content')
 /** La schermata che mostra ogni tipo di documento. */
 const SCREEN = { pdf: 'read', image: 'images', audio: 'audio' } as const satisfies Record<DocumentKind, LayerName>
-/** Tenendo premuta una riga si apre il suo pannello; non se intanto se n'è aperto un altro («Nuova immagine»), che ne verrebbe sostituito. */
-function editRow(id: string): void {
-  if (layers.stack.value.at(-1) === SCREEN[kind]) documentSheet.open(id, kind)
+/** Vero se questa schermata è ancora in cima: se intanto si è aperto altro («Nuova immagine»), non ci si apre niente sopra. */
+const onTop = (): boolean => layers.stack.value.at(-1) === SCREEN[kind]
+/** Tenendo premuta una riga si apre il suo pannello; di una riservata dopo impronta o PIN, perché da lì si può togliere la protezione. */
+async function editRow(id: string): Promise<void> {
+  const doc = documents.value?.find(d => d.id === id)
+  if (doc?.reserved && !(await askUnlock(`Modifica «${doc.name}»`))) return
+  if (onTop()) documentSheet.open(id, kind)
 }
 // Se la lista scorre, non è più una pressione lunga.
 const press = useLongPress({ onLongPress: editRow, scroller: () => content.value })
@@ -125,15 +135,23 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
-/** Un tocco apre la riga; una riga senza il suo file non si apre e lo dice. */
-function openRow(row: Row, missingText: string): void {
+/** Il «+»: i file entrano nella categoria del filtro; dal filtro «Riservata» entrano riservati, e senza blocco schermo non si può. */
+async function add(): Promise<void> {
+  if (filter.value !== RESERVED) emit('add', { categoryId: filter.value, reserved: false })
+  else if (await lockAvailable()) emit('add', { categoryId: null, reserved: true })
+  else snackbar.show('Imposta un blocco schermo per importare file riservati')
+}
+
+/** Un tocco apre la riga, una riservata dopo impronta o PIN; una riga senza il suo file non si apre e lo dice. */
+async function openRow(row: Row, missingText: string): Promise<void> {
   // Il clic che segue una pressione lunga non deve aprire anche la riga.
   if (press.swallowClick()) return
   if (row.missing) {
     snackbar.show(missingText)
     return
   }
-  emit('open', row.doc, (rows.value ?? []).filter(r => !r.missing).map(r => r.doc))
+  if (row.doc.reserved && !((await askUnlock(`Apri «${row.doc.name}»`)) && onTop())) return
+  emit('open', row.doc, (rows.value ?? []).filter(r => !r.missing && r.doc.reserved === row.doc.reserved).map(r => r.doc))
 }
 </script>
 
@@ -143,6 +161,9 @@ function openRow(row: Row, missingText: string): void {
     <div ref="content" class="content" @scroll="onScroll">
       <div class="chips filter" role="group" aria-label="Filtra per categoria">
         <button class="chip" :aria-pressed="filter === null" @click="filter = null"><span class="ms chk" aria-hidden="true">check</span>{{ all }}</button>
+        <button class="chip" :aria-pressed="filter === RESERVED" @click="filter = RESERVED">
+          <span class="ms chk" aria-hidden="true">check</span><span class="ms special" aria-hidden="true">shield_lock</span>Riservata
+        </button>
         <button v-for="c in filterChips" :key="c.id" class="chip" :aria-pressed="c.pressed" @click="filter = c.id">
           <span class="ms chk" aria-hidden="true">check</span><CategoryMark :shape="c.shape" :color-index="c.colorIndex" />{{ c.name }}
         </button>
@@ -174,6 +195,10 @@ function openRow(row: Row, missingText: string): void {
                     <span class="meta status"><slot name="status" /></span>
                     <span aria-hidden="true">·</span>
                   </template>
+                  <template v-if="row.doc.reserved">
+                    <span class="meta reserved"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span>
+                    <span aria-hidden="true">·</span>
+                  </template>
                   <template v-if="row.category">
                     <span class="meta"><CategoryMark :shape="row.category.shape" :color-index="row.category.colorIndex" />{{ row.category.name }}</span>
                     <span aria-hidden="true">·</span>
@@ -195,7 +220,7 @@ function openRow(row: Row, missingText: string): void {
         <EmptyState v-else-if="rows" v-bind="empty" />
       </div>
     </div>
-    <Fab :label="addLabel" @click="emit('add', filter)" />
+    <Fab :label="addLabel" @click="add" />
   </section>
 </template>
 
@@ -204,6 +229,8 @@ function openRow(row: Row, missingText: string): void {
 .filter{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:8px 16px;scrollbar-width:none}
 .filter::-webkit-scrollbar{display:none}
 .filter .chip{flex:none}
+/* Lo scudo di «Riservata», nel colore dei testi secondari, come nelle Note */
+.chip .special{font-size:18px;color:var(--on-surface-variant)}
 /* Niente menù di Android "copia/seleziona" sulla pressione lunga: la pressione lunga apre il pannello del documento. */
 .row-main{padding-left:16px;-webkit-touch-callout:none;user-select:none}
 /* Senza niente a sinistra le scritte stanno nella riga come se questo contenitore non ci fosse; con l'anteprima, le stanno accanto */

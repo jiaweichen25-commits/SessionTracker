@@ -50,7 +50,12 @@ function closeAll(): void {
 /** Vero se il livello è aperto, anche se non è in cima. */
 const isOpen = (n: LayerName): boolean => stack.value.includes(n)
 
-/** Accesso alla pila: `stack` è in sola lettura e cambia solo con open, close e closeAll. */
+/** Chiude un livello con tutto quello che ha sopra; se non è aperto non fa niente. */
+function closeFrom(n: LayerName): void {
+  while (isOpen(n)) close()
+}
+
+/** Accesso alla pila: `stack` è in sola lettura e cambia solo con open, close, closeFrom e closeAll. */
 export function useLayers() {
-  return { stack: readonly(stack), open, close, closeAll, isOpen }
+  return { stack: readonly(stack), open, close, closeFrom, closeAll, isOpen }
 }

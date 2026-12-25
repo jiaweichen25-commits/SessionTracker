@@ -51,7 +51,7 @@ async function editing({ suona = false } = {}) {
 test('«Modifica audio» rinomina e cambia categoria', async () => {
   const { wrapper, repo, english } = await editing()
   expect(sheet(wrapper).get('h2').text()).toBe('Modifica audio')
-  expect(sheet(wrapper).find('.thumb').exists()).toBe(false)
+  expect(sheet(wrapper).find('.sheet-head').exists()).toBe(false)
   await sheet(wrapper).get('.field input').setValue('Lezione 4')
   await vi.waitFor(() => expect(chip(wrapper, 'Inglese')).toBeTruthy())
   await chip(wrapper, 'Inglese').trigger('click')

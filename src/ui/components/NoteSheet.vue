@@ -4,16 +4,16 @@
   Si apre dalla schermata Note (useNoteSheet) e lo monta App.vue. Una nota riservata arriva qui solo dopo impronta o PIN.
 -->
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 import type { Note } from '../../core/model'
-import { onAppHidden, onAppVisible } from '../../platform/appLifecycle'
-import { lockAvailable, setSecureScreen } from '../../platform/deviceLock'
 import { useLayers } from '../layers'
 import { reducedMotion } from '../motion'
 import { useRepo } from '../repo'
+import { useRelock, useSecureScreen } from '../reserved'
 import { useSnackbar } from '../snackbar'
 import BottomSheet from './BottomSheet.vue'
 import CategoryChips from './CategoryChips.vue'
+import ReservedSwitch from './ReservedSwitch.vue'
 
 /**
  * Una nota nuova, o una esistente da modificare o eliminare.
@@ -29,9 +29,6 @@ const { noteId, categoryId = null, reserved: startReserved = false, open } = def
 }>()
 const emit = defineEmits<{ close: [force?: boolean] }>()
 
-/** Una nota riservata aperta si richiude se si torna nell'app dopo più di un minuto (spec note-categorie-icone §7.5). */
-const RELOCK_MS = 60_000
-
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
@@ -40,10 +37,8 @@ const categoryLabelId = useId()
 const title = shallowRef('')
 const text = shallowRef('')
 const noteCategory = shallowRef<string | null>(categoryId)
-// Una nota nuova dal filtro «Riservata» parte riservata, con le protezioni subito accese; senza blocco schermo si spegne al caricamento.
+// Una nota nuova dal filtro «Riservata» parte riservata, con le protezioni subito accese; senza blocco schermo la spegne ReservedSwitch.
 const reserved = shallowRef(!noteId && startReserved)
-/** Vero dopo un tentativo di accendere «Riservata» su un telefono senza blocco schermo: il motivo compare sotto l'interruttore. */
-const noLock = shallowRef(false)
 /** La nota com'era caricata; null per una nota nuova. */
 const loaded = shallowRef<Note | null>(null)
 const field = useTemplateRef<HTMLTextAreaElement>('field')
@@ -67,52 +62,20 @@ onMounted(async () => {
     text.value = note.text
     noteCategory.value = note.categoryId
     reserved.value = note.reserved
-  } else if (reserved.value && !(await lockAvailable())) {
-    // Come accendere l'interruttore a mano: senza blocco schermo non si può, e sotto compare il motivo.
-    reserved.value = false
-    noLock.value = true
   }
   // Il fuoco va al testo, come nella v1: il titolo è facoltativo e un pensiero veloce non ne ha bisogno.
   // Aspetta che il pannello sia comparso (prima è inert e non lo accetta); con le animazioni, un attimo dopo l'inizio della salita.
   setTimeout(() => field.value?.focus({ preventScroll: true }), reducedMotion() ? 0 : 120)
 })
 
-// Schermo protetto (niente screenshot, anteprima coperta tra le app recenti) mentre il pannello è aperto con «Riservata» accesa.
-const secure = computed(() => open && reserved.value)
-watch(secure, on => void setSecureScreen(on))
-onUnmounted(() => {
-  if (secure.value) void setSecureScreen(false)
-})
-
-// La regola del minuto: con «Riservata» accesa si ricorda quando l'app va in secondo piano. Al ritorno, entro un minuto
-// non succede niente (es. si è incollata una password in un'altra app); dopo, la nota si salva come con «Salva», se si può,
-// e il pannello si chiude. Se non si può salvare (testo vuoto, titolo mancante) si chiude e basta.
-let hiddenAt: number | null = null
-const offHidden = onAppHidden(() => {
-  if (reserved.value) hiddenAt = Date.now()
-})
-const offVisible = onAppVisible(() => {
-  if (hiddenAt === null) return
-  const away = Date.now() - hiddenAt
-  hiddenAt = null
-  if (!open || !reserved.value || away <= RELOCK_MS) return
+// Aperto con «Riservata» accesa: schermo protetto e regola del minuto. Dopo più di un minuto fuori dall'app la nota si salva
+// come con «Salva», se si può, e il pannello si chiude; se non si può (testo vuoto, titolo mancante) si chiude e basta.
+const guarded = (): boolean => open && reserved.value
+useSecureScreen(guarded)
+useRelock(guarded, () => {
   if (canSave.value) void save(true)
   else emit('close', true)
 })
-onUnmounted(() => {
-  offHidden()
-  offVisible()
-})
-
-/** Accendere «Riservata» vuole un blocco schermo sul telefono (impronta o PIN servono ad aprirla); spegnerla si può sempre. */
-async function toggleReserved(): Promise<void> {
-  if (reserved.value) {
-    reserved.value = false
-    return
-  }
-  noLock.value = !(await lockAvailable())
-  if (!noLock.value) reserved.value = true
-}
 
 /** Il pannello si chiude subito, poi si scrive: una nota nuova o quella aggiornata. `force`: chiude anche i livelli sopra. */
 async function save(force = false): Promise<void> {
@@ -143,10 +106,7 @@ async function remove(): Promise<void> {
     </label>
     <div :id="categoryLabelId" class="label">Categoria</div>
     <CategoryChips v-model="noteCategory" kind="note" :labelledby="categoryLabelId" />
-    <button class="switch-row" role="switch" :aria-checked="reserved" @click="toggleReserved">
-      Riservata<span class="switch" aria-hidden="true"><span class="thumb"></span></span>
-    </button>
-    <p v-if="noLock" class="field-help switch-help">Imposta un blocco schermo per usare le note riservate</p>
+    <ReservedSwitch v-model="reserved" :verify="!noteId" no-lock-text="Imposta un blocco schermo per usare le note riservate" />
     <div v-if="noteId" class="sheet-acts">
       <button class="act danger" @click="remove"><span class="ms" aria-hidden="true">delete</span>Elimina</button>
     </div>

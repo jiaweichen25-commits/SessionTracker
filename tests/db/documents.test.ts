@@ -10,8 +10,8 @@ const DAY = 86_400_000
 // l'ora fissa dei test (9 dicembre 2026, 10:00) in millisecondi
 const NOW = new Date(2026, 11, 9, 10).getTime()
 
-const nuovo = { kind: 'pdf' as const, name: 'Reti — lezione 4', fileName: 'd1.pdf', size: 1024, pageCount: 32, categoryId: null }
-const immagine = { kind: 'image' as const, name: 'Porte TCP', fileName: 'i1.png', size: 9, categoryId: null, thumb: 'data:x' }
+const nuovo = { kind: 'pdf' as const, name: 'Reti — lezione 4', fileName: 'd1.pdf', size: 1024, pageCount: 32, categoryId: null, reserved: false }
+const immagine = { kind: 'image' as const, name: 'Porte TCP', fileName: 'i1.png', size: 9, categoryId: null, reserved: false, thumb: 'data:x' }
 
 test('documents elenca dal più recente e salta gli eliminati', async () => {
   const { db, repo } = await freshRepo()
@@ -189,7 +189,7 @@ test('un\'immagine eliminata per sempre, o scaduta, restituisce il suo file', as
 
 test('un audio nasce dall\'inizio, a velocità normale', async () => {
   const { repo } = await freshRepo()
-  const doc = await repo.addDocument({ kind: 'audio', name: 'Podcast', fileName: 'a.mp3', size: 9, durationMs: 60_000, categoryId: null })
+  const doc = await repo.addDocument({ kind: 'audio', name: 'Podcast', fileName: 'a.mp3', size: 9, durationMs: 60_000, categoryId: null, reserved: false })
   expect(doc).toMatchObject({ kind: 'audio', durationMs: 60_000, lastPositionMs: 0, speed: 1 })
   expect(doc).not.toHaveProperty('lastPage')
 })
@@ -227,4 +227,30 @@ test('un punto per una scheda che non esiste non fa niente', async () => {
   const { db, repo } = await freshRepo()
   await repo.updateDocument('x', { lastPositionMs: 5000 })
   expect(await db.documents.count()).toBe(0)
+})
+
+test('l\'anteprima di un\'immagine riservata non esce con l\'elenco', async () => {
+  const { db, repo } = await freshRepo()
+  await putImageRow(db, { id: 'r', reserved: true, thumb: 'data:segreta', createdAt: 2 })
+  await putImageRow(db, { id: 'n', thumb: 'data:normale', createdAt: 1 })
+  expect((await repo.documents('image')).map(d => [d.id, d.reserved, d.thumb])).toEqual([['r', true, null], ['n', false, 'data:normale']])
+  // la scheda intera, che l'interfaccia chiede solo dopo impronta o PIN, ce l'ha
+  expect(await repo.getDocument('r')).toMatchObject({ thumb: 'data:segreta' })
+})
+
+test('«Riservata» si accende e si spegne', async () => {
+  const { repo } = await freshRepo()
+  const d = await repo.addDocument(nuovo)
+  await repo.updateDocument(d.id, { reserved: true })
+  expect(await repo.getDocument(d.id)).toMatchObject({ reserved: true, name: nuovo.name })
+  await repo.updateDocument(d.id, { reserved: false })
+  expect(await repo.getDocument(d.id)).toMatchObject({ reserved: false })
+})
+
+test('un file riservato nel Cestino torna riservato', async () => {
+  const { repo } = await freshRepo()
+  const d = await repo.addDocument({ ...nuovo, reserved: true })
+  await repo.deleteDocument(d.id)
+  await repo.restore((await repo.trash())[0])
+  expect(await repo.getDocument(d.id)).toMatchObject({ reserved: true })
 })

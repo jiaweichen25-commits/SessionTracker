@@ -2,7 +2,7 @@
   Il pannello di un PDF, di un'immagine o di un audio: rinominarlo, metterlo in una categoria della sua sezione o mandarlo nel Cestino.
   Si apre tenendo premuta la sua riga in «Leggere», «Immagini» o «Audio» (useDocumentSheet) e lo monta App.vue.
   È anche il pannello «Nuova immagine» e «Nuovo audio» dell'import (useNewMediaSheet): lì chiede nome e categoria e non scrive niente,
-  risponde a chi l'ha aperto. Il file vero non si tocca qui: resta nella cartella privata finché il Cestino non si svuota.
+  risponde a chi l'ha aperto. Uno riservato arriva qui solo dopo impronta o PIN (MediaList.vue). Il file vero non si tocca qui: resta nella cartella privata finché il Cestino non si svuota.
 -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
@@ -11,11 +11,13 @@ import { useLayers } from '../layers'
 import { reducedMotion } from '../motion'
 import { usePlayer } from '../player'
 import { useRepo } from '../repo'
+import { useRelock, useSecureScreen } from '../reserved'
 import type { MediaChoice, MediaDraft } from '../sheets'
 import { useSnackbar } from '../snackbar'
 import BottomSheet from './BottomSheet.vue'
 import CategoryChips from './CategoryChips.vue'
 import MediaThumb from './MediaThumb.vue'
+import ReservedSwitch from './ReservedSwitch.vue'
 
 /** Uno solo tra `documentId` (si modifica) e `draft` (un file nuovo) non è null. */
 const { kind, documentId, draft, open } = defineProps<{
@@ -29,10 +31,10 @@ const { kind, documentId, draft, open } = defineProps<{
   open: boolean
 }>()
 const emit = defineEmits<{
-  /** Chiede ad App.vue di chiuderlo. */
-  close: []
-  /** «Salva» su un file nuovo: la scelta va a chi importa, e App.vue chiude il pannello. */
-  done: [choice: MediaChoice]
+  /** Chiede ad App.vue di chiuderlo; con `force` anche i livelli sopra (pannello della categoria), come serve alla regola del minuto. */
+  close: [force?: boolean]
+  /** «Salva» su un file nuovo: la scelta va a chi importa, e App.vue chiude il pannello, con `force` come sopra. */
+  done: [choice: MediaChoice, force?: boolean]
 }>()
 
 const repo = useRepo()
@@ -45,6 +47,8 @@ const helpId = useId()
 const nameInput = useTemplateRef<HTMLInputElement>('nameInput')
 const name = shallowRef('')
 const category = shallowRef<string | null>(null)
+// Un file nuovo dal filtro «Riservata» parte riservato, con le protezioni subito accese; senza blocco schermo lo spegne ReservedSwitch.
+const reserved = shallowRef(draft?.reserved ?? false)
 /** L'anteprima accanto al titolo, solo per le immagini. */
 const thumb = shallowRef<string | null>(null)
 /** Vero quando la scheda è arrivata dal database: prima il pannello non accetta input, o un tocco finirebbe sotto i dati che stanno per arrivare. */
@@ -78,20 +82,30 @@ onMounted(async () => {
   }
   name.value = doc.name
   category.value = doc.categoryId
+  reserved.value = doc.reserved
   if (doc.kind === 'image') thumb.value = doc.thumb
   ready.value = true
 })
 
-/** Il pannello si chiude subito, poi si scrive; per un file nuovo scrive chi l'ha aperto. */
-async function save(): Promise<void> {
+// Aperto con «Riservata» accesa: schermo protetto e regola del minuto. Dopo più di un minuto fuori dall'app si salva come con «Salva»,
+// se si può (un file nuovo entra), e il pannello si chiude; con il nome vuoto si chiude e basta.
+const guarded = (): boolean => open && reserved.value
+useSecureScreen(guarded)
+useRelock(guarded, () => {
+  if (canSave.value) void save(true)
+  else emit('close', true)
+})
+
+/** Il pannello si chiude subito, poi si scrive; per un file nuovo scrive chi l'ha aperto. `force`: chiude anche i livelli sopra. */
+async function save(force = false): Promise<void> {
   if (!canSave.value) return
   if (draft) {
-    emit('done', { name: name.value.trim(), categoryId: category.value })
+    emit('done', { name: name.value.trim(), categoryId: category.value, reserved: reserved.value }, force)
     return
   }
   if (!documentId) return
-  emit('close')
-  await repo.updateDocument(documentId, { name: name.value.trim(), categoryId: category.value })
+  emit('close', force)
+  await repo.updateDocument(documentId, { name: name.value.trim(), categoryId: category.value, reserved: reserved.value })
 }
 
 /** Elimina senza chiedere: il documento va nel Cestino e la snackbar offre "Annulla". Il file resta finché il Cestino non si svuota. */
@@ -112,17 +126,18 @@ async function remove(): Promise<void> {
     </div>
     <h2 v-else :id="headingId">{{ heading }}</h2>
     <label class="field">
-      <input ref="nameInput" v-model="name" placeholder=" " autocomplete="off" maxlength="80" :aria-describedby="draft ? helpId : undefined" @keydown.enter.prevent="save" /><span>Nome</span>
+      <input ref="nameInput" v-model="name" placeholder=" " autocomplete="off" maxlength="80" :aria-describedby="draft ? helpId : undefined" @keydown.enter.prevent="save()" /><span>Nome</span>
     </label>
     <p v-if="draft" :id="helpId" class="field-help hint">Se lo lasci vuoto resta «{{ draft.fallbackName }}».</p>
     <div :id="categoryLabelId" class="label">Categoria</div>
     <CategoryChips v-model="category" :kind="kind" :labelledby="categoryLabelId" />
+    <ReservedSwitch v-model="reserved" :verify="draft !== null" no-lock-text="Imposta un blocco schermo per usare i file riservati" />
     <div v-if="!draft" class="sheet-acts">
       <button class="act danger" @click="remove"><span class="ms" aria-hidden="true">delete</span>Elimina</button>
     </div>
     <div class="sheet-foot">
       <button class="btn text" @click="emit('close')">Annulla</button>
-      <button class="btn filled" :disabled="!canSave" @click="save">Salva</button>
+      <button class="btn filled" :disabled="!canSave" @click="save()">Salva</button>
     </div>
   </BottomSheet>
 </template>
