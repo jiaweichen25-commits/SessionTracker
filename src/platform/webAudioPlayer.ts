@@ -295,6 +295,8 @@ export class WebAudioPlayer implements AudioPlayer {
       durationMs: this.track ? this.durationMs : null,
       speed: this.track?.speed ?? 1,
       slow: this.slowUntil !== null,
+      // Nel browser nessuno zittisce il lettore.
+      interrupted: false,
       ended: this.ended,
       failed,
     }

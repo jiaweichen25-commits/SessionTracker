@@ -9,7 +9,7 @@
  */
 import type { AudioPlayer, PlayerState, Track } from '../../src/platform/audioPlayer'
 
-const EMPTY: PlayerState = { seq: 0, id: null, playing: false, positionMs: 0, at: 0, durationMs: null, speed: 1, slow: false, ended: false, failed: false }
+const EMPTY: PlayerState = { seq: 0, id: null, playing: false, interrupted: false, positionMs: 0, at: 0, durationMs: null, speed: 1, slow: false, ended: false, failed: false }
 
 let now: PlayerState = { ...EMPTY }
 let queue: Track[] = []
@@ -28,7 +28,7 @@ function save(): void {
 
 function start(track: Track): void {
   const positionMs = fakePlayer.saved[track.id] ?? track.positionMs
-  emit({ id: track.id, playing: true, positionMs, durationMs: track.durationMs, speed: track.speed, slow: false, ended: false })
+  emit({ id: track.id, playing: true, interrupted: false, positionMs, durationMs: track.durationMs, speed: track.speed, slow: false, ended: false })
 }
 
 export const fakePlayer: AudioPlayer & {

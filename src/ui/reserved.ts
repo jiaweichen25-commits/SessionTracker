@@ -43,23 +43,18 @@ export function useSecureScreen(active: () => boolean): void {
   onUnmounted(() => hold(false))
 }
 
+/** Quando si è usciti dall'app l'ultima volta. Lo si segna sempre, anche senza niente di riservato aperto: qualcosa può aprirsi ad app già nascosta (un import lungo). */
+let hiddenAt: number | null = null
+onAppHidden(() => (hiddenAt = Date.now()))
+
 /**
- * La regola del minuto: con `active` vero si ricorda quando l'app va in secondo piano, e se si torna dopo più di RELOCK_MS
- * parte `onExpire`. Entro il minuto non succede niente (es. si è incollata una password in un'altra app).
+ * La regola del minuto: se si torna nell'app dopo più di RELOCK_MS e `active` è vero, parte `onExpire`.
+ * Entro il minuto non succede niente (es. si è incollata una password in un'altra app).
  */
 export function useRelock(active: () => boolean, onExpire: () => void): void {
-  let hiddenAt: number | null = null
-  const offHidden = onAppHidden(() => {
-    if (active()) hiddenAt = Date.now()
-  })
-  const offVisible = onAppVisible(() => {
-    if (hiddenAt === null) return
-    const away = Date.now() - hiddenAt
-    hiddenAt = null
-    if (active() && away > RELOCK_MS) onExpire()
-  })
-  onUnmounted(() => {
-    offHidden()
-    offVisible()
-  })
+  onUnmounted(
+    onAppVisible(() => {
+      if (hiddenAt !== null && Date.now() - hiddenAt > RELOCK_MS && active()) onExpire()
+    }),
+  )
 }

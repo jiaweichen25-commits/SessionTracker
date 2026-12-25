@@ -112,6 +112,31 @@ test.each([
   expect(fakePlayer.saved).toEqual({})
 })
 
+test('zittito un attimo da un\'altra app (un avviso, il navigatore): non si chiude, e quando torna a suonare resta', async () => {
+  const { repo } = await open()
+  await player.play(repo, 'r1')
+  fakePlayer.emit({ playing: false, interrupted: true })
+  away(90_000)
+  await settle(50)
+  expect(fakePlayer.sent('close')).toEqual([])
+  fakePlayer.emit({ playing: true, interrupted: false })
+  // una pausa fatta poi dentro l'app non lo chiude
+  fakePlayer.emit({ playing: false })
+  await settle(50)
+  expect(player.id.value).toBe('r1')
+})
+
+test('zittito un attimo e poi rimasto fermo: allora si chiude', async () => {
+  const { repo } = await open()
+  await player.play(repo, 'r1')
+  fakePlayer.emit({ playing: false, interrupted: true })
+  away(90_000)
+  await settle(50)
+  expect(player.id.value).toBe('r1')
+  fakePlayer.emit({ playing: false, interrupted: false })
+  await vi.waitFor(() => expect(player.id.value).toBeNull())
+})
+
 test('in pausa: entro il minuto resta', async () => {
   const { repo } = await open()
   await player.play(repo, 'r1')

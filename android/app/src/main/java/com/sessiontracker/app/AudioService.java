@@ -15,6 +15,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -370,6 +371,19 @@ public class AudioService extends MediaSessionService {
         );
     }
 
+    /**
+     * Vero se un'altra app l'ha zittito per un momento (un avviso, il navigatore) e Media3 lo farà ripartire da solo.
+     * Una telefonata, anche solo che squilla, non conta: dura, e l'audio vale come in pausa.
+     */
+    private boolean interrupted() {
+        return (
+            track != null &&
+            player.getPlayWhenReady() &&
+            player.getPlaybackSuppressionReason() == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS &&
+            getSystemService(AudioManager.class).getMode() == AudioManager.MODE_NORMAL
+        );
+    }
+
     /** Scrive il punto dell'audio caricato, 0 se è finito. `now`: aspetta che sia sul disco. */
     void save(boolean now) {
         if (track == null || !ready) return;
@@ -386,6 +400,7 @@ public class AudioService extends MediaSessionService {
         s.put("seq", seq.incrementAndGet());
         s.put("id", track == null ? JSONObject.NULL : track.id);
         s.put("playing", track != null && service.playing());
+        s.put("interrupted", track != null && service.interrupted());
         s.put("positionMs", track == null ? 0 : service.player.getCurrentPosition());
         s.put("at", System.currentTimeMillis());
         s.put("durationMs", track == null || service.durationMs == C.TIME_UNSET ? JSONObject.NULL : (Object) service.durationMs);

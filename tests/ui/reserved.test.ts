@@ -107,6 +107,16 @@ test('il minuto non scatta se al ritorno non serve più, né dopo lo smontaggio'
   expect(onExpire).not.toHaveBeenCalled()
 })
 
+test('il minuto vale anche per ciò che si apre quando l\'app è già nascosta', () => {
+  const onExpire = vi.fn()
+  const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+  life.hidden.forEach(f => f())
+  run(() => useRelock(() => true, onExpire))
+  now.mockReturnValue(62_000)
+  life.visible.forEach(f => f())
+  expect(onExpire).toHaveBeenCalledTimes(1)
+})
+
 test('closeFrom chiude il livello e quelli sopra, non quelli sotto', () => {
   const layers = useLayers()
   layers.open('read')

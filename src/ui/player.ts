@@ -34,6 +34,8 @@ let asked: string | null = null
 let request = 0
 /** Vero durante l'import di un backup: niente si scrive e niente parte. */
 let suspended = false
+/** Vero se un audio riservato era da chiudere mentre un'altra app lo zittiva: si decide appena quel momento finisce. */
+let closeLater = false
 /** L'ultima playlist mandata al lettore, senza i punti: si rimanda solo se cambia qualcos'altro. */
 let sentQueue = ''
 
@@ -80,6 +82,7 @@ function unload(): void {
   asked = null
   id.value = null
   state.value = null
+  closeLater = false
   sentQueue = ''
   useLayers().closeFrom('player')
 }
@@ -99,6 +102,10 @@ function receive(repo: Repo, s: PlayerState): void {
   }
   id.value = s.id
   state.value = s
+  if (closeLater && !s.interrupted) {
+    closeLater = false
+    send(closeIfReserved(repo))
+  }
 }
 
 /** Manda al lettore la playlist, se è cambiata: un nome, l'ordine, una categoria, un audio in più o in meno. */
@@ -150,11 +157,16 @@ async function close(): Promise<void> {
 
 /**
  * Chiude l'audio caricato se è riservato e non suona: chi ha in mano il telefono sbloccato non deve poterlo riprendere senza impronta.
+ * Se un'altra app l'ha solo zittito un momento si aspetta: stava suonando, e di solito riparte da sé.
  * Si chiama dopo aver ricevuto lo stato vero del lettore: quello ricordato può essere vecchio, se intanto lo si è ripreso o fermato dalla schermata di blocco.
  */
 async function closeIfReserved(repo: Repo): Promise<void> {
   const docId = id.value
   if (docId === null || playing.value) return
+  if (state.value?.interrupted) {
+    closeLater = true
+    return
+  }
   const card = await repo.getDocument(docId)
   // Mentre il database rispondeva può essere ripartito, o cambiato.
   if (card?.reserved && id.value === docId && !playing.value) await close()
