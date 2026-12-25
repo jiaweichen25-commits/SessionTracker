@@ -200,7 +200,7 @@ L'originale nella galleria non si tocca. Finché non lo si cancella, il video oc
 ### 7.6 Uscire dall'app, e gli altri suoni
 
 - **Uscendo dall'app** (Home, un'altra app, schermo spento) il video va in pausa e il punto si salva. [utente]
-- **Al ritorno:** [da decidere nel mockup, §12]
+- **Al ritorno resta fermo** sul punto, finché non si tocca Play: così non parte un suono all'improvviso. [utente]
 - **Se parte un video mentre suona un audio,** l'audio va in pausa. [proposta] Non riparte da solo.
 - **Se si fa ripartire l'audio** dalla notifica o dalle cuffie mentre si guarda, il video va in pausa: mai due insieme. [builder]
 - **Il tasto delle cuffie** mentre si guarda ferma o fa ripartire il video, anche se c'è un audio caricato: non deve far partire l'audio. Senza un audio caricato il tasto non comanda niente, perché il video non ha comandi fuori dall'app. [builder, da provare]
@@ -281,7 +281,3 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 - Come dividere tra `VideoPlayerScreen.vue` e `VideoControls.vue`.
 - Se sul Pixel spostarsi mentre si trascina va a scatti: aggiornare il video meno spesso, o solo al rilascio.
 - Il tempo di attesa dell'anteprima.
-
-## 12. Da decidere con il mockup
-
-1. **Al ritorno nell'app:** il video riparte da solo se stava andando, o resta fermo sul punto finché non si tocca Play? Consigliato: resta fermo, così non parte un suono all'improvviso.
