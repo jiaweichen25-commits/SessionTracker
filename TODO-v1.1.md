@@ -109,6 +109,23 @@ Unita in `main` il 2026-12-24. **Prima prova sul Pixel il 2026-12-24,** con l'ut
 - [ ] **A3:** toccare un altro audio nei pochi millisecondi in cui la × sta chiudendo può annullarlo. Dove: `close` in `src/ui/player.ts`.
 - [ ] **A4:** «Riascolta piano» premuto a 0:00 esatto potrebbe restare lento. Dove: `replaySlow` in `AudioService.java`. Non verificato.
 
+### Riservata in Leggere, Immagini e Audio
+
+Sul branch `claude/riservata-media-71a6bc`, non ancora unita in `main` né installata. Consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Da provare, con l'APK di debug installato sopra (`adb install -r`, i dati restano):
+
+- [ ] **Aggiornamento con i dati già presenti:** i file importati prima ci sono tutti, nessuno riservato.
+- [ ] **Impronta, PIN e «annulla»** su un PDF, un'immagine e un audio riservati, per aprirli e tenendoli premuti.
+- [ ] **Screenshot e app recenti** con ognuno dei tre aperto: niente contenuto. Con uno normale lo screenshot funziona.
+- [ ] **Schermata di blocco e notifica** con un MP3 riservato che ha autore e copertina: solo «Audio riservato». Con uno normale si vedono come prima.
+- [ ] **Accendere «Riservata» mentre l'audio suona:** non si interrompe e il titolo fuori dall'app cambia subito.
+- [ ] **Ascolto oltre un minuto a telefono bloccato:** continua, e il lettore al ritorno resta.
+- [ ] **Un avviso di un'altra app mentre si rientra,** dopo più di un minuto di ascolto bloccato: l'audio riparte da solo e non si chiude (corretto dopo la revisione).
+- [ ] **In pausa oltre un minuto fuori dall'app:** al ritorno è chiuso, e riaprendolo riparte dal suo punto.
+- [ ] **PDF e immagine aperti, un minuto fuori dall'app:** al ritorno si vede l'elenco.
+- [ ] **Scorrere le immagini:** da una normale solo normali, da una riservata solo riservate.
+- [ ] **«+» dal filtro «Riservata»:** i file entrano già riservati, dopo il selettore di Android.
+- [ ] **Creare il backup** con un solo file riservato: chiede l'impronta. L'import di un backup resta rimandato, come per Immagini.
+
 **Test saltuario, c'era già:** `tests/ui/important.test.ts:68` legge il dialog senza aspettarlo, e con il computer carico a volte fallisce. Correzione: `vi.waitFor`.
 
 ### Crescita dell'APK di Leggere (misurata, debug)
@@ -151,6 +168,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [x] Leggere (i PDF) — spec, piano e sviluppo fatti, uniti in `main` il 2026-12-23 dal branch `claude/leggere-pdf-630305`. Spec: `docs/superpowers/specs/2026-12-19-leggere-pdf-design.md`; piano: `docs/superpowers/plans/2026-12-19-leggere-pdf.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-19-leggere-pdf.md`. Resta una prova sul telefono, il backup reimportato, qui sopra.
 - [x] Immagini — spec, piano e sviluppo fatti, unita in `main` il 2026-12-24. Spec: `docs/superpowers/specs/2026-12-23-immagini-design.md`; piano: `docs/superpowers/plans/2026-12-23-immagini.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-23-immagini.md`. Restano le prove sul telefono, qui sopra.
 - [x] Audio — spec, piano e sviluppo fatti, unita in `main` il 2026-12-24. Spec: `docs/superpowers/specs/2026-12-24-audio-design.md`; piano: `docs/superpowers/plans/2026-12-24-audio.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-24-audio.md`. Restano alcune prove sul telefono, qui sopra.
+- [ ] Riservata in Leggere, Immagini e Audio — spec, piano e sviluppo fatti sul branch `claude/riservata-media-71a6bc`, da unire. Spec: `docs/superpowers/specs/2026-12-25-riservata-media-design.md`; piano: `docs/superpowers/plans/2026-12-25-riservata-media.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Restano le prove sul telefono, qui sopra.
 - [ ] Video
 - [ ] Backup dei file pesanti
 
