@@ -37,7 +37,7 @@ const DOCUMENT_KIND: Record<DocumentKind, Kind> = {
   pdf: { icon: 'picture_as_pdf', label: 'PDF' },
   image: { icon: 'image', label: 'Immagine' },
   audio: { icon: 'audio', label: 'Audio' },
-  video: { icon: 'theaters', label: 'Video' },
+  video: { icon: 'video', label: 'Video' },
 }
 const kindOf = (item: TrashItem): Kind => (item.kind === 'document' ? DOCUMENT_KIND[item.documentKind ?? 'pdf'] : KIND[item.kind])
 

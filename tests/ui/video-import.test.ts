@@ -189,7 +189,7 @@ test('originale senza risposta: dopo 5 secondi si va avanti, e l\'anteprima è q
   await vi.waitFor(() => expect(fakeVideo.opened).toHaveLength(1))
   await vi.advanceTimersByTimeAsync(5000)
   await vi.waitFor(() => expect(stack()).toEqual(['video', 'sheet']))
-  expect(sheet(wrapper).get('.thumb .ms').text()).toBe('theaters')
+  expect(sheet(wrapper).get('.thumb svg.ms').attributes('data-icon')).toBe('video')
   await save(wrapper)
   await snack(wrapper, 'Video importato.')
   expect((await repo.documents('video'))[0].thumb).toBe('data:image/webp;foto')

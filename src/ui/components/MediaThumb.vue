@@ -4,13 +4,15 @@
   nell'elenco una riservata mostra lo scudo, perché l'anteprima è già il contenuto.
 -->
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
+
 /** `thumb`: l'anteprima come `data:` URL, o null se non si è riusciti a crearla; `missing`: il file non c'è più, e l'anteprima sbiadisce; `reserved`: lo scudo al posto dell'anteprima; `icon`: quella che si vede senza anteprima. */
 const { icon = 'image' } = defineProps<{ thumb: string | null; missing?: boolean; reserved?: boolean; icon?: string }>()
 </script>
 
 <template>
   <!-- alt vuoto: il nome è già scritto accanto. -->
-  <span class="thumb" :class="{ missing }"><img v-if="thumb && !reserved" :src="thumb" alt="" /><span v-else class="ms" aria-hidden="true">{{ reserved ? 'shield_lock' : icon }}</span></span>
+  <span class="thumb" :class="{ missing }"><img v-if="thumb && !reserved" :src="thumb" alt="" /><AppIcon v-else :name="reserved ? 'shield_lock' : icon" /></span>
 </template>
 
 <style scoped>

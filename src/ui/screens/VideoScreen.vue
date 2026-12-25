@@ -51,12 +51,12 @@ async function importVideos(target: ImportTarget): Promise<void> {
     all="Tutti"
     add-label="Importa video"
     missing-text="Il file non c'è più. Reimporta il video."
-    :empty="{ icon: 'theaters', title: 'Nessun video', text: 'Importa una lezione o una ripresa: restano solo sul telefono.' }"
+    :empty="{ icon: 'video', title: 'Nessun video', text: 'Importa una lezione o una ripresa: restano solo sul telefono.' }"
     empty-filtered="Nessun video in questa categoria"
     :meta="duration"
     @add="importVideos"
     @open="doc => watching.open(doc)"
   >
-    <template #lead="{ doc, missing }"><MediaThumb :thumb="doc.thumb" :missing="missing" :reserved="doc.reserved" icon="theaters" /></template>
+    <template #lead="{ doc, missing }"><MediaThumb :thumb="doc.thumb" :missing="missing" :reserved="doc.reserved" icon="video" /></template>
   </MediaList>
 </template>
