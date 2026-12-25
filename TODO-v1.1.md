@@ -111,7 +111,7 @@ Unita in `main` il 2026-12-24. **Prima prova sul Pixel il 2026-12-24,** con l'ut
 
 ### Riservata in Leggere, Immagini e Audio
 
-Sul branch `claude/riservata-media-71a6bc`, non ancora unita in `main` né installata. Consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Da provare, con l'APK di debug installato sopra (`adb install -r`, i dati restano):
+Unita in `main` il 2026-12-25, non ancora installata sul telefono. Consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Da provare, con l'APK di debug installato sopra (`adb install -r`, i dati restano):
 
 - [ ] **Aggiornamento con i dati già presenti:** i file importati prima ci sono tutti, nessuno riservato.
 - [ ] **Impronta, PIN e «annulla»** su un PDF, un'immagine e un audio riservati, per aprirli e tenendoli premuti.
