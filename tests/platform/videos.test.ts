@@ -45,7 +45,16 @@ beforeEach(() => {
   vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden)
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:prova')
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ fillRect() {}, drawImage } as never)
+  // un disegno fatto prima che il fotogramma ci sia resta trasparente
+  let alpha = 0
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    fillRect() {},
+    drawImage(...a: [HTMLVideoElement]) {
+      drawImage(...a)
+      alpha = fakeVideo.painted(a[0]) ? 255 : 0
+    },
+    getImageData: () => ({ data: [0, 0, 0, alpha] }),
+  } as never)
   HTMLCanvasElement.prototype.toDataURL = function () {
     return `data:image/webp;${this.width}x${this.height}`
   }
@@ -113,6 +122,14 @@ test('un video che si apre dà durata e anteprima', async () => {
   expect(drawImage.mock.calls[0].slice(1)).toEqual([420, 0, 1080, 1080, 0, 0, 160, 160])
   // il file non resta aperto
   expect(fakeVideo.last!.src).toBe('')
+})
+
+test('un fotogramma che non arriva mai: niente anteprima, invece di un quadrato vuoto', async () => {
+  vi.useFakeTimers()
+  fakeVideo.next = { paints: false }
+  const check = checkVideo('/v', { seekHalf: false, waitMs: 5000 })
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(await check).toEqual({ thumb: null, durationMs: 60_000 })
 })
 
 test('se il fotogramma non si disegna il video va bene lo stesso, senza anteprima', async () => {

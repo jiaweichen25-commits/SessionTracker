@@ -114,6 +114,9 @@ export async function freeSpace(): Promise<number | null> {
   }
 }
 
+/** Quanto si aspetta che un fotogramma arrivi allo schermo, dopo lo spostamento: se non arriva si va avanti senza anteprima. */
+const PAINT_MS = 1000
+
 /**
  * Apre un video senza mostrarlo, per sapere se si vede, quanto dura e che anteprima ha. Quali formati vanno lo sa solo la WebView, quindi lo
  * si chiede a lei: un errore, o un file senza immagine, è VideoRefusedError. Con `seekHalf` deve anche sapersi spostare a metà e mostrarne un
@@ -133,11 +136,23 @@ export function checkVideo(url: string, { seekHalf, waitMs, signal }: { seekHalf
     for (const event of ['loadedmetadata', 'loadeddata', 'canplay', 'seeked']) video.addEventListener(event, look, { signal: over.signal })
     look()
   })
-  /** Aspetta un fotogramma da mostrare, prima spostandosi se `at` (in secondi) non è il punto in cui si è. */
-  const frame = (at: number) => {
-    if (at !== video.currentTime) video.currentTime = at
-    return until(() => !video.seeking && video.readyState >= 2)
+  /**
+   * Aspetta un fotogramma da disegnare, prima spostandosi se `at` (in secondi) non è il punto in cui si è. «seeked» non basta: arriva
+   * qualche centesimo prima che il fotogramma si possa disegnare (misurato sull'emulatore), e l'anteprima verrebbe vuota.
+   */
+  const frame = async (at: number): Promise<void> => {
+    if (at !== video.currentTime) {
+      painted = nextFrame()
+      video.currentTime = at
+    }
+    await until(() => !video.seeking && video.readyState >= 2)
+    await Promise.race([painted, new Promise<void>(resolve => (paintTimer = setTimeout(resolve, PAINT_MS)))])
+    clearTimeout(paintTimer)
   }
+  const nextFrame = () => new Promise<void>(resolve => video.requestVideoFrameCallback(() => resolve()))
+  /** Finisce quando il fotogramma chiesto per ultimo è pronto. */
+  let painted = nextFrame()
+  let paintTimer: ReturnType<typeof setTimeout> | undefined
 
   const look = async (): Promise<VideoInfo> => {
     await until(() => video.readyState >= 1)
@@ -168,6 +183,7 @@ export function checkVideo(url: string, { seekHalf, waitMs, signal }: { seekHalf
   video.src = url
   return Promise.race([failed, look()]).finally(() => {
     clearTimeout(timer)
+    clearTimeout(paintTimer)
     over.abort()
     // Un <video> che tiene il file aperto occupa un decodificatore del telefono, e ce ne sono pochi.
     video.removeAttribute('src')

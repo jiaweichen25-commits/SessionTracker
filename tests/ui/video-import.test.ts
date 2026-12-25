@@ -41,7 +41,7 @@ installVideo()
 enableAutoUnmount(afterEach)
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ fillRect() {}, drawImage() {} } as never)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ fillRect() {}, drawImage() {}, getImageData: () => ({ data: [0, 0, 0, 255] }) } as never)
   HTMLCanvasElement.prototype.toDataURL = () => 'data:image/webp;foto'
 })
 afterEach(() => {

@@ -14,6 +14,8 @@ export interface FakeMedia {
   broken: boolean
   /** Vero se non arriva mai nessuna risposta. */
   silent: boolean
+  /** Falso se il fotogramma non arriva mai allo schermo. */
+  paints: boolean
   /** Falso se gli spostamenti restano senza risposta, finché non si chiama `land`. */
   seeks: boolean
 }
@@ -27,23 +29,36 @@ interface State extends FakeMedia {
   seeking: boolean
   ready: number
   failed: boolean
+  /** Vero quando il fotogramma del punto in cui si è si può disegnare: come nella WebView, un attimo dopo `seeked`. */
+  painted: boolean
+  onFrame: (() => void)[]
 }
 
-const WHOLE: FakeMedia = { width: 1920, height: 1080, duration: 60, broken: false, silent: false, seeks: true }
+const WHOLE: FakeMedia = { width: 1920, height: 1080, duration: 60, broken: false, silent: false, paints: true, seeks: true }
 let states = new WeakMap<HTMLMediaElement, State>()
 
 const state = (el: HTMLMediaElement): State => {
   let s = states.get(el)
-  if (!s) states.set(el, (s = { ...WHOLE, src: '', time: 0, rate: 1, paused: true, ended: false, seeking: false, ready: 0, failed: false }))
+  if (!s) states.set(el, (s = { ...WHOLE, src: '', time: 0, rate: 1, paused: true, ended: false, seeking: false, ready: 0, failed: false, painted: false, onFrame: [] }))
   return s
 }
 /** Gli eventi veri arrivano un attimo dopo, mai durante il comando. */
 const later = (el: HTMLMediaElement, ...events: string[]) => queueMicrotask(() => events.forEach(e => el.dispatchEvent(new Event(e))))
 
+/** Il fotogramma arriva allo schermo, dopo gli eventi. */
+function paint(el: HTMLMediaElement): void {
+  const s = state(el)
+  setTimeout(() => {
+    if (!s.paints || s.seeking) return
+    s.painted = true
+    s.onFrame.splice(0).forEach(cb => cb())
+  })
+}
+
 /** Apre un indirizzo: come il vero, ricomincia da zero e rimette la velocità normale. */
 function open(el: HTMLMediaElement, src: string): void {
   const s = state(el)
-  Object.assign(s, { ...WHOLE, ...(fakeVideo.files[src] ?? fakeVideo.next), src, time: 0, rate: 1, paused: true, ended: false, seeking: false, ready: 0, failed: false })
+  Object.assign(s, { ...WHOLE, ...(fakeVideo.files[src] ?? fakeVideo.next), src, time: 0, rate: 1, paused: true, ended: false, seeking: false, ready: 0, failed: false, painted: false, onFrame: [] })
   if (!src) return
   fakeVideo.opened.push(src)
   fakeVideo.last = el as HTMLVideoElement
@@ -74,7 +89,10 @@ export const fakeVideo = {
     s.ready = 4
     el.dispatchEvent(new Event('loadeddata'))
     el.dispatchEvent(new Event('canplay'))
+    paint(el)
   },
+  /** Vero se adesso un disegno del video avrebbe un'immagine. */
+  painted: (el: HTMLMediaElement): boolean => state(el).painted,
   fail(el: HTMLMediaElement): void {
     state(el).failed = true
     el.dispatchEvent(new Event('error'))
@@ -87,6 +105,7 @@ export const fakeVideo = {
     s.ended = s.time >= s.duration
     el.dispatchEvent(new Event('timeupdate'))
     el.dispatchEvent(new Event('seeked'))
+    paint(el)
     if (s.ended && !s.paused) fakeVideo.finish(el)
   },
   /** Il video va avanti di `seconds` del suo tempo; in fondo si ferma. */
@@ -124,6 +143,7 @@ export function installVideo(): void {
         const s = state(this)
         s.time = Math.max(0, Number.isFinite(s.duration) ? Math.min(v, s.duration) : v)
         s.seeking = true
+        s.painted = false
         s.ended = false
         fakeVideo.sought.push(s.time)
         if (s.seeks) queueMicrotask(() => fakeVideo.land(this))
@@ -154,6 +174,12 @@ export function installVideo(): void {
         if (s.paused) return
         s.paused = true
         later(this, 'pause')
+      },
+    },
+    requestVideoFrameCallback: {
+      configurable: true,
+      value(this: HTMLMediaElement, cb: () => void) {
+        return state(this).onFrame.push(cb)
       },
     },
     load: { configurable: true, value(this: HTMLMediaElement) { if (!this.hasAttribute('src')) open(this, '') } },

@@ -46,11 +46,16 @@ export function thumbOf(source: HTMLImageElement | HTMLVideoElement, width: numb
     canvas.height = THUMB_PX
     const context = canvas.getContext('2d')
     if (!context) return null
-    context.fillStyle = '#fff'
-    context.fillRect(0, 0, THUMB_PX, THUMB_PX)
+    const video = source instanceof HTMLVideoElement
+    // Il bianco sta dietro alle immagini trasparenti; un video non lo è mai, e senza si vede se il fotogramma non c'era ancora.
+    if (!video) {
+      context.fillStyle = '#fff'
+      context.fillRect(0, 0, THUMB_PX, THUMB_PX)
+    }
     context.imageSmoothingQuality = 'high'
     const { x, y, side } = squareCrop(width, height)
     context.drawImage(source, x, y, side, side, 0, 0, THUMB_PX, THUMB_PX)
+    if (video && context.getImageData(THUMB_PX / 2, THUMB_PX / 2, 1, 1).data[3] === 0) return null
     return canvas.toDataURL('image/webp', THUMB_QUALITY)
   } catch (err) {
     console.error(err)
