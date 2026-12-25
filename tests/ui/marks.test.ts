@@ -54,4 +54,5 @@ test('menù: Giornata con il cerchio e la spunta, Più avanti con la sua icona, 
   expect(item('Giornata').get('.ms').text()).toBe('task_alt')
   expect(item('Più avanti').find('.later-icon').exists()).toBe(true)
   expect(item('Archivio').get('.ms').text()).toBe('shelves')
+  expect(item('Note').get('.ms').text()).toBe('ink_pen')
 })

@@ -118,7 +118,7 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
           </li>
         </ul>
         <EmptyState v-else-if="rows && filter !== null" icon="filter_list" title="Nessuna nota in questa categoria" />
-        <EmptyState v-else-if="rows" icon="sticky_note_2" title="Nessuna nota" text="Scrivi qui brevi osservazioni: restano solo sul telefono." />
+        <EmptyState v-else-if="rows" icon="ink_pen" title="Nessuna nota" text="Scrivi qui brevi osservazioni: restano solo sul telefono." />
       </div>
     </div>
     <Fab label="Nuova nota" @click="newNote" />

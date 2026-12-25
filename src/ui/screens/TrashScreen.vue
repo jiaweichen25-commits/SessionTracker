@@ -30,7 +30,7 @@ interface Kind {
 }
 const KIND: Record<Exclude<TrashItem['kind'], 'document'>, Kind> = {
   task: { icon: 'task_alt', label: 'Task' },
-  note: { icon: 'sticky_note_2', label: 'Nota' },
+  note: { icon: 'ink_pen', label: 'Nota' },
   day: { icon: 'event', label: 'Giornata' },
 }
 const DOCUMENT_KIND: Record<DocumentKind, Kind> = {

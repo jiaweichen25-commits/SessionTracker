@@ -26,7 +26,7 @@ const emit = defineEmits<{ go: [dest: Destination] }>()
 const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
   { dest: 'day', icon: 'task_alt', label: 'Giornata' },
   { dest: 'later', icon: 'later', label: 'Più avanti' },
-  { dest: 'notes', icon: 'sticky_note_2', label: 'Note' },
+  { dest: 'notes', icon: 'ink_pen', label: 'Note' },
   { dest: 'archive', icon: 'shelves', label: 'Archivio' },
 ]
 
