@@ -1,6 +1,7 @@
 <!--
   Il lettore di un audio, a schermata intera, con i comandi in basso (spec Audio §7.4): la barra che si trascina, la velocità
   (SpeedControl.vue), «Riascolta piano», precedente, play e prossimo. La categoria dell'audio è la sua playlist (§7.10).
+  Per un audio riservato lo schermo è protetto finché si è qui.
   Si apre dall'elenco «Audio» o dalla barretta, sopra qualunque schermata; Indietro la chiude e l'audio continua.
 -->
 <script setup lang="ts">
@@ -13,6 +14,7 @@ import SpeedControl from '../components/SpeedControl.vue'
 import { useLayers } from '../layers'
 import { usePlayer } from '../player'
 import { useRepo } from '../repo'
+import { useSecureScreen } from '../reserved'
 import { useLiveQuery } from '../useLiveQuery'
 import { usePosition } from '../usePosition'
 
@@ -27,6 +29,7 @@ const doc = shallowRef(player.doc.value)
 watch(player.doc, d => {
   if (d) doc.value = d
 })
+useSecureScreen(() => doc.value?.reserved ?? false)
 const categories = useLiveQuery(() => repo.categories('audio'), [] as Category[])
 const category = computed(() => categories.value.find(c => c.id === doc.value?.categoryId) ?? null)
 /** Il posto nella playlist, da 0. */

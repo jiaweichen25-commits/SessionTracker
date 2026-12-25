@@ -19,7 +19,7 @@ vi.mock('@capacitor/core', () => ({
 }))
 vi.mock('../../src/platform/documentFiles', () => ({ pickFiles: vi.fn(async () => []), documentSource: vi.fn() }))
 
-const queue: Track[] = [{ id: 'a', fileName: 'a.mp3', title: 'A', speed: 1, positionMs: 0, durationMs: null }]
+const queue: Track[] = [{ id: 'a', fileName: 'a.mp3', title: 'A', reserved: false, speed: 1, positionMs: 0, durationMs: null }]
 
 beforeEach(() => {
   for (const name of ['play', 'setQueue', 'pause', 'resume', 'seek', 'skip', 'replaySlow', 'setSpeed', 'close', 'forget']) env.plugin[name] = vi.fn(async () => {})

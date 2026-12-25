@@ -87,6 +87,14 @@ test('senza categoria un audio è da solo, e uno che non c\'è non ha playlist',
   expect(playlistOf(docs, 'z', null)).toEqual([])
 })
 
+test('la playlist non mescola normali e riservati', () => {
+  const doc = (id: string, reserved: boolean, categoryId: string | null = 'c1') => audioRow({ id, fileName: `${id}.mp3`, categoryId, reserved })
+  const docs = [doc('a', false), doc('R', true), doc('b', false), doc('R2', true), doc('solo', true, null)]
+  expect(playlistOf(docs, 'a', null).map(d => d.id)).toEqual(['a', 'b'])
+  expect(playlistOf(docs, 'R', null).map(d => d.id)).toEqual(['R', 'R2'])
+  expect(playlistOf(docs, 'solo', null).map(d => d.id)).toEqual(['solo'])
+})
+
 test('l\'estensione del file copiato è sempre di sole lettere minuscole e cifre (Review Focus 5)', () => {
   expect(['x.mp3', 'lezione.M4A', 'audio', 'x.mp3?a=1', '.ogg', 'a.b.opus', 'nota.', 'x.verylongextension'].map(audioExtension)).toEqual([
     'mp3', 'm4a', 'audio', 'mp3a1', 'ogg', 'opus', 'audio', 'verylong',

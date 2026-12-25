@@ -2,6 +2,7 @@
  * L'audio caricato, condiviso da tutta l'app: quale è, com'è il lettore, la sua playlist, e i comandi (spec Audio §7 e §8).
  * È l'unico che parla con platform/audioPlayer.ts, e l'unico che riporta nelle schede i punti raggiunti: il lettore li salva da sé,
  * anche con l'app ferma, e qui si raccolgono a ogni pausa, chiusura o cambio di audio, uscendo dall'app, rientrando e all'avvio.
+ * Un audio riservato fuori dall'app non dice il suo nome, e se non suona si chiude dopo più di un minuto fuori dall'app.
  * Lo usano l'elenco, il lettore e la barretta; App.vue chiama una volta usePlayerSync().
  */
 import { liveQuery } from 'dexie'
@@ -15,6 +16,7 @@ import { audioPlayer, type PlayerState, type Track } from '../platform/audioPlay
 import { useLayers } from './layers'
 import { useMediaImport } from './mediaImport'
 import { useRepo } from './repo'
+import { RELOCK_MS } from './reserved'
 import { useSnackbar } from './snackbar'
 
 /** Gli audio dell'elenco, dal più recente, tenuti aggiornati da usePlayerSync. */
@@ -48,10 +50,13 @@ const doc = computed(() => docs.value.find(d => d.id === id.value) ?? null)
 /** Un comando senza niente da aspettare: se non riesce l'errore va nella console. */
 const send = (command: Promise<void>): void => void command.catch(err => console.error(err))
 
-const toTracks = (list: AudioDocument[]): Track[] =>
-  list.map(d => ({ id: d.id, fileName: d.fileName, title: d.name, speed: d.speed, positionMs: d.lastPositionMs, durationMs: d.durationMs }))
+/** Il nome di un audio riservato fuori dall'app: notifica, schermata di blocco, cuffie e auto si leggono anche a telefono bloccato. */
+const RESERVED_TITLE = 'Audio riservato'
 
-const fingerprint = (tracks: Track[]): string => JSON.stringify(tracks.map(t => [t.id, t.fileName, t.title, t.speed]))
+const toTracks = (list: AudioDocument[]): Track[] =>
+  list.map(d => ({ id: d.id, fileName: d.fileName, title: d.reserved ? RESERVED_TITLE : d.name, reserved: d.reserved, speed: d.speed, positionMs: d.lastPositionMs, durationMs: d.durationMs }))
+
+const fingerprint = (tracks: Track[]): string => JSON.stringify(tracks.map(t => [t.id, t.fileName, t.title, t.reserved, t.speed]))
 
 // Una raccolta alla volta: due insieme potrebbero scrivere nella scheda un punto vecchio sopra uno nuovo.
 const collecting = serialQueue()
@@ -143,6 +148,18 @@ async function close(): Promise<void> {
   }
 }
 
+/**
+ * Chiude l'audio caricato se è riservato e non suona: chi ha in mano il telefono sbloccato non deve poterlo riprendere senza impronta.
+ * Si chiama dopo aver ricevuto lo stato vero del lettore: quello ricordato può essere vecchio, se intanto lo si è ripreso o fermato dalla schermata di blocco.
+ */
+async function closeIfReserved(repo: Repo): Promise<void> {
+  const docId = id.value
+  if (docId === null || playing.value) return
+  const card = await repo.getDocument(docId)
+  // Mentre il database rispondeva può essere ripartito, o cambiato.
+  if (card?.reserved && id.value === docId && !playing.value) await close()
+}
+
 /** Un passo che non deve fermare quello che viene dopo: se il lettore non risponde, l'errore va nella console. */
 const attempt = (step: Promise<void>): Promise<void> => step.catch(err => console.error(err))
 
@@ -205,8 +222,12 @@ export function usePlayerSync(): void {
   lastSeq = -1
   suspended = false
   unload()
-  const refresh = (): void => {
-    send(audioPlayer.state().then(s => receive(repo, s)))
+  /** Richiede lo stato e i punti; `expired`: si è stati fuori più di un minuto, e un audio riservato che non suona si chiude. */
+  const refresh = (expired: boolean): void => {
+    send(audioPlayer.state().then(s => {
+      receive(repo, s)
+      return expired ? closeIfReserved(repo) : undefined
+    }))
     send(collect(repo))
   }
   const subscription = liveQuery(() => repo.documents('audio')).subscribe({
@@ -215,10 +236,19 @@ export function usePlayerSync(): void {
   })
   const stopWatch = watch(playlist, syncQueue)
   const offState = audioPlayer.onState(s => receive(repo, s))
-  const offHidden = onAppHidden(() => send(collect(repo)))
+  let hiddenAt: number | null = null
+  const offHidden = onAppHidden(() => {
+    hiddenAt = Date.now()
+    send(collect(repo))
+  })
   // Rientrando si richiede lo stato: con la pagina ferma qualche evento può essersi perso.
-  const offVisible = onAppVisible(refresh)
-  refresh()
+  const offVisible = onAppVisible(() => {
+    const expired = hiddenAt !== null && Date.now() - hiddenAt > RELOCK_MS
+    hiddenAt = null
+    refresh(expired)
+  })
+  // L'app è appena nata: da quanto se ne era usciti non si sa, e vale come più di un minuto.
+  refresh(true)
   onScopeDispose(() => {
     subscription.unsubscribe()
     stopWatch()

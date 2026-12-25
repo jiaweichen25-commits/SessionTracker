@@ -16,8 +16,10 @@ export interface Track {
   id: string
   /** Il nome del file nella cartella privata. */
   fileName: string
-  /** Quello che si legge nella notifica. */
+  /** Quello che si legge nella notifica; per uno riservato non è il suo nome. */
   title: string
+  /** Riservato: fuori dall'app si vede solo `title`, senza l'autore e la copertina scritti nel file. */
+  reserved: boolean
   speed: number
   /** Il punto della scheda: vale solo se il lettore non ne ha salvato uno suo. */
   positionMs: number

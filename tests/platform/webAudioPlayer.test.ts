@@ -58,7 +58,7 @@ const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve()
 }
 
-const track = (id: string, over: Partial<Track> = {}): Track => ({ id, fileName: `${id}.mp3`, title: id, speed: 1, positionMs: 0, durationMs: 60_000, ...over })
+const track = (id: string, over: Partial<Track> = {}): Track => ({ id, fileName: `${id}.mp3`, title: id, reserved: false, speed: 1, positionMs: 0, durationMs: 60_000, ...over })
 const queue = [track('a', { positionMs: 10_000 }), track('b', { positionMs: 20_000, speed: 1.5 }), track('c')]
 
 let player: WebAudioPlayer
