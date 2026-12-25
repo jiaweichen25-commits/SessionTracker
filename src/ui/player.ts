@@ -207,6 +207,10 @@ export function usePlayer() {
     playing: playing as Readonly<Ref<boolean>>,
     toggleButton: toggleButton as Readonly<Ref<{ icon: string; label: string }>>,
     play,
+    /** Ferma l'audio perché parte un video. Anche uno zittito per un momento: se no ripartirebbe sopra il video. */
+    pause(): void {
+      if (playing.value || state.value?.interrupted) send(audioPlayer.pause())
+    },
     toggle: () => send(playing.value ? audioPlayer.pause() : audioPlayer.resume()),
     seek: (ms: number) => send(audioPlayer.seek(ms)),
     skip: (step: 1 | -1) => send(audioPlayer.skip(step)),

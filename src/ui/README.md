@@ -21,6 +21,7 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `reader.ts` | Quale PDF sta leggendo il lettore: `open(id)` apre il livello 'reader' su quel PDF. |
 | `viewer.ts` | Quali immagini sta scorrendo lo schermo intero e da quale parte: `open(items, start, reserved)` le fissa e apre il livello 'viewer'. |
 | `watching.ts` | Quale video si sta guardando: `open(doc)` lo imposta e apre il livello 'watch'. |
+| `useVideoPlayback.ts` | La riproduzione di un video: comanda il `<video>`, ne salva punto e velocità nella scheda, e tiene le regole (2× tenendo premuto, «Riascolta piano», trascinare la barra, fermarsi uscendo dall'app, staccando le cuffie o quando riparte un audio). |
 | `player.ts` | L'audio caricato, condiviso da tutta l'app: stato, playlist e comandi. È l'unico che parla con il lettore (`platform/audioPlayer.ts`) e che riporta nelle schede i punti raggiunti; un audio riservato fuori dall'app si chiama «Audio riservato», e se non suona si chiude dopo più di un minuto; `usePlayerSync()` lo avvia da `App.vue`. |
 | `usePosition.ts` | Il punto dell'audio che scorre mentre suona, calcolato senza chiederlo di continuo al lettore. |
 | `usePinchZoom.ts` | Lo zoom con due dita attorno al punto che tengono: nell'elenco delle pagine del lettore e nello schermo intero. |

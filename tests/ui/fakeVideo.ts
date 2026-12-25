@@ -84,8 +84,10 @@ export const fakeVideo = {
     const s = state(el)
     if (!s.seeking) return
     s.seeking = false
+    s.ended = s.time >= s.duration
     el.dispatchEvent(new Event('timeupdate'))
     el.dispatchEvent(new Event('seeked'))
+    if (s.ended && !s.paused) fakeVideo.finish(el)
   },
   /** Il video va avanti di `seconds` del suo tempo; in fondo si ferma. */
   tick(el: HTMLMediaElement, seconds: number): void {
@@ -93,8 +95,11 @@ export const fakeVideo = {
     if (s.paused) return
     s.time = Math.min(s.duration, s.time + seconds)
     el.dispatchEvent(new Event('timeupdate'))
-    if (s.time < s.duration) return
-    Object.assign(s, { ended: true, paused: true })
+    if (s.time >= s.duration) fakeVideo.finish(el)
+  },
+  /** Arrivato in fondo mentre andava: si ferma. */
+  finish(el: HTMLMediaElement): void {
+    Object.assign(state(el), { ended: true, paused: true })
     el.dispatchEvent(new Event('pause'))
     el.dispatchEvent(new Event('ended'))
   },
