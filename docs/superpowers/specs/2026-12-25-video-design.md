@@ -170,7 +170,7 @@ L'originale nella galleria non si tocca. Finché non lo si cancella, il video oc
 - **Comandi:** play grande al centro, indietro di 10 secondi a sinistra e avanti di 30 a destra; sopra, la velocità e la freccia con il 2, negli stessi posti di Audio. [proposta]
 - **La barra** è quella di Audio, ma mentre il dito trascina il video mostra già quel punto. [proposta]
 - **La velocità** è lo stesso controllo di Audio: un tocco per il giro, tenuto premuto si trascina, **da 0,5× a 2×**. [proposta: la chat principale aveva detto da 0,75×, ma «come in Audio» oggi parte da 0,5×] Ogni video ricorda la sua. [proposta]
-- **La freccia con il 2:** [da decidere nel mockup, §12]
+- **La freccia con il 2** è «Riascolta piano», come in Audio: torna indietro di 2 secondi, li ripete a 0,5× e poi riprende la velocità di prima. [utente]
 - **`fullscreen`,** quattro angoli, sul video in basso a destra. [utente: l'icona]
 - **Alla fine si ferma** sull'ultimo fotogramma. Play diventa «Ricomincia», e riaprendolo un altro giorno parte dall'inizio.
 - **Indietro** chiude il lettore e ferma il video, tenendo il punto.
@@ -284,5 +284,4 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 
 ## 12. Da decidere con il mockup
 
-1. **La freccia con il 2:** torna indietro di 2 secondi e basta, oppure è «Riascolta piano» come in Audio (2 secondi indietro a 0,5×, poi la velocità di prima)? In Audio la stessa icona fa la seconda cosa. Consigliato: come in Audio, perché la stessa icona non faccia due cose diverse.
-2. **Al ritorno nell'app:** il video riparte da solo se stava andando, o resta fermo sul punto finché non si tocca Play? Consigliato: resta fermo, così non parte un suono all'improvviso.
+1. **Al ritorno nell'app:** il video riparte da solo se stava andando, o resta fermo sul punto finché non si tocca Play? Consigliato: resta fermo, così non parte un suono all'improvviso.
