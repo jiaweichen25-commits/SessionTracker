@@ -130,9 +130,9 @@ Provato dall'utente il 2026-12-25, tutto bene: impronta o PIN e «annulla» apre
 
 ### Video (1.1 quinta parte)
 
-Unita in `main` il 2026-12-26. Consegne: `docs/superpowers/handoff-2026-12-25-video.md`. **Sul Pixel non è stato provato niente:** finora solo sull'emulatore, con filmati generati. Da provare con l'APK di debug installato sopra (`adb install -r`, i dati restano):
+Unita in `main` il 2026-12-26. Consegne: `docs/superpowers/handoff-2026-12-25-video.md`. **Provata sul Pixel dall'utente il 2026-12-26, tutto bene:** dati già presenti, un video vero, schermo intero con la rotazione bloccata, schermo spento e riacceso, cuffie staccate. Restano aperti i casi più particolari:
 
-- [ ] **Aggiornamento con i dati già presenti:** PDF, immagini, audio e categorie ci sono tutti.
+- [x] **Aggiornamento con i dati già presenti** (2026-12-26): PDF, immagini, audio e categorie ci sono tutti.
 - [ ] **Riprese vere del telefono:** H.264, HEVC e HDR. Si aprono, i colori sono giusti, l'anteprima non è vuota né nera.
 - [ ] **Fluidità a 4K,** anche a 2×.
 - [ ] **Una ripresa oltre 2 GB:** import, salto lontano, ritorno.
