@@ -8,16 +8,18 @@ import { shallowRef } from 'vue'
 import { clock } from '../../core/audio'
 import type { DateKey } from '../../core/dates'
 import type { VideoDocument } from '../../core/model'
-import { pickVideos } from '../../platform/videos'
+import { type PickedVideo, pickVideos } from '../../platform/videos'
 import MediaList from '../components/MediaList.vue'
 import MediaThumb from '../components/MediaThumb.vue'
-import { useMediaImport } from '../mediaImport'
+import { type ImportTarget, useMediaImport } from '../mediaImport'
+import { useRepo } from '../repo'
 import { useWatching } from '../watching'
 
 /** I video importati, filtrabili per categoria; un tocco li fa partire. */
 // Prop: `today`, la data di oggi, per scrivere la data di import.
 defineProps<{ today: DateKey }>()
 
+const repo = useRepo()
 const media = useMediaImport()
 const watching = useWatching()
 
@@ -27,15 +29,17 @@ const duration = (doc: VideoDocument): string | null => (doc.durationMs === null
 /** Vero mentre il selettore del telefono è aperto. Sta qui e non in mediaImport.ts: se Android lo chiude senza avvisare, riaprire la schermata sblocca il «+». */
 const choosing = shallowRef(false)
 
-/** Il «+»: fa scegliere uno o più video. */
-async function importVideos(): Promise<void> {
+/** Il «+»: fa scegliere uno o più video e li importa dove dice `target`. Con un import già in corso lo dice MediaList. */
+async function importVideos(target: ImportTarget): Promise<void> {
   if (choosing.value || media.busy.value) return
   choosing.value = true
+  let videos: PickedVideo[]
   try {
-    for (const video of await pickVideos()) video.release()
+    videos = await pickVideos()
   } finally {
     choosing.value = false
   }
+  await media.importVideos(repo, videos, target)
 }
 </script>
 

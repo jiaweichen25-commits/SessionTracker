@@ -135,9 +135,10 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
-/** Il «+»: i file entrano nella categoria del filtro; dal filtro «Riservata» entrano riservati, e senza blocco schermo non si può. */
+/** Il «+»: con un import in corso, anche di un'altra sezione, lo dice e basta. Altrimenti i file entrano nella categoria del filtro; dal filtro «Riservata» entrano riservati, e senza blocco schermo non si può. */
 async function add(): Promise<void> {
-  if (filter.value !== RESERVED) emit('add', { categoryId: filter.value, reserved: false })
+  if (media.busy.value) snackbar.show("Un'importazione è già in corso.")
+  else if (filter.value !== RESERVED) emit('add', { categoryId: filter.value, reserved: false })
   else if (await lockAvailable()) emit('add', { categoryId: null, reserved: true })
   else snackbar.show('Imposta un blocco schermo per importare file riservati')
 }
@@ -168,9 +169,12 @@ async function openRow(row: Row, missingText: string): Promise<void> {
           <span class="ms chk" aria-hidden="true">check</span><CategoryMark :shape="c.shape" :color-index="c.colorIndex" />{{ c.name }}
         </button>
       </div>
-      <div v-if="progress !== null" class="prog">
-        Importazione in corso… <span>{{ progress.label }}</span>
-        <div class="prog-bar"><i :style="{ width: `${progress.fraction * 100}%` }"></i></div>
+      <div v-if="progress !== null" class="prog" :class="{ stoppable: progress.cancel }">
+        <div>
+          Importazione in corso… <span>{{ progress.label }}</span>
+          <div class="prog-bar"><i :style="{ width: `${progress.fraction * 100}%` }"></i></div>
+        </div>
+        <button v-if="progress.cancel" class="btn text" @click="progress.cancel()">Annulla</button>
       </div>
       <div ref="pane" class="pane">
         <ul v-if="rows && rows.length > 0" class="list">
@@ -244,6 +248,10 @@ async function openRow(row: Row, missingText: string): Promise<void> {
 .status{color:var(--primary)}
 /* «Importazione in corso…»: una copia pesante ci mette qualche secondo e l'utente deve vederlo (spec §7.3) */
 .prog{margin:0 16px 8px;padding:12px 16px;border-radius:12px;background:var(--surface-c)}
+/* Con «Annulla» accanto, per i video */
+.prog.stoppable{display:flex;align-items:center;gap:8px;padding:8px 4px 8px 16px}
+.stoppable>div{flex:1;min-width:0}
+.stoppable .btn::after{content:"";position:absolute;inset:-4px 0}
 .prog-bar{height:4px;margin-top:8px;border-radius:2px;background:var(--surface-c-highest);overflow:hidden}
 .prog-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s linear}
 </style>

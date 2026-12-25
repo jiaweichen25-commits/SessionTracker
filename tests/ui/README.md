@@ -27,6 +27,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `reader-fullscreen.test.ts` | Lo schermo intero: barre nascoste e rimesse, una pagina alla volta, il gesto che la gira, i comandi che spariscono e che spariti non ricevono tocchi, «Riduci» sempre visibile con l'ingrandimento, e l'uscita che resta sulla stessa pagina senza `scrollIntoView`. |
 | `audio-screen.test.ts` | La schermata «Audio»: voce del menù, righe con durata, categoria e data, «In ascolto» e «In pausa», il tocco che fa partire, «File mancante», stati vuoti. |
 | `audio-import.test.ts` | L'import degli audio: uno solo chiede nome e categoria, più d'uno entrano da soli, la durata letta dopo la copia, un file che non si può suonare non lascia avanzi. |
+| `video-import.test.ts` | L'import dei video: pannello con l'anteprima, più d'uno insieme, originale e copia controllati, spazio per tutti prima di cominciare, «Annulla» in ogni momento anche da un'altra sezione, e chi manca quando ci si ferma a metà. |
 | `audio-sheet.test.ts` | «Modifica audio»: rinominare e cambiare categoria, anche di quello che suona, ed eliminare. |
 | `app-icon.test.ts` | Un'icona dell'app: glifo o disegno, stessa grandezza, piena nella voce attiva. |
 | `icon-color.test.ts` | La scelta del colore dell'icona dell'app nelle Impostazioni. |

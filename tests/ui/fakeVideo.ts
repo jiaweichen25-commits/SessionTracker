@@ -43,7 +43,7 @@ const later = (el: HTMLMediaElement, ...events: string[]) => queueMicrotask(() =
 /** Apre un indirizzo: come il vero, ricomincia da zero e rimette la velocità normale. */
 function open(el: HTMLMediaElement, src: string): void {
   const s = state(el)
-  Object.assign(s, { ...WHOLE, ...fakeVideo.next, ...fakeVideo.files[src], src, time: 0, rate: 1, paused: true, ended: false, seeking: false, ready: 0, failed: false })
+  Object.assign(s, { ...WHOLE, ...(fakeVideo.files[src] ?? fakeVideo.next), src, time: 0, rate: 1, paused: true, ended: false, seeking: false, ready: 0, failed: false })
   if (!src) return
   fakeVideo.opened.push(src)
   fakeVideo.last = el as HTMLVideoElement
@@ -51,7 +51,7 @@ function open(el: HTMLMediaElement, src: string): void {
 }
 
 export const fakeVideo = {
-  /** Il file di ogni prossimo indirizzo, e quello di un indirizzo preciso. */
+  /** Il file di ogni prossimo indirizzo, e quello di un indirizzo preciso, che vince. */
   next: {} as Partial<FakeMedia>,
   files: {} as Record<string, Partial<FakeMedia>>,
   /** Gli indirizzi aperti e i punti chiesti (in secondi), in ordine. */
