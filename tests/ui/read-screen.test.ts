@@ -69,8 +69,8 @@ test('i chip filtrano per categoria', async () => {
   const { wrapper } = await withDocs()
   const chips = () => readScreen(wrapper).findAll('.chip')
   // nel testo del chip ci sono anche i glifi nascosti della spunta e del segno della categoria
-  expect(chips().map(c => c.text())).toEqual(['checkTutti', 'checksquareNetworking'])
-  await chips()[1].trigger('click')
+  expect(chips().map(c => c.text())).toEqual(['checkTutti', 'checkshield_lockRiservata', 'checksquareNetworking'])
+  await chips()[2].trigger('click')
   await nextTick()
   expect(rows(wrapper).map(r => r.get('.headline').text())).toEqual(['Reti — lezione 4'])
   await chips()[0].trigger('click')
@@ -88,8 +88,8 @@ test('con un filtro e nessun PDF dentro, lo dice', async () => {
   const { wrapper, repo } = await mountApp()
   await repo.addCategory({ name: 'Networking', kind: 'pdf', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Leggere')
-  await vi.waitFor(() => expect(readScreen(wrapper).findAll('.chip')).toHaveLength(2))
-  await readScreen(wrapper).findAll('.chip')[1].trigger('click')
+  await vi.waitFor(() => expect(readScreen(wrapper).findAll('.chip')).toHaveLength(3))
+  await readScreen(wrapper).findAll('.chip')[2].trigger('click')
   await nextTick()
   expect(readScreen(wrapper).text()).toContain('Nessun PDF in questa categoria')
 })
@@ -118,7 +118,7 @@ test('un tocco su una riga con il suo file apre il lettore', async () => {
 test('i file si controllano una volta sola all\'apertura, non a ogni ridisegno', async () => {
   const { wrapper } = await withDocs()
   // un ridisegno: cambiare filtro rilegge le schede, ma non il filesystem
-  await readScreen(wrapper).findAll('.chip')[1].trigger('click')
+  await readScreen(wrapper).findAll('.chip')[2].trigger('click')
   await nextTick()
   expect(listDocumentFiles).toHaveBeenCalledTimes(1)
 })

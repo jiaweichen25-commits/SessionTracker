@@ -53,8 +53,8 @@ async function importing(scelte: File[], { filtro = false } = {}) {
   const { wrapper, repo } = await mountApp()
   const net = await repo.addCategory({ name: 'Networking', kind: 'image', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Immagini')
-  await vi.waitFor(() => expect(imagesScreen(wrapper).findAll('.filter .chip')).toHaveLength(2))
-  if (filtro) await imagesScreen(wrapper).findAll('.filter .chip')[1].trigger('click')
+  await vi.waitFor(() => expect(imagesScreen(wrapper).findAll('.filter .chip')).toHaveLength(3))
+  if (filtro) await imagesScreen(wrapper).findAll('.filter .chip')[2].trigger('click')
   await imagesScreen(wrapper).get('.fab').trigger('click')
   return { wrapper, repo, net }
 }

@@ -47,6 +47,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `marks.test.ts` | Il segno della categoria (forma e colore) al posto del pallino, e le icone di Giornata e Più avanti nel menù. |
 | `note-sheet.test.ts` | Il pannello della nota: titolo, categorie delle note, «Riservata» con il titolo obbligatorio, lo schermo protetto e il telefono senza blocco schermo. |
 | `reserved.test.ts` | Le regole comuni di «Riservata»: una richiesta alla volta, lo schermo protetto con due cose aperte, il minuto esatto, e la chiusura di una schermata con ciò che ha sopra. |
+| `reserved-media.test.ts` | «Riservata» negli elenchi di Leggere, Immagini e Audio: chip, scudo, impronta o PIN per aprire e modificare, e normali e riservati che non si mescolano scorrendo. |
 | `reserved-switch.test.ts` | L'interruttore «Riservata» da solo: acceso solo con il blocco schermo, il motivo quando manca. |
 | `important.test.ts` | «Importante»: l'interruttore nel pannello, la campanella nella riga della Giornata e di Più avanti, l'invito ad aggiungere la scadenza, «Notifiche spente» e il dialog di «Non disturbare» che compare una volta sola. |
 | `reminders.test.ts` | Il ricalcolo automatico degli avvisi: dopo «Importante», spunta e Annulla (senza ripetere un avviso già partito), cambio dell'orario e ritorno in primo piano; il tocco sull'avviso riporta alla Giornata. |

@@ -148,7 +148,7 @@ test('cambiando immagine si riparte dall\'alto', async () => {
 
 test('con un filtro si scorre solo quella categoria', async () => {
   const { wrapper } = await withImages()
-  await imagesScreen(wrapper).findAll('.filter .chip')[1].trigger('click')
+  await imagesScreen(wrapper).findAll('.filter .chip')[2].trigger('click')
   await apri(wrapper, 'Prima')
   expect(conto(wrapper)).toBe('1 / 2')
   scorri(wrapper)
@@ -170,13 +170,13 @@ test.each([
   ['Indietro', async () => pressBack()],
 ])('%s torna all\'elenco, con lo stesso filtro, e le barre ricompaiono', async (_, esci) => {
   const { wrapper } = await withImages()
-  await imagesScreen(wrapper).findAll('.filter .chip')[1].trigger('click')
+  await imagesScreen(wrapper).findAll('.filter .chip')[2].trigger('click')
   await apri(wrapper, 'Terza')
   vi.mocked(SystemBars.show).mockClear()
   await esci(wrapper)
   await vi.waitFor(() => expect(stack()).toEqual(['images']))
   await vi.waitFor(() => expect(SystemBars.show).toHaveBeenCalled())
-  expect(imagesScreen(wrapper).findAll('.filter .chip')[1].attributes('aria-pressed')).toBe('true')
+  expect(imagesScreen(wrapper).findAll('.filter .chip')[2].attributes('aria-pressed')).toBe('true')
   expect(rows(wrapper)).toHaveLength(2)
 })
 

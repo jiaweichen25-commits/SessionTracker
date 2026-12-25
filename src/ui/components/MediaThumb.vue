@@ -1,15 +1,16 @@
 <!--
   L'anteprima quadrata di un'immagine, a sinistra del suo nome: 56 punti, angoli arrotondati, ritagliata al centro.
-  La usano l'elenco «Immagini» e il pannello dell'immagine. Senza anteprima mostra un'icona.
+  La usano l'elenco «Immagini» e il pannello dell'immagine. Senza anteprima mostra un'icona;
+  nell'elenco una riservata mostra lo scudo, perché l'anteprima è già il contenuto.
 -->
 <script setup lang="ts">
-/** `thumb`: l'anteprima come `data:` URL, o null se non si è riusciti a crearla; `missing`: il file non c'è più, e l'anteprima sbiadisce. */
-defineProps<{ thumb: string | null; missing?: boolean }>()
+/** `thumb`: l'anteprima come `data:` URL, o null se non si è riusciti a crearla; `missing`: il file non c'è più, e l'anteprima sbiadisce; `reserved`: lo scudo al posto dell'anteprima. */
+defineProps<{ thumb: string | null; missing?: boolean; reserved?: boolean }>()
 </script>
 
 <template>
   <!-- alt vuoto: il nome è già scritto accanto. -->
-  <span class="thumb" :class="{ missing }"><img v-if="thumb" :src="thumb" alt="" /><span v-else class="ms" aria-hidden="true">image</span></span>
+  <span class="thumb" :class="{ missing }"><img v-if="thumb && !reserved" :src="thumb" alt="" /><span v-else class="ms" aria-hidden="true">{{ reserved ? 'shield_lock' : 'image' }}</span></span>
 </template>
 
 <style scoped>

@@ -57,6 +57,6 @@ function open(doc: ImageDocument, present: ImageDocument[]): void {
     @add="importImages"
     @open="open"
   >
-    <template #lead="{ doc, missing }"><MediaThumb :thumb="doc.thumb" :missing="missing" /></template>
+    <template #lead="{ doc, missing }"><MediaThumb :thumb="doc.thumb" :missing="missing" :reserved="doc.reserved" /></template>
   </MediaList>
 </template>

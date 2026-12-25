@@ -60,8 +60,8 @@ async function importing(scelti: File[], { filtro = false } = {}) {
   const { wrapper, repo } = await mountApp()
   const english = await repo.addCategory({ name: 'Inglese', kind: 'audio', colorIndex: 2, shape: 'square' })
   await openFromMenu(wrapper, 'Audio')
-  await vi.waitFor(() => expect(audioScreen(wrapper).findAll('.filter .chip')).toHaveLength(2))
-  if (filtro) await audioScreen(wrapper).findAll('.filter .chip')[1].trigger('click')
+  await vi.waitFor(() => expect(audioScreen(wrapper).findAll('.filter .chip')).toHaveLength(3))
+  if (filtro) await audioScreen(wrapper).findAll('.filter .chip')[2].trigger('click')
   await audioScreen(wrapper).get('.fab').trigger('click')
   return { wrapper, repo, english }
 }
