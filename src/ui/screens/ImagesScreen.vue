@@ -40,7 +40,7 @@ async function importImages(target: ImportTarget): Promise<void> {
 
 /** Un tocco apre quell'immagine a schermo intero; si scorrono quelle visibili con questo filtro, senza quelle con «File mancante». */
 function open(doc: ImageDocument, present: ImageDocument[]): void {
-  viewer.open(present.map(({ name, fileName }) => ({ name, fileName })), present.findIndex(d => d.id === doc.id) + 1)
+  viewer.open(present.map(({ name, fileName }) => ({ name, fileName })), present.findIndex(d => d.id === doc.id) + 1, doc.reserved)
 }
 </script>
 

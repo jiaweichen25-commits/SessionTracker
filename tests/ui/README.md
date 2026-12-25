@@ -50,6 +50,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `reserved-media.test.ts` | «Riservata» negli elenchi di Leggere, Immagini e Audio: chip, scudo, impronta o PIN per aprire e modificare, e normali e riservati che non si mescolano scorrendo. |
 | `reserved-sheet.test.ts` | «Riservata» nel pannello di un file: accenderla e spegnerla, lo schermo protetto, il minuto che salva e chiude anche ciò che sta sopra, «Nuova immagine» già riservata. |
 | `reserved-import.test.ts` | L'import dal filtro «Riservata»: i file entrano riservati e senza categoria; senza blocco schermo il «+» non apre il selettore. |
+| `reserved-open.test.ts` | Un PDF o un'immagine riservati mentre sono aperti: schermo protetto, il ritorno all'elenco dopo più di un minuto, e l'audio che continua. |
 | `reserved-switch.test.ts` | L'interruttore «Riservata» da solo: acceso solo con il blocco schermo, il motivo quando manca. |
 | `important.test.ts` | «Importante»: l'interruttore nel pannello, la campanella nella riga della Giornata e di Più avanti, l'invito ad aggiungere la scadenza, «Notifiche spente» e il dialog di «Non disturbare» che compare una volta sola. |
 | `reminders.test.ts` | Il ricalcolo automatico degli avvisi: dopo «Importante», spunta e Annulla (senza ripetere un avviso già partito), cambio dell'orario e ritorno in primo piano; il tocco sull'avviso riporta alla Giornata. |

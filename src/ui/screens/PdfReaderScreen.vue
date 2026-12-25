@@ -5,6 +5,7 @@
   A schermo intero: le barre di sistema spariscono e si vede una pagina alla volta, che si gira con il dito. Gesto, zoom e comandi
   sono quelli comuni di FullscreenPager.vue; qui restano il disegno della pagina, quella raggiunta e il ritorno all'elenco.
   Si disegnano solo le pagine vicine a quella in vista: una dispensa intera tutta su canvas finirebbe la memoria.
+  Un PDF riservato protegge lo schermo e si richiude dopo più di un minuto fuori dall'app.
   Lo monta App.vue sul livello 'reader'; quale PDF leggere lo dice ui/reader.ts.
 -->
 <script setup lang="ts">
@@ -20,6 +21,7 @@ import TopBar from '../components/TopBar.vue'
 import { useLayers } from '../layers'
 import { useReader } from '../reader'
 import { useRepo } from '../repo'
+import { useRelock, useSecureScreen } from '../reserved'
 import { useSnackbar } from '../snackbar'
 import { usePinchZoom } from '../usePinchZoom'
 
@@ -38,6 +40,10 @@ const layers = useLayers()
 const snackbar = useSnackbar()
 
 const name = shallowRef('')
+const reserved = shallowRef(false)
+useSecureScreen(() => reserved.value)
+// Si torna all'elenco anche se sopra c'è il lettore degli audio; l'audio continua.
+useRelock(() => reserved.value, () => layers.closeFrom('reader'))
 const pageCount = shallowRef(0)
 /** La pagina in vista, da 1. */
 const page = shallowRef(1)
@@ -242,6 +248,8 @@ onMounted(async () => {
       return
     }
     name.value = doc.name
+    // Prima di aprire il file: quando compare la prima pagina lo schermo è già protetto.
+    reserved.value = doc.reserved
     pdf = await openPdf(await documentSource(doc.fileName))
   } catch (err) {
     // Si è già usciti: non c'è più niente da chiudere, e il livello in cima è di un'altra schermata.

@@ -2,6 +2,7 @@
   Le immagini a schermo intero, una alla volta (spec Immagini §7.6): si apre toccando una riga di «Immagini» e si scorrono quelle
   dell'elenco com'era in quel momento. Gesto, zoom e comandi sono quelli comuni di FullscreenPager.vue; qui stanno il caricamento
   dell'immagine mostrata, il messaggio se non si apre e le barre di sistema, nascoste finché si è qui.
+  Quelle riservate proteggono lo schermo e si richiudono dopo più di un minuto fuori dall'app.
   La monta App.vue sul livello 'viewer'; quali immagini scorrere lo dice ui/viewer.ts.
 -->
 <script setup lang="ts">
@@ -10,6 +11,7 @@ import { enterFullscreen, exitFullscreen } from '../../platform/fullscreen'
 import { type ImageSource, imageSource } from '../../platform/images'
 import FullscreenPager from '../components/FullscreenPager.vue'
 import { useLayers } from '../layers'
+import { useRelock, useSecureScreen } from '../reserved'
 import { useViewer } from '../viewer'
 
 /** Sotto questa altezza la cornice dei comandi non scende: con un'immagine bassa e larga il nome e il pulsantino si coprirebbero. */
@@ -23,6 +25,9 @@ const pic = useTemplateRef<HTMLImageElement>('pic')
 
 // Fissate all'apertura: riaprendo si rimonta tutto.
 const items = viewer.items.value
+const reserved = viewer.reserved.value
+useSecureScreen(() => reserved)
+useRelock(() => reserved, () => layers.closeFrom('viewer'))
 /** Quella mostrata, da 1. */
 const page = shallowRef(viewer.start.value)
 const item = computed(() => items[page.value - 1])
