@@ -25,7 +25,7 @@ import Fab from './Fab.vue'
 import TopBar from './TopBar.vue'
 
 const { kind, today } = defineProps<{
-  /** Che cosa elenca: 'pdf', 'image' o 'audio'. */
+  /** Che cosa elenca: 'pdf', 'image', 'audio' o 'video'. */
   kind: K
   /** La data di oggi: decide come scrivere la data di import (con l'anno solo se non è quello in corso). */
   today: DateKey
@@ -117,7 +117,7 @@ const scrolled = shallowRef(false)
 const pane = useTemplateRef<HTMLElement>('pane')
 const content = useTemplateRef<HTMLElement>('content')
 /** La schermata che mostra ogni tipo di documento. */
-const SCREEN = { pdf: 'read', image: 'images', audio: 'audio' } as const satisfies Record<DocumentKind, LayerName>
+const SCREEN = { pdf: 'read', image: 'images', audio: 'audio', video: 'video' } as const satisfies Record<DocumentKind, LayerName>
 /** Vero se questa schermata è ancora in cima: se intanto si è aperto altro («Nuova immagine»), non ci si apre niente sopra. */
 const onTop = (): boolean => layers.stack.value.at(-1) === SCREEN[kind]
 /** Tenendo premuta una riga si apre il suo pannello; di una riservata dopo impronta o PIN, perché da lì si può togliere la protezione. */

@@ -1,10 +1,10 @@
 /**
  * Strumenti per i test del database (tests/db) e dell'interfaccia (tests/ui).
  * freshRepo prepara un database vuoto con l'orologio fermo a mercoledì 9 dicembre 2026, ore 10;
- * putTask, putEntry, putNoteRow, putDocumentRow (un PDF), putImageRow e putAudioRow scrivono righe direttamente, per situazioni che l'app non crea in un passo solo;
- * docRow, imageRow e audioRow preparano la scheda di un PDF, di un'immagine e di un audio senza scriverla, per i backup dei test.
+ * putTask, putEntry, putNoteRow, putDocumentRow (un PDF), putImageRow, putAudioRow e putVideoRow scrivono righe direttamente, per situazioni che l'app non crea in un passo solo;
+ * docRow, imageRow, audioRow e videoRow preparano la scheda di un PDF, di un'immagine, di un audio e di un video senza scriverla, per i backup dei test.
  */
-import type { AudioDocument, Entry, ImageDocument, Note, PdfDocument, Task } from '../../src/core/model'
+import type { AudioDocument, Entry, ImageDocument, Note, PdfDocument, Task, VideoDocument } from '../../src/core/model'
 import { createRepo } from '../../src/db/repo'
 import { SessionDb } from '../../src/db/schema'
 
@@ -83,6 +83,18 @@ export function audioRow(over: Partial<AudioDocument> = {}): AudioDocument {
 /** Scrive direttamente la scheda di un audio; stessi valori di partenza di audioRow. */
 export async function putAudioRow(db: SessionDb, over: Partial<AudioDocument> = {}): Promise<AudioDocument> {
   const doc = audioRow(over)
+  await db.documents.add(doc)
+  return doc
+}
+
+/** La scheda di un video, senza scriverla nel database: di base un MP4 di un minuto chiamato «Lezione», con un'anteprima finta e mai guardato; `over` cambia i campi che servono. */
+export function videoRow(over: Partial<VideoDocument> = {}): VideoDocument {
+  return { id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, kind: 'video', name: 'Lezione', fileName: 'v.mp4', size: 8192, categoryId: null, reserved: false, thumb: 'data:image/webp;base64,BBBB', durationMs: 60_000, lastPositionMs: 0, speed: 1, ...over }
+}
+
+/** Scrive direttamente la scheda di un video; stessi valori di partenza di videoRow. */
+export async function putVideoRow(db: SessionDb, over: Partial<VideoDocument> = {}): Promise<VideoDocument> {
+  const doc = videoRow(over)
   await db.documents.add(doc)
   return doc
 }

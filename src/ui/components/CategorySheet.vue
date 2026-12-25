@@ -34,6 +34,7 @@ const KEPT = {
   pdf: 'I suoi PDF restano',
   image: 'Le sue immagini restano',
   audio: 'I suoi audio restano',
+  video: 'I suoi video restano',
 } as const satisfies Record<CategoryKind, string>
 
 const repo = useRepo()

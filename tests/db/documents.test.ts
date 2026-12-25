@@ -1,9 +1,9 @@
 /**
- * Le schede dei PDF di «Leggere», delle immagini e degli audio sul database: ogni tipo per conto suo, l'elenco (dal più recente, filtrato per categoria),
+ * Le schede dei PDF di «Leggere», delle immagini, degli audio e dei video sul database: ogni tipo per conto suo, l'elenco (dal più recente, filtrato per categoria),
  * l'aggiunta con il nome tagliato, la rinomina, il Cestino con «Annulla» e il ripristino,
  * e i `fileName` che il repository restituisce perché chi chiama cancelli i file veri.
  */
-import { docRow, freshRepo, putAudioRow, putDocumentRow, putImageRow } from './helpers'
+import { docRow, freshRepo, putAudioRow, putDocumentRow, putImageRow, putVideoRow } from './helpers'
 
 // un giorno in millisecondi
 const DAY = 86_400_000
@@ -253,4 +253,38 @@ test('un file riservato nel Cestino torna riservato', async () => {
   await repo.deleteDocument(d.id)
   await repo.restore((await repo.trash())[0])
   expect(await repo.getDocument(d.id)).toMatchObject({ reserved: true })
+})
+
+test('un video nasce al punto 0 e a velocità 1, e sta solo nel suo elenco', async () => {
+  const { repo } = await freshRepo()
+  const doc = await repo.addDocument({ kind: 'video', name: 'Lezione', fileName: 'v.mp4', size: 9, thumb: 'data:y', durationMs: 60_000, categoryId: null, reserved: false })
+  expect(doc).toMatchObject({ kind: 'video', thumb: 'data:y', durationMs: 60_000, lastPositionMs: 0, speed: 1 })
+  expect((await repo.documents('video')).map(d => d.id)).toEqual([doc.id])
+  for (const kind of ['pdf', 'image', 'audio'] as const) expect(await repo.documents(kind)).toEqual([])
+})
+
+test('l\'anteprima di un video riservato non esce con l\'elenco', async () => {
+  const { db, repo } = await freshRepo()
+  await putVideoRow(db, { id: 'r', reserved: true, thumb: 'data:segreta' })
+  await putVideoRow(db, { id: 'n', thumb: 'data:normale' })
+  expect(Object.fromEntries((await repo.documents('video')).map(d => [d.id, d.thumb]))).toEqual({ r: null, n: 'data:normale' })
+  expect(await repo.getDocument('r')).toMatchObject({ thumb: 'data:segreta' })
+})
+
+test('le categorie di Video sono solo sue', async () => {
+  const { repo } = await freshRepo()
+  await repo.addCategory({ name: 'Lezioni', kind: 'video', colorIndex: 2, shape: 'star' })
+  expect((await repo.categories('video')).map(c => c.name)).toEqual(['Lezioni'])
+  expect(await repo.categories('audio')).toEqual([])
+})
+
+test('un video nel Cestino dice il suo tipo e torna, e il suo file non è orfano', async () => {
+  const { db, repo } = await freshRepo()
+  await putVideoRow(db, { id: 'v' })
+  await repo.deleteDocument('v')
+  expect(await repo.documentFileNames()).toEqual(['v.mp4'])
+  const [item] = await repo.trash()
+  expect(item).toMatchObject({ kind: 'document', documentKind: 'video', label: 'Lezione' })
+  await repo.restore(item)
+  expect((await repo.documents('video')).map(d => d.id)).toEqual(['v'])
 })

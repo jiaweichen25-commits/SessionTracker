@@ -1,7 +1,7 @@
 <!--
-  Il pannello di un PDF, di un'immagine o di un audio: rinominarlo, metterlo in una categoria della sua sezione o mandarlo nel Cestino.
-  Si apre tenendo premuta la sua riga in «Leggere», «Immagini» o «Audio» (useDocumentSheet) e lo monta App.vue.
-  È anche il pannello «Nuova immagine» e «Nuovo audio» dell'import (useNewMediaSheet): lì chiede nome e categoria e non scrive niente,
+  Il pannello di un PDF, di un'immagine, di un audio o di un video: rinominarlo, metterlo in una categoria della sua sezione o mandarlo nel Cestino.
+  Si apre tenendo premuta la sua riga in «Leggere», «Immagini», «Audio» o «Video» (useDocumentSheet) e lo monta App.vue.
+  È anche il pannello «Nuova immagine», «Nuovo audio» e «Nuovo video» dell'import (useNewMediaSheet): lì chiede nome e categoria e non scrive niente,
   risponde a chi l'ha aperto. Uno riservato arriva qui solo dopo impronta o PIN (MediaList.vue). Il file vero non si tocca qui: resta nella cartella privata finché il Cestino non si svuota.
 -->
 <script setup lang="ts">
@@ -21,11 +21,11 @@ import ReservedSwitch from './ReservedSwitch.vue'
 
 /** Uno solo tra `documentId` (si modifica) e `draft` (un file nuovo) non è null. */
 const { kind, documentId, draft, open } = defineProps<{
-  /** Un PDF, un'immagine o un audio: decide i testi, anche prima che la scheda arrivi dal database. */
+  /** Un PDF, un'immagine, un audio o un video: decide i testi, anche prima che la scheda arrivi dal database. */
   kind: DocumentKind
   /** Il documento da modificare. */
   documentId: string | null
-  /** L'immagine o l'audio che si sta importando. */
+  /** L'immagine, l'audio o il video che si sta importando. */
   draft: MediaDraft | null
   /** Pannello visibile. */
   open: boolean
@@ -49,7 +49,7 @@ const name = shallowRef('')
 const category = shallowRef<string | null>(null)
 // Un file nuovo dal filtro «Riservata» parte riservato, con le protezioni subito accese; senza blocco schermo lo spegne ReservedSwitch.
 const reserved = shallowRef(draft?.reserved ?? false)
-/** L'anteprima accanto al titolo, solo per le immagini. */
+/** L'anteprima accanto al titolo, solo per le immagini e i video. */
 const thumb = shallowRef<string | null>(null)
 /** Vero quando la scheda è arrivata dal database: prima il pannello non accetta input, o un tocco finirebbe sotto i dati che stanno per arrivare. */
 const ready = shallowRef(false)
@@ -62,6 +62,7 @@ const TEXTS = {
   pdf: { create: '', edit: 'Modifica PDF', deleted: 'PDF eliminato' },
   image: { create: 'Nuova immagine', edit: 'Modifica immagine', deleted: 'Immagine eliminata' },
   audio: { create: 'Nuovo audio', edit: 'Modifica audio', deleted: 'Audio eliminato' },
+  video: { create: 'Nuovo video', edit: 'Modifica video', deleted: 'Video eliminato' },
 } as const satisfies Record<DocumentKind, unknown>
 const heading = computed(() => (draft ? TEXTS[kind].create : TEXTS[kind].edit))
 
@@ -83,7 +84,7 @@ onMounted(async () => {
   name.value = doc.name
   category.value = doc.categoryId
   reserved.value = doc.reserved
-  if (doc.kind === 'image') thumb.value = doc.thumb
+  if ('thumb' in doc) thumb.value = doc.thumb
   ready.value = true
 })
 
@@ -120,7 +121,7 @@ async function remove(): Promise<void> {
 
 <template>
   <BottomSheet :open="open" :covered="covered" :labelledby="headingId">
-    <div v-if="kind === 'image'" class="sheet-head">
+    <div v-if="kind === 'image' || kind === 'video'" class="sheet-head">
       <MediaThumb :thumb="thumb" />
       <h2 :id="headingId">{{ heading }}</h2>
     </div>
@@ -143,7 +144,7 @@ async function remove(): Promise<void> {
 </template>
 
 <style scoped>
-/* L'anteprima accanto al titolo: si vede a quale immagine si sta dando un nome */
+/* L'anteprima accanto al titolo: si vede a quale immagine, o a quale video, si sta dando un nome */
 .sheet-head{display:flex;align-items:center;gap:16px;margin:4px 8px 20px}
 .sheet-head h2{margin:0}
 /* Il nome di uno screenshot può essere lungo e senza spazi */

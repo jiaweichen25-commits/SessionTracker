@@ -118,3 +118,20 @@ test('aggiornare dalla 5: i file già presenti non sono riservati, il resto non 
   const db = new SessionDb(name)
   for (const doc of present) expect(await db.documents.get(doc.id)).toEqual({ ...doc, reserved: false })
 })
+
+test('un database 6 con dati, com\'è sul telefono prima di «Video», resta identico', async () => {
+  const name = 't-' + crypto.randomUUID()
+  const old = new Dexie(name)
+  old.version(6).stores({ categories: 'id, order, kind', tasks: 'id, location, categoryId', entries: 'id, date, taskId', notes: 'id, createdAt, categoryId', documents: 'id, createdAt, categoryId, kind', settings: 'key' })
+  const stamp = { createdAt: 1, updatedAt: 1, deletedAt: null }
+  const categories = [{ id: 'c', name: 'Podcast', colorIndex: 2, order: 0, kind: 'audio', shape: 'star', ...stamp }]
+  const documents = [docRow({ id: 'p', lastPage: 7 }), imageRow({ id: 'i', reserved: true }), audioRow({ id: 'a', categoryId: 'c', lastPositionMs: 5000 })]
+  await old.table('categories').bulkAdd(categories)
+  await old.table('documents').bulkAdd(documents)
+  old.close()
+
+  const db = new SessionDb(name)
+  expect(await db.categories.toArray()).toEqual(categories)
+  expect(db.verno).toBe(6)
+  for (const doc of documents) expect(await db.documents.get(doc.id)).toEqual(doc)
+})

@@ -1,5 +1,5 @@
 <!--
-  Schermata Cestino: le task, le note, i PDF, le immagini, gli audio e le giornate eliminate, dalla più recente, ognuna con il giorno in cui è stata eliminata.
+  Schermata Cestino: le task, le note, i PDF, le immagini, gli audio, i video e le giornate eliminate, dalla più recente, ognuna con il giorno in cui è stata eliminata.
   Si apre dalle Impostazioni, riga "Apri il Cestino".
   Ogni elemento si può ripristinare o eliminare per sempre; dopo 30 giorni sparisce da solo.
 -->
@@ -37,6 +37,7 @@ const DOCUMENT_KIND: Record<DocumentKind, Kind> = {
   pdf: { icon: 'picture_as_pdf', label: 'PDF' },
   image: { icon: 'image', label: 'Immagine' },
   audio: { icon: 'audio', label: 'Audio' },
+  video: { icon: 'theaters', label: 'Video' },
 }
 const kindOf = (item: TrashItem): Kind => (item.kind === 'document' ? DOCUMENT_KIND[item.documentKind ?? 'pdf'] : KIND[item.kind])
 
