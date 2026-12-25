@@ -34,7 +34,7 @@ L'utente vuole tenere dentro l'app anche i suoi video, divisi per categoria, e g
 
 ## 4. Anti-obiettivi (fallimento anche se tutto funziona)
 
-- **Il telefono resta girato in orizzontale** dopo essere usciti dal video, in qualunque modo.
+- **L'app resta bloccata in orizzontale** dopo essere usciti dallo schermo intero, in qualunque modo.
 - **Si resta chiusi nello schermo intero.**
 - **Il video continua a sentirsi** dopo essere usciti dall'app o dal lettore, o si sente insieme a un audio.
 - **Un video lungo non si apre, o non si sposta avanti,** e lo si scopre solo dopo aver cancellato l'originale.
@@ -123,13 +123,19 @@ La copia di oggi (a pezzi, in base64, attraverso la pagina) sul Pixel ci metteva
 1. Il «+» apre il selettore del telefono limitato ai video, con la scelta multipla.
 2. **Uno solo:** si apre il pannello «Nuovo video» con l'anteprima accanto al titolo, nome, categoria e «Riservata», come per le immagini. Solo «Salva» copia il file. [proposta]
    - L'anteprima si ricava dal file originale, prima della copia. Se non si riesce entro 5 secondi il pannello si apre lo stesso, con l'icona, e si riprova sulla copia. [builder]
+   - Un file che la WebView rifiuta già dall'originale si ferma qui, prima del pannello e della copia: «Questo video non si può riprodurre.» [builder]
    - Un nome di sole cifre diventa «Video 25 dic, 10:30», come per le immagini.
 3. **Più d'uno:** entrano senza pannello, il primo scelto in cima, con un messaggio solo alla fine.
-4. **Avanzamento:** «Importazione in corso… 40%», o «2 di 3». **Accanto c'è «Annulla»**, che ferma la copia e ne cancella il pezzo; se erano più d'uno, quelli già entrati restano. [proposta: un video può metterci molto, e da ciò che è in corso si deve poter uscire] Messaggio: «Importazione annullata.» oppure «Importazione annullata: 1 video importato.» Vale solo per i video.
-5. **Si accetta ciò che la WebView sa mostrare.** Lo dice lei, aprendo la copia: serve un'immagine larga più di 0. Altrimenti la copia si cancella e si legge «Questo video non si può riprodurre.» Niente elenco di formati scritto a mano. [builder]
+4. **Avanzamento:** «Importazione in corso… 40%», o «2 di 3». **Accanto c'è «Annulla»**, che ferma la copia e ne cancella il pezzo; se erano più d'uno, quelli già entrati restano. [proposta: un video può metterci molto, e da ciò che è in corso si deve poter uscire] Messaggio: «Importazione annullata.» Vale solo per i video.
+   - **Se un import di più video si ferma a metà,** annullato o senza spazio, il messaggio dice **quali mancano**, compresi i rifiutati: «Importazione annullata. 1 di 3 importati, mancano «Esercizio 1» e un altro.» Chi legge può star per cancellare gli originali. [builder]
+   - Mentre un import è in corso, il «+» di ogni sezione dice «Un'importazione è già in corso.» senza aprire il selettore. L'avanzamento si vede in tutti gli elenchi, come oggi, e «Annulla» con lui. [builder: oggi un secondo import non parte e non dice niente; bastava per secondi, non per minuti]
+5. **Si accetta ciò che la WebView sa mostrare.** Lo dice lei, aprendo la **copia**: serve un'immagine larga più di 0, e deve riuscire a spostarsi a metà e a mostrarne un fotogramma. Se dà errore, la copia si cancella e si legge «Questo video non si può riprodurre.» Niente elenco di formati scritto a mano. [builder]
+   - **Il controllo aspetta che l'app sia in vista:** una copia lunga può finire a schermo spento. [builder]
+   - **Il tempo scaduto non è un rifiuto:** se dopo 15 secondi in vista non c'è risposta, il video resta e si legge «Video importato, ma il controllo non è riuscito: aprilo prima di cancellare l'originale.» [builder]
+   - Un video senza durata scritta entra: la barra è spenta, come in Audio. [builder]
    - Limite accettato: un MKV con audio AC3 o DTS entra ed è muto. [proposta]
-6. **Spazio:** prima di copiare si controlla. Se non basta non si comincia: «Spazio insufficiente: servono 1,8 GB, liberi 900 MB.» [proposta] Si lasciano sempre liberi 200 MB. [builder] Se lo spazio finisce durante la copia, il pezzo si cancella e il messaggio è lo stesso. Con più video, il primo che non ci sta ferma l'import: «2 video importati, poi spazio insufficiente.»
-7. **Nessun file orfano:** annullamento ed errori cancellano subito il pezzo. Se Android chiude l'app a metà, lo cancella la pulizia che gira aprendo un elenco qualunque, come oggi.
+6. **Spazio:** prima di copiare si controlla. Se non basta non si comincia: «Spazio insufficiente: servono 1,8 GB, liberi 900 MB.» [proposta] «Servono» comprende i 200 MB che si lasciano sempre liberi. [builder] Con più video si guarda il totale, prima di cominciare: o ci stanno tutti o non si parte. [builder] Se lo spazio finisce durante la copia, il pezzo si cancella: «Spazio insufficiente.», e con più video anche quali mancano, come al punto 4.
+7. **Nessun file orfano:** annullamento ed errori cancellano subito il pezzo. Se l'app viene chiusa a metà la copia si ferma, anche quando un audio la tiene viva in sottofondo; il pezzo lo cancella la pulizia che gira aprendo un elenco qualunque, come oggi.
 8. Uscendo dalla schermata la copia continua, come in Immagini. Uscendo dall'app può fermarsi, e riprende al ritorno. [builder]
 
 L'originale nella galleria non si tocca. Finché non lo si cancella, il video occupa il doppio. [utente: lo sa]
@@ -194,6 +200,8 @@ L'originale nella galleria non si tocca. Finché non lo si cancella, il video oc
 - **Al ritorno:** [da decidere nel mockup, §12]
 - **Se parte un video mentre suona un audio,** l'audio va in pausa. [proposta] Non riparte da solo.
 - **Se si fa ripartire l'audio** dalla notifica o dalle cuffie mentre si guarda, il video va in pausa: mai due insieme. [builder]
+- **Il tasto delle cuffie** mentre si guarda ferma o fa ripartire il video, anche se c'è un audio caricato: non deve far partire l'audio. Senza un audio caricato il tasto non comanda niente, perché il video non ha comandi fuori dall'app. [builder, da provare]
+- **Staccando le cuffie il video si ferma,** come l'audio: non deve finire all'improvviso dall'altoparlante. Lo sente `VideoPlugin`. [builder]
 - **Telefonata, o un'altra app che suona:** il video si ferma. Se riparte da solo lo decide la WebView; il pulsante mostra sempre com'è davvero. [builder, da provare]
 - **Niente comandi fuori dall'app:** nessuna notifica e niente nella schermata di blocco.
 
@@ -203,7 +211,7 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 
 - L'anteprima di un video riservato non esce dal database per l'elenco, come per le immagini.
 - **Lettore e schermo intero protetti:** niente screenshot, anteprima coperta tra le app recenti.
-- **Dopo più di un minuto fuori dall'app** il lettore è chiuso, anche a schermo intero, e si è nell'elenco in verticale. Il punto è salvo.
+- **Dopo più di un minuto fuori dall'app** il lettore è chiuso, anche a schermo intero, e si è nell'elenco, che segue il telefono come sempre. Il punto è salvo.
 - Il punto raggiunto e la durata restano in chiaro, come il nome.
 
 ### 7.8 Rinominare, eliminare, Cestino e backup
@@ -233,7 +241,8 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 ## 9. Architettura
 
 - **Android** (`android/app/src/main/java/com/sessiontracker/app/`):
-  - `VideoPlugin.java`, nuovo: sceglie i video, li copia su un thread a parte con avanzamento e annullamento, controlla lo spazio, cambia l'orientamento;
+  - `VideoPlugin.java`, nuovo: sceglie i video, li copia su un thread a parte con avanzamento e annullamento, controlla lo spazio, cambia l'orientamento, avvisa se si staccano le cuffie; quando l'app si chiude ferma la copia;
+  - `AudioService.java`: il tasto delle cuffie passa al video mentre il suo lettore è aperto;
   - `VideoFiles.java`, nuovo: il `BridgeWebViewClient` che risponde a `/_video_/…` leggendo la fetta giusta anche oltre 2 GB, e lascia tutto il resto a Capacitor. Serve solo file della cartella `documents/`, per nome, e gli originali appena scelti;
   - i due trucchi della prova, da non togliere: `available()` risponde 0 finché non si è saltato al punto chiesto, e ogni salto è al massimo di 1 GB, perché la WebView tiene quei numeri in 32 bit. [misurato, emulatore]
   - Nessuna libreria nuova e nessun permesso nuovo.
@@ -255,20 +264,20 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 - **Unit test:** le funzioni di `video.ts`; `documents('video')` separato dagli altri e senza anteprima se riservato; categorie di Video separate; database 6 invariato; backup da 1 a 8 letti, 9 completo; Cestino e file orfani con un video.
 - **Interfaccia:**
   - voce nel menù, elenco, anteprima, durata, filtri, stati vuoti, «File mancante»;
-  - import di uno e di più; annullato dal pannello e durante la copia; rifiutato; spazio insufficiente prima e durante; anteprima non riuscita; nessun file rimasto in ogni caso;
+  - import di uno e di più; annullato dal pannello e durante la copia, con i nomi di chi manca; rifiutato dall'originale e dalla copia; controllo scaduto o con l'app non in vista; spazio insufficiente prima e durante; anteprima non riuscita; «+» con un import già in corso; nessun file rimasto in ogni caso;
   - lettore: partenza dal punto, salti ai due estremi, barra, velocità ricordata, fine e «Ricomincia», punto salvato in ogni caso, file che non si apre;
   - schermo intero: comandi che spariscono, tornano e restano in pausa; il tocco su comandi spariti; uscita dal pulsante e da Indietro;
   - **orientamento:** per ogni modo di uscire, l'ultima richiesta è quella giusta;
-  - uscita dall'app e ritorno; audio che suona, in tutti e due i sensi; riservato oltre il minuto, anche a schermo intero.
+  - uscita dall'app e ritorno; cuffie staccate; audio che suona, in tutti e due i sensi; riservato oltre il minuto, anche a schermo intero.
 - **I test delle altre sezioni restano verdi senza cambiare quello che si aspettano;** può cambiare il numero dello schema del backup.
 - **Il Java non ha test automatici:** si prova sul telefono.
-- **Sul telefono:** le righe [da provare] del §5; una ripresa vera di più di 2 GB; import annullato e tempo per 1 GB; rotazione bloccata e libera, uscendo con il pulsante, con Indietro e dopo un'altra app; telefonata; aggiornamento con i dati già presenti; crescita dell'APK.
+- **Sul telefono:** le righe [da provare] del §5; una ripresa vera di più di 2 GB; import annullato e tempo per 1 GB; rotazione bloccata e libera, uscendo con il pulsante, con Indietro e dopo un'altra app; telefonata; cuffie staccate, e il loro tasto con e senza un audio caricato; app chiusa durante una copia; aggiornamento con i dati già presenti; crescita dell'APK.
 
 ## 11. Lasciato al builder
 
 - Come dividere tra `VideoPlayerScreen.vue` e `VideoControls.vue`.
 - Se sul Pixel spostarsi mentre si trascina va a scatti: aggiornare il video meno spesso, o solo al rilascio.
-- I valori dei tempi di attesa dell'anteprima.
+- Il tempo di attesa dell'anteprima.
 
 ## 12. Da decidere con il mockup
 
