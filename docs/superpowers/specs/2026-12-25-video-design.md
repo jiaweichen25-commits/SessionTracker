@@ -99,13 +99,13 @@ La copia di oggi (a pezzi, in base64, attraverso la pagina) sul Pixel ci metteva
 
 ### 7.1 La voce del menù
 
-«Video», sotto Audio. [proposta] L'icona è **da scegliere nel mockup** (§12): il ciak (`movie`) all'utente non piace. [utente] Dove sotto si legge `movie`, vale quella scelta.
+«Video», sotto Audio. [proposta] L'icona è la **pellicola con il centro chiaro** (`theaters` senza riempimento), scelta tra sette. [utente] Resta così anche nella voce attiva del menù, dove le altre si riempiono: riempita avrebbe il centro scuro.
 
 ### 7.2 L'elenco
 
 È `MediaList.vue`, come Immagini. Cambia solo:
 
-- **L'anteprima** è un fotogramma del video, nello stesso quadrato da 56 punti. [proposta] Senza anteprima c'è l'icona `movie`; di un video riservato c'è lo scudo.
+- **L'anteprima** è un fotogramma del video, nello stesso quadrato da 56 punti. [proposta] Senza anteprima c'è l'icona `theaters`; di un video riservato c'è lo scudo.
 - **La riga di supporto** ha anche la durata, come in Audio:
 
   ```
@@ -220,7 +220,7 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 ### 7.8 Rinominare, eliminare, Cestino e backup
 
 - **Pressione lunga** → «Modifica video»: anteprima accanto al titolo, nome, categoria, «Riservata», «Elimina». Snackbar «Video eliminato» con «Annulla».
-- **Nel Cestino:** icona `movie`, etichetta «Video». Il file vero si cancella solo quando il Cestino lo svuota: fino ad allora lo spazio resta occupato.
+- **Nel Cestino:** icona `theaters`, etichetta «Video». Il file vero si cancella solo quando il Cestino lo svuota: fino ad allora lo spazio resta occupato.
 - **Backup JSON:** scheda e anteprima, non il file.
 
 ## 8. Dati
@@ -286,4 +286,3 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 
 1. **La freccia con il 2:** torna indietro di 2 secondi e basta, oppure è «Riascolta piano» come in Audio (2 secondi indietro a 0,5×, poi la velocità di prima)? In Audio la stessa icona fa la seconda cosa. Consigliato: come in Audio, perché la stessa icona non faccia due cose diverse.
 2. **Al ritorno nell'app:** il video riparte da solo se stava andando, o resta fermo sul punto finché non si tocca Play? Consigliato: resta fermo, così non parte un suono all'improvviso.
-3. **L'icona di Video,** tra sette. Consigliata: Play negli angoli, con lo stesso disegno di quella di Audio (Play con le onde).

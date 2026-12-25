@@ -293,12 +293,8 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .fast .ms{font-size:18px}
 .vbox.boost .fast{display:flex}
 .app.full .vbox.boost .over{opacity:0}
-.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.icons button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1px solid var(--outline);border-radius:12px;font:500 11px/14px Roboto;text-align:center}
-.icons button>span{display:flex;gap:6px}
-.icons .ms{font-size:24px}
-.icons button[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container)}
-#navIcon{display:contents}
+/* La pellicola resta con il centro chiaro anche nella voce attiva, dove le altre icone si riempiono */
+.nav-item.active .ms.film{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
 .p-body{padding-top:16px}
 .p-keys{margin-top:8px}
 /* Interruttore di Material 3 */
@@ -401,7 +397,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
         <button class="nav-item"><span class="ms" aria-hidden="true">auto_stories</span><span class="nav-label">Leggere</span></button>
         <button class="nav-item"><span class="ms" aria-hidden="true">photo_library</span><span class="nav-label">Immagini</span></button>
         <button class="nav-item"><svg class="ms" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6v12l9-6z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6a8.5 8.5 0 0 1 0 12"/></svg><span class="nav-label">Audio</span></button>
-        <button class="nav-item active" aria-current="page"><span id="navIcon"></span><span class="nav-label">Video</span></button>
+        <button class="nav-item active" aria-current="page"><span class="ms film" aria-hidden="true">theaters</span><span class="nav-label">Video</span></button>
         <div class="divider" role="separator"></div>
         <button class="nav-item"><span class="ms" aria-hidden="true">ios_share</span><span class="nav-label">Esporta<small>Ultimo backup: 2 giorni fa</small></span></button>
         <div class="grow"></div>
@@ -434,9 +430,6 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
   <aside class="controls">
     <h1>Video</h1>
     <p>Mockup da provare prima di costruire. I video in elenco sono finti e senza suono; il <b>«+»</b> ne apre di veri, che restano in questa pagina.</p>
-    <fieldset class="grp"><span class="lbl">L'icona di Video, vuota e piena</span>
-      <div class="icons" id="icons"></div>
-    </fieldset>
     <fieldset class="grp"><span class="lbl">La freccia con il 2</span>
       <div class="seg"><button data-opt="slow" data-val="1">Riascolta piano</button><button data-opt="slow" data-val="">Solo indietro</button></div>
     </fieldset>
@@ -451,7 +444,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
       <div class="seg two"><button id="doAudio">Un audio suona</button><button id="doTheme" aria-pressed="false">Tema scuro</button></div>
     </fieldset>
     <p class="hint">
-      <b>Nuovo.</b> Scegli un'icona: si apre il menù e la vedi accanto alle altre. In un video che va, tieni premuto sull'immagine: va a 2× finché non alzi il dito.
+      <b>Nuovo.</b> L'icona di Video è la pellicola con il centro chiaro: la vedi nel menù. In un video che va, tieni premuto sull'immagine: va a 2× finché non alzi il dito.
       <br><br>
       <b>1.</b> Tocca «Lezione di laboratorio» e poi i quattro angoli: il telefono si gira. Non toccare niente: i comandi spariscono. Un tocco li riporta.
       <br><br>
@@ -530,8 +523,6 @@ let cur = null
 /** Finché non è null si va piano: qui la velocità torna quella di prima. */
 let slowUntil = null
 let audio = null
-/** L'icona di Video che si sta provando. */
-let icon = 'frame'
 /** Vero mentre si tiene premuto sul video: va a 2× finché il dito non si alza, e la velocità scelta non cambia. */
 let boost = false
 const applyRate = () => { v.playbackRate = boost ? 2 : slowUntil !== null ? 0.5 : cur.speed }
@@ -719,31 +710,9 @@ const catOf = id => CATS.find(c => c.id === id) || null
 const mark = c => `<span class="ms mark" style="color:var(--cat-${c.color})" aria-hidden="true">${c.shape}</span>`
 const shield = '<span class="meta"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span>'
 const visible = () => (empty ? [] : docs.filter(d => filter === null || (filter === RESERVED ? d.reserved : d.cat === filter)))
-/* Le icone tra cui scegliere: glifi di Material Symbols, o disegni con lo stesso tratto. `shape` si riempie nella voce attiva. */
-const ICONS = {
-  frame: { label: 'Play negli angoli', shape: 'M9.5 8v8l6.5-4z', lines: 'M3.5 8V6a2 2 0 0 1 2-2h2M16.5 4h2a2 2 0 0 1 2 2v2M20.5 16v2a2 2 0 0 1-2 2h-2M7.5 20h-2a2 2 0 0 1-2-2v-2' },
-  smart_display: { label: 'Schermo' },
-  video_library: { label: 'Raccolta' },
-  videocam: { label: 'Videocamera' },
-  theaters: { label: 'Pellicola' },
-  bar: { label: 'Play con la barra', shape: 'M8 3.5v10l8-5z', lines: 'M3 19h5M12 19h9M8 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0' },
-  movie: { label: "Ciak, com'era" },
-}
-const iconHtml = (id, filled) => { const i = ICONS[id]; return i.shape
-  ? `<svg class="ms" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${i.shape}" fill="${filled ? 'currentColor' : 'none'}"/><path d="${i.lines}"/></svg>`
-  : `<span class="ms${filled ? ' fill' : ''}" aria-hidden="true">${id}</span>` }
-function drawIcons() {
-  $('icons').innerHTML = Object.entries(ICONS).map(([id, i]) => `<button data-icon="${id}" aria-pressed="${icon === id}"><span>${iconHtml(id, false)}${iconHtml(id, true)}</span>${i.label}</button>`).join('')
-  $('navIcon').innerHTML = iconHtml(icon, true)
-}
-$('icons').addEventListener('click', e => {
-  const b = e.target.closest('[data-icon]')
-  if (!b) return
-  icon = b.dataset.icon
-  drawIcons(); drawList()
-  if (!cur && !sheet) $('menuBtn').click()
-})
-const thumbHtml = (d, inSheet) => (d.thumb && (inSheet || !d.reserved) ? `<img src="${d.thumb}" alt="" draggable="false">` : d.reserved && !inSheet ? '<span class="ms" aria-hidden="true">shield_lock</span>' : iconHtml(icon, false))
+/** L'icona di Video: la pellicola, sempre con il centro chiaro. */
+const film = '<span class="ms" aria-hidden="true">theaters</span>'
+const thumbHtml = (d, inSheet) => (d.thumb && (inSheet || !d.reserved) ? `<img src="${d.thumb}" alt="" draggable="false">` : d.reserved && !inSheet ? '<span class="ms" aria-hidden="true">shield_lock</span>' : film)
 
 function drawChips() {
   $('chips').innerHTML = [{ id: null, name: 'Tutti' }, { id: RESERVED, name: 'Riservata' }, ...CATS].map(c =>
@@ -754,7 +723,7 @@ function drawList(flash = []) {
   if (rows.length === 0) {
     $('listPane').innerHTML = filter !== null && !empty
       ? '<div class="empty"><span class="ms" aria-hidden="true">filter_list</span><h2>Nessun video in questa categoria</h2></div>'
-      : `<div class="empty">${iconHtml(icon, false)}<h2>Nessun video</h2><p>Importa una lezione o una ripresa: restano solo sul telefono.</p></div>`
+      : `<div class="empty">${film}<h2>Nessun video</h2><p>Importa una lezione o una ripresa: restano solo sul telefono.</p></div>`
     return
   }
   const dot = '<span aria-hidden="true">·</span>'
@@ -987,7 +956,7 @@ $('snackAction').addEventListener('click', () => { undo?.(); hideSnack() })
 
 setTheme(params.get('tema') === 'scuro')
 empty = params.get('stato') === 'vuoto'
-drawOpts(); drawIcons(); drawChips(); drawList(); draw()
+drawOpts(); drawChips(); drawList(); draw()
 // Le anteprime degli esempi si ricavano dai video, come farà l'app
 Promise.all([probe(WIDE), probe(TALL)]).then(([w, t]) => { for (const d of docs) d.thumb ??= (d.src === WIDE ? w : t).thumb; drawList() })
 </script>
