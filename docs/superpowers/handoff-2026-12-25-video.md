@@ -14,7 +14,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 
 ## Cosa c'è di nuovo
 
-- **Voce «Video»** nel menù, sotto «Audio», con la pellicola dal centro chiaro (mai riempita). Elenco con anteprima, durata, categorie sue e «Riservata».
+- **Voce «Video»** nel menù, sotto «Audio», con la pellicola dal centro chiaro (sostituita il 2026-12-26 da angoli e pallino in un cerchio, scelta dall'utente). Elenco con anteprima, durata, categorie sue e «Riservata».
 - **Import** con «Annulla» e il controllo dello spazio prima di cominciare. Se si ferma a metà, il messaggio dice quali video mancano. In tutte le sezioni il «+» ora dice «Un'importazione è già in corso.» invece di non fare niente.
 - **Lettore** verticale, con i comandi negli stessi posti di Audio: barra, indietro di 10 secondi e avanti di 30, velocità, «Riascolta piano».
 - **Schermo intero** che si gira da solo per i video larghi, anche con la rotazione bloccata. Uscendo si torna al lettore, dritto.

@@ -45,17 +45,14 @@ async function withVideo(over: Partial<VideoDocument> = {}) {
   return { wrapper, db, repo }
 }
 
-test('«Video» sta sotto Audio, e la pellicola resta vuota anche da attiva', async () => {
+test('«Video» sta sotto Audio, con la sua icona disegnata', async () => {
   const { wrapper } = await mountApp()
   const labels = wrapper.findAll('.nav-item').map(i => i.get('.nav-label').element.firstChild?.textContent)
   expect(labels.indexOf('Video')).toBe(labels.indexOf('Audio') + 1)
   await openFromMenu(wrapper, 'Video')
   expect(stack()).toEqual(['video'])
   expect(item(wrapper, 'Video').attributes('aria-current')).toBe('page')
-  expect(item(wrapper, 'Video').get('.ms').text()).toBe('theaters')
-  // la regola in base.css toglie il riempimento a chi ha questa classe
-  expect(item(wrapper, 'Video').get('.ms').classes()).toContain('lined')
-  expect(item(wrapper, 'Audio').get('.ms').classes()).not.toContain('lined')
+  expect(item(wrapper, 'Video').get('svg.ms').attributes('data-icon')).toBe('video')
 })
 
 test('le righe: anteprima, categoria, durata e data', async () => {
@@ -66,10 +63,10 @@ test('le righe: anteprima, categoria, durata e data', async () => {
   await vi.waitFor(() => expect(rows(wrapper)[0].findAll('.meta').map(m => m.text())).toEqual(['squareNetworking', '48:12', 'lun 7 dic']))
 })
 
-test('senza durata la riga non la dice; senza anteprima c\'è la pellicola', async () => {
+test('senza durata la riga non la dice; senza anteprima c\'è l\'icona di Video', async () => {
   const { wrapper } = await withVideo({ durationMs: null, thumb: null, categoryId: null })
   expect(rows(wrapper)[0].findAll('.meta').map(m => m.text())).toEqual(['lun 7 dic'])
-  expect(rows(wrapper)[0].get('.thumb .ms').text()).toBe('theaters')
+  expect(rows(wrapper)[0].get('.thumb svg.ms').attributes('data-icon')).toBe('video')
 })
 
 test('un video riservato ha lo scudo e chiede impronta o PIN', async () => {
@@ -112,10 +109,10 @@ test('tenendo premuto: Modifica video, con l\'anteprima; Elimina e Annulla', asy
   await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))
 })
 
-test('nel pannello, senza anteprima c\'è la pellicola', async () => {
+test('nel pannello, senza anteprima c\'è l\'icona di Video', async () => {
   const { wrapper } = await withVideo({ thumb: null })
   await longPress(rows(wrapper)[0].get('.row-main'))
-  await vi.waitFor(() => expect(sheet(wrapper).get('.thumb .ms').text()).toBe('theaters'))
+  await vi.waitFor(() => expect(sheet(wrapper).get('.thumb svg.ms').attributes('data-icon')).toBe('video'))
 })
 
 test('un tocco apre il lettore su quel video', async () => {

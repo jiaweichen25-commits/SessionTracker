@@ -156,6 +156,8 @@ Unita in `main` il 2026-12-26. Consegne: `docs/superpowers/handoff-2026-12-25-vi
 
 **Test saltuario, c'era già:** `tests/ui/important.test.ts:68` legge il dialog senza aspettarlo, e con il computer carico a volte fallisce. Correzione: `vi.waitFor`.
 
+**Test saltuario, c'era già:** `tests/ui/image-viewer.test.ts:173` tocca il chip di una categoria senza aspettare che sia arrivato, e con il computer carico a volte fallisce. Correzione: `vi.waitFor`.
+
 ### Crescita dell'APK di Leggere (misurata, debug)
 
 | | Byte | Circa |

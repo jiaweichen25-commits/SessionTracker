@@ -99,7 +99,7 @@ La copia di oggi (a pezzi, in base64, attraverso la pagina) sul Pixel ci metteva
 
 ### 7.1 La voce del menù
 
-«Video», sotto Audio. [proposta] L'icona è la **pellicola con il centro chiaro** (`theaters` senza riempimento), scelta tra sette. [utente] Resta così anche nella voce attiva del menù, dove le altre si riempiono: riempita avrebbe il centro scuro.
+«Video», sotto Audio. [proposta] L'icona è la **pellicola con il centro chiaro** (`theaters` senza riempimento), scelta tra sette. [utente] Resta così anche nella voce attiva del menù, dove le altre si riempiono: riempita avrebbe il centro scuro. **Cambiata il 2026-12-26** [utente]: quattro angoli e un pallino dentro un cerchio, disegnata in `AppIcon.vue` e uguale anche da attiva; vale ovunque qui sotto si legge `theaters`.
 
 ### 7.2 L'elenco
 

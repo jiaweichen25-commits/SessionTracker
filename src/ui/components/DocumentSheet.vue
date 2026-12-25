@@ -122,7 +122,7 @@ async function remove(): Promise<void> {
 <template>
   <BottomSheet :open="open" :covered="covered" :labelledby="headingId">
     <div v-if="kind === 'image' || kind === 'video'" class="sheet-head">
-      <MediaThumb :thumb="thumb" :icon="kind === 'video' ? 'theaters' : 'image'" />
+      <MediaThumb :thumb="thumb" :icon="kind === 'video' ? 'video' : 'image'" />
       <h2 :id="headingId">{{ heading }}</h2>
     </div>
     <h2 v-else :id="headingId">{{ heading }}</h2>
