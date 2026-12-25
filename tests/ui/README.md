@@ -6,6 +6,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 |---|---|
 | `helpers.ts` | `mountApp` (monta l'app su un database nuovo), `pressBack` (Indietro sul web, cioè Esc), `settle` (una breve attesa), i selettori comuni (pannelli, chip, pulsanti, dialog, schermate) e `longPress` (una pressione lunga con l'orologio finto). |
 | `fakePlayer.ts` | Un lettore degli audio finto, in memoria: segna i comandi e cambia stato come quello vero, senza suonare. |
+| `fakeVideo.ts` | Un `<video>` finto: misure, durata, punto, velocità ed eventi come nella WebView, senza immagini; il tempo lo fa scorrere il test. |
 | `app.test.ts` | La data di oggi come titolo, all'apertura. |
 | `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata; le barre di sistema di Android lo seguono. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |

@@ -12,6 +12,9 @@ Qui sta solo ciò che cambia tra l'app Android (Capacitor) e il browser del PC. 
 | `images.ts` | Le immagini: `pickImages` le fa scegliere, `openImage` ne controlla formato e grandezza e crea l'anteprima quadrata (`ImageRefusedError` per quelle che l'app non prende), `imageSource` dà l'indirizzo per `<img>`. |
 | `audioPlayer.ts` | Il lettore degli audio visto dall'app: i comandi, lo stato e i punti salvati. Su Android parla con il servizio Java (plugin `AudioPlayer`), che continua a suonare a schermo spento; nel browser usa `webAudioPlayer.ts`. `pickAudio` apre il selettore, `AudioRefusedError` è un file che non si può suonare. |
 | `webAudioPlayer.ts` | Lo stesso lettore per il browser del PC, con un `<audio>` e le stesse regole del servizio Android: playlist, «Riascolta piano», punto salvato ogni 5 secondi. |
+| `videos.ts` | I video: `pickVideos` li fa scegliere (e ognuno si copia, si annulla e si libera), `freeSpace` dice lo spazio, `checkVideo` apre un file per sapere se si vede, quanto dura e che anteprima ha, `videoSource` dà l'indirizzo per `<video>`, e due funzioni ascoltano le cuffie. |
+| `videoPlugin.ts` | I tipi del plugin Java `Video`, usato da `videos.ts` e `orientation.ts`. |
+| `orientation.ts` | Lo schermo in orizzontale, in verticale o libero mentre si guarda un video; nel browser niente. |
 | `textZoom.ts` | Su Android il testo segue la dimensione del carattere scelta nelle impostazioni del telefono. |
 | `systemBars.ts` | Su Android le icone della barra di stato e della barra dei gesti seguono il tema dell'app (anche quello scelto con il pulsante), non quello del telefono. |
 | `dynamicColor.ts` | Su Android 12 e successivi i colori seguono lo sfondo del telefono (il plugin Java `DynamicColor` dà il colore di base), sia nel tema chiaro sia in quello scuro. Altrove restano i colori di riserva di `tokens.css`. |

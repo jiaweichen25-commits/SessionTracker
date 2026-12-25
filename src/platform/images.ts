@@ -1,7 +1,7 @@
 /**
  * Le immagini scelte dal telefono e quelle già importate: aprire il selettore, controllare che un file sia un'immagine
  * che l'app sa mostrare, ricavarne l'anteprima quadrata dell'elenco, e dare a <img> l'indirizzo di un'immagine importata.
- * Le usano l'import (ui/mediaImport.ts) e lo schermo intero (ui/screens/ImageViewerScreen.vue).
+ * Le usano l'import (ui/mediaImport.ts) e lo schermo intero (ui/screens/ImageViewerScreen.vue); `thumbOf` anche platform/videos.ts.
  */
 import { HEAD_BYTES, type ImageFormat, imageFormat, squareCrop, THUMB_PX, tooManyPixels } from '../core/imageFile'
 import { documentSource, pickFiles } from './documentFiles'
@@ -36,10 +36,10 @@ function load(url: string): Promise<HTMLImageElement> {
 
 /**
  * L'anteprima: il quadrato al centro, rimpicciolito a THUMB_PX, su fondo bianco (un PNG trasparente con scritte nere si legge).
- * Si disegna una volta sola dallo stesso <img>, che applica da sé l'orientamento delle foto. Se non riesce, null: l'elenco
- * mostra un'icona, e l'immagine si importa lo stesso.
+ * Si disegna una volta sola dallo stesso <img>, che applica da sé l'orientamento delle foto, o dal fotogramma a cui è fermo un <video>;
+ * `width` e `height` sono le sue misure vere. Se non riesce, null: l'elenco mostra un'icona, e il file si importa lo stesso.
  */
-function thumbOf(img: HTMLImageElement): string | null {
+export function thumbOf(source: HTMLImageElement | HTMLVideoElement, width: number, height: number): string | null {
   try {
     const canvas = document.createElement('canvas')
     canvas.width = THUMB_PX
@@ -49,8 +49,8 @@ function thumbOf(img: HTMLImageElement): string | null {
     context.fillStyle = '#fff'
     context.fillRect(0, 0, THUMB_PX, THUMB_PX)
     context.imageSmoothingQuality = 'high'
-    const { x, y, side } = squareCrop(img.naturalWidth, img.naturalHeight)
-    context.drawImage(img, x, y, side, side, 0, 0, THUMB_PX, THUMB_PX)
+    const { x, y, side } = squareCrop(width, height)
+    context.drawImage(source, x, y, side, side, 0, 0, THUMB_PX, THUMB_PX)
     return canvas.toDataURL('image/webp', THUMB_QUALITY)
   } catch (err) {
     console.error(err)
@@ -69,7 +69,7 @@ export async function openImage(file: File): Promise<OpenedImage> {
   try {
     const img = await load(url)
     if (tooManyPixels(img.naturalWidth, img.naturalHeight)) throw new ImageRefusedError('Immagine troppo grande.')
-    return { format, thumb: thumbOf(img) }
+    return { format, thumb: thumbOf(img, img.naturalWidth, img.naturalHeight) }
   } finally {
     URL.revokeObjectURL(url)
   }
