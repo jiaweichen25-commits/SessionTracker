@@ -27,6 +27,7 @@ import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.Player;
+import androidx.media3.common.Tracks;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -60,7 +61,10 @@ public class AudioService extends MediaSessionService {
     static final class Track {
         String id;
         String fileName;
+        /** Quello che si legge nella notifica; per uno riservato non è il suo nome. */
         String title;
+        /** Riservato: fuori dall'app si vede solo `title`. */
+        boolean reserved;
         float speed;
         long positionMs;
         /** C.TIME_UNSET se non si sa. */
@@ -484,6 +488,7 @@ public class AudioService extends MediaSessionService {
     /**
      * Il lettore visto da notifica, schermata di blocco, cuffie, auto e orologio. Nel lettore vero c'è un audio alla volta: qui
      * «precedente» e «prossimo» si accendono quando la playlist li ha, e ogni comando passa dalle regole di questo servizio.
+     * Di un audio riservato si vede solo il titolo che ha scelto l'app: Media3 ci aggiungerebbe autore, album e copertina scritti nel file.
      */
     private final class SessionPlayer extends ForwardingSimpleBasePlayer {
 
@@ -509,7 +514,10 @@ public class AudioService extends MediaSessionService {
                 .removeIf(Player.COMMAND_SEEK_TO_PREVIOUS, neighbour(-1) == null)
                 .removeIf(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM, neighbour(-1) == null)
                 .build();
-            return state.buildUpon().setAvailableCommands(commands).build();
+            State.Builder seen = state.buildUpon().setAvailableCommands(commands);
+            // Niente tracce: portano anche loro i dati del file.
+            if (track != null && track.reserved) seen.setPlaylist(state.timeline, Tracks.EMPTY, new MediaMetadata.Builder().setTitle(track.title).build());
+            return seen.build();
         }
 
         @Override

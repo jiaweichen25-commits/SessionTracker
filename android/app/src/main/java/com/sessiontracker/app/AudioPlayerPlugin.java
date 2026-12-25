@@ -115,6 +115,7 @@ public class AudioPlayerPlugin extends Plugin {
                 t.id = o.getString("id");
                 t.fileName = o.getString("fileName");
                 t.title = o.getString("title");
+                t.reserved = o.getBoolean("reserved");
                 t.speed = (float) o.getDouble("speed");
                 t.positionMs = o.getLong("positionMs");
                 t.durationMs = o.isNull("durationMs") ? C.TIME_UNSET : o.getLong("durationMs");
