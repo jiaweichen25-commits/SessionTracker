@@ -271,6 +271,8 @@ export function useVideoPlayback(video: Readonly<Ref<HTMLVideoElement | null>>, 
     /** Vero se il file non si apre, o si è rotto a metà. */
     broken: readonly(broken),
     playing,
+    /** Vero mentre il dito trascina la barra. */
+    dragging: computed(() => resumeAfter.value !== null),
     ended: readonly(ended),
     /** Vero se è più largo che alto: a schermo intero gira. */
     wide: readonly(wide),

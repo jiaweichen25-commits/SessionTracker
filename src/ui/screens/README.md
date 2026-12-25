@@ -14,6 +14,7 @@ Le schermate intere dell'app. La Giornata è sempre sotto. Le altre si aprono so
 | `ImageViewerScreen.vue` | Le immagini a schermo intero, una alla volta, nell'ordine dell'elenco, le normali e le riservate mai insieme; usa `FullscreenPager.vue`. Quelle riservate proteggono lo schermo e si richiudono dopo un minuto fuori dall'app. | Immagini → un tocco su un'immagine. |
 | `AudioScreen.vue` | «Audio»: gli audio importati, nell'elenco comune `MediaList.vue`, con la durata e «In ascolto» o «In pausa» su quello caricato. | Menù → Audio. |
 | `VideoScreen.vue` | «Video»: i video importati, nell'elenco comune `MediaList.vue`, con un fotogramma a sinistra e la durata. | Menù → Video. |
+| `VideoPlayerScreen.vue` | Il lettore di un video e il suo schermo intero, che è la stessa schermata con un altro aspetto: i tocchi sul video (ferma e riparte, 2× tenendo premuto), i comandi che spariscono, l'orientamento, «Riservata». | Un tocco su un video dell'elenco. |
 | `PlayerScreen.vue` | Il lettore di un audio, sopra qualunque schermata; uscendo l'audio continua. Con un audio riservato protegge lo schermo. | Audio → un tocco su un audio. |
 | `ExportScreen.vue` | Export in PDF, CSV o backup JSON, da condividere o salvare. Il backup chiede impronta o PIN se contiene qualcosa di riservato. | Menù → Esporta. |
 | `SettingsScreen.vue` | Avvisi (orario, «Non disturbare», notifiche spente), Cestino, import di un backup, pulizia automatica dell'Archivio, versione dell'app. | Menù → Impostazioni. |

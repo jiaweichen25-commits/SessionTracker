@@ -32,6 +32,7 @@ import PlayerScreen from './ui/screens/PlayerScreen.vue'
 import ReadScreen from './ui/screens/ReadScreen.vue'
 import SettingsScreen from './ui/screens/SettingsScreen.vue'
 import TrashScreen from './ui/screens/TrashScreen.vue'
+import VideoPlayerScreen from './ui/screens/VideoPlayerScreen.vue'
 import VideoScreen from './ui/screens/VideoScreen.vue'
 import { useConfirm } from './ui/confirm'
 import { useSnackbar } from './ui/snackbar'
@@ -39,6 +40,7 @@ import { type MediaChoice, useCategorySheet, useNewMediaSheet, useTaskSheet } fr
 import { useReminderSync } from './ui/reminderSync'
 import { useDayClock } from './ui/useDayClock'
 import { useLiveQuery } from './ui/useLiveQuery'
+import { useWatching } from './ui/watching'
 
 const repo = useRepo()
 const layers = useLayers()
@@ -69,6 +71,8 @@ const backup = computed(() =>
 /** La schermata che il menù segna come attuale: l'ultima aperta dal menù, oppure la giornata. */
 // Il PDF aperto nel lettore (schermata 'reader').
 const reader = useReader()
+// Il video nel suo lettore (schermata 'watch').
+const watching = useWatching()
 const current = computed<Destination>(() => [...layers.stack.value].reverse().find(isDestination) ?? 'day')
 /** La schermata in cima: solo lei riceve l'input, le altre sono inert. */
 const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].reverse().find(isScreen) ?? 'day')
@@ -76,10 +80,10 @@ const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].re
 // Con un livello aperto sopra, le schermate sotto diventano inert.
 const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet'))
 const overlayOpen = computed(() => scrimShown.value || layers.isOpen('dialog'))
-// La barretta c'è finché un audio è caricato, tranne nel suo lettore e a schermo intero (PDF e immagini).
+// La barretta c'è finché un audio è caricato, tranne nel suo lettore, in quello dei video e a schermo intero (PDF e immagini).
 const { id: audioId } = usePlayer()
 const miniShown = computed(
-  () => audioId.value !== null && topScreen.value !== 'player' && topScreen.value !== 'viewer' && !(topScreen.value === 'reader' && reader.full.value),
+  () => audioId.value !== null && topScreen.value !== 'player' && topScreen.value !== 'watch' && topScreen.value !== 'viewer' && !(topScreen.value === 'reader' && reader.full.value),
 )
 
 /** Le destinazioni del menù si sostituiscono: il menù si chiude e la nuova schermata si apre sopra la giornata. Scegliere quella già aperta chiude solo il menù. */
@@ -192,6 +196,9 @@ onUnmounted(() => offBack?.())
       </Transition>
       <Transition name="screen">
         <VideoScreen v-if="layers.isOpen('video')" :today="today" :inert="topScreen !== 'video'" />
+      </Transition>
+      <Transition name="screen">
+        <VideoPlayerScreen v-if="layers.isOpen('watch') && watching.doc.value" :key="watching.doc.value.id" :doc="watching.doc.value" :inert="topScreen !== 'watch'" />
       </Transition>
       <Transition name="screen">
         <ExportScreen v-if="layers.isOpen('export')" :today="today" :inert="topScreen !== 'export'" />
