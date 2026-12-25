@@ -111,9 +111,11 @@ Unita in `main` il 2026-12-24. **Prima prova sul Pixel il 2026-12-24,** con l'ut
 
 ### Riservata in Leggere, Immagini e Audio
 
-Unita in `main` il 2026-12-25, non ancora installata sul telefono. Consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Da provare, con l'APK di debug installato sopra (`adb install -r`, i dati restano):
+Unita in `main` e installata sul Pixel il 2026-12-25. Consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Da provare, con l'APK di debug installato sopra (`adb install -r`, i dati restano):
 
-- [ ] **Aggiornamento con i dati già presenti:** i file importati prima ci sono tutti, nessuno riservato.
+Provato dall'utente il 2026-12-25, tutto bene: impronta o PIN e «annulla» aprendo un PDF, un'immagine e un audio riservati; screenshot con uno dei tre aperto; «Audio riservato» nella schermata di blocco, con l'ascolto che continua; PDF chiuso dopo un minuto fuori dall'app. Le voci ancora aperte sotto hanno almeno un caso non provato.
+
+- [x] **Aggiornamento con i dati già presenti:** i file importati prima ci sono tutti, nessuno riservato.
 - [ ] **Impronta, PIN e «annulla»** su un PDF, un'immagine e un audio riservati, per aprirli e tenendoli premuti.
 - [ ] **Screenshot e app recenti** con ognuno dei tre aperto: niente contenuto. Con uno normale lo screenshot funziona.
 - [ ] **Schermata di blocco e notifica** con un MP3 riservato che ha autore e copertina: solo «Audio riservato». Con uno normale si vedono come prima.
