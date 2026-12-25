@@ -1,7 +1,7 @@
 # SessionTracker 1.1 — «Riservata» in Leggere, Immagini e Audio
 
 - Data: 2026-12-25
-- Stato: riletta da un revisore con il contesto pulito, da approvare
+- Stato: riletta da un revisore con il contesto pulito e **approvata dall'utente il 2026-12-25**
 - Parte da: `main` a `f858494` (Leggere, Immagini e Audio già dentro). Estende `2026-12-11-note-categorie-icone-design.md` §7.5 e `2026-12-19-categorie-speciali-avvisi-design.md` §7.2: ciò che qui non è detto è **come nelle Note**.
 - Legenda: **[utente]** = deciso dall'utente · **[proposta]** = da approvare con questa spec · **[builder]** = scelta tecnica · **[dalla revisione]** = aggiunto dopo la rilettura
 
