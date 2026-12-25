@@ -25,6 +25,7 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `DueChips.vue` | Le chip della scadenza: Domani, il prossimo lunedì, Scegli data. |
 | `DatePickerDialog.vue` | Il calendario per scegliere la scadenza (settimana da lunedì, giorni passati disattivati). |
 | `NoteSheet.vue` | Il pannello per scrivere, modificare o eliminare una nota: titolo, testo, categoria delle note e «Riservata» (schermo protetto mentre è aperta; dal filtro «Riservata» una nota nuova parte già riservata). |
+| `ReservedSwitch.vue` | L'interruttore «Riservata» dei pannelli: si accende solo se il telefono ha un blocco schermo, altrimenti dice perché. |
 | `CategorySheet.vue` | Il pannello della categoria, sopra quello della task, della nota o del documento: crearne una (nome, colore, forma) o modificarla ed eliminarla. |
 | `ConfirmDialog.vue` | La finestra di conferma per le azioni che non si possono annullare, e per l'invito ad autorizzare «Non disturbare» («Non ora» / «Apri Impostazioni»). |
 | `CategoryMark.vue` | Il segno di una categoria: la sua forma piena nel suo colore, al posto del pallino. |

@@ -9,6 +9,7 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `bootstrap.ts` | I passi dell'avvio, uno dopo l'altro: categorie predefinite, pulizia del Cestino, riporto, pulizia dell'Archivio (il riporto prima, così le task non finite non finiscono nel Cestino), e la cancellazione dei file dei PDF che il Cestino ha appena svuotato. |
 | `repo.ts` | Rende il repository del database disponibile a tutti i componenti (`useRepo()`). |
 | `layers.ts` | La pila dei livelli aperti (menù, pannello, pannello della categoria, dialog, schermate): Indietro chiude sempre quello in cima. |
+| `reserved.ts` | Le regole di «Riservata», uguali per note, PDF, immagini e audio: impronta o PIN (una richiesta alla volta), schermo protetto finché almeno una cosa aperta lo vuole, e la regola del minuto. |
 | `snackbar.ts` | Il messaggio in basso ("Task eliminata"), con "Annulla", che sparisce dopo 4,5 secondi. |
 | `sheets.ts` | Quale pannello dal basso è aperto (task, nota, documento, «Nuova immagine» o «Nuovo audio», che rispondono all'import con nome e categoria) e il pannello della categoria, che si apre sopra e restituisce l'id della categoria creata. |
 | `confirm.ts` | Le richieste di conferma (`await ask(testo, sì, no)`), mostrate dal dialog in `App.vue`. |

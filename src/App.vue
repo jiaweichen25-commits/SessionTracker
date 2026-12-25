@@ -139,11 +139,11 @@ watch(
 
 /**
  * Chiude il pannello solo se è ancora il livello in cima, per non chiudere per sbaglio il livello sotto.
- * Con `force` chiude anche quello che c'è sopra (pannello della categoria, conferma): lo chiede la regola del minuto delle note riservate.
+ * Con `force` chiude anche quello che c'è sopra (pannello della categoria, conferma): lo chiede la regola del minuto di ciò che è riservato.
  */
 function closeSheet(force = false): void {
   if (force) {
-    while (layers.isOpen('sheet')) layers.close()
+    layers.closeFrom('sheet')
     return
   }
   if (layers.stack.value.at(-1) === 'sheet') layers.close()

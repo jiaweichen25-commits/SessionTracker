@@ -76,8 +76,7 @@ function unload(): void {
   id.value = null
   state.value = null
   sentQueue = ''
-  const layers = useLayers()
-  while (layers.isOpen('player')) layers.close()
+  useLayers().closeFrom('player')
 }
 
 /** Un nuovo stato dal lettore. */

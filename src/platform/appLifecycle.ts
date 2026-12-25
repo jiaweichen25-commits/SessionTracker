@@ -1,7 +1,7 @@
 /**
  * Quando l'app va in secondo piano e quando torna: su Android con gli eventi pause e resume di @capacitor/app,
- * nel browser con visibilitychange. Lo usa il pannello della nota per richiudere una nota riservata dopo più di
- * un minuto fuori dall'app (spec note-categorie-icone §7.5).
+ * nel browser con visibilitychange. Lo usano ui/reserved.ts, per richiudere ciò che è riservato dopo più di un minuto
+ * fuori dall'app, e ui/player.ts per i punti degli audio.
  */
 import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
