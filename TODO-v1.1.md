@@ -140,11 +140,17 @@ Fatta sul branch `claude/video-e02460`, da unire. Consegne: `docs/superpowers/ha
 - [ ] **«Annulla» a metà copia, e app chiusa a metà:** nessuna riga, e lo spazio torna libero (Impostazioni di Android → spazio dell'app, dopo aver riaperto un elenco).
 - [ ] **Schermo intero con la rotazione bloccata e libera:** si gira dal lato in cui si tiene il telefono, e torna verticale con il pulsante, con Indietro e lasciando l'app. La fotocamera non copre i comandi e accanto non c'è una striscia chiara.
 - [ ] **2× tenendo premuto,** con il dito che esce dallo schermo e con una notifica che arriva.
-- [ ] **Una telefonata** mentre si guarda.
-- [ ] **Cuffie staccate:** il video si ferma. **Il loro tasto** lo ferma e lo fa ripartire, con e senza un audio caricato.
+- [ ] **Una telefonata** mentre si guarda: alla fine il video non deve ripartire da solo. Lo stesso spegnendo e riaccendendo lo schermo con il tasto laterale.
+- [ ] **Cuffie staccate:** il video si ferma. **Il loro tasto** lo ferma e lo fa ripartire, con un audio caricato; senza, non fa niente. Con l'app in secondo piano comanda l'audio, non il video.
+- [ ] **Un video preso da un archivio in rete** (per esempio Google Drive, se il selettore lo mostra): entra, con l'avanzamento.
 - [ ] **Lo schermo non si spegne** mentre un video va.
 - [ ] **Un video riservato:** niente screenshot, anteprima coperta tra le app recenti, e dopo un minuto fuori si torna all'elenco, dritti.
 - [ ] **Un MKV con un audio che il telefono non legge:** entra, muto.
+
+**Difetti minori di Video** (dalla revisione finale, rimandati):
+
+- [ ] **V1:** il messaggio alla fine di un import dura 4,5 secondi anche a schermo spento: se l'import si ferma a metà mentre non si guarda, non si legge quali video mancano. Correzione: in `src/ui/mediaImport.ts`, aspettare che l'app sia in vista prima di mostrarlo.
+- [ ] **V2:** a schermo intero, con i comandi spariti, TalkBack non ha niente da toccare per farli tornare. Dove: `src/ui/screens/VideoPlayerScreen.vue`.
 
 **Test saltuario, c'era già:** `tests/ui/images-screen.test.ts`, «ogni riga ha anteprima, categoria e data»: con il computer carico a volte guarda le righe prima che arrivino le categorie. Correzione: `vi.waitFor`.
 
