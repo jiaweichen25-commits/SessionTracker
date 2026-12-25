@@ -253,17 +253,97 @@
       },
       "cat-8": {
         "role": "category",
-        "displayName": "Bruno",
-        "canonical": "#6D4C41",
-        "darkValue": "#BCAAA4",
+        "displayName": "Grigio",
+        "canonical": "#80868B",
+        "darkValue": "#9AA0A6",
         "tonalRamp": [
           "#1A1A1A",
-          "#6D4C41",
-          "#6D4C41",
-          "#6D4C41",
-          "#BCAAA4",
-          "#BCAAA4",
-          "#BCAAA4",
+          "#80868B",
+          "#80868B",
+          "#80868B",
+          "#9AA0A6",
+          "#9AA0A6",
+          "#9AA0A6",
+          "#FAFAFA"
+        ]
+      },
+      "cat-9": {
+        "role": "category",
+        "displayName": "Lime",
+        "canonical": "#7A9400",
+        "darkValue": "#D4F04A",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#7A9400",
+          "#7A9400",
+          "#7A9400",
+          "#D4F04A",
+          "#D4F04A",
+          "#D4F04A",
+          "#FAFAFA"
+        ]
+      },
+      "cat-10": {
+        "role": "category",
+        "displayName": "Ciano",
+        "canonical": "#0089A8",
+        "darkValue": "#4DD9FF",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#0089A8",
+          "#0089A8",
+          "#0089A8",
+          "#4DD9FF",
+          "#4DD9FF",
+          "#4DD9FF",
+          "#FAFAFA"
+        ]
+      },
+      "cat-11": {
+        "role": "category",
+        "displayName": "Viola Acceso",
+        "canonical": "#8E24AA",
+        "darkValue": "#C77DFF",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#8E24AA",
+          "#8E24AA",
+          "#8E24AA",
+          "#C77DFF",
+          "#C77DFF",
+          "#C77DFF",
+          "#FAFAFA"
+        ]
+      },
+      "cat-12": {
+        "role": "category",
+        "displayName": "Fucsia",
+        "canonical": "#D417E0",
+        "darkValue": "#F564FF",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#D417E0",
+          "#D417E0",
+          "#D417E0",
+          "#F564FF",
+          "#F564FF",
+          "#F564FF",
+          "#FAFAFA"
+        ]
+      },
+      "cat-13": {
+        "role": "category",
+        "displayName": "Nero",
+        "canonical": "#1D1B20",
+        "darkValue": "#FFFFFF",
+        "tonalRamp": [
+          "#1A1A1A",
+          "#1D1B20",
+          "#1D1B20",
+          "#1D1B20",
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FFFFFF",
           "#FAFAFA"
         ]
       }
@@ -530,7 +610,7 @@
   ],
   "narrative": {
     "northStar": "La giornata in due secondi",
-    "overview": "SessionTracker non ha un mondo visivo proprio, per scelta dell'utente: è Material 3 in purezza, al livello di cura di Microsoft To Do e Todoist. Ogni elemento è un componente che un utente Android riconosce al volo (barra in alto, tab primarie, liste a due righe, chip, FAB, menù laterale modale, pannello dal basso, snackbar, selettore di data). L'originalità non sta nella forma ma nella precisione: la giornata si legge in due secondi, si spunta col pollice, e niente sulla schermata chiede attenzione senza motivo.\n\nLa densità è quella di una lista Material: righe da almeno 56px, margine laterale di 16px, una sola colonna. La profondità è tonale (superfici `surface` e `surface-container`), le ombre esistono solo dove M3 le prevede. Il colore è scarso e funzionale: il primary viola baseline fa da riserva al colore dinamico di Android 12+, le categorie hanno una loro palette armonizzata di otto colori, le scadenze usano warn ed error solo quando servono. Tema chiaro e tema scuro sono di pari livello e seguono l'impostazione del telefono.\n\nRifiutati esplicitamente: interfaccia carica, effetti decorativi, controlli in stile iPhone, qualsiasi cosa che un utente Android non riconosca al volo.",
+    "overview": "SessionTracker non ha un mondo visivo proprio, per scelta dell'utente: è Material 3 in purezza, al livello di cura di Microsoft To Do e Todoist. Ogni elemento è un componente che un utente Android riconosce al volo (barra in alto, tab primarie, liste a due righe, chip, FAB, menù laterale modale, pannello dal basso, snackbar, selettore di data). L'originalità non sta nella forma ma nella precisione: la giornata si legge in due secondi, si spunta col pollice, e niente sulla schermata chiede attenzione senza motivo.\n\nLa densità è quella di una lista Material: righe da almeno 56px, margine laterale di 16px, una sola colonna. La profondità è tonale (superfici `surface` e `surface-container`), le ombre esistono solo dove M3 le prevede. Il colore è scarso e funzionale: il primary viola baseline fa da riserva al colore dinamico di Android 12+, le categorie hanno una loro palette armonizzata di dodici colori, le scadenze usano warn ed error solo quando servono. Tema chiaro e tema scuro sono di pari livello e seguono l'impostazione del telefono.\n\nRifiutati esplicitamente: interfaccia carica, effetti decorativi, controlli in stile iPhone, qualsiasi cosa che un utente Android non riconosca al volo.",
     "keyCharacteristics": [
       "Material 3 standard, senza stravaganze: componenti, ruoli colore e scala tipografica M3.",
       "Superfici tonali al posto delle ombre; ombre solo su FAB, snackbar e riga sollevata durante il trascinamento.",
@@ -546,7 +626,7 @@
       },
       {
         "name": "La Regola della Forma",
-        "body": "La categoria si mostra con il suo segno, una forma piena da 16px (stella, cerchio, quadrato, triangolo o esagono) nel suo colore, più il nome, dentro la riga di supporto. Forma e colore li sceglie l'utente; la forma di partenza è la stella; mai sotto i 16px, perché l'esagono si confonderebbe con il cerchio. Mai chip colorati nelle righe, mai testo o sfondo nel colore di categoria. I chip di categoria esistono solo nei pannelli della task e della nota, come selettore, e in cima alla schermata Note, come filtro.",
+        "body": "La categoria si mostra con il suo segno, una forma piena da 16px (stella, esagono, rombo, cuore, mezzaluna, semicerchio o fulmine) nel suo colore, più il nome, dentro la riga di supporto. Forma e colore li sceglie l'utente; la forma di partenza è la stella; mai sotto i 16px, perché l'esagono si confonderebbe con il cerchio. Mai chip colorati nelle righe, mai testo o sfondo nel colore di categoria. I chip di categoria esistono solo nei pannelli della task e della nota, come selettore, e in cima alla schermata Note, come filtro.",
         "section": "colors"
       },
       {

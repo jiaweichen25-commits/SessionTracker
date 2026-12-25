@@ -27,13 +27,13 @@ const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = 
   { dest: 'day', icon: 'task_alt', label: 'Giornata' },
   { dest: 'later', icon: 'later', label: 'Più avanti' },
   { dest: 'notes', icon: 'sticky_note_2', label: 'Note' },
-  { dest: 'archive', icon: 'inventory_2', label: 'Archivio' },
+  { dest: 'archive', icon: 'shelves', label: 'Archivio' },
 ]
 
 /** Il gruppo dei media, tra due divisori; poi arriverà Video. */
 const MEDIA: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
   { dest: 'read', icon: 'auto_stories', label: 'Leggere' },
-  { dest: 'images', icon: 'image', label: 'Immagini' },
+  { dest: 'images', icon: 'photo_library', label: 'Immagini' },
   { dest: 'audio', icon: 'audio', label: 'Audio' },
 ]
 

@@ -29,5 +29,6 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `ConfirmDialog.vue` | La finestra di conferma per le azioni che non si possono annullare, e per l'invito ad autorizzare «Non disturbare» («Non ora» / «Apri Impostazioni»). |
 | `CategoryMark.vue` | Il segno di una categoria: la sua forma piena nel suo colore, al posto del pallino. |
 | `AppIcon.vue` | Un'icona dell'app: un glifo di Material Symbols, o il disegno di «Audio» (Play con le onde), pieno nella voce attiva del menù. |
+| `IconColorPicker.vue` | La sezione «Icona dell'app» delle Impostazioni: le sei anteprime tra cui scegliere lo sfondo. |
 | `LaterIcon.vue` | L'icona di Più avanti: l'orologio con la freccia (`update`), lo stesso font della spunta di Giornata. |
 | `ArchiveDay.vue` | Una giornata dell'Archivio in sola lettura. |

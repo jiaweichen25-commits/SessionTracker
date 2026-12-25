@@ -52,7 +52,7 @@ function open(doc: ImageDocument, present: ImageDocument[]): void {
     all="Tutte"
     add-label="Importa immagini"
     missing-text="Il file non c'è più. Reimporta l'immagine."
-    :empty="{ icon: 'image', title: 'Nessuna immagine', text: 'Importa uno screenshot o una foto: restano solo sul telefono.' }"
+    :empty="{ icon: 'photo_library', title: 'Nessuna immagine', text: 'Importa uno screenshot o una foto: restano solo sul telefono.' }"
     empty-filtered="Nessuna immagine in questa categoria"
     @add="importImages"
     @open="open"

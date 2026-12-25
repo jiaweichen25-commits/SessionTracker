@@ -33,14 +33,39 @@ test('Nuova: nome, colore obbligatorio e forma; la categoria creata è già scel
   expect(cat.findAll('.swatch[aria-checked="true"]')).toHaveLength(0)
   // la forma parte dalla stella
   expect(cat.find('[role="radio"][aria-checked="true"][aria-label="Stella"]').exists()).toBe(true)
-  await cat.get('.swatch[data-color="6"]').trigger('click')
-  await cat.get('[role="radio"][aria-label="Triangolo"]').trigger('click')
+  await cat.get('.swatch[data-color="12"]').trigger('click')
+  await cat.get('[role="radio"][aria-label="Rombo"]').trigger('click')
   await button(cat, 'Salva').trigger('click')
   await vi.waitFor(() => expect(stack()).toEqual(['sheet']))
   await vi.waitFor(() => expect(chip(wrapper, 'Sport')?.attributes('aria-pressed')).toBe('true'))
   // il titolo scritto prima è ancora lì
   expect((sheet(wrapper).get('.field input').element as HTMLInputElement).value).toBe('Allenamento')
-  expect((await repo.categories('task')).at(-1)).toMatchObject({ name: 'Sport', colorIndex: 6, shape: 'triangle', kind: 'task' })
+  expect((await repo.categories('task')).at(-1)).toMatchObject({ name: 'Sport', colorIndex: 12, shape: 'diamond', kind: 'task' })
+})
+
+test('si scelgono 12 colori e 7 forme; quelli tolti non ci sono', async () => {
+  const { wrapper } = await mountApp()
+  await openNew(wrapper)
+  await vi.waitFor(() => expect(chip(wrapper, 'Nuova')).toBeTruthy())
+  await chip(wrapper, 'Nuova').trigger('click')
+  const labels = (selector: string) => categorySheet(wrapper).findAll(selector).map(b => b.attributes('aria-label'))
+  expect(labels('.swatch')).toEqual(['Verde', 'Lime', 'Verde acqua', 'Ciano', 'Blu', 'Indaco', 'Viola', 'Fucsia', 'Rosa', 'Arancione', 'Grigio', 'Nero'])
+  expect(labels('.shape')).toEqual(['Stella', 'Esagono', 'Rombo', 'Cuore', 'Mezzaluna', 'Semicerchio', 'Fulmine'])
+})
+
+test('una categoria con una forma e un colore tolti li tiene, anche salvando un nome nuovo', async () => {
+  const { wrapper, repo } = await mountApp()
+  await repo.addCategory({ name: 'Vecchia', kind: 'task', colorIndex: 6, shape: 'triangle' })
+  await openNew(wrapper)
+  await vi.waitFor(() => expect(chip(wrapper, 'Vecchia')).toBeTruthy())
+  expect(chip(wrapper, 'Vecchia').get('.mark').attributes('data-shape')).toBe('triangle')
+  await longPress(chip(wrapper, 'Vecchia'))
+  const cat = categorySheet(wrapper)
+  await vi.waitFor(() => expect((cat.get('.field input').element as HTMLInputElement).value).toBe('Vecchia'))
+  expect(cat.findAll('[role="radio"][aria-checked="true"]')).toHaveLength(0)
+  await cat.get('.field input').setValue('Rinominata')
+  await button(cat, 'Salva').trigger('click')
+  await vi.waitFor(async () => expect((await repo.categories('task')).at(-1)).toMatchObject({ name: 'Rinominata', colorIndex: 6, shape: 'triangle' }))
 })
 
 test('pressione lunga: modifica sopra il pannello; Indietro chiude prima quello della categoria', async () => {
@@ -154,7 +179,7 @@ test('doppio tocco su Salva di una categoria nuova: una sola categoria', async (
   await chip(wrapper, 'Nuova').trigger('click')
   const cat = categorySheet(wrapper)
   await cat.get('.field input').setValue('Sport')
-  await cat.get('.swatch[data-color="6"]').trigger('click')
+  await cat.get('.swatch[data-color="9"]').trigger('click')
   const save = button(cat, 'Salva')
   await Promise.all([save.trigger('click'), save.trigger('click')])
   await vi.waitFor(() => expect(stack()).toEqual(['sheet']))

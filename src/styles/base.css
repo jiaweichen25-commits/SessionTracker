@@ -81,7 +81,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .meta .ms{font-size:16px}
 /* --c: il colore della categoria, passato dal componente come var(--cat-N) */
 /* Il segno della categoria (CategoryMark): forma piena nel colore della categoria, al posto del pallino */
-.mark{line-height:1}
+.mark{flex:none;line-height:1}
 .meta .mark{margin-right:2px}
 /* Lo sfondo del dischetto sotto la freccia di LaterIcon: lo stesso del pannello e del menù in cui sta */
 .warn{color:var(--warn)}

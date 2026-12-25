@@ -30,7 +30,12 @@ colors:
   cat-5: "#C2185B"
   cat-6: "#7B5800"
   cat-7: "#3F51B5"
-  cat-8: "#6D4C41"
+  cat-8: "#80868B"
+  cat-9: "#7A9400"
+  cat-10: "#0089A8"
+  cat-11: "#8E24AA"
+  cat-12: "#D417E0"
+  cat-13: "#1D1B20"
   primary-dark: "#D0BCFF"
   on-primary-dark: "#381E72"
   primary-container-dark: "#4F378B"
@@ -59,7 +64,12 @@ colors:
   cat-5-dark: "#F48FB1"
   cat-6-dark: "#E2C36B"
   cat-7-dark: "#9FA8DA"
-  cat-8-dark: "#BCAAA4"
+  cat-8-dark: "#9AA0A6"
+  cat-9-dark: "#D4F04A"
+  cat-10-dark: "#4DD9FF"
+  cat-11-dark: "#C77DFF"
+  cat-12-dark: "#F564FF"
+  cat-13-dark: "#FFFFFF"
 typography:
   headline-large:
     fontFamily: "Roboto, system-ui, sans-serif"
@@ -216,7 +226,7 @@ components:
 
 SessionTracker non ha un mondo visivo proprio, per scelta dell'utente: è Material 3 in purezza, al livello di cura di Microsoft To Do e Todoist. Ogni elemento è un componente che un utente Android riconosce al volo (barra in alto, tab primarie, liste a due righe, chip, FAB, menù laterale modale, pannello dal basso, snackbar, selettore di data). L'originalità non sta nella forma ma nella precisione: la giornata si legge in due secondi, si spunta col pollice, e niente sulla schermata chiede attenzione senza motivo.
 
-La densità è quella di una lista Material: righe da almeno 56px, margine laterale di 16px, una sola colonna. La profondità è tonale (superfici `surface` e `surface-container`), le ombre esistono solo dove M3 le prevede. Il colore è scarso e funzionale: il primary viola baseline fa da riserva al colore dinamico di Android 12+, le categorie hanno una loro palette armonizzata di otto colori, le scadenze usano warn ed error solo quando servono. Tema chiaro e tema scuro sono di pari livello e seguono l'impostazione del telefono.
+La densità è quella di una lista Material: righe da almeno 56px, margine laterale di 16px, una sola colonna. La profondità è tonale (superfici `surface` e `surface-container`), le ombre esistono solo dove M3 le prevede. Il colore è scarso e funzionale: il primary viola baseline fa da riserva al colore dinamico di Android 12+, le categorie hanno una loro palette armonizzata di dodici colori, le scadenze usano warn ed error solo quando servono. Tema chiaro e tema scuro sono di pari livello e seguono l'impostazione del telefono.
 
 Rifiutati esplicitamente: interfaccia carica, effetti decorativi, controlli in stile iPhone, qualsiasi cosa che un utente Android non riconosca al volo.
 
@@ -229,7 +239,7 @@ Rifiutati esplicitamente: interfaccia carica, effetti decorativi, controlli in s
 
 ## Colors
 
-Lo schema baseline di Material 3 (viola) come riserva del colore dinamico, più una palette di otto colori di categoria e un colore di attenzione per le scadenze, ciascuno con valore chiaro e scuro.
+Lo schema baseline di Material 3 (viola) come riserva del colore dinamico, più una palette di dodici colori di categoria e un colore di attenzione per le scadenze, ciascuno con valore chiaro e scuro.
 
 ### Primary
 - **Viola Baseline** (`primary`, scuro `primary-dark`): casella spuntata, tab selezionata e il suo indicatore, etichetta del riporto ("Da ieri", "Da N giorni", "Riportata"), pulsante pieno "Salva", giorno selezionato nel selettore di data, bordo del campo a fuoco, cursore. È la riserva: su Android 12+ la sostituisce il colore dinamico preso dallo sfondo del telefono, e tutti i ruoli `primary*`, `secondary*` e `surface*` seguono il colore dinamico.
@@ -243,7 +253,7 @@ Lo schema baseline di Material 3 (viola) come riserva del colore dinamico, più 
 - **Rosso Errore** (`error`, scuro `error-dark`): scadenza passata ("Scaduta ieri", "Scaduta lun 7"), pallino rosso sul pulsante menù e sulla voce "Più avanti", azione "Elimina".
 
 ### Categorie
-- **Verde Studio** (`cat-1`), **Blu Progetti** (`cat-2`), **Arancio Distrazioni** (`cat-3`), **Verde Acqua** (`cat-4`), **Magenta** (`cat-5`), **Senape** (`cat-6`), **Indaco** (`cat-7`), **Bruno** (`cat-8`), ciascuno con la variante `-dark`. Le prime tre sono le categorie predefinite delle task. Il colore di ogni categoria, delle task o delle note, lo sceglie l'utente quando la crea. Compaiono solo nel segno della categoria (forma da 16px), mai come sfondo o testo.
+- **Verde Studio** (`cat-1`), **Blu Progetti** (`cat-2`), **Arancio Distrazioni** (`cat-3`), **Verde Acqua** (`cat-4`), **Magenta** (`cat-5`), **Indaco** (`cat-7`), **Grigio** (`cat-8`), **Lime** (`cat-9`), **Ciano** (`cat-10`), **Viola Acceso** (`cat-11`), **Fucsia** (`cat-12`), **Nero** (`cat-13`, bianco nel tema scuro), ciascuno con la variante `-dark`. **Senape** (`cat-6`) non si sceglie più: resta alle categorie che ce l'hanno. Il rosso non c'è di proposito: è della scadenza passata. Le prime tre sono le categorie predefinite delle task. Il colore di ogni categoria, delle task o delle note, lo sceglie l'utente quando la crea. Compaiono solo nel segno della categoria (forma da 16px), mai come sfondo o testo.
 
 ### Neutral
 - **Carta Lilla** (`surface`): sfondo di schermata, righe, barra in alto a riposo.
@@ -255,7 +265,7 @@ Lo schema baseline di Material 3 (viola) come riserva del colore dinamico, più 
 ### Named Rules
 **La Regola delle Tre Scadenze.** Una scadenza è neutra (`on-surface-variant`, icona `event`) oltre i 2 giorni; diventa `warn` (icona `schedule`) entro 2 giorni o se scade oggi; diventa `error` (icona `error`) quando è passata. Vale sia nella Giornata sia in Più avanti. La soglia dei 7 giorni non colora mai una riga: accende solo il pallino rosso sul pulsante menù e sulla voce "Più avanti" del menù.
 
-**La Regola della Forma.** La categoria si mostra con il suo segno, una forma piena da 16px (stella, cerchio, quadrato, triangolo o esagono, Material Symbols `star`, `circle`, `square`, `change_history`, `hexagon`) nel suo colore, più il nome, dentro la riga di supporto. Forma e colore li sceglie l'utente; la forma di partenza è la stella. A 14px l'esagono si confonde con il cerchio, quindi mai sotto i 16px. Mai chip colorati nelle righe, mai testo o sfondo nel colore di categoria. I chip di categoria esistono solo nei pannelli della task e della nota, come selettore, e in cima alla schermata Note, come filtro.
+**La Regola della Forma.** La categoria si mostra con il suo segno, una forma piena da 16px (stella ed esagono, Material Symbols `star` e `hexagon`; rombo, cuore, mezzaluna, semicerchio e fulmine, disegnati in `src/ui/shapes.ts`) nel suo colore, più il nome, dentro la riga di supporto. Forma e colore li sceglie l'utente; la forma di partenza è la stella. Cerchio, quadrato e triangolo non si scelgono più: restano alle categorie che li hanno. A 14px l'esagono si confonde con il cerchio, quindi mai sotto i 16px. Mai chip colorati nelle righe, mai testo o sfondo nel colore di categoria. I chip di categoria esistono solo nei pannelli della task e della nota, come selettore, e in cima alla schermata Note, come filtro.
 
 **La Regola delle Categorie Fisse.** I colori di categoria non seguono il colore dinamico: sono custom e armonizzati, e cambiano solo tra tema chiaro e scuro.
 
@@ -350,7 +360,7 @@ Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è ne
 ### Navigation
 - **Barra in alto:** pulsante menù (o freccia indietro) e titolo in title large; pallino rosso da 6px sul menù quando una scadenza di Più avanti è entro 7 giorni. Nella Giornata, a destra, il pulsante del tema: la luna (`dark_mode`) passa al tema scuro, il cerchio pieno (`circle` riempito) torna al chiaro. Al primo avvio il tema segue il telefono, poi resta quello scelto.
 - **Tab primarie:** tre, "Lun 7 · Mar 8 · Mer 9": anche il giorno corrente si chiama con la sua data, a destra e selezionato all'apertura; il titolo della barra è la data intera ("Mercoledì 9"); selezionata in `primary` con indicatore da 3px; anche lo scorrimento orizzontale sul contenuto cambia giorno.
-- **Menù laterale modale:** largo 320px (massimo larghezza meno 56px), `surface-container-low`, angoli 16px a destra. Voci pillola da 56px: la voce attiva su `secondary-container` con l'icona riempita. Dopo Archivio un gruppo a sé, tra **due divisori**, uno sopra e uno sotto: «Leggere» con l'icona `auto_stories`, «Immagini» con `image` e «Audio» con Play e le onde, disegnata (`AppIcon.vue`) (lì entrerà Video). Poi "Esporta" (con "Ultimo backup" in body small) e "Impostazioni" in fondo.
+- **Menù laterale modale:** largo 320px (massimo larghezza meno 56px), `surface-container-low`, angoli 16px a destra. Voci pillola da 56px: la voce attiva su `secondary-container` con l'icona riempita. Archivio ha lo scaffale (`shelves`). Dopo Archivio un gruppo a sé, tra **due divisori**, uno sopra e uno sotto: «Leggere» con l'icona `auto_stories`, «Immagini» con `photo_library` e «Audio» con Play e le onde, disegnata (`AppIcon.vue`) (lì entrerà Video). Poi "Esporta" (con "Ultimo backup" in body small) e "Impostazioni" in fondo.
 - **Icone di Giornata e Più avanti:** Giornata è il cerchio con la spunta (`task_alt`), anche per "Porta in oggi". Più avanti è l'orologio con la freccia (`update`), scelto dall'utente il 2026-12-23, anche per "Rimanda a Più avanti" e per lo stato vuoto di Più avanti. Sono due glifi dello stesso font, quindi tratto e grandezza sono identici. L'orologio dice il tempo che passa, non una direzione: in Più avanti le cose aspettano il loro momento.
 - **Lettore di PDF:** barra in alto con Indietro, il nome del PDF e, a destra, lo schermo intero con l'icona a quattro angoli (`fullscreen`, e `fullscreen_exit` per tornare: mai le frecce oblique `open_in_full`). Sotto, le pagine una sotto l'altra su `surface-container-highest`, ognuna bianca con l'ombra di livello 1.
   **A schermo intero** la pagina **riempie la larghezza** dello schermo, su fondo nero, una alla volta; se viene più alta dello schermo, dentro si scorre (spec §7.5, cambiata il 2026-12-20). Un dito deve quindi fare due mestieri, e si decide dalla **direzione**: dopo 8px, prevalentemente di lato (`|dx| > 1,2·|dy|`, come nella Giornata) gira pagina, prevalentemente in verticale scorre dentro la pagina. **I comandi stanno sopra il foglio, non sul nero attorno:** una cornice invisibile grande quanto la pagina che si vede li porta con sé, perché tenere da parte una fascia nera solo per loro sarebbe spazio sprecato; con la pagina ingrandita la cornice si ferma ai bordi dello schermo. Siccome poggiano sul bianco, hanno tutti sfondo nero al 70% e contenuto bianco (al 55% il bianco sotto li schiariva e il numero di pagina si leggeva male): in basso a destra il numero di pagina («4 / 32») in una pillola e il pulsantino `fullscreen_exit` da 48px con angoli 14px. Spariscono dopo 2,5 s senza tocchi e tornano a un tocco; **spariti non ricevono tocchi**, così un tocco in basso a destra non fa uscire per sbaglio. Con la pagina ingrandita compare in basso a sinistra «Riduci» (`zoom_out`), una pillola da 36px, che **non sparisce mai**: da uno stato in cui si entra si deve poter uscire con un comando visibile.
@@ -362,11 +372,11 @@ Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è ne
 - **Barra da trascinare** (punto dell'audio e velocità): traccia da 4px, piena in `primary` fino al cursore e poi `surface-container-highest`, cursore tondo da 20px, area di tocco da 48px. Trascinando il punto si muove solo il tempo scritto: l'audio salta al rilascio.
 - **Velocità:** da chiusa è solo il numero («1×», label large da 16px, cifre a larghezza fissa). Un tocco passa alla velocità dopo, in giro: 0,5 → 1 → 1,5 → 2. Tenendolo premuto 450ms si allunga su `surface-container-high` in una barra da 0,5× a 2×, a passi di 0,05, che si trascina subito senza staccare il dito; si richiude toccando altrove.
 - **Barretta dell'audio:** in basso finché un audio è caricato, alta 64px più la barra di Android, `surface-container-high`, **senza ombra** (Regola Tonale), con un filo di 2px in alto che dice il punto. Titolo in label large su una riga, che apre il lettore; play o pausa; × per chiudere. Le schermate si accorciano, quindi non copre niente: il FAB resta a 16px sopra di lei e la snackbar sta in mezzo. Non c'è nel lettore dell'audio né a schermo intero. Compare e sparisce senza animazione.
-- **Impostazioni:** Avvisi, Cestino, Importa backup, Pulizia automatica dell'Archivio, Informazioni. Le categorie non ci sono: si gestiscono dai chip. **Avvisi:** "Orario degli avvisi" (icona `schedule`) con il campo dell'ora a destra su `surface-container-highest`, che apre il selettore dell'ora del telefono; "Avvisi con Non disturbare" (`do_not_disturb_on`) con "Consentiti" o "Non consentiti", che apre l'impostazione di Android; "Notifiche spente" (`notifications_off`) solo se le notifiche dell'app sono negate.
+- **Impostazioni:** Avvisi, Icona dell'app, Cestino, Importa backup, Pulizia automatica dell'Archivio, Informazioni. Le categorie non ci sono: si gestiscono dai chip. **Avvisi:** "Orario degli avvisi" (icona `schedule`) con il campo dell'ora a destra su `surface-container-highest`, che apre il selettore dell'ora del telefono; "Avvisi con Non disturbare" (`do_not_disturb_on`) con "Consentiti" o "Non consentiti", che apre l'impostazione di Android; "Notifiche spente" (`notifications_off`) solo se le notifiche dell'app sono negate. **Icona dell'app:** sei anteprime tonde da 44px in una riga, con il nome sotto (12px); quella scelta ha un anello `primary` da 3px staccato di 2px.
 
 ### Pannello dal basso e dialog
 - **Pannello:** `surface-container-low`, angoli 28px in alto, maniglia 32×4px, titolo in title large, azioni a tutta larghezza da 56px separate da un divisore, piede con pulsanti a destra. Si apre con la tastiera già sul titolo.
-- **Pannello della categoria:** si apre sopra il pannello della task o della nota, che resta sotto con quello che c'era scritto; Indietro chiude prima lui. "Nuova categoria" o "Modifica categoria": campo "Nome" (24 caratteri), "Colore" (otto cerchi da 48px, nessuno scelto in una categoria nuova: "Salva" si attiva con nome e colore), "Forma" (cinque pulsanti da 48px, quello scelto su `secondary-container`, le forme disegnate nel colore scelto), "Elimina" solo in modifica, con conferma.
+- **Pannello della categoria:** si apre sopra il pannello della task o della nota, che resta sotto con quello che c'era scritto; Indietro chiude prima lui. "Nuova categoria" o "Modifica categoria": campo "Nome" (24 caratteri), "Colore" (dodici cerchi da 48px ordinati per tinta, nessuno scelto in una categoria nuova: "Salva" si attiva con nome e colore), "Forma" (sette pulsanti da 48px, quello scelto su `secondary-container`, le forme disegnate nel colore scelto), "Elimina" solo in modifica, con conferma.
 - **Pannello della nota:** "Titolo" (facoltativo, 80 caratteri), "Nota", "Categoria" con i chip delle categorie delle note, l'interruttore "Riservata" (switch M3 su una riga da 56px che è tutta il pulsante), "Elimina" per una nota esistente. Una nota riservata vuole il titolo: sotto il campo compare "Serve un titolo per le note riservate" in `error`.
 - **Pannello della task:** "Titolo", "Categoria", "Scadenza", poi l'interruttore "Importante" (come "Riservata": switch M3 su una riga da 56px che è tutta il pulsante). Acceso e senza scadenza, sotto compare "Aggiungi una scadenza per ricevere l'avviso" in body small `on-surface-variant` (un suggerimento, non un errore); con le notifiche negate, "Notifiche spente: attivale per ricevere l'avviso" in `error`.
 - **Dialog di «Non disturbare»:** la prima volta che si accende "Importante" (con le notifiche concesse e senza autorizzazione), il dialog di conferma dice "Per ricevere l'avviso anche con Non disturbare, autorizza SessionTracker nelle Impostazioni di Android." con "Non ora" e "Apri Impostazioni". Compare una volta sola.
@@ -375,7 +385,7 @@ Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è ne
 - **Snackbar:** `inverse-surface`, angoli 4px, a 8px dai bordi, azione "Annulla" in `inverse-primary`; resta 4.5 secondi.
 
 ### Icona dell'app
-Icona adattiva: sfondo viola molto scuro (`#381E72`) e una lista di tre task con il segno della categoria (stella `#FFD8E4`, cerchio `#D0BCFF`, triangolo `#A8E6CF`) e righe `#EADDFF`, dentro la zona sicura di 66dp; versione monocromatica per le icone a tema di Android 13+. Lo stesso disegno sta al centro della schermata di avvio.
+Icona adattiva: sfondo di un solo pastello, di base menta (`#A9E5C8`) e nelle Impostazioni anche lilla `#CDB8FF`, rosa `#FFC2D9`, pesca `#FFCFA8`, giallo `#FFE48F` o cielo `#AFD8FF`, e una lista di tre task con il segno della categoria (stella `#F2B705`, rombo `#E5484D`, mezzaluna `#1971E0`) e righe bianche, dentro la zona sicura di 66dp; versione monocromatica per le icone a tema di Android 13+. Lo stesso disegno sta al centro della schermata di avvio.
 
 ### Movimento
 - Easing: enfatizzato in entrata `cubic-bezier(.05,.7,.1,1)`, standard `cubic-bezier(.2,0,0,1)`, accelerato in uscita `cubic-bezier(.3,0,.8,.15)`.

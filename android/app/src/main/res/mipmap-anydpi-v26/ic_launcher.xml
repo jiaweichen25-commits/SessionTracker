@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  L'icona adattiva dell'app: sfondo viola scuro, il disegno (lista con le forme delle categorie) e la versione
+  L'icona adattiva dell'app: sfondo menta pastello, il disegno (lista con le forme delle categorie) e la versione
   monocromatica per le "icone a tema" di Android 13 e successivi. Tutto vettoriale: con minSdk 26 non servono PNG.
 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">

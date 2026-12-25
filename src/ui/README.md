@@ -26,7 +26,8 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `usePageTurn.ts` | Il gesto che gira pagina a schermo intero: parte dentro la pagina, cattura il puntatore, dà `dx` e `side` per muovere la pagina e la freccia, e un secondo dito lo annulla. Lo ascolta tutto lo schermo intero, comandi compresi. |
 | `useFlip.ts` | L'animazione delle righe che scivolano al loro nuovo posto (tecnica FLIP). |
 | `theme.ts` | Il tema chiaro o scuro: segue il telefono finché non ne scegli uno con il pulsante della Giornata, poi ricorda la scelta. |
-| `shapes.ts` | Le cinque forme del segno di una categoria (stella, cerchio, quadrato, triangolo, esagono): glifo Material Symbols e nome letto a voce. |
+| `shapes.ts` | Le forme del segno di una categoria: il disegno (glifo Material Symbols o tracciato), il nome letto a voce e quali si possono scegliere. |
+| `appLogo.ts` | Il disegno dell'icona dell'app, per le anteprime nelle Impostazioni. |
 | `motion.ts` | Le curve di animazione di DESIGN.md e `play()`, che non anima nulla se il telefono chiede di ridurre le animazioni. |
 
 Lo stato condiviso (livelli, snackbar, pannelli, conferme) vive in moduli unici per tutta l'app. Si legge in sola lettura e si cambia solo con le loro funzioni (`open`, `close`, `show`, `ask`…).

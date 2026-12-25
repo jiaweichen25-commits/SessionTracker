@@ -1,5 +1,5 @@
 <!--
-  Schermata Impostazioni: avvisi (orario, «Non disturbare», notifiche spente), Cestino, importazione di un backup,
+  Schermata Impostazioni: avvisi (orario, «Non disturbare», notifiche spente), colore dell'icona dell'app, Cestino, importazione di un backup,
   pulizia automatica dell'Archivio e versione dell'app.
   Le categorie non stanno qui: si creano, modificano ed eliminano dai chip dei pannelli della task e della nota.
   Si apre dal menù laterale, voce "Impostazioni"; da qui si apre anche il Cestino.
@@ -12,6 +12,7 @@ import type { ArchiveAutoClean } from '../../db/repo'
 import { onAppVisible } from '../../platform/appLifecycle'
 import { dndAllowed, notificationsAllowed, openDndSettings, openNotificationSettings } from '../../platform/reminders'
 import { bootstrap } from '../bootstrap'
+import IconColorPicker from '../components/IconColorPicker.vue'
 import TopBar from '../components/TopBar.vue'
 import { useConfirm } from '../confirm'
 import { useLayers } from '../layers'
@@ -165,6 +166,8 @@ async function replaceData(data: BackupData): Promise<void> {
           <span class="ms" aria-hidden="true">notifications_off</span>
           <span class="set-text">Notifiche spente<small>Attivale per ricevere gli avvisi</small></span>
         </button>
+
+        <IconColorPicker />
 
         <h2 class="subhead">Cestino</h2>
         <button class="set-row" @click="layers.open('trash')">

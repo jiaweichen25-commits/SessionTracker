@@ -12,6 +12,7 @@ import { useRepo } from '../repo'
 import type { CategoryRequest } from '../sheets'
 import { SHAPES } from '../shapes'
 import BottomSheet from './BottomSheet.vue'
+import CategoryMark from './CategoryMark.vue'
 
 /**
  * Una categoria nuova o da modificare. `request`: 'new' con il tipo (task, nota, PDF…), oppure 'edit' con l'id; `open`: pannello visibile.
@@ -20,9 +21,10 @@ import BottomSheet from './BottomSheet.vue'
 const { request, open } = defineProps<{ request: CategoryRequest; open: boolean }>()
 const emit = defineEmits<{ done: [createdId: string | null] }>()
 
-/** Gli otto colori delle categorie, ognuno con il nome che legge lo screen reader. */
+/** I colori che si possono scegliere, ordinati per tinta, ognuno con il nome che legge lo screen reader. */
 const COLORS: ReadonlyArray<[ColorIndex, string]> = [
-  [1, 'Verde'], [2, 'Blu'], [3, 'Arancione'], [4, 'Verde acqua'], [5, 'Rosa'], [6, 'Ocra'], [7, 'Indaco'], [8, 'Marrone'],
+  [1, 'Verde'], [9, 'Lime'], [4, 'Verde acqua'], [10, 'Ciano'], [2, 'Blu'], [7, 'Indaco'],
+  [11, 'Viola'], [12, 'Fucsia'], [5, 'Rosa'], [3, 'Arancione'], [8, 'Grigio'], [13, 'Nero'],
 ]
 
 /** Cosa resta quando si elimina una categoria, per tipo. */
@@ -60,11 +62,8 @@ const covered = computed(() => layers.isOpen('dialog'))
 const swatches = computed(() =>
   COLORS.map(([index, label]) => ({ index, label, selected: color.value === index, style: { '--c': `var(--cat-${index})` } })),
 )
-/** Le forme da scegliere, disegnate nel colore scelto (o nel grigio dei testi secondari, finché non c'è un colore). */
-const shapes = computed(() => {
-  const tint = color.value === null ? 'var(--on-surface-variant)' : `var(--cat-${color.value})`
-  return SHAPES.map(s => ({ ...s, selected: shape.value === s.shape, style: { color: tint } }))
-})
+/** Le forme da scegliere. Una categoria con una forma o un colore non più tra le scelte li tiene, finché non se ne tocca un altro. */
+const shapes = computed(() => SHAPES.map(s => ({ ...s, selected: shape.value === s.shape })))
 
 /* In modifica carica la categoria; se nel frattempo è sparita, il pannello si chiude. */
 onMounted(async () => {
@@ -143,7 +142,7 @@ async function remove(): Promise<void> {
         :aria-label="s.label"
         @click="shape = s.shape"
       >
-        <span class="ms fill" :style="s.style" aria-hidden="true">{{ s.glyph }}</span>
+        <CategoryMark :shape="s.shape" :color-index="color" :size="24" />
       </button>
     </div>
     <div v-if="editing" class="sheet-acts">
@@ -166,6 +165,5 @@ async function remove(): Promise<void> {
 .swatch[aria-checked=true] .ms{opacity:1}
 .shapes{display:flex;flex-wrap:wrap;gap:4px;margin:0 4px 20px}
 .shape{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;transition:background-color .15s}
-.shape .ms{font-size:24px}
 .shape[aria-checked=true]{background:var(--secondary-container)}
 </style>

@@ -4,14 +4,20 @@
  */
 import type { DateKey } from './dates'
 
-/** Uno degli otto colori delle categorie: --cat-1 … --cat-8 in styles/tokens.css. */
-export type ColorIndex = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+/**
+ * Un colore delle categorie: --cat-1 … --cat-13 in styles/tokens.css. Il numero è quello salvato, quindi non si riusa per un altro colore.
+ * Il 6 (ocra) non si sceglie più, ma le categorie che ce l'hanno lo tengono; l'8 era il marrone e dal 2026-12-25 è il grigio, per scelta dell'utente.
+ */
+export type ColorIndex = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
 
 /** Di cosa è una categoria: delle task, delle note, o di un tipo di documento (Leggere, Immagini, Audio). Ogni elenco è separato dagli altri. */
 export type CategoryKind = 'task' | 'note' | DocumentKind
 
-/** La forma del segno di una categoria, che prende il posto del pallino (i glifi sono in ui/shapes.ts). */
-export type Shape = 'star' | 'circle' | 'square' | 'triangle' | 'hexagon'
+/**
+ * La forma del segno di una categoria, che prende il posto del pallino (i disegni sono in ui/shapes.ts).
+ * Cerchio, quadrato e triangolo non si scelgono più, ma le categorie che li hanno li tengono.
+ */
+export type Shape = 'star' | 'hexagon' | 'diamond' | 'heart' | 'moon' | 'semicircle' | 'bolt' | 'circle' | 'square' | 'triangle'
 
 /** Ogni record ha un id locale e le date di creazione e modifica, così una futura sincronizzazione potrà unirli; l'eliminazione è morbida: si imposta deletedAt e la riga resta. */
 interface Stamped {

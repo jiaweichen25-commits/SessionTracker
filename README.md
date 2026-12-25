@@ -11,7 +11,7 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 - **Priorità come ordine:** si riordina tenendo premuto e trascinando.
 - **Scadenze:** colorate se scadono entro 2 giorni o sono passate; pallino sul menù se una task di Più avanti scade entro 7 giorni.
 - **Più avanti:** le cose a lungo termine, divise per categoria; "In oggi" le porta nella giornata.
-- **Categorie:** due elenchi separati, per le task e per le note. Ognuna ha un colore e una forma (stella, cerchio, quadrato, triangolo, esagono) scelti da te. Si creano con "Nuova" e si modificano o eliminano tenendo premuto il loro chip.
+- **Categorie:** due elenchi separati, per le task e per le note. Ognuna ha un colore e una forma (stella, esagono, rombo, cuore, mezzaluna, semicerchio, fulmine) scelti da te. Si creano con "Nuova" e si modificano o eliminano tenendo premuto il loro chip.
 - **Note:** titolo facoltativo, categoria e filtro per categoria.
 - **Note riservate:** «Riservata» è una categoria speciale delle note, con lo scudo e un suo chip di filtro; la nota tiene anche la sua categoria normale. Il testo non compare nell'elenco e si apre solo con l'impronta o il PIN del telefono. Mentre sono aperte non si possono fare screenshot, e si richiudono dopo un minuto fuori dall'app. Non finiscono nel PDF.
 - **Task importanti e avvisi:** «Importante» è una categoria speciale delle task, con la campanella nella riga. Una task importante con scadenza manda un avviso il giorno prima, all'orario scelto nelle Impostazioni (di base le 9:00), anche con «Non disturbare» se lo autorizzi nelle Impostazioni di Android. Gli avvisi sono locali: niente server né rete.
@@ -21,6 +21,7 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 - **Audio:** importi podcast, lezioni o vocali dal telefono e li ascolti dentro l'app, anche a schermo spento, con i comandi nella notifica e nella schermata di blocco. Ogni audio ricorda dov'eri e la sua velocità; «Riascolta piano» torna indietro di 2 secondi a metà velocità. Gli audio della stessa categoria fanno da playlist e una barretta in basso ti segue nelle altre schermate.
 - **Esporta:** PDF da leggere, CSV per Excel e Fogli Google, JSON come backup completo, da condividere con il menù di Android. "Importa backup" ripristina tutto.
 - **Tema chiaro e scuro, colore dinamico** di Android 12+.
+- **Icona dell'app:** nelle Impostazioni scegli il colore dello sfondo tra sei pastelli.
 
 ## Privacy
 
@@ -72,7 +73,7 @@ L'app è divisa in quattro livelli. Ognuno usa solo quelli sotto di sé.
 
 All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, pulizia del Cestino, riporto). Poi monta `src/App.vue`, che mostra la giornata e apre sopra di essa le altre schermate, il menù e i pannelli.
 
-Quattro plugin Android sono scritti a mano, in `android/app/src/main/java/com/sessiontracker/app/`: `DynamicColorPlugin` (il colore dello sfondo del telefono), `DeviceLockPlugin` (impronta o PIN, schermo protetto), `ImportantChannelPlugin` (il canale degli avvisi importanti, anche con «Non disturbare») e `AudioPlayerPlugin` (l'ascolto, che continua a schermo spento grazie al servizio `AudioService`).
+Cinque plugin Android sono scritti a mano, in `android/app/src/main/java/com/sessiontracker/app/`: `DynamicColorPlugin` (il colore dello sfondo del telefono), `DeviceLockPlugin` (impronta o PIN, schermo protetto), `ImportantChannelPlugin` (il canale degli avvisi importanti, anche con «Non disturbare»), `AudioPlayerPlugin` (l'ascolto, che continua a schermo spento grazie al servizio `AudioService`) e `AppIconPlugin` (il colore dello sfondo dell'icona dell'app).
 
 ## Cartelle
 

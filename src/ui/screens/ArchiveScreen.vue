@@ -54,7 +54,7 @@ function show(date: DateKey): void {
             </button>
           </li>
         </ul>
-        <EmptyState v-else-if="rows" icon="inventory_2" title="Archivio vuoto" text="Qui finiscono le giornate più vecchie di quelle nelle tab." />
+        <EmptyState v-else-if="rows" icon="shelves" title="Archivio vuoto" text="Qui finiscono le giornate più vecchie di quelle nelle tab." />
       </div>
     </div>
     <Transition name="screen">

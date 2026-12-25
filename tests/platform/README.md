@@ -9,6 +9,7 @@ Provano `src/platform/` sia come nel browser sia come su Android. Per Android, `
 | `backButton.test.ts` | Esc e il tasto Indietro del browser; la cronologia del browser quando si aprono e chiudono i livelli; su Android, Indietro che chiude un livello alla volta e poi mette l'app in secondo piano. |
 | `textZoom.test.ts` | La dimensione del testo presa dal telefono su Android, e niente nel browser. |
 | `dynamicColor.test.ts` | I colori dallo sfondo del telefono su Android 12+, nei due temi; i colori di riserva nel browser, su Android più vecchi e se il plugin non risponde. |
+| `appIcon.test.ts` | Il colore dell'icona dell'app: lettura, cambio, browser ed errori; e che i colori dell'app siano gli stessi dei file di Android. |
 | `systemBars.test.ts` | Le icone delle barre di sistema di Android: scure con il tema chiaro, chiare con il tema scuro; niente nel browser. |
 | `files.test.ts` | Il download sul web e, su Android, il file scritto nella cache e passato al menù Condividi. |
 | `fullscreen.test.ts` | Lo schermo intero: le barre nascoste entrando e rimesse uscendo su Android, niente nel browser, e nessuna eccezione se il plugin non risponde. |

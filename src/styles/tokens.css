@@ -11,8 +11,9 @@
   --outline:#79747E;--outline-variant:#CAC4D0;
   --inverse-surface:#322F35;--inverse-on-surface:#F5EFF7;--inverse-primary:#D0BCFF;
   --scrim:rgba(0,0,0,.32);
-  /* I colori delle categorie: ColorIndex da 1 a 8 in core/model.ts */
-  --cat-1:#2E7D32;--cat-2:#1A73E8;--cat-3:#C75D00;--cat-4:#00796B;--cat-5:#C2185B;--cat-6:#7B5800;--cat-7:#3F51B5;--cat-8:#6D4C41;
+  /* I colori delle categorie: ColorIndex da 1 a 13 in core/model.ts. Il 6 (ocra) non si sceglie più; il 13 (nero) nel tema scuro è bianco */
+  --cat-1:#2E7D32;--cat-2:#1A73E8;--cat-3:#C75D00;--cat-4:#00796B;--cat-5:#C2185B;--cat-6:#7B5800;--cat-7:#3F51B5;--cat-8:#80868B;
+  --cat-9:#7A9400;--cat-10:#0089A8;--cat-11:#8E24AA;--cat-12:#D417E0;--cat-13:#1D1B20;
   /* Curve di movimento di Material 3: "emphasized" per schermate, pannelli e menù, "standard" per i cambi piccoli */
   --ease-emph:cubic-bezier(.05,.7,.1,1);--ease-std:cubic-bezier(.2,0,0,1);
   /* status-h e nav-h: lo spazio della barra di stato in alto e della barra dei gesti in basso su Android, dove l'app disegna fino ai bordi (0 nel browser del PC);
@@ -30,5 +31,6 @@
   --outline:#938F99;--outline-variant:#49454F;
   --inverse-surface:#E6E0E9;--inverse-on-surface:#322F35;--inverse-primary:#6750A4;
   --scrim:rgba(0,0,0,.5);
-  --cat-1:#81C995;--cat-2:#8AB4F8;--cat-3:#FCAD70;--cat-4:#4DD0C4;--cat-5:#F48FB1;--cat-6:#E2C36B;--cat-7:#9FA8DA;--cat-8:#BCAAA4;
+  --cat-1:#81C995;--cat-2:#8AB4F8;--cat-3:#FCAD70;--cat-4:#4DD0C4;--cat-5:#F48FB1;--cat-6:#E2C36B;--cat-7:#9FA8DA;--cat-8:#9AA0A6;
+  --cat-9:#D4F04A;--cat-10:#4DD9FF;--cat-11:#C77DFF;--cat-12:#F564FF;--cat-13:#FFFFFF;
 }

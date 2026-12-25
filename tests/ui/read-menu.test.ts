@@ -57,14 +57,14 @@ test('aperta Leggere, il menù la segna come schermata attuale', async () => {
   expect(voce.attributes('aria-current')).toBe('page')
 })
 
-test('Immagini ha l\'icona image, apre la sua schermata e il menù la segna come attuale', async () => {
+test('Immagini ha l\'icona photo_library, apre la sua schermata e il menù la segna come attuale', async () => {
   const { wrapper } = await mountApp()
   await openFromMenu(wrapper, 'Immagini')
   expect(stack()).toEqual(['images'])
   expect(screen(wrapper, 'Immagini').get('.title').text()).toBe('Immagini')
   await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
   const voce = wrapper.findAll('.nav-item').find(i => i.get('.nav-label').element.firstChild?.textContent === 'Immagini')!
-  expect(voce.get('.ms').text()).toBe('image')
+  expect(voce.get('.ms').text()).toBe('photo_library')
   expect(voce.attributes('aria-current')).toBe('page')
 })
 
