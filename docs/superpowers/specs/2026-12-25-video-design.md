@@ -99,7 +99,7 @@ La copia di oggi (a pezzi, in base64, attraverso la pagina) sul Pixel ci metteva
 
 ### 7.1 La voce del menù
 
-«Video», sotto Audio, icona `movie` (il ciak). [proposta]
+«Video», sotto Audio. [proposta] L'icona è **da scegliere nel mockup** (§12): il ciak (`movie`) all'utente non piace. [utente] Dove sotto si legge `movie`, vale quella scelta.
 
 ### 7.2 L'elenco
 
@@ -164,6 +164,9 @@ L'originale nella galleria non si tocca. Finché non lo si cancella, il video oc
 - **Sempre in verticale,** anche girando il telefono. [proposta] Così uscendo dallo schermo intero si torna sempre in verticale, come chiesto, e non serve un secondo disegno in orizzontale. Lasciando il lettore, l'app torna a seguire il telefono.
 - **Il video** riempie la larghezza. Uno verticale è alto al massimo metà schermo, con il nero ai lati, così i comandi restano visibili. [proposta]
 - **Un tocco sul video** lo ferma o lo fa ripartire. [proposta]
+- **Tenendo premuto sul video** mentre va, si va a **2×** finché il dito non si alza, come su YouTube; poi torna la velocità di prima. [utente] Vale anche a schermo intero, dove intanto i comandi spariscono. In alto si legge «2× ⏩». [proposta]
+  - Parte dopo 450 ms, come le altre pressioni lunghe, con una breve vibrazione. Alzare il dito non conta come un tocco: il video non si ferma. [builder]
+  - Non cambia la velocità ricordata, e chiude un «Riascolta piano» in corso. Finisce anche se il video si ferma o si esce dall'app. Con il video in pausa non fa niente. [builder]
 - **Comandi:** play grande al centro, indietro di 10 secondi a sinistra e avanti di 30 a destra; sopra, la velocità e la freccia con il 2, negli stessi posti di Audio. [proposta]
 - **La barra** è quella di Audio, ma mentre il dito trascina il video mostra già quel punto. [proposta]
 - **La velocità** è lo stesso controllo di Audio: un tocco per il giro, tenuto premuto si trascina, **da 0,5× a 2×**. [proposta: la chat principale aveva detto da 0,75×, ma «come in Audio» oggi parte da 0,5×] Ogni video ricorda la sua. [proposta]
@@ -265,7 +268,7 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 - **Interfaccia:**
   - voce nel menù, elenco, anteprima, durata, filtri, stati vuoti, «File mancante»;
   - import di uno e di più; annullato dal pannello e durante la copia, con i nomi di chi manca; rifiutato dall'originale e dalla copia; controllo scaduto o con l'app non in vista; spazio insufficiente prima e durante; anteprima non riuscita; «+» con un import già in corso; nessun file rimasto in ogni caso;
-  - lettore: partenza dal punto, salti ai due estremi, barra, velocità ricordata, fine e «Ricomincia», punto salvato in ogni caso, file che non si apre;
+  - lettore: partenza dal punto, salti ai due estremi, barra, velocità ricordata, 2× tenendo premuto e ritorno a quella di prima in ogni modo di finire, fine e «Ricomincia», punto salvato in ogni caso, file che non si apre;
   - schermo intero: comandi che spariscono, tornano e restano in pausa; il tocco su comandi spariti; uscita dal pulsante e da Indietro;
   - **orientamento:** per ogni modo di uscire, l'ultima richiesta è quella giusta;
   - uscita dall'app e ritorno; cuffie staccate; audio che suona, in tutti e due i sensi; riservato oltre il minuto, anche a schermo intero.
@@ -283,3 +286,4 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 
 1. **La freccia con il 2:** torna indietro di 2 secondi e basta, oppure è «Riascolta piano» come in Audio (2 secondi indietro a 0,5×, poi la velocità di prima)? In Audio la stessa icona fa la seconda cosa. Consigliato: come in Audio, perché la stessa icona non faccia due cose diverse.
 2. **Al ritorno nell'app:** il video riparte da solo se stava andando, o resta fermo sul punto finché non si tocca Play? Consigliato: resta fermo, così non parte un suono all'improvviso.
+3. **L'icona di Video,** tra sette. Consigliata: Play negli angoli, con lo stesso disegno di quella di Audio (Play con le onde).
