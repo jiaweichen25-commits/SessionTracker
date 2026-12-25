@@ -78,11 +78,22 @@ test('scelti dal telefono: nome, grandezza e indirizzo, e la copia risponde con 
     return { size: 9 }
   })
   expect(await a.copyTo('x.mp4', f => seen.push(f), live())).toBe(9)
-  expect(env.plugin.copy).toHaveBeenCalledWith({ token: 't1', fileName: 'x.mp4' })
+  // la grandezza serve all'avanzamento, se l'originale non la sa dire da sé
+  expect(env.plugin.copy).toHaveBeenCalledWith({ token: 't1', fileName: 'x.mp4', size: 9 })
   expect(seen).toEqual([0.4])
   await vi.waitFor(() => expect(env.listeners.progress).toEqual([]))
   a.release()
   expect(env.plugin.releasePicked).toHaveBeenCalledWith({ token: 't1' })
+})
+
+test('se un originale è un file del telefono lo dice il plugin; se non risponde si crede di sì', async () => {
+  const [a] = await pickVideos()
+  env.plugin.isLocal = vi.fn(async () => ({ local: false }))
+  expect(await a.isLocal()).toBe(false)
+  expect(env.plugin.isLocal).toHaveBeenCalledWith({ token: 't1' })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  env.plugin.isLocal.mockRejectedValueOnce(new Error('no'))
+  expect(await a.isLocal()).toBe(true)
 })
 
 test('annullando la copia si ferma il plugin e arriva ImportStopped cancelled', async () => {

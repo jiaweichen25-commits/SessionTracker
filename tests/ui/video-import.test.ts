@@ -59,12 +59,13 @@ const snack = (w: VueWrapper, text: string) => vi.waitFor(() => expect(w.get('.s
 const cancel = (w: VueWrapper) => button(w.get('.prog') as never, 'Annulla')
 
 /** Un originale scelto dal telefono. La copia arriva a metà e poi finisce; con `hold` resta lì finché non si chiama `land`, o la si annulla. */
-function picked(name: string, { size = 1000 as number | null, hold = false, fails = null as Error | null } = {}) {
+function picked(name: string, { size = 777 as number | null, hold = false, fails = null as Error | null, local = true } = {}) {
   const video = {
     name,
     size,
     url: `/picked/${name}`,
     release: vi.fn(),
+    isLocal: vi.fn(async () => local),
     land: () => {},
     copyTo: vi.fn((fileName: string, onProgress: (f: number) => void, signal: AbortSignal) => {
       if (signal.aborted) return Promise.reject(new ImportStopped('cancelled'))
@@ -148,6 +149,21 @@ test('rifiutato dall\'originale: niente pannello e niente copia', async () => {
   await snack(wrapper, 'Questo video non si può riprodurre.')
   expect(stack()).toEqual(['video'])
   expect(video.copyTo).not.toHaveBeenCalled()
+})
+
+test('un originale che arriva da un\'altra app un pezzo alla volta non si rifiuta: decide la copia', async () => {
+  fakeVideo.files = { '/picked/cloud.mp4': { broken: true } }
+  const { wrapper, repo } = await importing([picked('cloud.mp4', { local: false })])
+  await save(wrapper)
+  await snack(wrapper, 'Video importato.')
+  expect((await repo.documents('video'))[0]).toMatchObject({ thumb: 'data:image/webp;foto', durationMs: 60_000 })
+})
+
+test('copiati meno byte di quelli detti dal telefono: entra, ma si dice di aprirlo prima', async () => {
+  const { wrapper, repo } = await importing([picked('a.mp4', { size: 1000 })])
+  await save(wrapper)
+  await snack(wrapper, "Video importato, ma il controllo non è riuscito: aprilo prima di cancellare l'originale.")
+  expect(await repo.documents('video')).toHaveLength(1)
 })
 
 test('con più video, uno rifiutato non ferma gli altri', async () => {

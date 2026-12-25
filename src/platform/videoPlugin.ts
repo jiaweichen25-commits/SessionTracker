@@ -7,8 +7,10 @@ import { type PluginListenerHandle, registerPlugin } from '@capacitor/core'
 export interface VideoPlugin {
   /** Apre il selettore del telefono; elenco vuoto se l'utente annulla. `token` è il nome provvisorio di un originale, finché non lo si libera. */
   pick(): Promise<{ files: { token: string; name: string; size?: number }[] }>
-  /** Copia un originale nella cartella privata e risponde con i byte scritti. Fallisce con il codice CANCELLED o NO_SPACE; il pezzo lo cancella lei. */
-  copy(o: { token: string; fileName: string }): Promise<{ size: number }>
+  /** Falso se l'originale non è un file del telefono, ma arriva da un'altra app un pezzo alla volta. */
+  isLocal(o: { token: string }): Promise<{ local: boolean }>
+  /** Copia un originale nella cartella privata e risponde con i byte scritti. `size` è la grandezza detta dal selettore, per l'avanzamento. Fallisce anche se arriva tagliato, e con il codice CANCELLED o NO_SPACE; il pezzo lo cancella lei. */
+  copy(o: { token: string; fileName: string; size?: number }): Promise<{ size: number }>
   cancelCopy(): Promise<void>
   freeSpace(): Promise<{ bytes: number }>
   releasePicked(o: { token: string }): Promise<void>

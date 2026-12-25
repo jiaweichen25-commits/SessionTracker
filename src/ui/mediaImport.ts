@@ -199,7 +199,7 @@ const AUDIOS: MediaImport<File> = {
 /**
  * I video si controllano due volte (spec Video §7.3): l'originale prima di copiarlo, per l'anteprima e per non copiare qualche GB che la WebView
  * non sa mostrare; poi la copia, che deve sapersi spostare. Se l'originale non risponde in tempo non si dice niente, decide la copia; se non
- * risponde la copia il video entra, con quello che si era letto dall'originale, e il messaggio dice di aprirlo prima di cancellare l'altro.
+ * risponde la copia, o se è più corta di quanto diceva il telefono, il video entra e il messaggio dice di aprirlo prima di cancellare l'altro.
  */
 const VIDEOS: MediaImport<PickedVideo> = {
   kind: 'video',
@@ -213,16 +213,25 @@ const VIDEOS: MediaImport<PickedVideo> = {
   },
   release: file => file.release(),
   async prepare(file, signal) {
-    const known = await inTime(checkVideo(file.url, { seekHalf: false, waitMs: ORIGINAL_MS, signal }))
+    const known = await inTime(checkVideo(file.url, { seekHalf: false, waitMs: ORIGINAL_MS, signal })).catch(async err => {
+      // Di un originale che arriva da un'altra app un pezzo alla volta l'errore non dice niente: decide la copia.
+      if (err instanceof VideoRefusedError && !(await file.isLocal())) return null
+      throw err
+    })
+    let short = false
     const prepared: Prepared = {
       ext: videoExtension(file.name),
       thumb: known?.thumb ?? null,
-      copy: (fileName, onProgress) => file.copyTo(fileName, onProgress, signal),
+      async copy(fileName, onProgress) {
+        const written = await file.copyTo(fileName, onProgress, signal)
+        short = file.size !== null && written < file.size
+        return written
+      },
       async fields(fileName) {
         const { url, release } = await videoSource(fileName)
         try {
           const copy = await inTime(checkVideo(url, { seekHalf: true, waitMs: COPY_MS, signal }))
-          prepared.unchecked = copy === null
+          prepared.unchecked = copy === null || short
           return { kind: 'video', thumb: known?.thumb ?? copy?.thumb ?? null, durationMs: (copy ?? known)?.durationMs ?? null }
         } finally {
           release()

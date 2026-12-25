@@ -123,7 +123,7 @@ La copia di oggi (a pezzi, in base64, attraverso la pagina) sul Pixel ci metteva
 1. Il «+» apre il selettore del telefono limitato ai video, con la scelta multipla.
 2. **Uno solo:** si apre il pannello «Nuovo video» con l'anteprima accanto al titolo, nome, categoria e «Riservata», come per le immagini. Solo «Salva» copia il file. [proposta]
    - L'anteprima si ricava dal file originale, prima della copia. Se non si riesce entro 5 secondi il pannello si apre lo stesso, con l'icona, e si riprova sulla copia. [builder]
-   - Un file che la WebView rifiuta già dall'originale si ferma qui, prima del pannello e della copia: «Questo video non si può riprodurre.» [builder]
+   - Un file che la WebView rifiuta già dall'originale si ferma qui, prima del pannello e della copia: «Questo video non si può riprodurre.» [builder] Non vale per un originale che arriva da un'altra app un pezzo alla volta, per esempio da un archivio in rete: lì decide la copia. [dalla revisione]
    - Un nome di sole cifre diventa «Video 25 dic, 10:30», come per le immagini.
 3. **Più d'uno:** entrano senza pannello, il primo scelto in cima, con un messaggio solo alla fine.
 4. **Avanzamento:** «Importazione in corso… 40%», o «2 di 3». **Accanto c'è «Annulla»**, che ferma la copia e ne cancella il pezzo; se erano più d'uno, quelli già entrati restano. [proposta: un video può metterci molto, e da ciò che è in corso si deve poter uscire] Messaggio: «Importazione annullata.» Vale solo per i video.
@@ -132,6 +132,7 @@ La copia di oggi (a pezzi, in base64, attraverso la pagina) sul Pixel ci metteva
 5. **Si accetta ciò che la WebView sa mostrare.** Lo dice lei, aprendo la **copia**: serve un'immagine larga più di 0, e deve riuscire a spostarsi a metà e a mostrarne un fotogramma. Se dà errore, la copia si cancella e si legge «Questo video non si può riprodurre.» Niente elenco di formati scritto a mano. [builder]
    - **Il controllo aspetta che l'app sia in vista:** una copia lunga può finire a schermo spento. [builder]
    - **Il tempo scaduto non è un rifiuto:** se dopo 15 secondi in vista non c'è risposta, il video resta e si legge «Video importato, ma il controllo non è riuscito: aprilo prima di cancellare l'originale.» [builder]
+   - **Una copia tagliata non passa per intera:** se i byte copiati non sono quelli dell'originale l'import non riesce; se la grandezza la dice solo il selettore, il video entra con il messaggio qui sopra. [dalla revisione]
    - Un video senza durata scritta entra: la barra è spenta, come in Audio. [builder]
    - Limite accettato: un MKV con audio AC3 o DTS entra ed è muto. [proposta]
 6. **Spazio:** prima di copiare si controlla. Se non basta non si comincia: «Spazio insufficiente: servono 1,8 GB, liberi 900 MB.» [proposta] «Servono» comprende i 200 MB che si lasciano sempre liberi. [builder] Con più video si guarda il totale, prima di cominciare: o ci stanno tutti o non si parte. [builder] Se lo spazio finisce durante la copia, il pezzo si cancella: «Spazio insufficiente.», e con più video anche quali mancano, come al punto 4.
@@ -203,7 +204,7 @@ L'originale nella galleria non si tocca. Finché non lo si cancella, il video oc
 - **Al ritorno resta fermo** sul punto, finché non si tocca Play: così non parte un suono all'improvviso. [utente]
 - **Se parte un video mentre suona un audio,** l'audio va in pausa. [proposta] Non riparte da solo.
 - **Se si fa ripartire l'audio** dalla notifica o dalle cuffie mentre si guarda, il video va in pausa: mai due insieme. [builder]
-- **Il tasto delle cuffie** mentre si guarda ferma o fa ripartire il video, anche se c'è un audio caricato: non deve far partire l'audio. Senza un audio caricato il tasto non comanda niente, perché il video non ha comandi fuori dall'app. [builder, da provare]
+- **Il tasto delle cuffie** mentre si guarda, con l'app in vista, ferma o fa ripartire il video, anche se c'è un audio caricato: non deve far partire l'audio. Senza un audio caricato il tasto non comanda niente, perché il video non ha comandi fuori dall'app. [builder, da provare]
 - **Staccando le cuffie il video si ferma,** come l'audio: non deve finire all'improvviso dall'altoparlante. Lo sente `VideoPlugin`. [builder]
 - **Telefonata, o un'altra app che suona:** il video si ferma. Se riparte da solo lo decide la WebView; il pulsante mostra sempre com'è davvero. [builder, da provare]
 - **Niente comandi fuori dall'app:** nessuna notifica e niente nella schermata di blocco.

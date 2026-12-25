@@ -65,6 +65,8 @@ public class VideoPlugin extends Plugin {
         }
     };
     private boolean watching = false;
+    /** Vero mentre l'app non è in vista: allora il tasto delle cuffie torna all'audio. */
+    private boolean paused = false;
 
     @Override
     public void load() {
@@ -74,6 +76,20 @@ public class VideoPlugin extends Plugin {
     /** La cartella dei file importati: la stessa di DOCUMENTS_DIR in src/platform/documentFiles.ts. */
     private File dir() {
         return new File(getContext().getFilesDir(), "documents");
+    }
+
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        paused = true;
+        aimButton();
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        paused = false;
+        aimButton();
     }
 
     @Override
@@ -127,6 +143,21 @@ public class VideoPlugin extends Plugin {
         return file;
     }
 
+    /** Dice se un originale è un file del telefono. Se non lo è arriva da un'altra app un pezzo alla volta, e <video> non sa spostarcisi. */
+    @PluginMethod
+    public void isLocal(PluginCall call) {
+        Uri uri = picked.get(call.getString("token", ""));
+        execute(() -> {
+            boolean local = false;
+            try (AssetFileDescriptor original = uri == null ? null : getContext().getContentResolver().openAssetFileDescriptor(uri, "r")) {
+                local = original != null && original.getLength() >= 0;
+            } catch (IOException | RuntimeException e) {
+                // Non si apre: lo dirà la copia, con il messaggio giusto.
+            }
+            call.resolve(new JSObject().put("local", local));
+        });
+    }
+
     @PluginMethod
     public void releasePicked(PluginCall call) {
         picked.remove(call.getString("token", ""));
@@ -146,13 +177,15 @@ public class VideoPlugin extends Plugin {
             call.reject("Video sconosciuto");
             return;
         }
+        // Quella detta dal selettore: serve quando l'originale non sa dire la sua. Dal JSON un numero piccolo non arriva come long.
+        long toldSize = call.getData().optLong("size", -1);
         // Si segna prima di partire: un cancelCopy arrivato subito dopo trova già la sua copia.
         CancellationSignal signal = new CancellationSignal();
         copying = signal;
-        new Thread(() -> copy(call, uri, fileName, signal), "video-copy").start();
+        new Thread(() -> copy(call, uri, fileName, toldSize, signal), "video-copy").start();
     }
 
-    private void copy(PluginCall call, Uri uri, String fileName, CancellationSignal signal) {
+    private void copy(PluginCall call, Uri uri, String fileName, long toldSize, CancellationSignal signal) {
         File dir = dir();
         File target = new File(dir, fileName);
         String failure = null;
@@ -164,7 +197,8 @@ public class VideoPlugin extends Plugin {
             InputStream in = open(original);
             FileOutputStream out = new FileOutputStream(target)
         ) {
-            long size = original.getLength();
+            long length = original.getLength();
+            long size = length >= 0 ? length : toldSize;
             long told = 0;
             byte[] chunk = new byte[CHUNK];
             for (int read; failure == null && (read = in.read(chunk)) >= 0; ) {
@@ -179,6 +213,11 @@ public class VideoPlugin extends Plugin {
                         notifyListeners("progress", new JSObject().put("fileName", fileName).put("fraction", Math.min(1.0, (double) done / size)));
                     }
                 }
+            }
+            // Un originale tagliato, per esempio perché è caduta la rete, finisce come uno intero: senza questo l'utente cancellerebbe quello buono.
+            if (failure == null) {
+                if (length < 0) original.getParcelFileDescriptor().checkError();
+                else if (done != length) throw new IOException("Copiati " + done + " byte su " + length);
             }
             // Sul disco davvero prima di dire che è fatto: l'utente può cancellare l'originale un attimo dopo.
             if (failure == null) out.getFD().sync();
@@ -236,11 +275,16 @@ public class VideoPlugin extends Plugin {
         if (on == watching) return;
         watching = on;
         if (on) {
-            AudioService.videoButton = headphoneButton;
             ContextCompat.registerReceiver(getContext(), headphonesOut, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED);
         } else {
-            if (AudioService.videoButton == headphoneButton) AudioService.videoButton = null;
             getContext().unregisterReceiver(headphonesOut);
         }
+        aimButton();
+    }
+
+    /** Il tasto delle cuffie va al video solo mentre lo si guarda, con l'app in vista. */
+    private void aimButton() {
+        if (watching && !paused) AudioService.videoButton = headphoneButton;
+        else if (AudioService.videoButton == headphoneButton) AudioService.videoButton = null;
     }
 }

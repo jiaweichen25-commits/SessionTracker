@@ -18,6 +18,11 @@ export interface PickedVideo {
   size: number | null
   /** L'originale, per <video>: vale fino a `release`. */
   url: string
+  /**
+   * Falso se arriva da un'altra app un pezzo alla volta, per esempio da un archivio in rete: <video> non sa spostarsi lì dentro, e un suo
+   * errore non dice niente del video.
+   */
+  isLocal(): Promise<boolean>
   /** Lo copia nella cartella privata e risponde con i byte scritti. Annullato, o senza più spazio, lancia ImportStopped. */
   copyTo(fileName: string, onProgress: (fraction: number) => void, signal: AbortSignal): Promise<number>
   /** Da chiamare sempre, quando l'originale non serve più. */
@@ -51,7 +56,8 @@ export async function pickVideos(): Promise<PickedVideo[]> {
     name,
     size: size ?? null,
     url: `/_video_/picked/${token}`,
-    copyTo: (fileName, onProgress, signal) => copyOnPhone(token, fileName, onProgress, signal),
+    isLocal: () => isLocal(token),
+    copyTo: (fileName, onProgress, signal) => copyOnPhone({ token, fileName, size }, onProgress, signal),
     release: () => void videoPlugin().releasePicked({ token }).catch(err => console.error(err)),
   }))
 }
@@ -63,6 +69,7 @@ function fromFile(file: File): PickedVideo {
     name: file.name,
     size: file.size,
     url,
+    isLocal: async () => true,
     async copyTo(fileName, onProgress, signal) {
       const stop = () => {
         if (signal.aborted) throw new ImportStopped('cancelled')
@@ -79,19 +86,29 @@ function fromFile(file: File): PickedVideo {
   }
 }
 
+/** Lo chiede al plugin; se non risponde si crede di sì, com'è quasi sempre. */
+async function isLocal(token: string): Promise<boolean> {
+  try {
+    return (await videoPlugin().isLocal({ token })).local
+  } catch (err) {
+    console.error(err)
+    return true
+  }
+}
+
 /** La copia del plugin, che racconta l'avanzamento con gli eventi. */
-async function copyOnPhone(token: string, fileName: string, onProgress: (fraction: number) => void, signal: AbortSignal): Promise<number> {
+async function copyOnPhone(what: { token: string; fileName: string; size?: number }, onProgress: (fraction: number) => void, signal: AbortSignal): Promise<number> {
   if (signal.aborted) throw new ImportStopped('cancelled')
   const plugin = videoPlugin()
   const cancel = () => void plugin.cancelCopy().catch(err => console.error(err))
   const progress = await plugin.addListener('progress', e => {
-    if (e.fileName === fileName) onProgress(e.fraction)
+    if (e.fileName === what.fileName) onProgress(e.fraction)
   })
   try {
     // Si può annullare anche mentre l'ascolto si collega.
     if (signal.aborted) throw new ImportStopped('cancelled')
     signal.addEventListener('abort', cancel, { once: true })
-    return (await plugin.copy({ token, fileName })).size
+    return (await plugin.copy(what)).size
   } catch (err) {
     const { code } = err as { code?: string }
     if (code === 'CANCELLED') throw new ImportStopped('cancelled')

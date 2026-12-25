@@ -8,7 +8,7 @@ import { SLOW, startReplay } from '../core/audio'
 import type { VideoDocument } from '../core/model'
 import { serialQueue } from '../core/serial'
 import { HOLD_SPEED, isWide, startAt } from '../core/video'
-import { onAppHidden } from '../platform/appLifecycle'
+import { onAppHidden, onAppVisible } from '../platform/appLifecycle'
 import { onHeadphoneButton, onHeadphonesOut, videoSource } from '../platform/videos'
 import { usePlayer } from './player'
 import { useRepo } from './repo'
@@ -59,6 +59,8 @@ export function useVideoPlayback(video: Readonly<Ref<HTMLVideoElement | null>>, 
   let savedMs = doc.lastPositionMs
   /** L'ultimo punto chiesto trascinando mentre il video si stava ancora spostando. */
   let wanted: number | null = null
+  /** Vero mentre si è fuori dall'app: il tasto delle cuffie non deve farlo ripartire di nascosto. */
+  let away = false
   let ticking: ReturnType<typeof setInterval> | undefined
   let savingTimer: ReturnType<typeof setInterval> | undefined
 
@@ -224,6 +226,7 @@ export function useVideoPlayback(video: Readonly<Ref<HTMLVideoElement | null>>, 
 
   const offs = [
     onAppHidden(() => {
+      away = true
       const v = live()
       stop()
       if (!v) return
@@ -235,8 +238,9 @@ export function useVideoPlayback(video: Readonly<Ref<HTMLVideoElement | null>>, 
       update()
       save(here(v))
     }),
+    onAppVisible(() => (away = false)),
     onHeadphonesOut(stop),
-    onHeadphoneButton(() => toggle()),
+    onHeadphoneButton(() => away || toggle()),
   ]
   // Un audio fatto ripartire dalla notifica o dalle cuffie ferma il video.
   watch(audio.playing, on => on && stop())

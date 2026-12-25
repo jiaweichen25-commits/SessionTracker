@@ -255,6 +255,17 @@ test('uscendo dall\'app si ferma, e tornando resta fermo', async () => {
   expect([el.paused, p.playing.value]).toEqual([true, false])
 })
 
+test('fuori dall\'app il tasto delle cuffie non lo fa ripartire', async () => {
+  const { p, el } = await watching()
+  phone.hidden.forEach(f => f())
+  phone.button.forEach(f => f())
+  await settle(20)
+  expect([el.paused, p.playing.value]).toEqual([true, false])
+  phone.visible.forEach(f => f())
+  phone.button.forEach(f => f())
+  await vi.waitFor(() => expect(p.playing.value).toBe(true))
+})
+
 test('se si esce mentre si sta aprendo, al ritorno è pronto ma fermo', async () => {
   fakeVideo.next = { silent: true }
   const { db, repo } = await freshRepo()
